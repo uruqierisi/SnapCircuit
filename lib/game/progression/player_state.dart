@@ -1,0 +1,243 @@
+import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/economy/wallet.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/state/game_session.dart';
+import 'package:snap_circuit/game/state/session_phase.dart';
+
+/// Why a player-level command was refused. Nothing changes on refusal.
+enum PlayerRejection {
+  /// The level does not exist or is still locked.
+  levelLocked,
+
+  /// No life available to start a level.
+  noLives,
+
+  /// Another attempt is still active: resume or leave it, or settle it
+  /// when it has finished.
+  attemptInProgress,
+
+  /// The session does not belong to the active attempt.
+  staleAttempt,
+
+  /// There is no finished attempt to settle.
+  nothingToSettle,
+}
+
+/// What [PlayerState.settle] did, for UI and analytics.
+sealed class Settlement {
+  const Settlement();
+}
+
+final class SettledWin extends Settlement {
+  const SettledWin({
+    required this.stars,
+    required this.previousBest,
+    required this.coins,
+  });
+  final int stars;
+  final int previousBest;
+  final int coins;
+}
+
+final class SettledFailure extends Settlement {
+  const SettledFailure();
+}
+
+final class SettledAbandon extends Settlement {
+  const SettledAbandon();
+}
+
+sealed class PlayerOutcome {
+  const PlayerOutcome();
+}
+
+final class PlayerUpdated extends PlayerOutcome {
+  const PlayerUpdated(this.state, [this.settlement]);
+  final PlayerState state;
+  final Settlement? settlement;
+}
+
+final class PlayerRejected extends PlayerOutcome {
+  const PlayerRejected(this.reason);
+  final PlayerRejection reason;
+}
+
+/// Everything persisted about the player: progress, coins, lives and the
+/// active attempt. Saved as one document, so an attempt's result, its
+/// reward and its life cost always land together (GDD §8, §11, TDD §7).
+final class PlayerState {
+  const PlayerState({
+    required this.progress,
+    required this.wallet,
+    required this.lives,
+    this.active,
+  });
+
+  /// A new player at [nowMs]: starting coins, full lives, level 1.
+  factory PlayerState.initial(EconomyConfig config, {required int nowMs}) {
+    final start = Wallet(balance: 0).apply(
+      CoinTransaction(
+        id: 'start',
+        amount: config.startingCoins,
+        reason: CoinReason.starting,
+        atMs: nowMs,
+      ),
+    );
+    return PlayerState(
+      progress: ProgressState.initial(),
+      wallet: (start as WalletApplied).wallet,
+      lives: LivesState.full(config.maxLives),
+    );
+  }
+
+  final ProgressState progress;
+  final Wallet wallet;
+  final LivesState lives;
+
+  /// The attempt in progress (or finished but not yet settled), if any.
+  final GameSession? active;
+
+  /// Lives credited up to [nowMs].
+  PlayerState refreshLives(EconomyConfig config, {required int nowMs}) => _copy(
+    lives: lives.refresh(
+      nowMs: nowMs,
+      max: config.maxLives,
+      regen: config.lifeRegen,
+    ),
+  );
+
+  /// Starts a fresh attempt at level [levelNumber] (also used for retry).
+  /// Starting costs nothing but needs a life (GDD §8).
+  PlayerOutcome startLevel(
+    Campaign campaign,
+    int levelNumber,
+    EconomyConfig config, {
+    required int nowMs,
+  }) {
+    final level = campaign.byNumber(levelNumber);
+    if (level == null || !progress.isUnlocked(levelNumber)) {
+      return const PlayerRejected(PlayerRejection.levelLocked);
+    }
+    // A running attempt must be resumed or left, a finished one settled.
+    if (active != null) {
+      return const PlayerRejected(PlayerRejection.attemptInProgress);
+    }
+    final refreshed = refreshLives(config, nowMs: nowMs);
+    if (refreshed.lives.count <= 0) {
+      return const PlayerRejected(PlayerRejection.noLives);
+    }
+    final (progressed, attemptId) = progress.nextAttempt();
+    final session = GameSession.start(
+      levelId: level.id,
+      attemptId: attemptId,
+      puzzle: level.puzzle,
+      moveBudget: level.moveBudget,
+      stars: level.stars,
+    );
+    return PlayerUpdated(
+      refreshed._copy(progress: progressed, active: session),
+    );
+  }
+
+  /// Stores a newer state of the active attempt.
+  PlayerOutcome updateSession(GameSession session) {
+    final current = active;
+    if (current == null || current.attemptId != session.attemptId) {
+      return const PlayerRejected(PlayerRejection.staleAttempt);
+    }
+    return PlayerUpdated(_copy(active: session));
+  }
+
+  /// Applies a finished attempt exactly once: a win records stars and pays
+  /// the reward, a failure costs one life, an abandon costs nothing. The
+  /// attempt is cleared in the same state, so settling twice is impossible.
+  PlayerOutcome settle(
+    Campaign campaign,
+    EconomyConfig config, {
+    required int nowMs,
+  }) {
+    final session = active;
+    if (session == null || !session.phase.isTerminal) {
+      return const PlayerRejected(PlayerRejection.nothingToSettle);
+    }
+    final cleared = PlayerState(
+      progress: progress,
+      wallet: wallet,
+      lives: lives,
+    );
+    switch (session.phase) {
+      case Won(:final stars):
+        return _settleWin(campaign, config, session, stars, nowMs, cleared);
+      case Failed():
+        final spent = lives
+            .refresh(
+              nowMs: nowMs,
+              max: config.maxLives,
+              regen: config.lifeRegen,
+            )
+            .spend(nowMs: nowMs, max: config.maxLives);
+        return PlayerUpdated(
+          cleared._copy(lives: spent ?? lives),
+          const SettledFailure(),
+        );
+      case Abandoned():
+        return PlayerUpdated(cleared, const SettledAbandon());
+      case Playing() || Paused() || OutOfMoves():
+        return const PlayerRejected(PlayerRejection.nothingToSettle);
+    }
+  }
+
+  PlayerOutcome _settleWin(
+    Campaign campaign,
+    EconomyConfig config,
+    GameSession session,
+    int stars,
+    int nowMs,
+    PlayerState cleared,
+  ) {
+    final level = campaign.byId(session.levelId);
+    if (level == null) {
+      return const PlayerRejected(PlayerRejection.staleAttempt);
+    }
+    final previousBest = progress.starsFor(level.id);
+    final coins = config.winReward(stars: stars, previousBest: previousBest);
+    var nextWallet = wallet;
+    if (coins > 0) {
+      final outcome = wallet.apply(
+        CoinTransaction(
+          id: 'win:${session.attemptId}',
+          amount: coins,
+          reason: CoinReason.levelReward,
+          atMs: nowMs,
+        ),
+      );
+      if (outcome is WalletApplied) nextWallet = outcome.wallet;
+    }
+    return PlayerUpdated(
+      cleared._copy(
+        wallet: nextWallet,
+        progress: progress.recordWin(
+          levelId: level.id,
+          levelNumber: level.number,
+          stars: stars,
+          lastLevel: campaign.levels.length,
+        ),
+      ),
+      SettledWin(stars: stars, previousBest: previousBest, coins: coins),
+    );
+  }
+
+  PlayerState _copy({
+    ProgressState? progress,
+    Wallet? wallet,
+    LivesState? lives,
+    GameSession? active,
+  }) => PlayerState(
+    progress: progress ?? this.progress,
+    wallet: wallet ?? this.wallet,
+    lives: lives ?? this.lives,
+    active: active ?? this.active,
+  );
+}
