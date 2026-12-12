@@ -139,15 +139,15 @@ bump `campaignVersion`, regenerate, then re-validate.
 
 | Group | Items | Notes |
 |---|---|---|
-| Tiles | straight, corner, T, cross; empty/blocked; locked overlay; light + dark; idle + powered | Vector or Flame-drawn (preferred: drawn procedurally from tokens) |
+| Tiles | straight, corner, T, cross; empty/blocked; locked overlay; light + dark; idle + powered | **Done procedurally** (Phase 5.1, D-048) |
 | Board | board well, edge sockets, source/receiver mounts | |
 | Power sources | battery/bolt source per circuit colour | V5 shows a bolt badge |
-| Receiver devices | lamp, robot, fan, battery cell, plus the GDD list (V5 also shows orb, drone, rocket, satellite) × 5 states × light/dark | **Original** illustrations, DESIGN_SYSTEM §8 |
+| Receiver devices | lamp, robot, fan, battery cell: **done procedurally** (Phase 5.1, inactive/active/wrong/completed × light/dark). Later kinds (V5 also shows orb, drone, rocket, satellite) still pending | **Original** illustrations, DESIGN_SYSTEM §8 |
 | Booster icons | hammer, hint, free turn, undo, shuffle (+ disabled) | Original SVG |
 | HUD icons | heart (full/empty/breaking), coin, star (empty/filled), padlock, settings | Original SVG |
 | Level map | path, nodes (locked/current/complete + stars), sector labels, world art | Style TBD with GDD |
 | Main menu illustration | V5 shows circuit + robot hero | Original |
-| Effects | spark, glow, energy pulse, confetti/particles, coin fly | Flame particles + small sprites |
+| Effects | spark, glow, energy pulse, coin fly: **done procedurally** (Phase 5.1). Confetti/particles for later celebrations pending | Flame particles + small sprites |
 | Store / marketing | Play 512 icon, 1024 × 500 feature graphic, screenshots, promo video | Marketing stage |
 | Flutter developer splash | Composed from approved vectors + attribution | Next stage |
 
@@ -173,10 +173,20 @@ must not be extracted or shipped** (D-027).
 | Asset | Where | Replace with |
 |---|---|---|
 None. The Phase 0 smoke screen and probe square were deleted in Phase 5 (D-045).
+
 Board, tiles, terminals, devices (lamp, fan, robot, battery), the power source and
 HUD icons are original procedural Canvas drawings from design tokens
-(`lib/game/board/`, `lib/features/gameplay/widgets/`); no image or audio files were
-added.
+(`lib/game/board/`, `lib/features/gameplay/widgets/`).
+
+Phase 5.1 replaced them with the production direction:
+- Precision Plate tiles (D-048);
+- `DevicePainter` and `DeviceParts`, with integrated channel plates and
+  active/wrong/celebrate states;
+- the lock badge;
+- the effects: snap, port flash, sparks, short zap, beads, tutorial guide, coin
+  flight and heart loss.
+
+These are code, not files. No image or audio files were added.
 
 No placeholder images or audio files are in the repository.
 

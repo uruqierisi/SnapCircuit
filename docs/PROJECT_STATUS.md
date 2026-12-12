@@ -12,11 +12,31 @@ _Last updated: 2026-12-12_
 | Phase 2: Pure Dart circuit engine | **COMPLETED / VERIFIED** (approved, `06bee1b`; independently reviewed, D-037) |
 | Phase 3: Level format, solver, generator, 100-level campaign | **COMPLETED / VERIFIED** (independently reviewed, D-039) |
 | Phase 4: Game session state machine, persistence, resume | **COMPLETED / VERIFIED** |
-| Phase 5: Flame board and core gameplay | **COMPLETED / VERIFIED on emulator — awaiting owner visual review** (`docs/PHASE5_REVIEW.md`) |
+| Phase 5: Flame board and core gameplay | **Functionally accepted**; visuals superseded by Phase 5.1 |
+| Phase 5.1: Premium visual overhaul | **COMPLETED / VERIFIED on emulator — awaiting owner review** (`docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`) |
 | Phases 6–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 5.1 (2026-12-12)
+
+The visual and game-feel overhaul is complete. See
+`docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md` and D-048 to D-051.
+
+- [x] L16 clipping fixed: the whole assembly is centred by its visual bounds. A
+  regression test covers 100 levels × 6 viewports.
+- [x] Two tile treatments were implemented and compared on device. Precision Plate
+  ships.
+- [x] New devices, lock, empty cells, conductors and effects.
+- [x] Magnetic snap rotation.
+- [x] Compact HUD with heart-loss feedback.
+- [x] Contextual tutorial guide.
+- [x] Victory sequence with coin flight, skippable.
+- [x] Docked failure card.
+- [x] Reserved booster region.
+- [x] Gates: 392 tests, emulator integration tests, campaign valid, debug APK.
+  Evidence is in `build/evidence/phase5_1/` (local).
 
 ## Phase 5 (2026-12-12)
 
@@ -126,16 +146,16 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 - [x] WCAG AA contrast enforced by tests (D-023).
 - [x] Docs: BRAND_GUIDELINES, DESIGN_SYSTEM, ASSET_INVENTORY, PRE_DEVELOPMENT_REPORT (new); DECISIONS, AGENTS, README, ARCHITECTURE, SETUP, DESIGN_REFERENCES (updated).
 
-## Latest validation (2026-12-12, Phase 5 tree)
+## Latest validation (2026-12-12, Phase 5.1 tree)
 
 | Check | Result |
 |---|---|
 | `dart format --output=none --set-exit-if-changed .` | ✅ 0 changed |
 | `flutter analyze` | ✅ No issues found |
-| `flutter test --coverage` | ✅ 368 passed, 0 skipped (U-4 test enabled). Lines 97.9 % overall; `game/board` 98.0 %, `features/gameplay` 93.7 %, pure modules 98–100 % |
-| Integration tests (emulator-5554, API 37) | ✅ `app_smoke_test`, `visual_evidence_test` (13 screenshots), `performance_test` (profile), `gameplay_recording_test` (profile, 41.7 s recording) |
+| `flutter test --coverage` | ✅ 392 passed, 0 skipped. Lines 97.8 % overall; `game/board` 97.2 %, `features/gameplay` 95.6 % |
+| Integration tests (emulator-5554, API 37) | ✅ `app_smoke_test`, `save_persistence_test`, `visual_evidence_test`, `phase5_1_evidence_test` (19 screenshots), `performance_test` (profile), `gameplay_recording_test` (62.9 s recording) |
 | `flutter build apk --debug` | ✅ `build/app/outputs/flutter-apk/app-debug.apk` |
-| Campaign validation | ✅ unchanged since Phase 3 (no campaign changes) |
+| Campaign validation | ✅ 100/100 valid; `generate --check` reproducible (no campaign changes) |
 | Architecture guard | ✅ pure modules unchanged; `lib/game/board` is rendering (Flame) by design |
 | Application identifiers | ✅ unchanged |
 | iOS build/runtime | ⏳ PENDING: requires macOS |
@@ -149,7 +169,7 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 | U-2 | CI never executed (no remote, by decision) | When a remote is approved |
 | U-3 | Android 16+ ignores the portrait lock on ≥ 600 dp | Adaptive layout (`LayoutTokens.maxContentWidth`) |
 | U-4 | ~~Light-theme coloured tiles + white conduits fail 3:1~~ **RESOLVED** in Phase 5 (D-044); test enabled unchanged | — |
-| U-8 | Phase 5 visual follow-ups O-1 to O-7 (board vertical placement, terminal size, light conduit weight, victory panel, physical-device FPS, sound/haptics, TalkBack) | `docs/PHASE5_REVIEW.md` §5; owner review |
+| U-8 | O-1 to O-4 were addressed by Phase 5.1. Still open: physical-device FPS (the emulator shows board raster near 15 ms p50, report §6), sound and haptics, TalkBack walk-through | Physical device; Phases 8–9 |
 | U-5 | Intermittent cold-start black frame (seen once, right after install, debug build; not reproduced) | **Release validation task:** profile/release build cold starts on the emulator and a physical device |
 | U-6 | In-app SVG rendering of the masked logo undecided | D-029 when the first logo screen is built |
 | U-7 | Trademark clearance search **PENDING** | Owner action before registration |
@@ -163,6 +183,10 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-**Stop for owner review.** Phase 5 evidence is in `docs/PHASE5_REVIEW.md` and
-`build/evidence/` (local). Phase 6 (splash, menu, level map, dialogs, settings,
-About/Credits) starts only after the owner approves Phase 5.
+**Stop for owner review.** Phase 5.1 evidence:
+- `docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`
+- `build/evidence/phase5_1/` (local): screenshots, before/after pairs, treatment
+  comparison, a 62.9 s recording.
+
+Phase 6 (splash, menu, level map, dialogs, settings, About/Credits) starts only
+after the owner approves Phase 5.1.

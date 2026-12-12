@@ -60,6 +60,14 @@ rotation. 3×3–7×7 layouts. U-4 fixed and its test un-skipped.
 - [x] All of the above verified on the emulator (`docs/PHASE5_REVIEW.md`).
 - [ ] 60 FPS on a physical device (not available; emulator raster floor ≈ 15 ms).
 
+**Phase 5.1 (visual overhaul, owner request):**
+- [x] Premium art direction with two treatments compared (D-048).
+- [x] No clipping on any level or viewport (D-049).
+- [x] Compact HUD, contextual tutorial, victory and failure sequences, reserved
+  booster region (D-050, D-051).
+- [x] Verified on the emulator (`docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`).
+- [ ] Physical-device frame timing.
+
 **Phase 6:** attribution on splash, menu, About (link), Credits. Both themes. Navigation
 and adaptive layouts work. V5 comparison report.
 

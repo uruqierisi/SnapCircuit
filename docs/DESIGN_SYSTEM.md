@@ -92,23 +92,53 @@ only with a concrete need. Text must scale with the system font size up to
 | `Radii.button` | 6 dp (17 px @ 1080 reference ÷ 3) |
 | `Radii.panel` / `Radii.board` | 10 dp (26–29 px @ 1080 ÷ 3) |
 | `Radii.chip` | 4 dp |
-| `LayoutTokens.boardWidthFraction` | 0.90 of available width |
+| `LayoutTokens.boardWidthFraction` | 0.90 of available width (frame target) |
+| `LayoutTokens.boardAssemblyFraction` | 0.94: frame **plus** sources and devices, full visual bounds (Phase 5.1) |
+| `LayoutTokens.toolbarHeight` | 76 dp reserved under the board for the five-booster toolbar (Phase 7) |
 | `LayoutTokens.tileGapFraction` | 0.04 × tile width |
 | `LayoutTokens.minTouchTarget` | 48 dp |
 | `LayoutTokens.maxContentWidth` | 560 dp (tablets/foldables, where Android 16+ ignores the portrait lock) |
 
 ## 5. Puzzle board and tiles
 
-- The board is the hero. It takes **~90 % of width**, centred, with the HUD above and the tools bar below (V5 layout).
-- Tile size = `(boardWidth − gaps) / columns`. For 3 × 3 to 7 × 7 on a 360 dp phone, tiles are about 104 → 44 dp, so even 7 × 7 meets the 44 dp thumb target. Larger boards need a GDD decision (zoom or scroll).
-- Tiles are **square** with a 10 % radius, a visible 1-step bevel (`tileEdge`), and a clear gap. No pills.
-- Conduits are thick strokes (about 18–22 % of tile width) with flat, geometric caps that align exactly at tile edges so connections read instantly. Shapes: straight, corner, T, cross. Rotation is 90° clockwise per tap.
-- **Locked tile:** padlock glyph plus a muted body. It visibly refuses rotation (shake, `Motion.snap`).
-- **Power source / receiver device:** sit outside the grid on the board edge, aligned to a row or column (V5). Sources carry their circuit colour.
-- **Powered state:** the conduit fills with the source colour, a soft inner glow, and an energy pulse travelling at `Motion.powerFlowPerTile`. **Unpowered:** `conduitIdle` without glow. Never use colour alone; the glow and motion differ too (colour-blind safety).
-- **Light-theme tile colouring (U-4, resolved, D-044):** saturated decorative tile bodies with conduits drawn as a navy ink band around a white core. The band faces the tile, so it meets 3:1 on every body colour. Powered: channel-coloured stripe inside the band plus a white outline. Dark: slate tiles with coloured rims; powered conduits use the channel colour, lifted to keep 3:1. `BoardStyle` holds every board role; `board_style_test.dart` enforces the contrast.
-- **Channel identity without colour:** each channel has a `ChannelSymbol` (circle, diamond, square, triangle, hexagon, pentagon) on terminal badges and powered-tile markers.
-- **Empty cells** are recessed vent slots in the board well, so playable tiles stand out.
+Shipped in Phase 5.1 (D-048 to D-051). Treatment: **Precision Plate**.
+
+**Layout (`BoardLayout`).**
+- The *assembly* is the frame plus the sources and devices on its edge. Its full visual bounds count: art, glow, channel plate and celebration ring, all within `terminalSize × visualHalf` of the terminal centre.
+- The assembly is centred horizontally and anchored to the top of the board area, directly under the HUD. The largest tile is chosen so that the frame meets the 90 % target and the assembly stays within 94 % of the width and the full height.
+- Terminals are `0.76 × tile` (34–84 dp), sit on the frame rim at `0.30 × terminal` from the edge, and never exceed 92 % of the tile pitch, so neighbours never overlap.
+- `test/game/board/board_layout_test.dart` checks all 100 levels × 6 viewports (320 to 560 wide) for no clipping, no overlap, and minimum tile size.
+
+**Tiles (`TilePainter`).**
+- Square, with a 10 % radius.
+- Surface:
+  - Light: flat saturated plate with a two-stop gradient, a hairline highlight along the top, a soft bottom shade and a contact shadow. No bevels, gloss or thick outlines.
+  - Dark: tinted slate (`surfaceFor`, 12 % of the decorative colour) with a restrained coloured rim.
+- **Conductors:**
+  - A track of `0.13 × tile` with a centre core of half the track width.
+  - Light idle: a navy ink track with a white wire.
+  - Dark idle: a light track sitting in a recessed groove.
+  - Powered, light: the core takes the channel colour with a white-hot centre line and a pale halo.
+  - Powered, dark: the track takes the lifted channel colour with a white core and a controlled glow.
+  - Every track meets 3:1 on every surface, the tinted dark surfaces included (`conduitSurfaces`, U-4 tests).
+  - Corners use a 0.22 elbow radius; tees and crosses get a junction node.
+- **Locked tile:**
+  - Steel face with corner brackets (reinforced) and a compact padlock badge in the top-right corner.
+  - The conductor stays fully visible.
+  - Refusal is a damped shake while the shackle lifts.
+- **Empty cell:** a quiet recessed slot (pale in light, near-black in dark) with four faint pins. It never reads as a tile.
+- **Markers:** dark tiles keep a small decorative tick. A powered tile shows its channel symbol in the corner. Decorative colours never carry rules.
+
+**Live effects (`TileEffects`), never cached.**
+- Mechanical snap: a 3.5 % scale pulse when a rotation lands.
+- Port flash on every side that now connects (`PowerView.links`, from the engine's reciprocal connectivity).
+- Sparks where power first enters a tile.
+- A flickering zigzag on shorted tiles.
+- Energy beads travelling along powered paths.
+
+**Channel identity without colour.** Each channel has a `ChannelSymbol`. It is carried on a riveted plate built into each device and source, and on powered tiles.
+
+**Tutorial guide.** On tutorial levels, a ring around the first step (from `WitnessPlanner`) or the first locked tile, plus an off-centre tap ripple, so the conductor stays visible. It never intercepts input and is removed after the first move.
 
 ## 6. Components
 
@@ -117,10 +147,10 @@ only with a concrete need. Text must scale with the system font size up to
 | Primary button | Filled `primary`, `onPrimary` label (labelLarge), 6 dp radius, min 48 dp height, full-width in panels (V5 "PLAY · LEVEL 1", "Continue", "Retry level") |
 | Secondary button | Outlined `border` on `surface`, `textPrimary` label |
 | Text link | `link` colour, no underline, 48 dp hit area |
-| Panel / dialog | `surface`, 10 dp radius, `Space.xl` padding, headline in Barlow Condensed. Victory panel has a `primary` header band. Defeat panel has a `danger`/`dangerSurface` header band |
+| Result card | Docked at the bottom over the booster region, max 360 dp, 10 dp radius, 4 dp accent edge (`primary` victory, `danger` failure). The board stays visible; a transparent barrier keeps taps off it. Victory: staggered stars, moves used/budget, the coins actually granted, Replay + Next; tapping skips the reveal; coins then fly to the HUD balance (display hold only; the save already happened). Failure: device progress icons, "Retrying uses 1 life · n lives left", Retry |
 | Settings rows | Icon + label + Switch (track `primary` when on, `border` off, white thumb). Appearance is a 3-way Light / Dark / System segmented control |
-| HUD | Hearts + "n/5", coin balance, level numeral, "POWER DEVICES x/y" with device icons, "MOVES LEFT" numeral |
-| Tools bar | 5 booster buttons with count badge. Disabled = 38 % opacity with no badge pulse. Selected = `primary` outline |
+| HUD | Compact (Phase 5.1): one row with restart · heart pips (no "n/5") · LEVEL n · coins (rolling counter) · theme; then "POWER DEVICES x/y" with 30 dp device icons and a "MOVES LEFT" block with a slim bar. Lost heart pops, cracks and fades with a "-1 LIFE" tag, triggered only by an actual decrease |
+| Tools bar | Phase 7. Its 76 dp region is reserved and left empty (no placeholder controls). Spec: 5 booster buttons with count badge; disabled = 38 % opacity with no badge pulse; selected = `primary` outline |
 | Toasts / banners | Small `primary` capsule near the board edge (e.g. "HINT · TURN THE MARKED TILE"). Never covers tiles |
 
 ## 7. Iconography
@@ -130,17 +160,36 @@ only with a concrete need. Text must scale with the system font size up to
 
 ## 8. Device artwork direction
 
-- **Receivers** (lamp, robot, fan, battery, and later devices): flat geometric vector illustrations on a 48-unit grid, with a 2-tone body (tile/surface tones) plus one accent in the circuit colour when powered. Recognisable at 32 dp.
-- **States:** unpowered (desaturated, no glow) → receiving (accent pulse) → activated (device-specific animation: lamp lights, fan spins, robot eyes on, battery fills) → completed (steady glow + check) → locked/unavailable (silhouette + padlock).
-- **Themes:** each device gets a light-surface and a dark-surface variant, tuned for contrast, not inverted.
-- **Format:** SVG sources, rendered in Flame as vector or pre-rasterised atlases at 1×/2×/3×. The list of required devices is in `docs/ASSET_INVENTORY.md` §6.
+Shipped in Phase 5.1 (`DevicePainter`, `DeviceParts`). All devices are original procedural vector art on a 48-unit grid.
+
+**Shared language.** Machined housings with a lit top edge, a deep lip and a contour (ink on light, shadow line on dark), rivets, and one functional coloured part. Each device carries a riveted channel plate with the channel's colour and symbol in its lower-right corner; there are no detached dots.
+
+**Devices.**
+- **Source:** teal generator. Its energy core in the channel colour pulses even when idle; it carries a bolt.
+- **Lamp:** glass bulb on a threaded base. When powered, the filament glows and a breathing gold halo appears.
+- **Battery:** four charge segments fill in sequence, then a shimmer climbs them.
+- **Fan:** guarded blades. The component integrates spin speed, so the fan accelerates and coasts down.
+- **Robot:** head and shoulders. When powered, it bobs, its eyes light up and blink, and its antenna blinks.
+
+**States.**
+- Inactive (steel, no glow).
+- Active (above).
+- Wrong channel or short: a blinking red warning chevron, from `ReceiverState.wrongChannel` / `conflicted`.
+- Completed: a celebration ring.
+
+**Themes and HUD.** Light and dark variants come from `BoardStyle` roles. HUD icons reuse the same painter without the plate.
 
 ## 9. Motion and game feel
 
 | Token | Value | Use |
 |---|---|---|
 | `Motion.press` | 90 ms | Button and tile press-down |
-| `Motion.tileRotate` | 180 ms, `easeOutBack` | 90° rotation with slight overshoot ("magnetic snap") |
+| `Motion.tileRotate` | 190 ms, `MagneticSnapCurve` | 90° rotation: half the turn in the first quarter, ≤ 3 % overshoot at 70 %, damped settle (no bounce) |
+| `Motion.portFlash` | 300 ms | Connected-port flash when a rotation lands |
+| `Motion.spark` | 260 ms | Sparks where power enters |
+| `Motion.starStagger` | 180 ms | Victory stars land one by one |
+| `Motion.coinFlight` | 900 ms | Coins arc to the HUD balance |
+| `Motion.heartLoss` | 900 ms | Heart pop, crack and fade |
 | `Motion.snap` | 120 ms | Settle, lock refusal shake |
 | `Motion.powerFlowPerTile` | 60 ms per tile | Energy travelling along a connected path |
 | `Motion.standard` | 240 ms, `easeOutCubic` | Panels, toasts, theme crossfade |

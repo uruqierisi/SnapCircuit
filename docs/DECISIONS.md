@@ -486,3 +486,51 @@ taps within the moves left. Each failure is a distinct result (`PlanShapeMismatc
 of them means "unsolvable". The solver's optimal / feasible / unsolvable / unknown
 statuses are unchanged. Hints (Phase 7) must use this or a fresh solve; the on-device
 test harness already does.
+
+### D-048 · 2026-12-12 · Accepted (independent) — Tile art treatment: Precision Plate
+Phase 5.1 implemented two materially different treatments and compared them in the
+running app (L16 and L50, light and dark, unpowered and powered; screenshots in
+`build/evidence/phase5_1/treatments/`, not committed):
+- **A · Precision Plate:** flat saturated plate, hairline highlight, slim ink track
+  with a white wire and rounded elbows, luminous channel core, junction nodes.
+- **B · Circuit Trace:** engraved inner border, solid traces with 45° chamfers,
+  solder pads at every port and a via at each joint.
+
+**Chosen: A.** B turned every tile into dense hardware detail. On 5×5 and larger
+boards, the pads and vias read as clutter and competed with the path the player
+is reading. In dark mode the pads merged into the rims. A keeps one clear figure,
+the conductor, per tile. It matches the V5 language and scales to 7×7. B's code was
+removed, so one coherent style ships.
+
+### D-049 · 2026-12-12 · Accepted (independent) — Board assembly layout and the L16 clipping fix
+Root cause: `BoardLayout.fit` centred the frame alone, so terminals on one side
+only (L16: source and battery on the west) were pushed past the screen edge. The
+layout now centres the whole assembly by its visual bounds and anchors it to the
+top of the board area. Terminals are larger (`0.76 × tile`, 34–84 dp) and sit on the
+frame rim, capped at 92 % of the tile pitch. Painters stay inside
+`terminalSize × visualHalf`. A regression test covers every campaign level on six
+viewports.
+
+### D-050 · 2026-12-12 · Accepted (independent) — Compact HUD, docked results, reserved toolbar
+- The HUD drops the redundant "5/5". Lives, level, coins and actions share one row.
+  The board starts directly under the objective and moves block.
+- The 76 dp booster region is reserved and stays empty until Phase 7. No fake
+  controls are exposed.
+- Result cards dock over that region, so the board stays visible during the
+  celebration.
+- The victory coins fly to the HUD balance. The HUD shows `balance − pending` until
+  they land. This is display only: the settlement was saved before the card
+  appeared, so nothing can be granted twice.
+- The heart-loss animation is driven by an actual decrease of `lives.count`. The
+  out-of-moves card itself never deducts (GDD §8, audited and covered by a widget
+  test).
+
+### D-051 · 2026-12-12 · Accepted (independent) — Contextual tutorial scope
+On tutorial levels the board highlights only the **first** step:
+- the first tap of a revalidated `WitnessPlanner` plan for the rotation lessons;
+- the first locked tile for `locked_tiles`;
+- nothing for `longer_path`, `free_puzzle` or `channels`.
+
+The guide never blocks input. It disappears on the first move or on a tap on the
+highlighted tile, and is not shown on a resumed attempt that already has moves.
+No hint beyond the lesson's scope is revealed.
