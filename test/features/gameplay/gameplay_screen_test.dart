@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/gameplay/gameplay_screen.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/widgets/board_view.dart';
 import 'package:snap_circuit/features/gameplay/widgets/gameplay_hud.dart';
+import 'package:snap_circuit/features/gameplay/widgets/hud_lives.dart';
 import 'package:snap_circuit/features/gameplay/widgets/result_panels.dart';
 import 'package:snap_circuit/game/board/circuit_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
@@ -189,5 +190,108 @@ void main() {
     final context = tester.element(find.byType(GameplayScreen));
     expect(Theme.of(context).brightness, Brightness.dark);
     expect(_game(tester).tiles, hasLength(9));
+  });
+
+  testWidgets('out of moves costs no life; retry costs exactly one, shown', (
+    tester,
+  ) async {
+    await _boot(tester);
+    final s = _active(tester);
+    final needed = witnessTaps(s, 1).toSet();
+    // A tile the solution never turns: spinning it can never win.
+    final cell = s.puzzle.board.positions.firstWhere((p) {
+      final t = s.puzzle.board.tileAt(p);
+      return !t.locked && t.type.period > 1 && !needed.contains(p);
+    });
+    final lives = _player(tester).lives.count;
+    for (var i = 0; i < s.moveBudget; i++) {
+      _game(tester).tapCell(cell);
+    }
+    await pumpFrames(tester);
+    expect(_active(tester).phase, isA<OutOfMoves>());
+    expect(_player(tester).lives.count, lives, reason: 'the card is free');
+    expect(find.byKey(HudLives.lossKey), findsNothing);
+    expect(find.text('$lives/$lives'), findsNothing, reason: 'no "5/5"');
+
+    await tester.tap(find.byKey(OutOfMovesPanel.retryKey));
+    await pumpFrames(tester, total: const Duration(milliseconds: 300));
+    expect(_player(tester).lives.count, lives - 1);
+    expect(
+      find.byKey(HudLives.lossKey),
+      findsOneWidget,
+      reason: 'heart-loss feedback plays with the real deduction',
+    );
+    await pumpFrames(tester, total: const Duration(seconds: 1));
+    expect(find.byKey(HudLives.lossKey), findsNothing);
+    expect(_player(tester).lives.count, lives - 1, reason: 'only once');
+  });
+
+  testWidgets('the coin display waits for the flight, then shows the '
+      'saved balance once', (tester) async {
+    await _boot(tester);
+    final before = _player(tester).wallet.balance;
+    for (final p in witnessTaps(_active(tester), 1)) {
+      _game(tester).tapCell(p);
+    }
+    for (var i = 0; i < 60 && find.byType(VictoryPanel).evaluate().isEmpty;) {
+      i++;
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final after = _player(tester).wallet.balance;
+    expect(after, greaterThan(before), reason: 'saved before any animation');
+    expect(find.bySemanticsLabel('$before coins'), findsOneWidget);
+    await pumpFrames(tester, total: const Duration(seconds: 3));
+    expect(find.bySemanticsLabel('$after coins'), findsOneWidget);
+    expect(_player(tester).wallet.balance, after, reason: 'never re-granted');
+  });
+
+  testWidgets('tapping the victory card skips the star reveal', (tester) async {
+    await _boot(tester);
+    for (final p in witnessTaps(_active(tester), 1)) {
+      _game(tester).tapCell(p);
+    }
+    for (var i = 0; i < 60 && find.byType(VictoryPanel).evaluate().isEmpty;) {
+      i++;
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    List<double> opacities() => [
+      for (final o in tester.widgetList<Opacity>(
+        find.descendant(
+          of: find.byKey(VictoryPanel.starsKey),
+          matching: find.byType(Opacity),
+        ),
+      ))
+        o.opacity,
+    ];
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(opacities(), hasLength(3));
+    expect(
+      opacities().last,
+      lessThan(1),
+      reason: 'without a skip, the last star is still on its way',
+    );
+
+    await tester.tapAt(tester.getCenter(find.byKey(VictoryPanel.starsKey)));
+    await tester.pump();
+    expect(opacities(), everyElement(1.0), reason: 'skipped to the end');
+    await pumpFrames(tester, total: const Duration(seconds: 3));
+    final saved = _player(tester).wallet.balance;
+    expect(find.bySemanticsLabel('$saved coins'), findsOneWidget);
+  });
+
+  testWidgets('the tutorial guide points at a tile until the first move', (
+    tester,
+  ) async {
+    await _boot(tester);
+    final game = _game(tester);
+    final first = witnessTaps(_active(tester), 1);
+    expect(game.guideCell, isNotNull);
+    expect(first, contains(game.guideCell));
+    expect(find.text('TAP A TILE TO ROTATE IT'), findsOneWidget);
+    game.tapCell(game.guideCell!);
+    await pumpFrames(tester);
+    expect(game.guideCell, isNull);
+    expect(find.text('TAP A TILE TO ROTATE IT'), findsNothing);
+    await pumpFrames(tester, total: const Duration(seconds: 1));
   });
 }

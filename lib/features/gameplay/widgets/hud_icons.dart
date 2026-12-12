@@ -51,8 +51,8 @@ class _TerminalPainter extends CustomPainter {
     art,
     style: style,
     channel: channel,
-    level: level,
-    time: 0.6,
+    pose: DevicePose(level: level, time: 0.6),
+    showPlate: false,
   );
 
   @override

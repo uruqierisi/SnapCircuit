@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
+import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
+import 'package:snap_circuit/features/gameplay/widgets/tutorial_caption.dart';
 import 'package:snap_circuit/game/board/board_layout.dart';
 import 'package:snap_circuit/game/board/circuit_board_game.dart';
 import 'package:snap_circuit/game/board/power_view.dart';
@@ -14,6 +18,7 @@ class BoardView extends StatelessWidget {
     required this.game,
     required this.session,
     required this.power,
+    this.caption,
     super.key,
   });
 
@@ -22,6 +27,9 @@ class BoardView extends StatelessWidget {
   final CircuitBoardGame game;
   final GameSession? session;
   final PowerView? power;
+
+  /// Tutorial caption, shown just under the board assembly.
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +48,13 @@ class BoardView extends StatelessWidget {
                   for (final x in s.puzzle.receivers) x.anchor.side,
                 },
               );
+        final text = caption;
+        final anchors = [
+          for (final x in s?.puzzle.sources ?? const <PowerSource>[]) x.anchor,
+          for (final x in s?.puzzle.receivers ?? const <Receiver>[]) x.anchor,
+        ];
         return Stack(
+          clipBehavior: Clip.none,
           children: [
             Positioned.fill(
               child: GameWidget<CircuitBoardGame>(key: gameKey, game: game),
@@ -62,6 +76,18 @@ class BoardView extends StatelessWidget {
                     ),
                   ),
                 ),
+            if (text != null && layout != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                // Under the assembly; on a full area it moves into the
+                // (still empty) booster region below.
+                top: math.min(
+                  layout.assemblyBounds(anchors).bottom + Space.md,
+                  constraints.maxHeight + Space.sm,
+                ),
+                child: IgnorePointer(child: TutorialCaption(text)),
+              ),
           ],
         );
       },

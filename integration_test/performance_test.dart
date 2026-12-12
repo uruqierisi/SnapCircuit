@@ -77,7 +77,7 @@ void main() {
   ProviderContainer container(WidgetTester tester) =>
       ProviderScope.containerOf(tester.element(DeviceSupport.gameFinder));
 
-  testWidgets('performance on a 7×7 board, transitions, lifecycle, saves', (
+  testWidgets('performance: board sizes, channels, victory, transitions', (
     tester,
   ) async {
     record(
@@ -175,7 +175,35 @@ void main() {
     record('save_max_ms', samples.last / 1000);
     record('rss_after_7x7_mb', rssMb());
 
-    // 5. Repeated level transitions through the real flow: solve, victory,
+    // 5. Idle boards of other sizes (live pulses, idle device loops).
+    for (final (n, key) in [(1, 'idle_3x3'), (50, 'idle_5x5')]) {
+      await DeviceSupport.seedAttempt(n);
+      await DeviceSupport.launch(tester);
+      record(
+        key,
+        await measure(() => Future<void>.delayed(const Duration(seconds: 3))),
+      );
+    }
+
+    // 6. Multi-channel solve: propagation on several channels, every device
+    // activating together, then the full victory sequence (celebration,
+    // staggered stars, coin flight).
+    await DeviceSupport.seedAttempt(64);
+    await DeviceSupport.launch(tester);
+    final solve = await DeviceSupport.witnessTaps(tester);
+    record(
+      'multichannel_solve_and_victory',
+      await measure(() async {
+        for (final p in solve) {
+          await DeviceSupport.tapTile(tester, p);
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        await pumpFrames(tester, total: const Duration(seconds: 4));
+      }),
+    );
+    expect(find.byKey(VictoryPanel.nextKey), findsOneWidget);
+
+    // 7. Repeated level transitions through the real flow: solve, victory,
     // next level (levels 1→11).
     await DeviceSupport.seedAttempt(1);
     await DeviceSupport.launch(tester);

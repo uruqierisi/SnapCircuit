@@ -8,11 +8,14 @@ import 'package:snap_circuit/app/theme/snap_colors.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
+import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
 import 'package:snap_circuit/features/gameplay/widgets/board_view.dart';
+import 'package:snap_circuit/features/gameplay/widgets/coin_flight.dart';
+import 'package:snap_circuit/features/gameplay/widgets/gameplay_column.dart';
 import 'package:snap_circuit/features/gameplay/widgets/gameplay_hud.dart';
+import 'package:snap_circuit/features/gameplay/widgets/no_lives_view.dart';
 import 'package:snap_circuit/features/gameplay/widgets/restart_dialog.dart';
 import 'package:snap_circuit/features/gameplay/widgets/result_panels.dart';
-import 'package:snap_circuit/features/gameplay/widgets/tutorial_caption.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
 import 'package:snap_circuit/game/board/circuit_board_game.dart';
 import 'package:snap_circuit/game/board/power_view.dart';
@@ -45,7 +48,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
 
   int? _levelNumber;
   SettledWin? _victory;
-  int _victoryDevices = 0;
   bool _busy = false;
   bool _noLives = false;
   bool _reduceMotion = false;
@@ -54,7 +56,16 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
 
   /// The last attempt shown, kept on screen behind the victory panel.
   GameSession? _shown;
-  Timer? _ticker;
+
+  /// Coins already saved but still "in flight" to the HUD balance: the HUD
+  /// shows balance minus this until the flight lands (display only).
+  int _pendingCoins = 0;
+  (Offset, Offset)? _flight;
+  // The HUD coin, the reward coin and the stack the flight is drawn in.
+  final GlobalKey _hudCoinKey = GlobalKey();
+  final GlobalKey _rewardCoinKey = GlobalKey();
+  final GlobalKey _overlayKey = GlobalKey();
+  final TutorialGuideTracker _guide = TutorialGuideTracker();
 
   PlayerController get _controller =>
       ref.read(playerControllerProvider.notifier);
@@ -62,6 +73,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   @override
   void initState() {
     super.initState();
+    _game.onGuideTapped = () => setState(_guide.markDone);
     _lifecycle = AppLifecycleListener(
       // Backgrounding never loses the attempt (GDD §8).
       onHide: () => unawaited(_controller.flush()),
@@ -87,7 +99,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   void dispose() {
     _subscription?.close();
     _lifecycle.dispose();
-    _ticker?.cancel();
     super.dispose();
   }
 
@@ -118,6 +129,11 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     _levelNumber = _numberOf(session.levelId) ?? _levelNumber;
     _shown = session;
     _game.present(session);
+    _guide.update(
+      session,
+      ref.read(campaignProvider).value?.byId(session.levelId),
+      _game.guide,
+    );
     switch (session.phase) {
       case Paused():
         scheduleMicrotask(() => _controller.play((s) => s.resume()));
@@ -128,6 +144,27 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       case Playing() || OutOfMoves():
         break;
     }
+  }
+
+  /// The victory card revealed its stars: once the card has settled, fly
+  /// the coins to the balance (display only; they were saved already).
+  void _flyCoins() {
+    final wait = Motion.resolve(Motion.standard, reduceMotion: _reduceMotion);
+    unawaited(
+      Future<void>.delayed(wait, () {
+        if (!mounted || _victory == null || _flight != null) return;
+        final flight = CoinFlight.measure(
+          layer: _overlayKey,
+          from: _rewardCoinKey,
+          to: _hudCoinKey,
+        );
+        setState(() {
+          final skip = _pendingCoins == 0 || _reduceMotion || flight == null;
+          if (skip) _pendingCoins = 0;
+          _flight = skip ? null : flight;
+        });
+      }),
+    );
   }
 
   Future<void> _start(int level) async {
@@ -150,9 +187,6 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
       case PlayerRejection.noLives:
         _levelNumber = level;
         setState(() => _noLives = true);
-        _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
-          if (mounted) setState(() {});
-        });
       case PlayerRejection.levelLocked:
         final unlocked = ref
             .read(playerControllerProvider)
@@ -184,9 +218,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
           if (outcome case PlayerUpdated(settlement: final SettledWin win)) {
             setState(() {
               _victory = win;
-              _victoryDevices = session.puzzle.receivers
-                  .where((r) => r.required)
-                  .length;
+              _pendingCoins = win.coins;
             });
           }
         } on Exception catch (e) {
@@ -218,18 +250,20 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
 
   void _next() {
     final campaign = ref.read(campaignProvider).value;
-    final current = _levelNumber ?? 1;
-    setState(() => _victory = null);
-    final next = current + 1;
-    unawaited(
-      _start(
-        campaign != null && next <= campaign.levels.length ? next : current,
-      ),
-    );
+    final next = (_levelNumber ?? 1) + 1;
+    final last = campaign?.levels.length ?? next - 1;
+    _clearVictory();
+    unawaited(_start(next <= last ? next : next - 1));
   }
 
+  void _clearVictory() => setState(() {
+    _victory = null;
+    _pendingCoins = 0;
+    _flight = null;
+  });
+
   void _replay() {
-    setState(() => _victory = null);
+    _clearVictory();
     unawaited(_start(_levelNumber ?? 1));
   }
 
@@ -267,7 +301,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   Widget _content(PlayerSnapshot snapshot) {
     final player = snapshot.player;
     final active = player.active;
-    // Behind the victory panel the finished board stays visible.
+    // Behind the victory card the finished board stays visible.
     final session = active ?? (_victory != null ? _shown : null);
     final power = session == null
         ? null
@@ -276,59 +310,44 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     final level = session == null
         ? null
         : ref.read(campaignProvider).value?.byId(session.levelId);
-    final caption = TutorialCaptions.forKey(level?.tutorial);
+    final caption = session != null && session.movesUsed == 0 && !_guide.done
+        ? TutorialCaptions.forKey(level?.tutorial)
+        : null;
     final receivers = session?.puzzle.receivers ?? const <Receiver>[];
     return Stack(
+      key: _overlayKey,
       children: [
-        SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: LayoutTokens.maxContentWidth,
-              ),
-              child: Column(
-                children: [
-                  GameplayHud(
-                    levelNumber: _levelNumber ?? player.progress.unlockedLevel,
-                    lives: player.lives.count,
-                    maxLives: config.maxLives,
-                    coins: player.wallet.balance,
-                    session: session,
-                    power: power,
-                    onRestart: active != null && active.phase is Playing
-                        ? () => unawaited(_restart(active))
-                        : null,
-                    onToggleTheme: () => ref
-                        .read(themeModeControllerProvider.notifier)
-                        .toggle(Theme.of(context).brightness),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.md),
-                      child: BoardView(
-                        game: _game,
-                        session: session,
-                        power: power,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: LayoutTokens.minTouchTarget,
-                    child: caption == null ? null : TutorialCaption(caption),
-                  ),
-                  const SizedBox(height: Space.lg),
-                ],
-              ),
-            ),
+        GameplayColumn(
+          hud: GameplayHud(
+            levelNumber: _levelNumber ?? player.progress.unlockedLevel,
+            lives: player.lives.count,
+            maxLives: config.maxLives,
+            coins: player.wallet.balance - _pendingCoins,
+            coinIconKey: _hudCoinKey,
+            session: session,
+            power: power,
+            onRestart: active != null && active.phase is Playing
+                ? () => unawaited(_restart(active))
+                : null,
+            onToggleTheme: () => ref
+                .read(themeModeControllerProvider.notifier)
+                .toggle(Theme.of(context).brightness),
+          ),
+          board: BoardView(
+            game: _game,
+            session: session,
+            power: power,
+            caption: caption,
           ),
         ),
         if (active != null && active.phase is OutOfMoves)
           Positioned.fill(
             child: OutOfMovesPanel(
-              powered: receivers
-                  .where((r) => power?.receivers[r.id] == ReceiverState.powered)
-                  .length,
-              total: receivers.length,
+              devices: receivers,
+              powered: {
+                for (final r in receivers)
+                  if (power?.receivers[r.id] == ReceiverState.powered) r.id,
+              },
               lives: player.lives.count,
               onRetry: () => _controller.play((s) => s.finalizeFailure()),
             ),
@@ -338,39 +357,41 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
             child: VictoryPanel(
               stars: win.stars,
               coins: win.coins,
-              devices: _victoryDevices,
+              devices: [
+                for (final r in receivers)
+                  if (r.required) r,
+              ],
+              movesUsed: session?.movesUsed ?? 0,
+              moveBudget: session?.moveBudget ?? 0,
+              coinKey: _rewardCoinKey,
+              onRevealed: _flyCoins,
               onNext: _next,
               onReplay: _replay,
             ),
           ),
+        if (_flight case (final from, final to))
+          Positioned.fill(
+            child: CoinFlight(
+              from: from,
+              to: to,
+              count: _pendingCoins,
+              onArrived: () => setState(() {
+                _pendingCoins = 0;
+                _flight = null;
+              }),
+            ),
+          ),
         if (_noLives && active == null)
-          Positioned.fill(child: _noLivesPanel(player)),
+          Positioned.fill(
+            child: NoLivesView(
+              player: player,
+              onPlay: () {
+                setState(() => _noLives = false);
+                unawaited(_start(_levelNumber ?? 1));
+              },
+            ),
+          ),
       ],
-    );
-  }
-
-  Widget _noLivesPanel(PlayerState player) {
-    final config = ref.read(economyConfigProvider);
-    final now = ref.read(clockProvider)();
-    final lives = player.lives.refresh(
-      nowMs: now,
-      max: config.maxLives,
-      regen: config.lifeRegen,
-    );
-    return NoLivesPanel(
-      millisUntilNext: lives.millisUntilNext(
-        nowMs: now,
-        max: config.maxLives,
-        regen: config.lifeRegen,
-      ),
-      onRetry: lives.count > 0
-          ? () {
-              setState(() => _noLives = false);
-              _ticker?.cancel();
-              _ticker = null;
-              unawaited(_start(_levelNumber ?? 1));
-            }
-          : null,
     );
   }
 }

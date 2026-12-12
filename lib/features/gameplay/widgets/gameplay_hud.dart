@@ -4,13 +4,15 @@ import 'package:snap_circuit/app/theme/app_typography.dart';
 import 'package:snap_circuit/app/theme/snap_colors.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/gameplay/widgets/hud_icons.dart';
+import 'package:snap_circuit/features/gameplay/widgets/hud_lives.dart';
 import 'package:snap_circuit/game/board/device_painter.dart';
 import 'package:snap_circuit/game/board/power_view.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 
-/// Top HUD: lives, level, coins and actions, then the device objectives and
-/// the moves counter (V5 layout, DESIGN_SYSTEM §6).
+/// Compact top HUD (DESIGN_SYSTEM §6): one row with restart, lives, the
+/// level, coins and the theme switch, then the device objective and the
+/// moves counter. The board starts right below it.
 class GameplayHud extends StatelessWidget {
   const GameplayHud({
     required this.levelNumber,
@@ -21,6 +23,7 @@ class GameplayHud extends StatelessWidget {
     required this.power,
     required this.onRestart,
     required this.onToggleTheme,
+    this.coinIconKey,
     super.key,
   });
 
@@ -38,12 +41,15 @@ class GameplayHud extends StatelessWidget {
   final VoidCallback? onRestart;
   final VoidCallback onToggleTheme;
 
+  /// Marks the coin icon, the target of the victory coin flight.
+  final Key? coinIconKey;
+
   @override
   Widget build(BuildContext context) {
     final c = context.snapColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -55,29 +61,50 @@ class GameplayHud extends StatelessWidget {
                 tooltip: 'Restart level',
                 onPressed: onRestart,
               ),
+              const SizedBox(width: Space.sm),
               Expanded(
-                child: Semantics(
-                  label: 'Level $levelNumber',
-                  excludeSemantics: true,
-                  child: Column(
-                    children: [
-                      Text(
-                        'LEVEL',
-                        style: AppTypography.hudLabel.copyWith(
-                          color: c.textMuted,
-                        ),
-                      ),
-                      Text(
-                        '$levelNumber',
-                        style: AppTypography.numeral.copyWith(
-                          color: c.textPrimary,
-                          fontSize: HudTokens.levelNumeral,
-                        ),
-                      ),
-                    ],
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: HudLives(lives: lives, max: maxLives),
                   ),
                 ),
               ),
+              Semantics(
+                label: 'Level $levelNumber',
+                excludeSemantics: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'LEVEL',
+                      style: AppTypography.hudLabel.copyWith(
+                        color: c.textMuted,
+                        height: 1,
+                      ),
+                    ),
+                    Text(
+                      '$levelNumber',
+                      style: AppTypography.numeral.copyWith(
+                        color: c.textPrimary,
+                        fontSize: HudTokens.levelNumeral,
+                        height: 1.05,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _Coins(coins: coins, iconKey: coinIconKey),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
               _RoundButton(
                 key: themeKey,
                 icon: isDark
@@ -90,32 +117,6 @@ class GameplayHud extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: Space.xs),
-          Row(
-            children: [
-              _Hearts(lives: lives, max: maxLives),
-              const Spacer(),
-              Semantics(
-                label: '$coins coins',
-                excludeSemantics: true,
-                child: Row(
-                  children: [
-                    const CoinIcon(),
-                    const SizedBox(width: Space.sm),
-                    Text(
-                      _grouped(coins),
-                      style: AppTypography.numeral.copyWith(
-                        fontSize: HudTokens.coinNumeral,
-                        color: c.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.sm),
-          Divider(height: 1, color: c.border),
           const SizedBox(height: Space.sm),
           _Objectives(session: session, power: power),
         ],
@@ -123,7 +124,8 @@ class GameplayHud extends StatelessWidget {
     );
   }
 
-  static String _grouped(int n) {
+  /// "1,250": thousands separators.
+  static String grouped(int n) {
     final s = '$n';
     final out = StringBuffer();
     for (var i = 0; i < s.length; i++) {
@@ -163,40 +165,6 @@ class _RoundButton extends StatelessWidget {
         ),
       ),
       icon: Icon(icon),
-    );
-  }
-}
-
-class _Hearts extends StatelessWidget {
-  const _Hearts({required this.lives, required this.max});
-
-  final int lives;
-  final int max;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.snapColors;
-    return Semantics(
-      label: '$lives of $max lives',
-      excludeSemantics: true,
-      child: Row(
-        children: [
-          for (var i = 0; i < max; i++)
-            Icon(
-              Icons.favorite_rounded,
-              size: HudTokens.icon,
-              color: i < lives ? c.danger : c.textMuted.withValues(alpha: 0.35),
-            ),
-          const SizedBox(width: Space.sm),
-          Text(
-            '$lives/$max',
-            style: AppTypography.hudLabel.copyWith(
-              fontSize: HudTokens.statusLabel,
-              color: c.textMuted,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -258,7 +226,8 @@ class _Objectives extends StatelessWidget {
                   ),
                   const SizedBox(height: Space.xs),
                   Wrap(
-                    spacing: Space.sm,
+                    spacing: Space.xs,
+                    runSpacing: Space.xs,
                     children: [
                       for (final r in receivers)
                         TerminalIcon(
@@ -272,7 +241,7 @@ class _Objectives extends StatelessWidget {
               ),
             ),
           ),
-          VerticalDivider(width: Space.xl, color: c.border),
+          const SizedBox(width: Space.lg),
           Expanded(
             flex: 2,
             child: Semantics(
@@ -319,6 +288,44 @@ class _Objectives extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The coin balance; it rolls to a new value instead of jumping.
+class _Coins extends StatelessWidget {
+  const _Coins({required this.coins, required this.iconKey});
+
+  final int coins;
+  final Key? iconKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.snapColors;
+    return Semantics(
+      label: '$coins coins',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CoinIcon(key: iconKey),
+          const SizedBox(width: Space.xs),
+          TweenAnimationBuilder<int>(
+            tween: IntTween(end: coins),
+            duration: Motion.resolve(
+              Motion.emphasized,
+              reduceMotion: MediaQuery.disableAnimationsOf(context),
+            ),
+            builder: (context, value, _) => Text(
+              GameplayHud.grouped(value),
+              style: AppTypography.numeral.copyWith(
+                fontSize: HudTokens.coinNumeral,
+                color: c.textPrimary,
               ),
             ),
           ),
