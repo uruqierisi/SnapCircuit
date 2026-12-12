@@ -1,0 +1,2 @@
+# Generated campaign data is compared byte for byte (generate --check).
+assets/levels/*.json text eol=lf

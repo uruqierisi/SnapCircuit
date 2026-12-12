@@ -55,54 +55,123 @@ numbers are measured during Phase 5 profiling.
 
 **Powered state is derived, never stored** in tiles. Rendering reads `CircuitAnalysis`.
 
-## 3. Levels, solver, generation (Phase 3)
+## 3. Levels, solver, generation (Phase 3, implemented)
 
-**Level JSON** (`assets/levels/campaign_v1.json`, one document, `schemaVersion`):
+Modules (all pure Dart, D-033 guard): `lib/game/solver/`, `lib/game/levels/`,
+`lib/game/generation/`, `lib/game/boosters/` (booster ids only until Phase 7).
+Tools: `tool/generate_campaign.dart`, `tool/validate_campaign.dart`,
+`tool/campaign/` (spec, builder, report).
+
+**Level JSON** (`assets/levels/campaign_v1.json`, schema 1, D-038). Top level
+`{schemaVersion, campaignId, version, levels}`. Each level has every key below
+(nullable keys may be `null`). Unknown keys are rejected:
 
 ```json
-{ "schemaVersion": 1, "generatorVersion": 1, "levels": [ {
-  "id": "c001", "number": 1, "seed": null, "rows": 3, "cols": 3,
-  "tiles": ["S1", "C0L", "E", ...],
-  "sources": [{"id": "s1", "row": 0, "col": 1, "side": "N", "channel": 0}],
-  "receivers": [{"id": "r1", "kind": "lamp", "row": 2, "col": 1, "side": "S", "channel": 0, "required": true}],
-  "moveBudget": 8, "stars": {"three": 2, "two": 5},
-  "difficulty": "tutorial", "tutorial": {"step": "rotate_straight"},
-  "boosters": ["undo"], "objectives": [],
-  "solution": {"orientations": [1, 0, 0, ...], "cost": 2, "costIsProvenMinimum": true},
-  "validation": {"solver": "1", "nodes": 412}
-} ] }
+{ "id": "c008", "number": 8, "origin": "handcrafted", "seed": null,
+  "generatorVersion": null, "difficulty": "easy", "tutorial": "branch_tee",
+  "rows": 3, "cols": 3, "tiles": ["C2 C0 S0", "S0 T0 C3", "S1 C2 S1"],
+  "sources": [{"id": "s1", "row": 1, "col": 0, "side": "W", "channel": 0}],
+  "receivers": [{"id": "r1", "kind": "lamp", "row": 0, "col": 2, "side": "E",
+                 "channel": 0, "required": true}, {"id": "r2", "…": "…"}],
+  "objectives": [], "disabledBoosters": [],
+  "moveBudget": 12, "stars": {"three": 8, "two": 10},
+  "solution": {"tiles": ["C2 C1 S1", "S1 T2 C3", "S1 C0 S1"], "cost": 7, "costIsProvenMinimum": true},
+  "metrics": {"solutionCost": 7, "rotatableTiles": 9, "…": 0},
+  "validation": {"solverVersion": 1, "solverStatus": "optimal", "solverNodes": 27} }
 ```
 
-Tile token: type letter (`S` straight, `C` corner, `T` tee, `X` cross, `E` empty) +
-orientation digit + optional `L` for locked. Parsing is strict: an unknown field
-or an invalid value rejects the level with a precise error.
+Tile token: type letter (`S` straight, `C` corner, `T` tee, `X` cross, `E`
+empty), orientation digit `0–3`, then optional `L` for locked. Rows are
+space-separated. Decoding (`LevelCodec`) is strict and reports a JSON path
+(`LevelFormatException`, e.g. `campaign.levels[3].sources[0].side`). Structural
+puzzle rules come from `CircuitPuzzle.validate` (terminal on boundary, unique
+anchors and ids, channel has a source).
 
-**Rotation cost** of tile t from orientation a to b = `(b − a) mod period(t)`,
-where period is 2 for straight and 4 for corner and tee (clockwise-only taps).
+**Validation** (`LevelValidator`, no search, runs on every `Campaign.parse`):
+- The witness has the start's size, types and locks.
+- The witness solves, as checked by `CircuitAnalyzer`.
+- The stored cost equals the recomputed `rotationCost`.
+- The start is not solved.
+- `moveBudget ≥ cost`, `cost ≤ 3★ ≤ 2★ ≤ budget`.
+- The metrics recompute.
+- Generator metadata matches the origin.
+- Campaign-wide: ids are unique and numbers run 1..n in order.
 
-**Solver** (pure Dart, `lib/game/levels/solver/`):
-- Variables are unlocked tiles with period > 1. Domains are distinct orientations, ordered by
-  cost from the current board.
-- Constraints: every required receiver powered and pure. Prunes on (a) a
-  receiver whose facing cell can never face it, (b) partially assigned regions
-  where a sealed component holds a required receiver but no compatible source,
-  (c) a channel short among already-fixed tiles.
-- Variable order: BFS outward from terminals. Tiles that no terminal path can
-  reach are left as they are (cost 0). They can't affect the win condition, because dangling
-  ports are legal.
-- Branch-and-bound on rotation cost with a node budget. It reports
-  `costIsProvenMinimum` only when the search completed within the budget, otherwise
-  `upperBound`. If the budget runs out before any solution is found, the result is
-  `unknown`. At runtime the level's stored witness is the fallback.
-- Runtime use (Hint, Hammer, Shuffle) runs in `Isolate.run` with a time budget, never
-  on the UI isolate.
+**Rotation cost** of a tile = clockwise taps from its current ports to the
+target ports (`Tile.turnsToReach`, player-aware: locked, cross and empty tiles never
+change).
 
-**Generator** (`lib/game/generation/`, run by `dart run tool/generate_campaign.dart`):
-seeded `Random(seed)` with a versioned algorithm (GDD §9). It writes candidates, the
-solver validates them, accepted levels are exported, and
-`CAMPAIGN_VALIDATION_REPORT.md` is generated. A test (`campaign_validation_test`)
-re-verifies every shipped level: schema, solvability with the witness, a start that
-isn't solved, budget ≥ cost, thresholds ordered, and deterministic loading.
+**Solver** (`CircuitSolver`, version 1; `SearchModel` holds the precomputed
+domains, and `BranchAndBound` holds the search). It is general: it solves any board
+state, including ones produced by play, and never replays a scramble.
+- Variables are rotatable tiles. Each domain is the distinct port masks reachable by
+  tapping, with their tap costs. Cells next to a required receiver keep only options
+  that face it. If any such cell has no option, the puzzle is unsolvable at the root.
+- Order: BFS from required receivers, then from sources.
+- Depth-first branch-and-bound on total taps. At each node it builds the
+  components of the assigned cells and prunes when:
+  - a component holds two channels, which is monotone and cannot be undone; or
+  - a sealed component with a required receiver lacks its channel.
+- Otherwise a lower bound adds, per unsatisfied receiver, the cheapest tap path to a
+  source of its channel. This is a Dijkstra over (cell, entry side) using each
+  cell's cheapest option that links the two sides. The bound is admissible, so
+  pruning `base + bound ≥ best` is sound.
+- Unassigned cells finish with their cheapest option. Every solution is re-verified
+  with `CircuitAnalyzer`; a mismatch throws.
+- Results (`SolveStatus`):
+  - `optimal`: search exhausted, or best = root bound. This is the only status
+    that claims a proven minimum.
+  - `feasible`: a verified solution whose cost is only an upper bound
+    (node budget or `optimize: false`).
+  - `unsolvable`: search exhausted with no solution, so the proof is complete.
+  - `unknown`: budget exhausted without a solution. A timeout is never reported as
+    unsolvable.
+- Deterministic: there is no randomness or hashing in the search order, so the same
+  node count comes back every run. `solveInBackground` runs it in `Isolate.run`.
+  Hint, Hammer and Shuffle (Phase 7) use it off the UI isolate and fall back to the
+  stored witness on `unknown`.
+- Cross-checked against exhaustive enumeration on 400 random boards up to 3×3 in
+  the tests (optimal cost and unsolvable proofs). The independent review repeated
+  the check on about 2,700 boards up to 4×5 with 0 mismatches (D-039).
+- Every player-reachable state of a solvable level is solvable, because rotations
+  are cyclic. The stored witness is always a valid target, which makes it the
+  fallback when the node limit is hit.
+
+**Generator** (`LevelGenerator`, version 1). Uses `SeededRandom` (mulberry32,
+pinned by reference vectors, independent of `dart:math`; D-039).
+1. Place terminals on distinct boundary cells.
+2. Route each receiver to its channel's tree using a randomly weighted shortest path
+   (tees and crosses appear where branches join).
+3. Fill the remaining cells with decoys and empty cells, and lock tiles (alternating
+   circuit and decoy tiles).
+4. Check that the solved layout really solves, then scramble so the start is not
+   solved.
+5. Re-solve from the start. The solver's optimum replaces the generator witness.
+6. Accept the level only when its cost is in the band's range.
+
+Duplicates are rejected with `puzzleSignature`. It covers the powered circuit's
+port masks, the empty cells and the terminals, canonicalised over the 8 symmetries
+of a square or the 4 of a rectangle. Decoys are ignored.
+
+**Campaign build** (`dart run tool/generate_campaign.dart`):
+- Levels 1–10 are handcrafted (`tool/campaign/campaign_spec.dart`: a solved board
+  plus per-tile scramble taps). Levels 11–100 come from band parameters.
+- Milestones 20, 30 … 100 are curated as the highest difficulty score of 6
+  candidates.
+- Budget and stars come from `MoveBudgetPolicy` (D-040).
+- `--check` rebuilds and byte-compares the committed file (reproducibility).
+
+**Independent validation** (`dart run tool/validate_campaign.dart --report
+docs/CAMPAIGN_VALIDATION_REPORT.md`):
+- Strict load.
+- A fresh solve of every start, which must match proven costs.
+- 3 random player-modified states per level, re-solved and verified.
+- A duplicate-layout check.
+- Measured timings.
+
+It exits non-zero on failure. `test/game/levels/campaign_asset_test.dart` repeats
+the same checks in `flutter test`, adds the GDD band table and mechanic
+introductions, and regenerates sampled levels.
 
 ## 4. Game session and state machine (Phase 4)
 

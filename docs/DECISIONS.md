@@ -303,3 +303,84 @@ value equality. (7) The `CircuitAnalysis` constructor asserts its invariants.
 Plus 21 edge-case tests from the review. Not changed: level-content problems (an
 unsolvable or already-solved start) are the job of the Phase 3 level validator and solver, not
 of the structural `CircuitPuzzle.validate`.
+
+### D-038 · 2026-12-12 · Accepted (independent) — Level file schema v1
+Campaign data is one JSON document, `assets/levels/campaign_v1.json`, with fields
+`{schemaVersion: 1, campaignId, version, levels}`.
+- Each level carries every GDD §9 field: id, number, origin, seed and
+  generatorVersion, difficulty, tutorial key, size, tiles, sources, receivers,
+  objectives, disabledBoosters, moveBudget, stars, solution witness, metrics and
+  validation record.
+- Tiles are row strings of `S|C|T|X|E` + orientation + optional `L`.
+- Decoding is strict: every key is required, unknown keys are rejected, and errors
+  carry a JSON path.
+- `objectives` must be empty in v1, reserved for future objective types.
+- `disabledBoosters` is per-level and comes on top of the economy unlock levels
+  (GDD §12).
+- The file is generated, never hand-edited (TDD §3).
+- The TDD's earlier draft (one string per tile, `orientations` array, a `boosters`
+  allow-list) was replaced by row strings, a witness board and a disable-list.
+  These are more readable and diff-friendly.
+
+### D-039 · 2026-12-12 · Accepted (independent) — Solver and generator design
+- **Module layout.** The solver lives in `lib/game/solver/`, not
+  `lib/game/levels/solver/` as TDD v1 drafted, because levels, generation and
+  Phase 7 boosters all depend on it.
+- **Solver.** Exact depth-first branch-and-bound with admissible bounds
+  (TDD §3). `optimal` and `unsolvable` are claimed only after an exhaustive search
+  or a matching root bound. A node budget yields `feasible` or `unknown`, never
+  `unsolvable`.
+- **Random numbers.** The generator uses its own mulberry32 PRNG, because
+  `dart:math` `Random(seed)` is not guaranteed stable across SDKs. Without that
+  guarantee campaign and daily levels might not reproduce everywhere.
+- **Versioning.** `CircuitSolver.version` and `LevelGenerator.version` are bumped
+  whenever their output changes.
+- **Curated milestones.** Milestones 20…100 are the highest-scoring of 6 generated
+  candidates. Levels 1–10, including milestone 10, are handcrafted.
+- **Duplicates.** Detected by a signature of the powered circuit, empty cells and
+  terminals, under board symmetries. Random decoys are ignored.
+- **Independent review** (fresh-context agent, 2026-12-12). Verdict: approve, no
+  critical or high findings.
+  - **Soundness.** The reviewer reasoned through each pruning rule. Its own
+    brute-force run compared exhaustive search on 3×4 to 4×5 boards: about 2,700
+    solvable and unsolvable cases, 0 mismatches.
+  - **Fixes applied.**
+    - The duplicate signature ignores decoys. No campaign level changed.
+    - The solver is split into files under 400 lines, with no `late` state.
+    - The node count never exceeds the limit.
+    - Canonical tile tokens are required. Seeds are checked to be 32-bit and the
+      solver status to be a known value. A "proven" cost requires an `optimal`
+      record.
+    - The PRNG uses exact 16-bit-limb multiplication (web-safe).
+    - Channel values are capped at 30.
+    - `.gitattributes` pins the campaign file to LF.
+- **Interactive latency.** The node budget is deterministic but does not bound wall
+  time. The reviewer's adversarial random boards took up to ≈ 6.7 s on 7×7 (JIT)
+  before returning `unknown`. Real play cannot produce those boards:
+  - Rotations are cyclic, so every reachable state of a solvable level stays
+    solvable.
+  - The level witness is always a valid target from any state.
+
+  Measured on campaign player states (AOT, desktop), the 7×7 maximum is 82.7 ms
+  (`CAMPAIGN_VALIDATION_REPORT.md`). **Phase 7 rule:** Hint, Hammer and Shuffle
+  use a small node limit, sized on a device, run in the background, and fall back
+  to the stored witness on `unknown`.
+
+### D-040 · 2026-12-12 · Accepted (independent) — Move budgets and star thresholds
+Provisional, versioned (`MoveBudgetPolicy.version = 1`). All values are derived
+from the verified solution cost C:
+
+| Difficulty | Budget | 3★ | 2★ |
+|---|---|---|---|
+| Tutorial | C+6 | C+2 | C+4 |
+| Easy | C+5 | C+1 | C+3 |
+| Medium | C+4 | C+1 | C+2 |
+| Hard / advanced | C+3 | C | C+2 |
+| Expert | C+2 | C | C+1 |
+
+If an expert cost were only an upper bound, the budget would be C+3 and 2★ C+2.
+In campaign v1 every cost is proven minimal.
+
+Neither budgets nor thresholds are ever below a verified solution, so 3★ is
+always achievable. Only normal moves count toward stars (GDD §10). Free Turn and
+boosters do not reduce the rating.

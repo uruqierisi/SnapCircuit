@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// files of pure modules, and same-folder relative files. Anything else
 /// (Flutter, Flame, Riverpod, plugins, app/features/services code, dart:ui,
 /// dart:io, escaping relative paths) fails.
-const pureModules = ['circuit'];
+const pureModules = ['boosters', 'circuit', 'generation', 'levels', 'solver'];
 
 const _allowedDartLibraries = {
   'dart:async',

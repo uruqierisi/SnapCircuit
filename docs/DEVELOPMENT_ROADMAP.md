@@ -7,9 +7,9 @@ created after owner approval (D-036)._
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Environment, foundation, branding, design system | COMPLETED (`d7df032`, `78314f2`) |
-| 1 | GDD, TDD, roadmap, test strategy, decisions | COMPLETED (awaiting commit approval) |
-| 2 | Pure Dart circuit engine | COMPLETED (awaiting commit approval) |
-| 3 | Level format, solver, generator, 100-level campaign | PENDING |
+| 1 | GDD, TDD, roadmap, test strategy, decisions | COMPLETED (`06bee1b`) |
+| 2 | Pure Dart circuit engine | COMPLETED (`06bee1b`) |
+| 3 | Level format, solver, generator, 100-level campaign | COMPLETED / VERIFIED |
 | 4 | Game session state machine, persistence, resume | PENDING |
 | 5 | Flame board and core gameplay (resolves U-4) | PENDING |
 | 6 | Splash, menu, map, HUD, dialogs, settings, About/Credits (resolves U-3, U-5 investigation, U-6/D-029) | PENDING |
@@ -34,6 +34,15 @@ created after owner approval (D-036)._
 **Phase 3:** all 100 levels load and are solver-verified with witnesses. Generation
 is deterministic. Invalid levels are rejected. No solved starts outside the tutorials.
 Validation report generated.
+- [x] Schema v1, strict codec with JSON-path errors, validator, campaign loader (D-038).
+- [x] General solver: optimal, feasible, unsolvable or unknown, never claiming
+  optimality without proof. Background isolate (D-039).
+- [x] Seeded mulberry32 generator, reproducible (`generate --check` byte-identical).
+- [x] 10 handcrafted levels plus 90 generated (9 curated milestones). Exactly 100
+  levels, all costs proven minimal.
+- [x] Budgets and stars never below a verified solution (D-040).
+- [x] `tool/validate_campaign.dart` PASS. `docs/CAMPAIGN_VALIDATION_REPORT.md` holds
+  measured timings.
 
 **Phase 4:** save/resume round-trips. No duplicate rewards or deductions. No illegal
 transitions. Final-move win. Interrupt-safe writes. Migration fixtures.

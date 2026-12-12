@@ -86,8 +86,9 @@ dependency in `docs/DECISIONS.md`.
 
 See `docs/ARCHITECTURE.md` for detail.
 
-- `lib/game/circuit/` (**exists**, Phase 2) and the other rule modules
-  (`levels`, `generation`, `state`, `boosters`, `economy`, `progression`) are
+- `lib/game/circuit/` (Phase 2), `solver`, `levels`, `generation`, `boosters`
+  (Phase 3, **exist**) and the later rule modules (`state`, `economy`,
+  `progression`) are
   **pure Dart**: no `package:flutter`, `package:flame` or `dart:ui`
   (`test/architecture/pure_dart_modules_test.dart`; add new pure modules to its
   list). They are deterministic, so inject clocks and RNG. Rendering reads `CircuitAnalysis`;
@@ -118,6 +119,11 @@ flutter run -d <device-id>                      # run app
 flutter build apk --debug                       # Android debug APK
 flutter emulators --launch Pixel_10_API_37      # local emulator (dev machine)
 ```
+
+Campaign data: never hand-edit `assets/levels/campaign_v1.json`. Change
+`tool/campaign/campaign_spec.dart`, then run `dart run tool/generate_campaign.dart`
+and `dart run tool/validate_campaign.dart --report docs/CAMPAIGN_VALIDATION_REPORT.md`.
+`dart run tool/generate_campaign.dart --check` verifies reproducibility.
 
 ## 6. Definition of done (every change)
 
