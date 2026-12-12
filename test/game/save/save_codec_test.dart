@@ -1,0 +1,232 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/save/save_codec.dart';
+import 'package:snap_circuit/game/save/save_format_exception.dart';
+import 'package:snap_circuit/game/state/history_entry.dart';
+import 'package:snap_circuit/game/state/session_phase.dart';
+
+import '../progression/player_fixtures.dart';
+import 'save_fixtures.dart';
+
+void main() {
+  final campaign = smallCampaign();
+  const fixturePath = 'test/fixtures/saves/v1_mid_attempt.json';
+
+  Map<String, Object?> json() =>
+      jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
+          as Map<String, Object?>;
+
+  Matcher failsAt(String path) =>
+      throwsA(isA<SaveFormatException>().having((e) => e.path, 'path', path));
+
+  void expectSameState(PlayerState a, PlayerState b) {
+    expect(a.progress, b.progress);
+    expect(a.wallet, b.wallet);
+    expect(a.lives, b.lives);
+    final sa = a.active;
+    final sb = b.active;
+    expect(sa?.attemptId, sb?.attemptId);
+    expect(sa?.puzzle, sb?.puzzle);
+    expect(sa?.movesUsed, sb?.movesUsed);
+    expect(sa?.moveBudget, sb?.moveBudget);
+    expect(sa?.phase.code, sb?.phase.code);
+    expect(sa?.history, sb?.history);
+    expect(sa?.undosUsed, sb?.undosUsed);
+    expect(sa?.freeTurnArmed, sb?.freeTurnArmed);
+    expect(sa?.meaningfulAction, sb?.meaningfulAction);
+  }
+
+  test('a mid-attempt player round-trips', () {
+    final player = midAttemptPlayer();
+    final loaded = SaveCodec.decodeText(SaveCodec.encodeText(player), campaign);
+    expect(loaded.discardedAttempt, isFalse);
+    expectSameState(loaded.state, player);
+    expect(loaded.state.active!.phase, isA<Paused>());
+    expect(loaded.state.active!.history.length, 2);
+  });
+
+  test('the committed v1 fixture still decodes and re-encodes identically', () {
+    final file = File(fixturePath);
+    final text = file.readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expectSameState(loaded.state, midAttemptPlayer());
+    expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('won and barrier entries round-trip', () {
+    final player = midAttemptPlayer();
+    final session = player.active!;
+    final won = playWitness(accepted(session.resume()), campaign.levels[2]);
+    expect(won.phase, isA<Won>());
+    final withBarrier = PlayerState(
+      progress: player.progress,
+      wallet: player.wallet,
+      lives: player.lives,
+      active: won,
+    );
+    final text = SaveCodec.encodeText(withBarrier);
+    expect(text, contains('"won"'));
+    final back = SaveCodec.decodeText(text, campaign).state.active!;
+    expect((back.phase as Won).stars, (won.phase as Won).stars);
+
+    final j = jsonDecode(text) as Map<String, Object?>;
+    final active = j['active']! as Map<String, Object?>;
+    active['phase'] = 'playing';
+    active['wonStars'] = null;
+    (active['history']! as List<Object?>).add({'type': 'barrier'});
+    final barred = SaveCodec.decode(j, campaign).state.active!;
+    expect(barred.history.last, isA<HistoryBarrier>());
+    expect(barred.canUndo, isFalse);
+  });
+
+  test('an attempt that no longer fits its level is dropped, not fatal', () {
+    final j = json();
+    final active = j['active']! as Map<String, Object?>;
+    active['levelId'] = 'c099';
+    final gone = SaveCodec.decode(j, campaign);
+    expect(gone.state.active, isNull);
+    expect(gone.discardedAttempt, isTrue);
+    expect(gone.state.wallet.balance, midAttemptPlayer().wallet.balance);
+
+    final reshaped = json();
+    ((reshaped['active']! as Map<String, Object?>)['tiles']! as List<Object?>)
+        .removeLast();
+    expect(SaveCodec.decode(reshaped, campaign).discardedAttempt, isTrue);
+
+    final relocked = json();
+    final tiles =
+        (relocked['active']! as Map<String, Object?>)['tiles']!
+            as List<Object?>;
+    tiles[0] = (tiles[0]! as String).replaceFirst(
+      RegExp('^([A-Z][0-3])'),
+      r'$1L',
+    );
+    expect(SaveCodec.decode(relocked, campaign).discardedAttempt, isTrue);
+  });
+
+  test('unlocked level is clamped to a shorter campaign', () {
+    final j = json();
+    (j['progress']! as Map<String, Object?>)['unlockedLevel'] = 50;
+    expect(SaveCodec.decode(j, campaign).state.progress.unlockedLevel, 3);
+  });
+
+  group('rejects', () {
+    void expectRejected(
+      void Function(Map<String, Object?> j) corrupt,
+      String path,
+    ) {
+      final j = json();
+      corrupt(j);
+      expect(() => SaveCodec.decode(j, campaign), failsAt(path));
+    }
+
+    Map<String, Object?> part(Map<String, Object?> j, String key) =>
+        j[key]! as Map<String, Object?>;
+
+    test('non-JSON and non-object input', () {
+      expect(() => SaveCodec.decodeText('{oops', campaign), failsAt('save'));
+      expect(() => SaveCodec.decode([], campaign), failsAt('save'));
+    });
+
+    test('unknown or missing keys', () {
+      expectRejected((j) => j['extra'] = 1, 'save.extra');
+      expectRejected((j) => j.remove('lives'), 'save.lives');
+      expectRejected((j) => part(j, 'wallet')['gems'] = 3, 'save.wallet.gems');
+      expectRejected(
+        (j) => part(j, 'active').remove('history'),
+        'save.active.history',
+      );
+    });
+
+    test('wrong types and ranges', () {
+      expectRejected(
+        (j) => part(j, 'wallet')['balance'] = -5,
+        'save.wallet.balance',
+      );
+      expectRejected(
+        (j) => part(j, 'wallet')['appliedIds'] = [1],
+        'save.wallet.appliedIds[0]',
+      );
+      expectRejected(
+        (j) => part(j, 'lives')['count'] = 'five',
+        'save.lives.count',
+      );
+      expectRejected(
+        (j) => part(j, 'progress')['bestStars'] = {'c001': 9},
+        'save.progress',
+      );
+      expectRejected(
+        (j) => part(j, 'progress')['bestStars'] = {'c001': '3'},
+        'save.progress.bestStars.c001',
+      );
+      expectRejected(
+        (j) => part(j, 'progress')['bestStars'] = [],
+        'save.progress.bestStars',
+      );
+      expectRejected(
+        (j) => part(j, 'active')['freeTurnArmed'] = 1,
+        'save.active.freeTurnArmed',
+      );
+      expectRejected(
+        (j) => part(j, 'active')['phase'] = 'dancing',
+        'save.active.phase',
+      );
+      expectRejected(
+        (j) => part(j, 'active')['phase'] = 'won',
+        'save.active.phase',
+      );
+      expectRejected((j) => part(j, 'active')['movesUsed'] = 99, 'save.active');
+      expectRejected(
+        (j) => part(j, 'active')['tiles'] = 'S1',
+        'save.active.tiles',
+      );
+      expectRejected(
+        (j) => part(j, 'active')['tiles'] = [3],
+        'save.active.tiles[0]',
+      );
+    });
+
+    test('malformed history entries', () {
+      List<Object?> history(Map<String, Object?> j) =>
+          part(j, 'active')['history']! as List<Object?>;
+      expectRejected(
+        (j) => history(j).add({'type': 'teleport'}),
+        'save.active.history[2].type',
+      );
+      expectRejected(
+        (j) => history(j).add({'type': 'barrier', 'x': 1}),
+        'save.active.history[2].x',
+      );
+      expectRejected(
+        (j) => (history(j)[0]! as Map<String, Object?>)['previous'] = 'Q9',
+        'save.active.history[0].previous',
+      );
+      expectRejected(
+        (j) => (history(j)[0]! as Map<String, Object?>)['row'] = 40,
+        'save.active',
+      );
+    });
+
+    test('future and invalid versions', () {
+      expectRejected((j) => j['saveVersion'] = 99, 'save.saveVersion');
+      expectRejected((j) => j['saveVersion'] = 0, 'save.saveVersion');
+      expectRejected((j) => j['saveVersion'] = '1', 'save.saveVersion');
+    });
+  });
+
+  test('exception text names the path', () {
+    expect(
+      const SaveFormatException('save.x', 'bad').toString(),
+      'SaveFormatException at save.x: bad',
+    );
+  });
+
+  test('fixture campaign shape is stable', () {
+    expect(campaign, isA<Campaign>());
+    expect(campaign.levels.map((l) => l.id), ['c001', 'c002', 'c003']);
+  });
+}

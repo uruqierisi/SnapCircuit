@@ -384,3 +384,55 @@ In campaign v1 every cost is proven minimal.
 Neither budgets nor thresholds are ever below a verified solution, so 3★ is
 always achievable. Only normal moves count toward stars (GDD §10). Free Turn and
 boosters do not reduce the rating.
+
+### D-041 · 2026-12-12 · Accepted (independent) — Save file and `path_provider`
+Resolves D-005 for gameplay data. The player is one JSON document (`save.json`,
+`saveVersion` 1) in the app-support directory. Settings stay in SharedPreferences.
+- **Writes:** write `save.json.tmp` and flush it, rename the current file to
+  `save.json.bak`, then rename the temp file into place. A crash at any step leaves
+  the new save or the previous one.
+- **Loading:** try the primary file, then the backup. If both are unreadable, rename
+  the bad file to `save.json.corrupt-<ms>` and start a new player. The load result
+  reports which path was taken, so the UI can tell the player.
+- **Migrations:** `migrateSave` applies a `v → v+1` chain. Future versions are
+  rejected and never truncated.
+- **Dependency:** `path_provider` ^2.1.6 is now a direct dependency. It was already
+  in the lock file transitively at the same version, so no new code was
+  downloaded. It is an official Flutter package and makes no network calls.
+- **Verification:** verified on the Android emulator (`integration_test/save_persistence_test.dart`).
+- **Format:** chosen over SharedPreferences because SharedPreferences cannot make a
+  whole-document write atomic or keep a backup.
+
+### D-042 · 2026-12-12 · Accepted (independent) — Session state machine scope
+`GameSession` implements the GDD §5 tap pipeline: phase check, rotatable tile, move
+or armed Free Turn, rotate, record history, charge, then **win before
+out-of-moves**.
+- Refused commands return a typed `SessionRejection` and change nothing.
+- Undo is allowed while playing or out of moves. It refunds only charged moves,
+  never crosses a `HistoryBarrier`, and is refused after a win.
+- Free Turn arm and disarm are pure session commands, so the armed state survives
+  interruption through the save. Prices and inventory are Phase 7 rules.
+- Leaving after any accepted rotation is a failure, even if it was undone.
+  Leaving before one is free (`Abandoned`).
+- Attempt ids come from a persisted counter (`a1`, `a2`, …).
+- Screen-level states and async booster and ad states are deferred (TDD §4).
+
+### D-043 · 2026-12-12 · Accepted (independent) — Player aggregate and settlement
+Progress, wallet, lives and the active attempt form one `PlayerState`, saved as one
+document, so an attempt's result, reward and life cost land together.
+- **Settling** a terminal attempt applies once and clears the attempt in the same
+  state:
+  - A win records best stars and unlocks the next level. It pays the first-win
+    reward (20/30/40) or 10 per new star, with transaction id `win:<attemptId>`.
+  - A failure spends one life and starts regeneration.
+  - An abandon costs nothing.
+- **Starting** a level costs nothing but needs a life after regeneration is
+  credited. Another active attempt blocks it; that attempt must be resumed, left or
+  settled.
+- **Wallet:** keeps the last 512 applied transaction ids. Ids embed the attempt or
+  date, so older ones cannot recur.
+- **Lives:** regenerate from a persisted UTC anchor (+1 per 30 min, capped at 5).
+  A backward clock re-anchors and never grants lives.
+- **Scope:** economy and lives models were pulled forward from Phase 7 because
+  Phase 4 must prove "no duplicate rewards or deductions". Booster purchases,
+  refills, ads and the UI stay in Phases 7–10.

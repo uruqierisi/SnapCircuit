@@ -173,10 +173,16 @@ It exits non-zero on failure. `test/game/levels/campaign_asset_test.dart` repeat
 the same checks in `flutter test`, adds the GDD band table and mechanic
 introductions, and regenerates sampled levels.
 
-## 4. Game session and state machine (Phase 4)
+## 4. Game session and state machine (Phase 4, implemented)
 
-Pure `GameSession` (attempt-scoped, immutable) + `GameSessionController`
-(Riverpod `Notifier`) that persists after every committed command.
+Pure `GameSession` (attempt-scoped, immutable, `lib/game/state/`) inside the
+`PlayerState` aggregate (`lib/game/progression/`). `PlayerController`
+(Riverpod `AsyncNotifier`, `lib/features/gameplay/`) persists every committed
+command before publishing it. Implemented phases (D-042): `Playing`, `Paused`,
+`OutOfMoves`, `Won(stars)`, `Failed`, `Abandoned`. Loading, Ready and Exiting are
+screen states (Phases 5–6). BoosterSelection, ResolvingAction and Recovering arrive
+with async boosters and ads (Phases 7 and 10). The target diagram below is
+unchanged:
 
 ```
 Loading → Ready → Playing ⇄ BoosterSelection
@@ -222,7 +228,7 @@ Loading → Ready → Playing ⇄ BoosterSelection
   the same transaction as the board change.
 - Daily features use the **local calendar date** (`yyyy-mm-dd`) from an injected clock.
 
-## 7. Persistence (Phase 4, resolves D-005)
+## 7. Persistence (Phase 4, implemented, D-041)
 
 - One versioned JSON **save document** behind a `SaveRepository` interface:
   progress, wallet, lives, inventory, collection, dailies, active attempt, and
@@ -231,7 +237,10 @@ Loading → Ready → Playing ⇄ BoosterSelection
   temp file, flushed, then **atomically renamed**. The previous good save is kept as
   `.bak`. On a parse or validation failure, load `.bak`. If both fail, keep the corrupt
   file aside for diagnosis and start fresh **only** after recording the incident.
-  This needs `path_provider` (official). The final choice is recorded in DECISIONS at Phase 4.
+  This uses `path_provider` (official), recorded in D-041. Implemented as
+  `FileSaveStore` + `SaveRepository`. An attempt that no longer matches its level
+  (for example after a campaign update) is dropped on load and reported
+  (`discardedAttempt`); the rest of the save is kept.
 - `migrations[v] : Map → Map` chain, tested with fixtures of every older version.
 - Settings stay in SharedPreferences (D-005).
 

@@ -73,7 +73,7 @@ existing games.
 | State | `flutter_riverpod` ^3.5 — plain `Notifier`/`Provider`, **no code generation** |
 | Navigation | Flutter `Navigator` (GoRouter deferred, see D-006) |
 | Settings storage | `shared_preferences` behind `SettingsStorage` interface |
-| Progression storage | Deferred until the GDD is provided (D-005) |
+| Progression storage | One atomic, versioned JSON save file via `path_provider` (D-041) |
 | Fonts | Space Grotesk 400/700, Barlow Condensed 700, bundled (OFL, D-021) |
 | Theming | `SnapColors` ThemeExtension + tokens (D-022) |
 | Tests | `flutter_test`, `flame_test`, `integration_test` |
@@ -87,8 +87,8 @@ dependency in `docs/DECISIONS.md`.
 See `docs/ARCHITECTURE.md` for detail.
 
 - `lib/game/circuit/` (Phase 2), `solver`, `levels`, `generation`, `boosters`
-  (Phase 3, **exist**) and the later rule modules (`state`, `economy`,
-  `progression`) are
+  (Phase 3), `state`, `economy`, `progression`, `save` (Phase 4) **exist** and
+  are
   **pure Dart**: no `package:flutter`, `package:flame` or `dart:ui`
   (`test/architecture/pure_dart_modules_test.dart`; add new pure modules to its
   list). They are deterministic, so inject clocks and RNG. Rendering reads `CircuitAnalysis`;

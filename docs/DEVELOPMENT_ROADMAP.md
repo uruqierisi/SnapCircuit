@@ -10,7 +10,7 @@ created after owner approval (D-036)._
 | 1 | GDD, TDD, roadmap, test strategy, decisions | COMPLETED (`06bee1b`) |
 | 2 | Pure Dart circuit engine | COMPLETED (`06bee1b`) |
 | 3 | Level format, solver, generator, 100-level campaign | COMPLETED / VERIFIED |
-| 4 | Game session state machine, persistence, resume | PENDING |
+| 4 | Game session state machine, persistence, resume | COMPLETED / VERIFIED |
 | 5 | Flame board and core gameplay (resolves U-4) | PENDING |
 | 6 | Splash, menu, map, HUD, dialogs, settings, About/Credits (resolves U-3, U-5 investigation, U-6/D-029) | PENDING |
 | 7 | Lives, coins, stars, rewards, five boosters | PENDING |
@@ -46,6 +46,14 @@ Validation report generated.
 
 **Phase 4:** save/resume round-trips. No duplicate rewards or deductions. No illegal
 transitions. Final-move win. Interrupt-safe writes. Migration fixtures.
+- [x] `GameSession` with typed rejections for every illegal command. Win is checked
+  before out-of-moves, so a final-move win counts (D-042).
+- [x] `PlayerState` settles exactly once: duplicate settles are refused, and
+  wallet ids are deduplicated (D-043).
+- [x] Atomic save with backup and quarantine. Crash points are simulated in tests
+  and verified on the emulator (D-041).
+- [x] Save v1 fixture plus migration-chain tests. Resume after restart is tested
+  through `PlayerController`.
 
 **Phase 5:** levels playable on device. Logical and visual state agree. Smooth
 rotation. 3×3–7×7 layouts. U-4 fixed and its test un-skipped.

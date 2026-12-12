@@ -11,10 +11,43 @@ _Last updated: 2026-12-12_
 | Phase 1: GDD and implementation planning | **COMPLETED** (approved, `06bee1b`) |
 | Phase 2: Pure Dart circuit engine | **COMPLETED / VERIFIED** (approved, `06bee1b`; independently reviewed, D-037) |
 | Phase 3: Level format, solver, generator, 100-level campaign | **COMPLETED / VERIFIED** (independently reviewed, D-039) |
-| Phases 4–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
+| Phase 4: Game session state machine, persistence, resume | **COMPLETED / VERIFIED** |
+| Phases 5–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 4 (2026-12-12)
+
+- [x] `lib/game/state/`: immutable `GameSession`. It covers:
+  - the GDD tap pipeline, with win checked before out-of-moves;
+  - typed rejections;
+  - undo with refunds and booster barriers;
+  - Free Turn arm and disarm, pause and resume;
+  - recovery with extra moves, finalising a failure, and leaving (free before the
+    first move) (D-042).
+- [x] `lib/game/economy/`: `EconomyConfig` holds the GDD defaults. `Wallet` applies
+  each transaction exactly once and never goes negative. `LivesState` regenerates
+  offline and resists clock tampering.
+- [x] `lib/game/progression/`: `ProgressState` and the `PlayerState` aggregate.
+  Settlement applies exactly once: a win records stars, unlocks the next level and
+  pays the reward; a failure costs one life; an abandon is free (D-043).
+- [x] `lib/game/save/`: save document v1 with a strict codec and a migration chain.
+  The v1 fixture is committed (`test/fixtures/saves/`).
+- [x] Persistence and loading:
+  - `FileSaveStore`: atomic temp, `.bak` and rename; quarantine for unreadable files.
+  - `SaveRepository`: primary, then backup, then a recorded reset.
+  - `CampaignLoader`: loads off the UI isolate.
+  - `PlayerController`: serialised commands, saved before they are shown, resume on
+    restart.
+- [x] `main.dart` wires the save store in the app-support directory.
+  `path_provider` is now a direct dependency (it was already transitive at the
+  same version, D-041).
+- [x] On the Android emulator (`emulator-5554`, API 37):
+  - The app smoke test passes with the new wiring.
+  - `integration_test/save_persistence_test.dart` passes: save round-trip, backup
+    recovery and quarantine.
+  - Campaign load plus validation measured 715 ms (debug build, background isolate).
 
 ## Phase 3 (2026-12-12)
 
@@ -68,16 +101,17 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 - [x] WCAG AA contrast enforced by tests (D-023).
 - [x] Docs: BRAND_GUIDELINES, DESIGN_SYSTEM, ASSET_INVENTORY, PRE_DEVELOPMENT_REPORT (new); DECISIONS, AGENTS, README, ARCHITECTURE, SETUP, DESIGN_REFERENCES (updated).
 
-## Latest validation (2026-12-12, Phase 3 tree)
+## Latest validation (2026-12-12, Phase 4 tree)
 
 | Check | Result |
 |---|---|
 | `dart format --output=none --set-exit-if-changed .` | ✅ 0 changed |
 | `flutter analyze` | ✅ No issues found |
-| `flutter test --coverage` | ✅ 221 passed, 1 skipped (U-4, outstanding requirement). Lines: 99.2 % overall. circuit 100 %, levels 100 %, solver 99.3 %, generation 98.2 % |
+| `flutter test --coverage` | ✅ 308 passed, 1 skipped (U-4, outstanding requirement). Lines: 99.1 % overall. circuit, levels and economy 100 %; state, progression and solver ≈ 99 %; save 98.7 %; gameplay controller 92.1 % |
+| Integration tests (emulator-5554) | ✅ `app_smoke_test`, `save_persistence_test` |
 | Campaign validation | ✅ `tool/validate_campaign.dart` PASS (100/100), `generate --check` reproducible |
-| Architecture guard | ✅ allowlist: `circuit`, `solver`, `levels`, `generation`, `boosters` use only pure Dart imports |
-| Android build / emulator | Unchanged since `78314f2` (no platform or UI changes in Phases 1–3); re-verified in Phase 5 |
+| Architecture guard | ✅ allowlist: `circuit`, `solver`, `levels`, `generation`, `boosters`, `state`, `economy`, `progression`, `save` use only pure Dart imports |
+| Android build / emulator | ✅ debug build installed and both integration tests run on emulator-5554 (Phase 4) |
 | Application identifiers | ✅ unchanged |
 | iOS build/runtime | ⏳ PENDING: requires macOS |
 
@@ -96,12 +130,14 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 ## Pending decisions
 
 Gameplay and economy decisions are settled by GDD v1.0 (provisional balancing
-defaults). Still open: the persistence implementation (D-005, decided in Phase 4),
-in-app logo rendering (D-029, Phase 6), and the remote repository (D-017). Production
+defaults). Persistence is decided (D-041). Still open: in-app logo rendering
+(D-029, Phase 6) and the remote repository (D-017). Production
 ad configuration, store accounts and trademark clearance remain owner release gates.
 
 ## Next step
 
-Phase 4: game session state machine, player progress, wallet and lives, the
-versioned atomic save, and resume. Standing commit authorisation applies (D-036 as
-amended by the owner on 2026-12-12).
+Phase 5: the Flame board and core gameplay. Tiles rendered from `CircuitAnalysis`,
+tap-to-rotate through `GameSession` and `PlayerController`, and per-tile rotation
+animation. The tile art and U-4 contrast fix follows, after which the skipped test
+is un-skipped. Standing commit authorisation applies (D-036 as amended by the owner
+on 2026-12-12).
