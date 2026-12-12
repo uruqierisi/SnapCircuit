@@ -24,8 +24,10 @@ Current status is in `docs/PROJECT_STATUS.md`.
   business-model, core-gameplay or branding changes, legal/privacy, or
   irreversible actions (GDD §48). Decide minor reversible details yourself and
   record them in `docs/DECISIONS.md`.
-- `lib/features/dev_smoke/` + `lib/game/engine/smoke_test_game.dart` are the
-  Phase 0 environment check. They are replaced by the real screens in Phases 5–6.
+- The app opens straight into `GameplayScreen` (Phase 5, D-045); splash, menu
+  and level map arrive in Phase 6. On-device evidence: `flutter drive
+  --driver=test_driver/integration_test.dart --target=integration_test/<test>.dart`
+  writes to `build/evidence/` (gitignored).
 - Visual references: `docs/DESIGN_REFERENCES.md` (inventory of
   `design-references/`). They were captured from a **Unity** prototype and are
   **visual references only**. Do not port Unity code or assets. Never modify,

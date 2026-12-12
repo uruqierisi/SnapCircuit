@@ -172,8 +172,11 @@ must not be extracted or shipped** (D-027).
 
 | Asset | Where | Replace with |
 |---|---|---|
-| Smoke-test probe square (Flame `RectangleComponent`) | `lib/game/engine/smoke_test_game.dart` | Deleted with `dev_smoke` when gameplay starts |
-| App-bar text title on the smoke screen | `lib/features/dev_smoke/` | Real screens |
+None. The Phase 0 smoke screen and probe square were deleted in Phase 5 (D-045).
+Board, tiles, terminals, devices (lamp, fan, robot, battery), the power source and
+HUD icons are original procedural Canvas drawings from design tokens
+(`lib/game/board/`, `lib/features/gameplay/widgets/`); no image or audio files were
+added.
 
 No placeholder images or audio files are in the repository.
 

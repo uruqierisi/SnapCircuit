@@ -54,9 +54,8 @@ nothing inside the app.
 | `lib/app/navigation/` | Route table once there is more than one screen | Phase 1+ |
 | `lib/core/constants/` | App-wide constants: display name, tagline, developer, website, attribution | *exists* |
 | `lib/core/config/` | Build-time flags via `--dart-define` (never secrets) | when needed |
-| `lib/game/engine/` | `FlameGame` subclasses, camera/viewport, game loop glue | *exists* (smoke test only) |
 | `lib/game/circuit/` | **Pure Dart** tile model, rotation, connectivity, power propagation (graph traversal), channels, win detection (TDD §2) | *exists* (Phase 2) |
-| `lib/game/solver/` | **Pure Dart** exact branch-and-bound solver, rotation cost (TDD §3, D-039) | *exists* (Phase 3) |
+| `lib/game/solver/` | **Pure Dart** exact branch-and-bound solver, rotation cost (TDD §3, D-039); `WitnessPlanner` revalidates stored solutions (D-047) | *exists* (Phases 3, 5) |
 | `lib/game/levels/` | **Pure Dart** level schema v1, strict codec, validator, campaign loader, budget/star policy, difficulty metrics (D-038, D-040) | *exists* (Phase 3) |
 | `lib/game/generation/` | **Pure Dart** seeded generator (mulberry32 `SeededRandom`), duplicate signatures; every output re-solved | *exists* (Phase 3) |
 | `lib/game/state/` | **Pure Dart** `GameSession` attempt state machine: rotation rules, moves, undo history with barriers, Free Turn, pause, recovery, leave (TDD §4, D-042) | *exists* (Phase 4) |
@@ -64,15 +63,13 @@ nothing inside the app.
 | `lib/game/economy/` | **Pure Dart** `EconomyConfig` (all GDD prices, rewards, unlocks), `Wallet` (exactly-once ledger), `LivesState` (offline regeneration) | *exists* (Phase 4) |
 | `lib/game/progression/` | **Pure Dart** `ProgressState` (stars, unlocks, attempt ids) and the `PlayerState` aggregate that settles attempts exactly once (D-043) | *exists* (Phase 4) |
 | `lib/game/save/` | **Pure Dart** save document v1 codec and migration chain (TDD §7) | *exists* (Phase 4) |
-| `lib/game/board/` | Flame components that lay out and render a board from circuit state | Phase 1 |
-| `lib/game/components/` | Individual Flame tile/destination components | Phase 1 |
+| `lib/game/board/` | Flame `CircuitBoardGame`, tile/terminal/frame components, `BoardLayout`, `PowerView` (reads `CircuitAnalysis` only), procedural painters, `TileRaster` cache (D-044, D-046) | *exists* (Phase 5) |
 | `lib/game/effects/` | Particles, glow, ignite animations | Phase 2+ |
 | `lib/features/<name>/` | One folder per feature: screen widgets + controller (`Notifier`) | per phase |
-| `lib/features/dev_smoke/` | Phase 0 smoke screen. **Replaced in Phases 5–6** | *exists* |
 | `lib/features/settings/` | Theme mode (now); audio/haptics toggles later | *exists* |
 | `lib/services/storage/` | `SettingsStorage` (SharedPreferences); `SaveStore` + `FileSaveStore` (atomic file writes) and `SaveRepository` (backup fallback, quarantine) (D-041) | *exists* |
 | `lib/services/content/` | `CampaignLoader`: bundled campaign parsed and validated off the UI isolate | *exists* (Phase 4) |
-| `lib/features/gameplay/` | `PlayerController` (Riverpod `AsyncNotifier`): loads the save, serialises commands, persists before publishing | *exists* (Phase 4) |
+| `lib/features/gameplay/` | `PlayerController` (Riverpod `AsyncNotifier`): loads the save, serialises commits, write-behind rotations (D-045); `GameplayScreen`, HUD, result panels, board semantics | *exists* (Phases 4–5) |
 | `lib/services/audio/` | `AudioService` interface over `flame_audio` | Phase 1/2 |
 | `lib/services/haptics/` | `HapticsService` interface over Flutter `HapticFeedback` | Phase 1/2 |
 | `lib/services/analytics/`, `lib/services/ads/`, `lib/services/purchases/` | Interfaces with no-op defaults (§7) | when approved |

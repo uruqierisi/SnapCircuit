@@ -39,8 +39,22 @@ Inject `Clock` and `Random`. Never read `DateTime.now()` or create an unseeded
 `Random` in pure code. Tests never depend on the real time zone or on
 network access.
 
-## 5. Known skipped test
+## 5. Skipped tests
 
-`design_tokens_test.dart` › light › "idle conduits stand out from tiles" is
-skipped as an **outstanding requirement** (U-4). It is un-skipped in Phase 5,
-when the tile art meets 3:1.
+None. The U-4 test (`design_tokens_test.dart` › light › "idle conduits stand out
+from tiles") was enabled in Phase 5 with its assertion unchanged (D-044).
+
+## 6. Board, gameplay and device tests (Phase 5)
+
+- `test/game/board/`: layout for every campaign level, `PowerView`, channel
+  symbols, Flame board integration (tap → rotation, rapid taps, logic/visual sync,
+  locked refusal, reduced motion, propagation, rebuild vs animate) and full-frame
+  rendering in both themes.
+- `test/features/gameplay/gameplay_screen_test.dart`: boot, move cost, win on the
+  final move, out of moves → retry, restart confirmation, no lives, resume after
+  relaunch, dark mode.
+- `test/app/theme/board_style_test.dart`: 3:1 for every conduit band on every tile
+  surface, idle and powered, per channel.
+- `integration_test/`: smoke, visual evidence, performance (profile) and the
+  scripted gameplay recording, run with `flutter drive` (AGENTS.md). Never use
+  `pumpAndSettle` while Flame is mounted.

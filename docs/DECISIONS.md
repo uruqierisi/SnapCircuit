@@ -436,3 +436,53 @@ document, so an attempt's result, reward and life cost land together.
 - **Scope:** economy and lives models were pulled forward from Phase 7 because
   Phase 4 must prove "no duplicate rewards or deductions". Booster purchases,
   refills, ads and the UI stay in Phases 7–10.
+
+### D-044 · 2026-12-12 · Accepted (independent) — Board art and the U-4 contrast fix
+The board is drawn procedurally from `BoardStyle` roles (`lib/app/theme/board_style.dart`),
+after inspecting the V5 frames. Original art; nothing ported from the Unity prototype.
+- **Light:** saturated tile bodies (decorative only, deterministic per level, never
+  the same as a neighbour). Conduits are a navy **ink band** with a white core
+  stripe. The band is the tile-facing edge, so the line reads at ≥ 3:1 on every body
+  colour, including gold and green (U-4). Powered conduits keep the band, turn the
+  stripe to the channel colour and gain a crisp white outline (a coloured haze looked
+  muddy on saturated bodies).
+- **Dark:** slate tiles with a coloured rim, light conduits; powered conduits use
+  the channel colour, lifted toward white just enough to keep ≥ 3:1 on every dark
+  surface, with a white-hot core and a controlled glow.
+- **Colour independence:** each channel pairs its colour with a `ChannelSymbol`
+  (circle, diamond, square, triangle, hexagon, pentagon), shown on terminal badges
+  and on the marker of powered tiles. Tile semantics labels describe type, position,
+  power and lock state.
+- The previously skipped `idle conduits stand out from tiles` test is enabled with
+  its assertion unchanged; `test/app/theme/board_style_test.dart` adds the stricter
+  checks (every band against every surface, idle and powered, per channel).
+
+### D-045 · 2026-12-12 · Accepted (independent) — Gameplay screen and write-behind rotations
+- `GameplayScreen` replaces the Phase 0 smoke screen (`lib/features/dev_smoke/` and
+  `lib/game/engine/smoke_test_game.dart` removed) until Phase 6 adds splash and menu.
+- `PlayerController.play` applies a rotation **synchronously** and publishes it in
+  the same frame, so rapid taps always build on each other. Saving follows in the
+  background, coalesced to the latest state. Rotations carry no reward or deduction,
+  so losing the last few to a crash is safe. Starting and settling still save before
+  they show, and `play` is refused while they run. The app flushes on hide/pause.
+- On-device evidence runs through `flutter drive` with `test_driver/integration_test.dart`,
+  writing to `build/evidence/` (gitignored, never committed).
+
+### D-046 · 2026-12-12 · Accepted (independent) — Tile raster cache and how performance is measured
+- A tile at rest is recorded once at device resolution (`TileRaster`) and blitted;
+  rotation, power fades, refusal shakes and the win flourish are painted live.
+- Performance is measured by `integration_test/performance_test.dart` with
+  `FrameTiming` (build and raster percentiles), the same harness on a one-spinner
+  baseline, real-file save latency, and RSS. Results are labelled by machine;
+  emulator numbers are never presented as device numbers.
+
+### D-047 · 2026-12-12 · Accepted (independent) — Stored solutions are revalidated before use
+`WitnessPlanner.plan` (`lib/game/solver/witness_plan.dart`, pure Dart) turns a
+stored solution into taps only after checking it against the live board: same
+shape and tile types, locked tiles already in place, each target reachable by
+clockwise taps, the reached board actually solved (`CircuitAnalyzer`), and the
+taps within the moves left. Each failure is a distinct result (`PlanShapeMismatch`,
+`PlanLockedMismatch`, `PlanUnreachable`, `PlanDoesNotSolve`, `PlanOverBudget`); none
+of them means "unsolvable". The solver's optimal / feasible / unsolvable / unknown
+statuses are unchanged. Hints (Phase 7) must use this or a fresh solve; the on-device
+test harness already does.

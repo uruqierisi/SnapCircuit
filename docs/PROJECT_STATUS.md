@@ -12,10 +12,35 @@ _Last updated: 2026-12-12_
 | Phase 2: Pure Dart circuit engine | **COMPLETED / VERIFIED** (approved, `06bee1b`; independently reviewed, D-037) |
 | Phase 3: Level format, solver, generator, 100-level campaign | **COMPLETED / VERIFIED** (independently reviewed, D-039) |
 | Phase 4: Game session state machine, persistence, resume | **COMPLETED / VERIFIED** |
-| Phases 5–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
+| Phase 5: Flame board and core gameplay | **COMPLETED / VERIFIED on emulator — awaiting owner visual review** (`docs/PHASE5_REVIEW.md`) |
+| Phases 6–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 5 (2026-12-12)
+
+- [x] `lib/game/board/`: `CircuitBoardGame` (Flame) renders a `GameSession` and
+  forwards taps; it owns no rules. Includes:
+  - `BoardLayout`: 90 % width, square tiles, terminals kept on screen, 3×3 to 7×7;
+  - `PowerView`: power read from `CircuitAnalysis` only;
+  - `TileComponent`: eased quarter turns, so rapid taps queue; power fade staggered
+    by flow depth; travelling beads; lock and cross refusal; win flourish;
+  - procedural painters for tiles, the lock, the source and lamp/fan/robot/battery;
+  - `TileRaster` cache for resting tiles (D-046).
+- [x] `lib/features/gameplay/`: `GameplayScreen` (resume, start, win settles once,
+  out of moves → retry costs a life, restart confirmation, no lives, theme toggle,
+  flush on background), HUD, result panels, tutorial captions, board semantics.
+  `PlayerController.play` gives synchronous rotations with write-behind saves (D-045).
+- [x] U-4 resolved: light conduits use an ink band (D-044). The skipped contrast test
+  is enabled unchanged, and `board_style_test.dart` adds per-surface, per-channel
+  checks. Channel symbols give identity without colour.
+- [x] `WitnessPlanner` revalidates stored solutions against the live board, locks,
+  solvedness and moves left (D-047).
+- [x] Phase 0 smoke screen removed; the app opens into gameplay until Phase 6.
+- [x] Device evidence: 13 screenshots, a 41.7 s real recording, and an emulator
+  performance report (`docs/PHASE5_REVIEW.md`). 60 FPS is **not** demonstrated:
+  the emulator's raster floor equals the game's.
 
 ## Phase 4 (2026-12-12)
 
@@ -101,19 +126,20 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 - [x] WCAG AA contrast enforced by tests (D-023).
 - [x] Docs: BRAND_GUIDELINES, DESIGN_SYSTEM, ASSET_INVENTORY, PRE_DEVELOPMENT_REPORT (new); DECISIONS, AGENTS, README, ARCHITECTURE, SETUP, DESIGN_REFERENCES (updated).
 
-## Latest validation (2026-12-12, Phase 4 tree)
+## Latest validation (2026-12-12, Phase 5 tree)
 
 | Check | Result |
 |---|---|
 | `dart format --output=none --set-exit-if-changed .` | ✅ 0 changed |
 | `flutter analyze` | ✅ No issues found |
-| `flutter test --coverage` | ✅ 308 passed, 1 skipped (U-4, outstanding requirement). Lines: 99.1 % overall. circuit, levels and economy 100 %; state, progression and solver ≈ 99 %; save 98.7 %; gameplay controller 92.1 % |
-| Integration tests (emulator-5554) | ✅ `app_smoke_test`, `save_persistence_test` |
-| Campaign validation | ✅ `tool/validate_campaign.dart` PASS (100/100), `generate --check` reproducible |
-| Architecture guard | ✅ allowlist: `circuit`, `solver`, `levels`, `generation`, `boosters`, `state`, `economy`, `progression`, `save` use only pure Dart imports |
-| Android build / emulator | ✅ debug build installed and both integration tests run on emulator-5554 (Phase 4) |
+| `flutter test --coverage` | ✅ 368 passed, 0 skipped (U-4 test enabled). Lines 97.9 % overall; `game/board` 98.0 %, `features/gameplay` 93.7 %, pure modules 98–100 % |
+| Integration tests (emulator-5554, API 37) | ✅ `app_smoke_test`, `visual_evidence_test` (13 screenshots), `performance_test` (profile), `gameplay_recording_test` (profile, 41.7 s recording) |
+| `flutter build apk --debug` | ✅ `build/app/outputs/flutter-apk/app-debug.apk` |
+| Campaign validation | ✅ unchanged since Phase 3 (no campaign changes) |
+| Architecture guard | ✅ pure modules unchanged; `lib/game/board` is rendering (Flame) by design |
 | Application identifiers | ✅ unchanged |
 | iOS build/runtime | ⏳ PENDING: requires macOS |
+| Physical-device performance | ⏳ PENDING: no device available (O-5) |
 
 ## Unresolved issues / caveats
 
@@ -122,7 +148,8 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 | U-1 | iOS runtime validation **PENDING**: not built or run (icons and launch screen edited, untested on device) | Mac verification (`docs/SETUP.md` §7) |
 | U-2 | CI never executed (no remote, by decision) | When a remote is approved |
 | U-3 | Android 16+ ignores the portrait lock on ≥ 600 dp | Adaptive layout (`LayoutTokens.maxContentWidth`) |
-| U-4 | Light-theme coloured tiles + white conduits fail 3:1 for gold/green. **Outstanding requirement:** the contrast test stays skipped, not removed or weakened | Solve in tile art (DESIGN_SYSTEM §5), then un-skip the test |
+| U-4 | ~~Light-theme coloured tiles + white conduits fail 3:1~~ **RESOLVED** in Phase 5 (D-044); test enabled unchanged | — |
+| U-8 | Phase 5 visual follow-ups O-1 to O-7 (board vertical placement, terminal size, light conduit weight, victory panel, physical-device FPS, sound/haptics, TalkBack) | `docs/PHASE5_REVIEW.md` §5; owner review |
 | U-5 | Intermittent cold-start black frame (seen once, right after install, debug build; not reproduced) | **Release validation task:** profile/release build cold starts on the emulator and a physical device |
 | U-6 | In-app SVG rendering of the masked logo undecided | D-029 when the first logo screen is built |
 | U-7 | Trademark clearance search **PENDING** | Owner action before registration |
@@ -136,8 +163,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Phase 5: the Flame board and core gameplay. Tiles rendered from `CircuitAnalysis`,
-tap-to-rotate through `GameSession` and `PlayerController`, and per-tile rotation
-animation. The tile art and U-4 contrast fix follows, after which the skipped test
-is un-skipped. Standing commit authorisation applies (D-036 as amended by the owner
-on 2026-12-12).
+**Stop for owner review.** Phase 5 evidence is in `docs/PHASE5_REVIEW.md` and
+`build/evidence/` (local). Phase 6 (splash, menu, level map, dialogs, settings,
+About/Credits) starts only after the owner approves Phase 5.

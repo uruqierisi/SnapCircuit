@@ -11,7 +11,7 @@ created after owner approval (D-036)._
 | 2 | Pure Dart circuit engine | COMPLETED (`06bee1b`) |
 | 3 | Level format, solver, generator, 100-level campaign | COMPLETED / VERIFIED |
 | 4 | Game session state machine, persistence, resume | COMPLETED / VERIFIED |
-| 5 | Flame board and core gameplay (resolves U-4) | PENDING |
+| 5 | Flame board and core gameplay (resolves U-4) | COMPLETED / VERIFIED on emulator; awaiting owner visual review |
 | 6 | Splash, menu, map, HUD, dialogs, settings, About/Credits (resolves U-3, U-5 investigation, U-6/D-029) | PENDING |
 | 7 | Lives, coins, stars, rewards, five boosters | PENDING |
 | 8 | Collection, daily rewards, daily challenge | PENDING |
@@ -57,6 +57,8 @@ transitions. Final-move win. Interrupt-safe writes. Migration fixtures.
 
 **Phase 5:** levels playable on device. Logical and visual state agree. Smooth
 rotation. 3×3–7×7 layouts. U-4 fixed and its test un-skipped.
+- [x] All of the above verified on the emulator (`docs/PHASE5_REVIEW.md`).
+- [ ] 60 FPS on a physical device (not available; emulator raster floor ≈ 15 ms).
 
 **Phase 6:** attribution on splash, menu, About (link), Credits. Both themes. Navigation
 and adaptive layouts work. V5 comparison report.

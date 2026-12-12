@@ -106,7 +106,9 @@ only with a concrete need. Text must scale with the system font size up to
 - **Locked tile:** padlock glyph plus a muted body. It visibly refuses rotation (shake, `Motion.snap`).
 - **Power source / receiver device:** sit outside the grid on the board edge, aligned to a row or column (V5). Sources carry their circuit colour.
 - **Powered state:** the conduit fills with the source colour, a soft inner glow, and an energy pulse travelling at `Motion.powerFlowPerTile`. **Unpowered:** `conduitIdle` without glow. Never use colour alone; the glow and motion differ too (colour-blind safety).
-- **Light-theme tile colouring:** V5 light uses saturated per-circuit tile bodies with white conduits. Those combinations fail 3:1 contrast for some colours (gold, green). Final light tile art must solve this (conduit outline or darker tile tones). This is PENDING with the tile art; see the skipped test in `design_tokens_test.dart`.
+- **Light-theme tile colouring (U-4, resolved, D-044):** saturated decorative tile bodies with conduits drawn as a navy ink band around a white core. The band faces the tile, so it meets 3:1 on every body colour. Powered: channel-coloured stripe inside the band plus a white outline. Dark: slate tiles with coloured rims; powered conduits use the channel colour, lifted to keep 3:1. `BoardStyle` holds every board role; `board_style_test.dart` enforces the contrast.
+- **Channel identity without colour:** each channel has a `ChannelSymbol` (circle, diamond, square, triangle, hexagon, pentagon) on terminal badges and powered-tile markers.
+- **Empty cells** are recessed vent slots in the board well, so playable tiles stand out.
 
 ## 6. Components
 

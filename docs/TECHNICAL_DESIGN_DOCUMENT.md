@@ -201,7 +201,7 @@ Loading → Ready → Playing ⇄ BoosterSelection
   Hammer and Shuffle push a **barrier**.
 - Win is evaluated before out-of-moves on every command.
 
-## 5. Input and animation policy (Phase 5)
+## 5. Input and animation policy (Phase 5, implemented)
 
 - Flame `TapCallbacks.onTapUp` per tile → one `RotateTile(pos)` command. The
   session applies it synchronously, so the logical state is current immediately.
@@ -213,6 +213,13 @@ Loading → Ready → Playing ⇄ BoosterSelection
   by `Motion.powerFlowPerTile`. Reduced motion means instant state with a fade.
 - The board is laid out from `LayoutTokens` (≈ 90 % width, square tiles,
   `Radii.forTile`) and centred and constrained on wide or landscape screens (U-3).
+- Implemented in `lib/game/board/` (`CircuitBoardGame`, `TileComponent`,
+  `TerminalComponent`, `BoardLayout`, `PowerView`) and `lib/features/gameplay/`.
+  Taps go `TileComponent` → `CircuitBoardGame.tapCell` → `PlayerController.play`
+  (synchronous, write-behind save, D-045) → `present(session)`. A new attempt id
+  rebuilds the board with an opening power sweep; the same attempt animates only
+  what changed. Power fades start once rotations settle, staggered by flow depth.
+- Stored solutions are revalidated by `WitnessPlanner` before any use (D-047).
 
 ## 6. Progression, economy, boosters (Phases 4, 7, 8)
 
@@ -255,7 +262,8 @@ interfaces, wired in `main.dart`, and faked in tests.
 
 Tiles, conduits, terminals and most devices are **drawn procedurally** on Canvas
 from design tokens (crisp at every size, themeable, no bitmap licensing). Logo
-rendering is decided in D-029 at Phase 6.
+rendering is decided in D-029 at Phase 6. Resting tiles are rasterised once at
+device resolution and blitted (`TileRaster`, D-046); moving parts are painted live.
 
 ## 10. Performance budgets
 
