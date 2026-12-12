@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Architecture
 
-Status: **Phase 0 foundation.** This describes the target module boundaries.
+Status: **Phase 0 foundation + pre-development preparation (2026-12-12).** This describes the target module boundaries.
 Only the parts marked *exists* are in the repository today. Folders are created
 when they get real code, never as empty placeholders.
 
@@ -49,13 +49,18 @@ nothing inside the app.
 |---|---|---|
 | `lib/main.dart` | Platform setup (portrait lock), create concrete services, `ProviderScope` overrides | *exists* |
 | `lib/app/app.dart` | `MaterialApp`, theme mode wiring, root route | *exists* |
-| `lib/app/theme/` | Light/Dark `ThemeData` (provisional palette) | *exists* |
+| `lib/app/theme/` | Design tokens (`tokens/palette.dart`, `tokens/dimensions.dart`), `SnapColors` ThemeExtension, `AppTypography`, Light/Dark `ThemeData` (docs/DESIGN_SYSTEM.md) | *exists* |
+| `lib/app/licenses.dart` | Registers bundled font licences (OFL) | *exists* |
 | `lib/app/navigation/` | Route table once there is more than one screen | Phase 1+ |
-| `lib/core/constants/` | App-wide constants (display name, tagline) | *exists* |
+| `lib/core/constants/` | App-wide constants: display name, tagline, developer, website, attribution | *exists* |
 | `lib/core/config/` | Build-time flags via `--dart-define` (never secrets) | when needed |
 | `lib/game/engine/` | `FlameGame` subclasses, camera/viewport, game loop glue | *exists* (smoke test only) |
 | `lib/game/circuit/` | **Pure Dart** tile model, rotation, connectivity, power propagation (graph traversal), win detection | Phase 1 |
 | `lib/game/levels/` | **Pure Dart** level schema, JSON parsing + validation, solver/verifier | Phase 1 |
+| `lib/game/generation/` | **Pure Dart** seeded puzzle generator (same seed → same puzzle); every output verified solvable by the solver | per GDD |
+| `lib/game/state/` | **Pure Dart** game session state machine (moves, outcome, undo history) | Phase 1 |
+| `lib/game/boosters/` | **Pure Dart** booster *behaviours* (hammer, hint, undo, shuffle, free turn) as functions over board state; availability/costs come from economy config | per GDD |
+| `lib/game/economy/` | **Pure Dart** economy and progression *definitions* (data: lives, regen, prices, rewards, star thresholds), versioned and loaded from config, never hardcoded in features | per GDD |
 | `lib/game/board/` | Flame components that lay out and render a board from circuit state | Phase 1 |
 | `lib/game/components/` | Individual Flame tile/destination components | Phase 1 |
 | `lib/game/effects/` | Particles, glow, ignite animations | Phase 2+ |
@@ -65,9 +70,14 @@ nothing inside the app.
 | `lib/services/storage/` | `SettingsStorage` interface + SharedPreferences impl | *exists* |
 | `lib/services/audio/` | `AudioService` interface over `flame_audio` | Phase 1/2 |
 | `lib/services/haptics/` | `HapticsService` interface over Flutter `HapticFeedback` | Phase 1/2 |
+| `lib/services/analytics/`, `lib/services/ads/`, `lib/services/purchases/` | Interfaces with no-op defaults (§7) | when approved |
+| `lib/features/progression/` | Level map, stars, device collection, persistence via `ProgressRepository` | per GDD |
 | `lib/shared/` | Widgets/models genuinely shared by ≥ 2 features | when needed |
 | `assets/levels/` | Level JSON files (bundled, offline) | Phase 1 |
-| `assets/{images,sprites,audio,fonts}/` | Original art/audio from the design spec | Phase 2+ |
+| `assets/fonts/` | Space Grotesk 400/700, Barlow Condensed 700 + OFL licences | *exists* |
+| `assets/branding/derivatives/` | Faithful SVG derivatives of the approved logo (not yet declared as Flutter assets) | *exists* |
+| `assets/{images,sprites,audio}/` | Original art/audio (docs/ASSET_INVENTORY.md §7–8) | later |
+| `scripts/branding/` | Reproducible app-icon generation | *exists* |
 
 ## 4. Game logic ↔ rendering contract
 

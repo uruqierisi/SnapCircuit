@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Design Reference Inventory
 
-_Inventoried 2026-12-12. Source folder: `design-references/`. Files were only read, never modified._
+_Inventoried 2026-12-12 (V5 set) and updated 2026-12-12 (official branding package). Source folder: `design-references/`. Files were only read, never modified._
 
 > **Status: visual reference only.** The screenshot notes call the set
 > "SNAP CIRCUIT V5 / UNITY CREATIVE REFERENCE". It was captured from a Unity
@@ -34,7 +34,12 @@ _Inventoried 2026-12-12. Source folder: `design-references/`. Files were only re
 | 16 | `screenshots/16_Victory.png` | Screenshot, Dark | 187 KiB | tracked |
 | 17 | `screenshots/17_Level_Selection_Dark.png` | Screenshot, Dark | 190 KiB | tracked |
 
-Totals: **17 V5 screenshots** (all 1080 × 1920 RGB PNG, ≈ 3.7 MiB), **1 gameplay
+**Official branding package** (`design-references/branding/`, added 2026-12-12, **APPROVED**):
+9 SVG + 9 PNG logo/icon/splash variants, `Brand-Preview.png`, `README.txt`. All
+tracked in Git (small). Full technical validation: `docs/ASSET_INVENTORY.md` §1–3.
+Usage rules: `docs/BRAND_GUIDELINES.md`.
+
+Totals (V5 set): **17 V5 screenshots** (all 1080 × 1920 RGB PNG, ≈ 3.7 MiB), **1 gameplay
 video**, **1 design-system note**. No ZIP archives and no standalone
 design-system files (Figma, PDF, token files) were found, either in
 `design-references/` or in the parent `ElevateUrBox/` folder.
@@ -67,11 +72,11 @@ is unchanged).
 
 Notes from the file:
 - Milestone levels are sample levels, not a complete level catalogue.
-- Undo and Shuffle have unlimited supply (∞ badge) and appear disabled when unavailable. The note says "in V4" although the set is V5; see open question Q-3.
+- Undo and Shuffle have unlimited supply (∞ badge) and appear disabled when unavailable. **Not a production decision.** The owner deferred all booster economics to the GDD (D-026).
 - Settings show Music and SFX on. Haptics is shown both off and on. Switching appearance does not change board state.
 
-Both fonts are published under the SIL Open Font License on Google Fonts, so
-they can be bundled in `assets/fonts/` once the owner confirms the choice (Q-1).
+Both fonts are **approved** and bundled (`assets/fonts/`, SIL OFL 1.1, D-021).
+The palette is **approved** and implemented as tokens (`docs/DESIGN_SYSTEM.md`).
 
 ## 3. Screen-by-screen observations
 
@@ -114,10 +119,18 @@ animation) → end card "SNAP CIRCUIT · ROTATE. CONNECT. IGNITE. · POWER LAB /
 - **Boosters (5):** Hammer (unlock a tile, consumable), Hint (mark a tile to turn, consumable), Free turn (rotation without spending a move, consumable), Undo (∞), Shuffle (∞, re-rotates unused tiles).
 - **Rewards:** score, 1–3 stars, and coins per level (+50 / +75 / +100 / +150 observed). Device collection unlocks at milestones.
 
-## 5. Open questions for the owner
+## 5. Owner answers to the open questions (2026-12-12)
 
-- **Q-1:** Adopt Space Grotesk + Barlow Condensed and the README palette as the production design tokens?
-- **Q-2:** Is the "S" logo mark in the references final art we may ship? If not, who supplies it?
-- **Q-3:** README.txt says Undo/Shuffle are non-consumable "in V4". Does V5 (and the production game) keep them unlimited?
-- **Q-4:** Device and robot illustrations: will production art be supplied, or should we create original vector art to match?
-- **Q-5:** Music/SFX: is the video's audio track a reference only, or are licensed source files available?
+| # | Question | Resolution |
+|---|---|---|
+| Q-1 | Adopt Space Grotesk + Barlow Condensed and the palette? | **Yes.** Approved and implemented (D-021, D-022) |
+| Q-2 | Is the V5 "S" logo final? | **Superseded** by the official branding package (D-019) |
+| Q-3 | Undo/Shuffle unlimited? | **Not decided.** Booster economics are deferred to the GDD and must stay configurable (D-026) |
+| Q-4 | Device/robot art: supplied or created? | **Original artwork required**, in a consistent geometric style. Placeholders must be clearly marked (ASSET_INVENTORY §7) |
+| Q-5 | Video audio usable? | **Reference only.** Production audio must be original or licensed (D-027) |
+
+## 6. Board-size observation vs approved direction
+
+Board sizes 3 × 3 → 7 × 7 and the progressive introduction of sources,
+receivers, branches and locked tiles are the **approved direction**. The exact
+curve, level list and generation algorithm come from the GDD.

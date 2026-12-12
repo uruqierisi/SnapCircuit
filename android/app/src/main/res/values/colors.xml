@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Approved SNAP CIRCUIT Midnight Navy (brand package). -->
+    <color name="snap_midnight_navy">#080F1E</color>
+    <color name="ic_launcher_background">#080F1E</color>
+</resources>

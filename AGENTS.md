@@ -6,14 +6,20 @@
 
 ## 1. Current phase — read first
 
-**Phase 0 (environment & foundation) is complete and approved (2026-12-12).
-Gameplay development has NOT started. Wait for the Master Development Prompt.**
+**Phase 0 (environment & foundation) is complete and approved. Pre-development
+preparation (branding, design system, assets, docs) is done and approved
+(2026-12-12, D-031). Gameplay development has NOT started. Wait for the Master
+Development Prompt and the Game Design Document.**
 
 - Do **not** implement gameplay, levels, boosters, lives, coins, menus,
   production art, monetization or analytics until the project owner explicitly
   approves the next phase and supplies the Game Design Document.
 - The only screen is `lib/features/dev_smoke/` + `lib/game/engine/smoke_test_game.dart`:
-  a throwaway environment check. It will be deleted in Phase 1.
+  a throwaway environment check, now styled by the production tokens. It will
+  be deleted when gameplay starts.
+- Do not invent economy or progression values (lives, coins, prices, rewards,
+  move limits, star thresholds, booster limits). They come from the GDD and must
+  live in centralised, configurable definitions (D-026).
 - Track phase status in `docs/PROJECT_STATUS.md`. Record decisions in
   `docs/DECISIONS.md`.
 - Visual references: `docs/DESIGN_REFERENCES.md` (inventory of
@@ -23,7 +29,9 @@ Gameplay development has NOT started. Wait for the Master Development Prompt.**
 
 ## 2. Product
 
-Original cross-platform mobile puzzle game. Tagline **ROTATE. CONNECT. IGNITE.**
+**SNAP CIRCUIT** by **ElevateUrBox** (https://elevateurbox.com). Premium
+electrical circuit puzzle game for teens 13+ and adults. Original cross-platform
+mobile puzzle game. Tagline **ROTATE. CONNECT. IGNITE.**
 Players rotate circuit tiles (4-direction connections: straight, corner,
 branch, advanced) to power electrical destinations. Planned systems: progressive
 board sizes, limited moves, 5 lives, coins, 5 boosters, level progression,
@@ -31,6 +39,26 @@ Light/Dark mode, music + SFX, haptics. **Offline-first, portrait-only.**
 
 All content must be original. Never copy assets, names, levels or UI from
 existing games.
+
+### Brand and design rules (mandatory)
+
+- Approved brand package: `design-references/branding/`. **Never modify,
+  redraw, recolour or regenerate the logo.** Use the variant table in
+  `docs/BRAND_GUIDELINES.md` §3. For dark surfaces use the derivatives in
+  `assets/branding/derivatives/`.
+- Attribution **"Created by elevateurbox.com"** (`AppConstants.attribution`,
+  exact text) appears on the splash, main-menu footer, Settings → About (link to
+  `AppConstants.developerUrl`) and credits. Never over gameplay and never
+  attached to the logo.
+- **Design tokens only:** colours from `context.snapColors` / `Theme`, spacing
+  `Space`, radii `Radii`, durations `Motion`, fonts `FontFamilies` /
+  `AppTypography` (`lib/app/theme/`). No hex literals, magic radii or durations
+  elsewhere. Spec: `docs/DESIGN_SYSTEM.md`.
+- Light, Dark and System themes get equal design attention. Contrast meets WCAG AA
+  (tests enforce it). Honour reduced motion (`Motion.resolve`).
+- App icons are generated. Never hand-edit them; run
+  `python scripts/branding/generate_app_icons.py`.
+- Assets: originals or licensed only, each recorded in `docs/ASSET_INVENTORY.md`.
 
 ## 3. Stack
 
@@ -42,6 +70,8 @@ existing games.
 | Navigation | Flutter `Navigator` (GoRouter deferred, see D-006) |
 | Settings storage | `shared_preferences` behind `SettingsStorage` interface |
 | Progression storage | Deferred until the GDD is provided (D-005) |
+| Fonts | Space Grotesk 400/700, Barlow Condensed 700, bundled (OFL, D-021) |
+| Theming | `SnapColors` ThemeExtension + tokens (D-022) |
 | Tests | `flutter_test`, `flame_test`, `integration_test` |
 | Lints | `flutter_lints` + stricter rules in `analysis_options.yaml` |
 
@@ -62,6 +92,10 @@ See `docs/ARCHITECTURE.md` for detail.
   (`lib/main.dart`) via Riverpod overrides. Tests substitute fakes.
 - Do not create empty folders or placeholder classes "for later".
 - Use `package:snap_circuit/...` imports inside `lib/`.
+- Separate modules for: puzzle engine, circuit connectivity, level
+  definitions/generation (seeded, deterministic), game state, progression,
+  economy and booster rules (data-driven), persistence, rendering, animation,
+  audio, haptics, UI, theme, analytics, monetization (ARCHITECTURE §3).
 
 ## 5. Commands
 
@@ -86,6 +120,9 @@ flutter emulators --launch Pixel_10_API_37      # local emulator (dev machine)
    targets ≥ 90 % line coverage, everything else ≥ 80 %.
 4. No `print`; use `debugPrint` only for non-fatal diagnostics.
 5. `docs/PROJECT_STATUS.md` updated if scope or status changed.
+6. No hardcoded design values outside `lib/app/theme/`. No new asset without an
+   `ASSET_INVENTORY.md` entry.
+7. No Co-Authored-By/AI trailers in commits. Commit only after owner approval.
 
 ## 7. Coding standards
 
@@ -114,12 +151,12 @@ flutter emulators --launch Pixel_10_API_37      # local emulator (dev machine)
 - Application id (Android `applicationId` + `namespace`, iOS bundle id):
   **`com.elevateurbox.snapcircuit`**. Confirmed by the owner (D-014). Do not change it.
 - Dart package name stays `snap_circuit` (imports: `package:snap_circuit/...`).
-- Display name: `SNAP CIRCUIT`.
+- Display name: `SNAP CIRCUIT`. Developer: `ElevateUrBox`.
 
 ## 10. Platform notes
 
 - Development host is Windows 11: Android + Web only. iOS builds require macOS
-  + Xcode — see `docs/SETUP.md` §6. Never claim iOS verification from Windows.
+  + Xcode — see `docs/SETUP.md` §7. Never claim iOS verification from Windows.
 - Web exists only for internal prototyping. Do not add web-only code paths to
   gameplay.
 - Portrait lock: `AndroidManifest.xml`, `ios/Runner/Info.plist`, and

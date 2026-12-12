@@ -2,11 +2,16 @@
 
 **ROTATE. CONNECT. IGNITE.**
 
-An original portrait mobile puzzle game for iOS and Android, built with Flutter
-and the Flame engine. Rotate circuit tiles to route power to every destination.
+A premium electrical circuit puzzle game for iOS and Android, built with
+Flutter and the Flame engine. Rotate circuit tiles to route power from sources
+to every receiver device.
 
-> **Status: Phase 0 complete and approved.** This covers the environment, architecture and a
-> smoke-test app only. Gameplay has not been implemented yet. See
+**Developer:** ElevateUrBox · https://elevateurbox.com
+
+**Created by elevateurbox.com**
+
+> **Status: Phase 0 and pre-development preparation approved** (branding,
+> design system, assets). Gameplay has not been implemented yet. See
 > [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
 
 ## Quick start
@@ -36,6 +41,14 @@ flutter build apk --debug
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module boundaries, logic/render split, state and persistence |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Technical decision log |
 | [`docs/SETUP.md`](docs/SETUP.md) | Toolchain, emulator, run, test, build, future iOS |
+| [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) | Official identity, logo usage, attribution, app icon |
+| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Design tokens, typography, colour, tiles, motion, accessibility |
+| [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md) | Validated assets, derivatives, fonts, missing art/audio, licensing |
+| [`docs/PRE_DEVELOPMENT_REPORT.md`](docs/PRE_DEVELOPMENT_REPORT.md) | Pre-development decisions, validation, readiness |
 | [`docs/DESIGN_REFERENCES.md`](docs/DESIGN_REFERENCES.md) | Inventory of V5 visual references (Unity-captured, visual-only) |
 | [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) | Current phase, open issues, pending decisions |
 | [`docs/PHASE_0_REPORT.md`](docs/PHASE_0_REPORT.md) | Phase 0 verification report |
+
+---
+
+SNAP CIRCUIT © ElevateUrBox. Fonts: Space Grotesk and Barlow Condensed, SIL Open Font License 1.1.

@@ -79,6 +79,20 @@ adb install -r build/app/outputs/flutter-apk/app-debug.apk   # optional manual i
 Release builds (later phase) need an upload keystore. It must stay out of Git
 and be referenced from `android/key.properties`, which is gitignored.
 
+## 6a. Regenerating app icons (only when the brand package changes)
+
+Icons for Android, iOS and Web are generated from the approved brand package.
+You need Python 3.10+, Pillow (`pip install pillow`) and Google Chrome/Chromium,
+which is used as the SVG rasteriser:
+
+```bash
+python scripts/branding/generate_app_icons.py            # auto-detects Chrome
+python scripts/branding/generate_app_icons.py --chrome "/path/to/chrome"
+```
+
+Never hand-edit the generated PNGs. Review the diff and rebuild afterwards.
+Fonts are bundled in `assets/fonts/`, so no network is needed at build or run time.
+
 ## 7. iOS (future — requires macOS)
 
 iOS cannot be built or signed on Windows. On a Mac:

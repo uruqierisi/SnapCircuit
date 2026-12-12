@@ -1,0 +1,178 @@
+# SNAP CIRCUIT — Asset Inventory
+
+_Last verified: 2026-12-12. Every value below was measured (Pillow, XML parser,
+headless Chrome render diff, on-device check), not taken from file names._
+
+Status legend: **VERIFIED** = technically checked · **APPROVED** = owner
+approved · **PENDING** = not yet produced · **REQUIRES APPROVAL** = owner decision needed.
+
+## 1. Approved branding package (read-only originals)
+
+Location: `design-references/branding/`. Git: tracked (small, under 0.6 MiB in total).
+
+### 1.1 SVG
+
+| File | Canvas (= viewBox) | Content | Raster / text / external refs | Status |
+|---|---|---|---|---|
+| `SVG/01-primary-logo.svg` | 1200 × 900 | 14 paths, 4 circles, 1 mask, transparent | none / none / none | VERIFIED vector |
+| `SVG/02-standalone-symbol.svg` | 1024 × 1024 | 3 paths, 4 circles, 1 mask, transparent | none | VERIFIED vector |
+| `SVG/03-app-icon-1024.svg` | 1024 × 1024 | navy rect + symbol (white S) | none | VERIFIED vector |
+| `SVG/04-horizontal-logo.svg` | 1600 × 480 | 14 paths, transparent | none | VERIFIED vector |
+| `SVG/05-dark-background-logo.svg` | 1200 × 900 | navy rect + logo (white) | none | VERIFIED vector |
+| `SVG/06-light-background-logo.svg` | 1200 × 900 | white rect + logo | none | VERIFIED vector |
+| `SVG/07-monochrome-black.svg` | 1200 × 900 | all `#000000`, transparent | none | VERIFIED vector |
+| `SVG/08-monochrome-white.svg` | 1200 × 900 | all `#FFFFFF`, transparent | none | VERIFIED vector |
+| `SVG/09-developer-splash.svg` | 1080 × 1920 | navy rect + logo + **outlined** "Created by elevateurbox.com" (25 glyph paths) | none | VERIFIED vector |
+
+Findings:
+- All 9 are well-formed XML, `width/height == viewBox` (no distortion), and **genuine vector geometry**: no `<image>`, no base64, no `<text>`, no fonts, no external links. The wordmark is custom path geometry.
+- Fills are only `#0066FF`, `#080F1E`, `#FFFFFF`, `#000000`, the approved palette. (`#000`/`#FFF` appear inside the `<mask>` stencil only.)
+- **Mask dependency:** the terminal holes are cut with an SVG `<mask>`. Browsers and Chrome render it correctly. Any in-app SVG renderer must support masks, or the derivative must be converted to an even-odd path (DECISIONS D-029).
+
+### 1.2 PNG
+
+| File | Pixels | Mode | Alpha | Matches SVG? (mean Δ / 255) | Status |
+|---|---|---|---|---|---|
+| `PNG/01-primary-logo.png` | 2048 × 1536 (4:3) | RGBA | transparent bg (85.7 %) | yes, 0.026 | VERIFIED |
+| `PNG/02-standalone-symbol.png` | 2048 × 2048 | RGBA | transparent (70.1 %) | yes, 0.032 | VERIFIED |
+| `PNG/03-app-icon-1024.png` | 1024 × 1024 | **RGB** | none (opaque, App Store-compliant) | yes, 0.289 | VERIFIED |
+| `PNG/04-horizontal-logo.png` | 2048 × 614 (3.336:1 vs SVG 3.333:1, rounding) | RGBA | transparent (83.1 %) | yes, 0.035 | VERIFIED |
+| `PNG/05-dark-background-logo.png` | 2048 × 1536 | RGB | opaque navy | yes, 0.046 | VERIFIED |
+| `PNG/06-light-background-logo.png` | 2048 × 1536 | RGB | opaque white | yes, 0.049 | VERIFIED |
+| `PNG/07-monochrome-black.png` | 2048 × 1536 | RGBA | transparent | yes, 0.000 | VERIFIED |
+| `PNG/08-monochrome-white.png` | 2048 × 1536 | RGBA | transparent | yes, 0.048 | VERIFIED |
+| `PNG/09-developer-splash.png` | 1080 × 1920 | RGB | opaque navy | yes, 0.103 | VERIFIED |
+| `Brand-Preview.png` | 1800 × 1770 | RGB | — | presentation sheet only | reference only |
+
+- **Integrity:** every PNG passes `PIL.Image.verify()` (structure and CRC).
+- **Sharpness:** every PNG was compared against a headless-Chrome render of its own SVG at the identical resolution. Mean difference ≤ 0.29/255, with ≤ 0.11 % of pixels differing by more than 64. These are faithful, sharp exports with no blur or resampling artefacts.
+- **Transparency:** matches the brand README (01, 02, 04, 07, 08 transparent; 03, 05, 06, 09 opaque). Semi-transparent pixels are anti-aliased edges only (0.3–0.9 %).
+- **Colour consistency:** dominant colours are exactly `#0066FF`, `#080F1E`, `#FFFFFF` and `#000000`. Other values are anti-aliasing blends (under 0.1 %).
+
+SHA-256 prefixes (to detect accidental modification): 01 svg `98fa0253…`, 02 svg
+`43eb1661…`, 03 svg `9470d2ca…`, 04 svg `e6e4c7a4…`, 05 svg `b7d1c86b…`, 06 svg
+`cdea5f73…`, 07 svg `bcc3f844…`, 08 svg `ce3c6a91…`, 09 svg `493228fe…`; 01 png
+`34b04959…`, 02 png `952bcc91…`, 03 png `1550a0a9…`, 04 png `830de016…`, 05 png
+`1e35cdb2…`, 06 png `828e810a…`, 07 png `28147404…`, 08 png `fb36def0…`, 09 png
+`f350691b…`, preview `0b1849ec…`.
+
+## 2. Production suitability
+
+| Asset | Verdict | Notes |
+|---|---|---|
+| 01 / 04 on light UI | **Suitable** | Transparent, vector |
+| 01 / 02 / 04 on dark UI | **Not suitable** | Navy ink vanishes on `#111923`. Use the on-dark derivatives |
+| 05 / 06 in UI | **Marketing only** | Opaque boxes show on non-matching backgrounds |
+| 03 → iOS app icon | **Suitable** | 1024 RGB square, no alpha, no rounding; symbol clears the iOS corner mask |
+| 03 → Android adaptive icon | **Not suitable as-is** | Content radius 45.5 dp vs 33 dp safe zone: circular masks would clip the terminals. Derivative created |
+| 09 → native launch screen | **Not directly usable** | Android 12+ splash shows only a centred icon on a colour. A full-screen 9:16 bitmap would distort on 19.5:9 phones. The Flutter splash must re-compose 09 from vector parts (D-024) |
+| 07 / 08 | Suitable | One-colour contexts |
+
+## 3. Small-size readability (down-sampling test, light and dark backgrounds)
+
+| Variant | 192 | 96 | 48 | 32 | 24 | 16 px |
+|---|---|---|---|---|---|---|
+| Symbol 02 / 03 | ✓ | ✓ | ✓ | ✓ | ✓ (terminal holes soften) | shape only |
+| Horizontal 04 (width) | ✓ | wordmark marginal | ✗ | ✗ | ✗ | ✗ |
+| Stacked 01 (width) | ✓ | wordmark marginal | ✗ | ✗ | ✗ | ✗ |
+
+The resulting minimum sizes are in BRAND_GUIDELINES §4.
+
+## 4. Production derivatives (created)
+
+Location: `assets/branding/derivatives/` (tracked; not yet declared as Flutter
+assets because no screen uses them yet). Each file contains the approved markup
+copied character for character. Only the outer transform, the background
+rectangle or a documented colour mapping differs.
+
+| File | Derived from | Change | Status |
+|---|---|---|---|
+| `android-adaptive-foreground.svg` | 03 | scale 2.95 → 2.0, centred: radius 30.8 dp inside the 33 dp safe zone; transparent | VERIFIED (device) |
+| `android-adaptive-monochrome.svg` | 03 | as above, all `#FFFFFF` (alpha-only layer) | VERIFIED (render) |
+| `logo-stacked-on-dark.svg` | 05 | background rect removed | VERIFIED XML |
+| `logo-horizontal-on-dark.svg` | 04 | navy → white (same mapping as 01 → 05) | VERIFIED XML |
+| `symbol-on-dark.svg` | 03 + 02 placement | no background | VERIFIED XML |
+
+## 5. Generated platform assets
+
+| Asset | Path | Source | Status |
+|---|---|---|---|
+| Android legacy icon 48–192 px (5 densities) | `android/app/src/main/res/mipmap-*/ic_launcher.png` | 03 PNG | VERIFIED on emulator |
+| Android adaptive foreground 108–432 px | `mipmap-*/ic_launcher_foreground.png` | derivative | VERIFIED on emulator (circle mask, full symbol) |
+| Android monochrome 108–432 px | `mipmap-*/ic_launcher_monochrome.png` | derivative | VERIFIED render |
+| Adaptive icon XML | `mipmap-anydpi-v26/ic_launcher.xml` | — | VERIFIED |
+| Launcher background / splash colour | `values/colors.xml` (`#080F1E`) | brand | VERIFIED |
+| Android 12+ splash | `values-v31`, `values-night-v31/styles.xml` | — | VERIFIED on emulator (navy + icon) |
+| Pre-12 launch background | `drawable*/launch_background.xml` | navy | VERIFIED build |
+| iOS AppIcon (15 files, 20–1024) | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` | 03 PNG (1024 byte-identical) | VERIFIED files (RGB, exact sizes); **iOS runtime PENDING (Mac)** |
+| iOS launch background | `LaunchScreen.storyboard` (navy) | — | file edited; **runtime PENDING (Mac)** |
+| Web favicon + 4 icons | `web/` | 03 / derivative | VERIFIED files |
+
+Regenerate everything with `python scripts/branding/generate_app_icons.py`. It needs Pillow and Chrome.
+
+Evidence images: `docs/images/branding/`. They show the adaptive-icon masks, the
+on-device launcher icon, the Android 12 splash, and the app with tokens and fonts.
+
+## 6. Fonts (bundled)
+
+| File | Family / weight | Source | Licence | fsType | Status |
+|---|---|---|---|---|---|
+| `assets/fonts/space_grotesk/SpaceGrotesk-Regular.ttf` (114 KB) | Space Grotesk 400 | github.com/floriankarsten/space-grotesk (upstream of Google Fonts) | SIL OFL 1.1 | 0 (installable) | VERIFIED |
+| `assets/fonts/space_grotesk/SpaceGrotesk-Bold.ttf` (116 KB) | Space Grotesk 700 | same | SIL OFL 1.1 | 0 | VERIFIED |
+| `assets/fonts/barlow_condensed/BarlowCondensed-Bold.ttf` (110 KB) | Barlow Condensed 700 | github.com/google/fonts | SIL OFL 1.1 | 0 | VERIFIED |
+| `assets/fonts/*/OFL.txt` | licence texts | same repos | — | — | bundled and registered in `LicenseRegistry` |
+
+The OFL permits commercial bundling and distribution. Conditions: ship the
+licence (done) and don't sell the fonts on their own. Reserved Font Names apply
+only to modified versions. We don't modify them.
+
+## 7. Missing production artwork — PENDING (original work required)
+
+| Group | Items | Notes |
+|---|---|---|
+| Tiles | straight, corner, T, cross; empty/blocked; locked overlay; light + dark; idle + powered | Vector or Flame-drawn (preferred: drawn procedurally from tokens) |
+| Board | board well, edge sockets, source/receiver mounts | |
+| Power sources | battery/bolt source per circuit colour | V5 shows a bolt badge |
+| Receiver devices | lamp, robot, fan, battery cell, plus the GDD list (V5 also shows orb, drone, rocket, satellite) × 5 states × light/dark | **Original** illustrations, DESIGN_SYSTEM §8 |
+| Booster icons | hammer, hint, free turn, undo, shuffle (+ disabled) | Original SVG |
+| HUD icons | heart (full/empty/breaking), coin, star (empty/filled), padlock, settings | Original SVG |
+| Level map | path, nodes (locked/current/complete + stars), sector labels, world art | Style TBD with GDD |
+| Main menu illustration | V5 shows circuit + robot hero | Original |
+| Effects | spark, glow, energy pulse, confetti/particles, coin fly | Flame particles + small sprites |
+| Store / marketing | Play 512 icon, 1024 × 500 feature graphic, screenshots, promo video | Marketing stage |
+| Flutter developer splash | Composed from approved vectors + attribution | Next stage |
+
+## 8. Missing audio — PENDING (original or commercially licensed)
+
+| Category | Items |
+|---|---|
+| Tile | rotate, magnetic snap, locked-tile refusal |
+| Circuit | connection made, power flow loop, device activation (per device family), all devices powered |
+| Boosters | hammer strike/release, hint reveal, undo, shuffle, free turn |
+| Economy | coin collect (single/stream), star 1/2/3 |
+| Outcomes | victory jingle, failure (out of moves), heart loss, retry |
+| UI | button tap, toggle, panel open/close, navigation |
+| Music | menu/map loop, gameplay loop(s), victory sting |
+
+Specs: OGG (Android) / M4A or AAC (iOS) or one cross-platform format chosen at
+integration. Music −16 LUFS integrated, SFX peak-normalised to −3 dBFS, no
+clicks at loop points. **The V5 video's audio is a creative reference only and
+must not be extracted or shipped** (D-027).
+
+## 9. Temporary assets in the app
+
+| Asset | Where | Replace with |
+|---|---|---|
+| Smoke-test probe square (Flame `RectangleComponent`) | `lib/game/engine/smoke_test_game.dart` | Deleted with `dev_smoke` when gameplay starts |
+| App-bar text title on the smoke screen | `lib/features/dev_smoke/` | Real screens |
+
+No placeholder images or audio files are in the repository.
+
+## 10. Licensing status
+
+| Asset group | Status |
+|---|---|
+| Brand package (logo, icon, splash) | Owned/approved by ElevateUrBox. Trademark search recommended (REQUIRES APPROVAL, owner action) |
+| Fonts | SIL OFL 1.1, verified |
+| V5 screenshots and video | Internal creative reference, not shipped |
+| Future art and audio | Must be original or carry a commercial licence recorded here before merge |

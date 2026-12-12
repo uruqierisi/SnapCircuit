@@ -121,3 +121,123 @@ See `docs/DESIGN_REFERENCES.md`.
 Initial commit `chore: initialize Flutter and Flame project foundation` on the
 local `main` branch. No remote was created and nothing was pushed. Any remote
 needs explicit owner approval.
+
+---
+
+_Pre-development decisions (owner brief "Phase 0 Final Decisions, Official
+Branding and Pre-Development Requirements", 2026-12-12). "(owner)" means received
+from the owner. "(independent)" means made by the agent under the brief's
+autonomy clause. All of them were approved by the owner on 2026-12-12 (D-031)._
+
+### D-018 · 2026-12-12 · Accepted (owner) — Official product identity
+Game **SNAP CIRCUIT**, developer **ElevateUrBox**, website
+**https://elevateurbox.com**. Premium electrical circuit puzzle for teens 13+ and
+adults, iOS and Android, portrait, Flutter + Flame. The identity strings live in
+`AppConstants` and are tested.
+
+### D-019 · 2026-12-12 · Accepted (owner) — Approved brand package is immutable
+`design-references/branding/` (9 SVG + 9 PNG + preview + README) is the official
+identity. Do not redesign, re-letter, recolour or regenerate the logo. Originals
+are never modified. Technical validation (vector-only SVGs, faithful PNG exports,
+transparency, colours, readability) is recorded in `docs/ASSET_INVENTORY.md`. The
+V5 Unity-capture "S" mark is superseded.
+
+### D-020 · 2026-12-12 · Accepted (independent → owner-approved 2026-12-12) — Faithful production derivatives
+Five SVG derivatives in `assets/branding/derivatives/`, because some approved
+files are unsuitable as-is: (1) Android adaptive foreground, since 03 would clip
+on circular masks (content 45.5 dp vs 33 dp safe zone); (2) a monochrome
+themed-icon layer; (3–5) transparent on-dark logo/symbol variants, since navy-ink
+logos vanish on dark UI and 05/06 carry opaque boxes. Geometry is copied
+character for character. Only the transform, the background rect, or the
+approved navy → white mapping changes.
+
+### D-021 · 2026-12-12 · Accepted (owner; details owner-approved 2026-12-12) — Bundled fonts
+Space Grotesk 400/700 (static TTFs, upstream repo) and Barlow Condensed 700
+(google/fonts), all SIL OFL 1.1, fsType 0, bundled in `assets/fonts/`, with
+licences registered in `LicenseRegistry` at startup. **No `google_fonts`
+package and no runtime font loading.** Static files instead of the variable
+Space Grotesk: Flutter's `FontWeight` reliably selects static instances.
+Add weights only on demand.
+
+### D-022 · 2026-12-12 · Accepted (independent → owner-approved 2026-12-12) — Design-token architecture
+`Palette` (raw) → `SnapColors` `ThemeExtension` (semantic, separate light/dark)
+→ `ThemeData`. Plus `Space`, `Radii`, `LayoutTokens`, `Motion`, `FontFamilies`
+and `AppTypography`. Widgets must not hardcode colours, radii or durations.
+Values: exact where the references give them, **sampled** from V5 screenshots
+for unspecified surfaces (±3/channel), radii converted at 1 dp = 3 px of the
+1080 reference. Motion durations are provisional until game-feel tuning.
+Replaces the Phase 0 seed-generated theme.
+
+### D-023 · 2026-12-12 · Accepted (independent → owner-approved 2026-12-12) — Accessibility contrast
+WCAG 2.2 AA enforced by tests for every text role in both themes. Electric Blue
+text on light backgrounds is 4.37:1 (fails AA for body text), so accessible link
+variants were derived: `#0052CC` (light) and `#5C9DFF` (dark). `#0066FF` stays
+for fills, buttons and the logo. Light-theme coloured tiles with white conduits
+(V5) fail 3:1 for gold and green. Resolve with the tile art (test skipped with
+that reason).
+
+### D-024 · 2026-12-12 · Accepted (independent → owner-approved 2026-12-12) — App icons and launch screens
+iOS icons come from the approved 03 (1024 byte-identical). Android gets an
+adaptive icon (navy background + safe-zone foreground + monochrome) and legacy
+PNGs from 03. Web icons are updated too. All are reproducible via
+`scripts/branding/generate_app_icons.py`. Native launch background is
+**Midnight Navy** in both themes (Android pre-12, Android 12+ system splash,
+iOS storyboard), matching the approved splash and avoiding a white flash. The
+branded developer splash with "Created by elevateurbox.com" will be a
+**Flutter** screen composed from vector parts, not the 9:16 bitmap, which would
+distort on tall phones. Built in the next stage.
+
+### D-025 · 2026-12-12 · Accepted (owner) — Mandatory attribution
+Exact text **"Created by elevateurbox.com"** (`AppConstants.attribution`) on the
+splash, main-menu footer, Settings → About (with a link to
+`https://elevateurbox.com`), credits, website, store and marketing material, and
+docs. Never on the logo lockup and never over gameplay. **Pending dependency:**
+opening the link needs `url_launcher` (official Flutter plugin), added when the
+About screen is built. The Android `<queries>` entry for `https` VIEW intents
+comes with it.
+
+### D-026 · 2026-12-12 · Accepted (owner) — No fixed economy values yet
+Booster availability and limits (including V5's "unlimited" Undo/Shuffle),
+prices, lives, regeneration, rewards, move limits, star thresholds and ad
+rewards are **not decided**. Future code must read them from centralised,
+versioned economy/progression definitions (data, not code constants). This
+supersedes the V5 observation in DESIGN_REFERENCES §2.
+
+### D-027 · 2026-12-12 · Accepted (owner) — Audio direction
+The V5 video's soundtrack is a creative reference only. Do not extract or ship
+it. Production audio must be original or commercially licensed. The audio
+service must support independent music/SFX toggles and volumes, a haptics
+toggle, persistence, and lifecycle pause/resume.
+
+### D-028 · 2026-12-12 · Accepted (owner) — Monetization boundary
+Ads (rewarded/interstitial), IAP, daily rewards and challenges stay
+architectural seams only. No SDKs and no permanent rules. Ads never interrupt
+active puzzle interaction, and there are no deceptive flows. Final rules must
+respect the 13+ audience and store policies.
+
+### D-029 · 2026-12-12 · Pending — In-app logo rendering
+Options: (a) `flutter_svg`, provided its mask support renders the terminal holes
+correctly (verify with a golden test), (b) convert derivatives to even-odd paths
+and draw with `CustomPainter`, or (c) pre-rasterised 1×/2×/3× PNGs. Decide when
+the first screen shows the logo. Until then no SVG dependency is added (YAGNI).
+
+### D-030 · 2026-12-12 · Accepted (owner) — Development boundary
+Pre-development preparation only. No puzzle engine, progression, economy,
+boosters, ads or production gameplay screens until the Master Development
+Prompt and GDD arrive. The Phase 0 smoke screen remains, now styled by the
+production tokens.
+
+### D-031 · 2026-12-12 · Accepted (owner) — Pre-development approval and branding in Git
+The owner approved all pre-development work and every independent decision:
+link colours `#0052CC`/`#5C9DFF`, V5-sampled surfaces, button/panel radii, the
+4-pt spacing grid, provisional motion timings (refined during gameplay), the
+navy native launch screen in both themes, the bundled font weights, Chrome-based
+SVG rasterisation, and a responsive Flutter splash built from approved vectors.
+The **complete original branding package** in `design-references/branding/` is
+committed to Git byte-for-byte unchanged. It is small, so the D-015 rule for
+large media does not apply. The attribution "Created by elevateurbox.com"
+remains mandatory on the splash, main menu, About, credits and marketing
+materials (D-025). Outstanding items carried forward: the light-theme circuit
+contrast test stays skipped (not removed or weakened) until the tile art
+resolves it; the cold-start black frame needs release-build validation; iOS
+runtime validation waits for a Mac; the trademark clearance search is pending.
