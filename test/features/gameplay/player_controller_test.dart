@@ -155,6 +155,75 @@ void main() {
     final later = await c2Player(container());
     expect(later.lives.count, 5);
   });
+
+  group('play (write-behind)', () {
+    GridPosition rotatable(GameSession s) =>
+        s.puzzle.board.positions.firstWhere((p) {
+          final t = s.puzzle.board.tileAt(p);
+          return !t.locked && t.type.period > 1;
+        });
+
+    test('applies synchronously and coalesces saves', () async {
+      final c = container();
+      await player(c);
+      await controller(c).startLevel(1);
+      final writesBefore = store.writes;
+      final session = (await player(c)).active!;
+      final cell = rotatable(session);
+      for (var i = 0; i < 4; i++) {
+        final r = controller(c).play((s) => s.rotate(cell));
+        expect(r, isA<SessionAccepted>());
+      }
+      // Published immediately, before any save completes.
+      final now = c.read(playerControllerProvider).value!.player.active!;
+      expect(now.movesUsed, 4);
+      await controller(c).flush();
+      expect(store.writes - writesBefore, lessThanOrEqualTo(2));
+      expect(store.primary, contains('"movesUsed":4'));
+    });
+
+    test('a rejected command changes and saves nothing', () async {
+      final c = container();
+      await player(c);
+      await controller(c).startLevel(1);
+      final before = store.writes;
+      final r = controller(c).play((s) => s.rotate(const GridPosition(99, 0)));
+      expect(r, isA<SessionRejected>());
+      await controller(c).flush();
+      expect(store.writes, before);
+    });
+
+    test('is ignored without an attempt or while committing', () async {
+      final c = container();
+      await player(c);
+      expect(controller(c).play((s) => s.pause()), isNull);
+      await controller(c).startLevel(1);
+      final pending = controller(c).startLevel(2);
+      // startLevel(2) is in flight; play may run before or after it, but
+      // never on a half-saved state.
+      controller(c).play((s) => s.pause());
+      await pending;
+      await controller(c).flush();
+    });
+
+    test('a failed background save keeps the state and retries', () async {
+      final c = container();
+      await player(c);
+      await controller(c).startLevel(1);
+      final cell = rotatable((await player(c)).active!);
+      store.failWrites = true;
+      controller(c).play((s) => s.rotate(cell));
+      await controller(c).flush();
+      expect(
+        c.read(playerControllerProvider).value!.player.active!.movesUsed,
+        1,
+      );
+      store.failWrites = false;
+      controller(c).play((s) => s.rotate(cell));
+      await controller(c).flush();
+      expect(store.primary, contains('"movesUsed":2'));
+    });
+  });
 }
 
 Future<PlayerState> c2Player(ProviderContainer c) async =>

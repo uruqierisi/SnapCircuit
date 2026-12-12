@@ -47,6 +47,9 @@ abstract final class LayoutTokens {
   /// Content width cap for large screens (Android 16+ ignores the portrait
   /// lock on ≥ 600 dp displays).
   static const double maxContentWidth = 560;
+
+  /// Result and dialog panels.
+  static const double panelMaxWidth = 360;
 }
 
 /// Motion durations and curves. Values are provisional and will be tuned
@@ -67,4 +70,20 @@ abstract final class Motion {
   /// Returns [Duration.zero] when the platform requests reduced motion.
   static Duration resolve(Duration d, {required bool reduceMotion}) =>
       reduceMotion ? Duration.zero : d;
+}
+
+/// Gameplay HUD sizes (V5 proportions at 1 dp = 3 px).
+abstract final class HudTokens {
+  static const double levelNumeral = 44;
+  static const double movesNumeral = 48;
+  static const double coinNumeral = 26;
+  static const double countNumeral = 22;
+  static const double statusLabel = 16;
+  static const double icon = 26;
+  static const double deviceIcon = 40;
+  static const double panelIcon = 56;
+  static const double progressHeight = 6;
+
+  /// Scale a changed counter pops from.
+  static const double counterPop = 1.25;
 }

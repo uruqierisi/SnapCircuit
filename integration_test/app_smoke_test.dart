@@ -1,47 +1,52 @@
-import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:snap_circuit/core/constants/app_constants.dart';
-import 'package:snap_circuit/features/dev_smoke/smoke_test_screen.dart';
-import 'package:snap_circuit/game/engine/smoke_test_game.dart';
-import 'package:snap_circuit/main.dart' as app;
+import 'package:snap_circuit/features/gameplay/gameplay_screen.dart';
+import 'package:snap_circuit/features/gameplay/widgets/gameplay_hud.dart';
 
 import '../test/helpers/pump_app.dart';
+import 'support/device_support.dart';
 
-/// On-device Phase 0 check: real startup path (main), real plugins
-/// (SharedPreferences), real Flame rendering and input.
+/// On-device check of the real startup path: main(), plugins, the save
+/// file, the bundled campaign and the Flame board with real input.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('app boots on device, renders Flame, handles input and theme', (
+  testWidgets('first launch opens level 1; a tap rotates and costs a move', (
     tester,
   ) async {
-    // Start from a clean settings store.
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    await DeviceSupport.clearSave();
 
-    await app.main();
-    await pumpFrames(tester);
+    await DeviceSupport.launch(tester);
 
-    expect(find.text(AppConstants.displayName), findsOneWidget);
-    expect(find.byType(GameWidget<SmokeTestGame>), findsOneWidget);
-    expect(find.text('Flame taps: 0'), findsOneWidget);
-
-    await tester.tapAt(
-      tester.getCenter(find.byKey(SmokeTestScreen.gameViewKey)),
+    expect(find.bySemanticsLabel('Level 1'), findsOneWidget);
+    expect(DeviceSupport.gameFinder, findsOneWidget);
+    final game = DeviceSupport.game(tester);
+    final before = game.session!;
+    final cell = before.puzzle.board.positions.firstWhere(
+      (p) => before.puzzle.board.tileAt(p).rotatesMeaningfully,
     );
+
+    await DeviceSupport.tapTile(tester, cell);
     await pumpFrames(tester);
-    expect(find.text('Flame taps: 1'), findsOneWidget);
+
+    final after = game.session!;
+    expect(after.movesUsed, before.movesUsed + 1);
+    expect(
+      after.puzzle.board.tileAt(cell),
+      before.puzzle.board.tileAt(cell).rotatedClockwise(),
+    );
+    expect(game.tiles[cell]!.visualAngle, game.tiles[cell]!.targetAngle);
 
     Brightness brightness() =>
-        Theme.of(tester.element(find.byType(SmokeTestScreen))).brightness;
-    final before = brightness();
-
-    await tester.tap(find.byKey(SmokeTestScreen.themeToggleKey));
+        Theme.of(tester.element(find.byType(GameplayScreen))).brightness;
+    final theme = brightness();
+    await tester.tap(find.byKey(GameplayHud.themeKey));
     await pumpFrames(tester);
-    expect(brightness(), isNot(before));
+    expect(brightness(), isNot(theme));
     expect(prefs.getString('settings.theme_mode'), isNotNull);
 
     expect(tester.takeException(), isNull);

@@ -1,25 +1,66 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/app.dart';
+import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/services/storage/save_repository.dart';
 import 'package:snap_circuit/services/storage/settings_storage.dart';
 
+import '../services/fake_save_store.dart';
 import 'fake_settings_storage.dart';
 
-/// Pumps the full app with an in-memory settings store and lets Flame load.
+Campaign? _campaign;
+
+/// The bundled campaign, parsed once per test isolate.
+Campaign bundledCampaign() => _campaign ??= Campaign.parse(
+  File(CampaignLoader.assetPath).readAsStringSync(),
+);
+
+/// Test clock (UTC ms), adjustable per test.
+int testNowMs = 1000000;
+
+/// Provider overrides for an app with in-memory settings and save.
+List<Override> appOverrides({
+  required FakeSettingsStorage storage,
+  FakeSaveStore? saves,
+  Campaign? campaign,
+}) => [
+  settingsStorageProvider.overrideWithValue(storage),
+  campaignProvider.overrideWith((ref) async => campaign ?? bundledCampaign()),
+  saveRepositoryProvider.overrideWithValue(
+    SaveRepository(
+      saves ?? FakeSaveStore(),
+      EconomyConfig.standard,
+      () => testNowMs,
+    ),
+  ),
+  clockProvider.overrideWithValue(() => testNowMs),
+];
+
+/// Pumps the full app with in-memory settings and save and lets the
+/// player load and Flame mount.
 Future<void> pumpSnapCircuitApp(
   WidgetTester tester, {
   required FakeSettingsStorage storage,
+  FakeSaveStore? saves,
+  Campaign? campaign,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [settingsStorageProvider.overrideWithValue(storage)],
+      overrides: appOverrides(
+        storage: storage,
+        saves: saves,
+        campaign: campaign,
+      ),
       child: const SnapCircuitApp(),
     ),
   );
-  // Flame loads asynchronously; give it a few frames.
-  for (var i = 0; i < 5; i++) {
-    await tester.pump(const Duration(milliseconds: 16));
-  }
+  await pumpFrames(tester);
 }
 
 /// Advances time past theme animations and gesture-arena timers

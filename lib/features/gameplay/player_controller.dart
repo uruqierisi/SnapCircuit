@@ -56,6 +56,59 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
         player.startLevel(campaign, number, config, nowMs: now),
   );
 
+  /// Runs a gameplay [command] (rotate, undo, pause …) on the active
+  /// attempt **synchronously**: the new state is published in the same
+  /// frame, so rapid taps always build on each other and never race.
+  /// The save follows in the background; rapid changes coalesce into one
+  /// write of the latest state (D-045). Returns null when there is no
+  /// attempt or a settle/start is being saved.
+  ///
+  /// Rotations carry no reward or deduction, so losing the last few to a
+  /// crash before the write lands is safe. Settling and starting stay
+  /// save-before-show ([settle], [startLevel]).
+  SessionResult? play(SessionResult Function(GameSession session) command) {
+    final current = state.value;
+    final session = current?.player.active;
+    if (current == null || session == null || _committing) return null;
+    final result = command(session);
+    if (result case SessionAccepted(session: final next)) {
+      if (current.player.updateSession(next) case PlayerUpdated(
+        state: final player,
+      )) {
+        state = AsyncData((
+          player: player,
+          loadedFrom: current.loadedFrom,
+          discardedAttempt: current.discardedAttempt,
+        ));
+        _scheduleSave();
+      }
+    }
+    return result;
+  }
+
+  /// Completes once every queued save and command has finished (call when
+  /// the app is backgrounded).
+  Future<void> flush() => _queue;
+
+  bool _committing = false;
+  bool _saveQueued = false;
+
+  void _scheduleSave() {
+    if (_saveQueued) return;
+    _saveQueued = true;
+    _queue = _queue.then((_) async {
+      _saveQueued = false;
+      final player = state.value?.player;
+      if (player == null) return;
+      try {
+        await ref.read(saveRepositoryProvider).save(player);
+      } on Exception catch (e) {
+        // The state stays in memory; the next change or flush retries.
+        debugPrint('Background save failed: $e');
+      }
+    });
+  }
+
   /// Applies a session command result to the active attempt. Rejected
   /// commands change nothing and are not saved.
   Future<PlayerOutcome?> applySession(SessionResult result) async {
@@ -100,7 +153,12 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     );
     if (outcome case PlayerUpdated(state: final next)) {
       // Persist first: the UI never shows a state that is not saved.
-      await ref.read(saveRepositoryProvider).save(next);
+      _committing = true;
+      try {
+        await ref.read(saveRepositoryProvider).save(next);
+      } finally {
+        _committing = false;
+      }
       state = AsyncData((
         player: next,
         loadedFrom: current.loadedFrom,

@@ -1,0 +1,329 @@
+import 'package:flutter/material.dart';
+
+import 'package:snap_circuit/app/theme/app_typography.dart';
+import 'package:snap_circuit/app/theme/snap_colors.dart';
+import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
+import 'package:snap_circuit/features/gameplay/widgets/hud_icons.dart';
+import 'package:snap_circuit/game/board/device_painter.dart';
+import 'package:snap_circuit/game/board/power_view.dart';
+import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/state/game_session.dart';
+
+/// Top HUD: lives, level, coins and actions, then the device objectives and
+/// the moves counter (V5 layout, DESIGN_SYSTEM §6).
+class GameplayHud extends StatelessWidget {
+  const GameplayHud({
+    required this.levelNumber,
+    required this.lives,
+    required this.maxLives,
+    required this.coins,
+    required this.session,
+    required this.power,
+    required this.onRestart,
+    required this.onToggleTheme,
+    super.key,
+  });
+
+  static const Key movesKey = Key('hud.moves');
+  static const Key devicesKey = Key('hud.devices');
+  static const Key restartKey = Key('hud.restart');
+  static const Key themeKey = Key('hud.theme');
+
+  final int levelNumber;
+  final int lives;
+  final int maxLives;
+  final int coins;
+  final GameSession? session;
+  final PowerView? power;
+  final VoidCallback? onRestart;
+  final VoidCallback onToggleTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.snapColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              _RoundButton(
+                key: restartKey,
+                icon: Icons.replay_rounded,
+                tooltip: 'Restart level',
+                onPressed: onRestart,
+              ),
+              Expanded(
+                child: Semantics(
+                  label: 'Level $levelNumber',
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      Text(
+                        'LEVEL',
+                        style: AppTypography.hudLabel.copyWith(
+                          color: c.textMuted,
+                        ),
+                      ),
+                      Text(
+                        '$levelNumber',
+                        style: AppTypography.numeral.copyWith(
+                          color: c.textPrimary,
+                          fontSize: HudTokens.levelNumeral,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _RoundButton(
+                key: themeKey,
+                icon: isDark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+                tooltip: isDark
+                    ? 'Switch to Light Mode'
+                    : 'Switch to Dark Mode',
+                onPressed: onToggleTheme,
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.xs),
+          Row(
+            children: [
+              _Hearts(lives: lives, max: maxLives),
+              const Spacer(),
+              Semantics(
+                label: '$coins coins',
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    const CoinIcon(),
+                    const SizedBox(width: Space.sm),
+                    Text(
+                      _grouped(coins),
+                      style: AppTypography.numeral.copyWith(
+                        fontSize: HudTokens.coinNumeral,
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.sm),
+          Divider(height: 1, color: c.border),
+          const SizedBox(height: Space.sm),
+          _Objectives(session: session, power: power),
+        ],
+      ),
+    );
+  }
+
+  static String _grouped(int n) {
+    final s = '$n';
+    final out = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) out.write(',');
+      out.write(s[i]);
+    }
+    return out.toString();
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.snapColors;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      iconSize: HudTokens.icon,
+      style: IconButton.styleFrom(
+        backgroundColor: c.surfaceRaised,
+        foregroundColor: c.textPrimary,
+        disabledForegroundColor: c.textMuted.withValues(alpha: 0.4),
+        minimumSize: const Size.square(LayoutTokens.minTouchTarget),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.button * 2),
+        ),
+      ),
+      icon: Icon(icon),
+    );
+  }
+}
+
+class _Hearts extends StatelessWidget {
+  const _Hearts({required this.lives, required this.max});
+
+  final int lives;
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.snapColors;
+    return Semantics(
+      label: '$lives of $max lives',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          for (var i = 0; i < max; i++)
+            Icon(
+              Icons.favorite_rounded,
+              size: HudTokens.icon,
+              color: i < lives ? c.danger : c.textMuted.withValues(alpha: 0.35),
+            ),
+          const SizedBox(width: Space.sm),
+          Text(
+            '$lives/$max',
+            style: AppTypography.hudLabel.copyWith(
+              fontSize: HudTokens.statusLabel,
+              color: c.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Objectives extends StatelessWidget {
+  const _Objectives({required this.session, required this.power});
+
+  final GameSession? session;
+  final PowerView? power;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.snapColors;
+    final s = session;
+    final receivers = s?.puzzle.receivers ?? const <Receiver>[];
+    bool on(Receiver r) => power?.receivers[r.id] == ReceiverState.powered;
+    final powered = receivers.where(on).length;
+    final left = s?.movesLeft ?? 0;
+    final budget = s?.moveBudget ?? 1;
+    final low = left <= 3;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Semantics(
+              key: GameplayHud.devicesKey,
+              label: '$powered of ${receivers.length} devices powered',
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      // Large text and narrow screens scale the label down
+                      // instead of overflowing.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            'POWER DEVICES',
+                            style: AppTypography.hudLabel.copyWith(
+                              color: c.textMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Space.xs),
+                      Text(
+                        '$powered/${receivers.length}',
+                        style: AppTypography.numeral.copyWith(
+                          fontSize: HudTokens.countNumeral,
+                          color: c.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.xs),
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      for (final r in receivers)
+                        TerminalIcon(
+                          art: DeviceArt(r.kind),
+                          channel: r.channel.value,
+                          powered: on(r),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          VerticalDivider(width: Space.xl, color: c.border),
+          Expanded(
+            flex: 2,
+            child: Semantics(
+              key: GameplayHud.movesKey,
+              label: '$left moves left',
+              excludeSemantics: true,
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'MOVES LEFT',
+                      style: AppTypography.hudLabel.copyWith(
+                        color: c.textMuted,
+                      ),
+                    ),
+                  ),
+                  AnimatedSwitcher(
+                    duration: Motion.snap,
+                    transitionBuilder: (child, a) => ScaleTransition(
+                      scale: Tween(
+                        begin: HudTokens.counterPop,
+                        end: 1.0,
+                      ).animate(a),
+                      child: FadeTransition(opacity: a, child: child),
+                    ),
+                    child: Text(
+                      '$left',
+                      key: ValueKey(left),
+                      style: AppTypography.numeral.copyWith(
+                        fontSize: HudTokens.movesNumeral,
+                        color: low ? c.danger : c.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Space.xs),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(Radii.chip),
+                    child: LinearProgressIndicator(
+                      value: (left / budget).clamp(0, 1),
+                      minHeight: HudTokens.progressHeight,
+                      color: low ? c.danger : c.primary,
+                      backgroundColor: c.border,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

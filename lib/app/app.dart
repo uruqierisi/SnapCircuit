@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
-import 'package:snap_circuit/features/dev_smoke/smoke_test_screen.dart';
+import 'package:snap_circuit/features/gameplay/gameplay_screen.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
 
 /// Root widget. Owns theming; navigation is plain [Navigator] for now
@@ -21,8 +21,9 @@ class SnapCircuitApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      // Phase 0 environment-verification screen. Not the final UI.
-      home: const SmokeTestScreen(),
+      // Phase 5: the board opens directly. Menus and the level map arrive
+      // in Phase 6.
+      home: const GameplayScreen(),
     );
   }
 }

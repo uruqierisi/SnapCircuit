@@ -10,6 +10,9 @@ import 'package:flutter/painting.dart';
 /// * `derived`: computed for accessibility contrast (D-023).
 abstract final class Palette {
   // Brand (exact).
+  /// Fully transparent (the Flame board draws over the screen background).
+  static const Color transparent = Color(0x00000000);
+
   static const Color electricBlue = Color(0xFF0066FF);
   static const Color midnightNavy = Color(0xFF080F1E);
   static const Color white = Color(0xFFFFFFFF);
@@ -41,6 +44,24 @@ abstract final class Palette {
   static const Color darkTileEdge = Color(0xFF304054); // sampled
   static const Color darkTextMuted = Color(0xFFA0B4C4); // sampled
   static const Color darkDangerSurface = Color(0xFFB42034); // sampled
+
+  // Board art (Phase 5, D-044). Light tile bodies keep the V5 accents where
+  // they already meet 3:1 against the conduit ink; violet, blue and orange
+  // are lifted slightly so every body clears 3:1 (DESIGN_SYSTEM §5).
+  static const Color lightTileViolet = Color(0xFF9554FF); // derived
+  static const Color lightTileBlue = Color(0xFF2E7BFF); // derived
+  static const Color lightTileOrange = Color(0xFFFF6A1A); // derived
+  static const Color lightTileLocked = Color(0xFF8796A3); // derived
+  static const Color lightBoardFrame = Color(0xFFCFD6D2); // sampled
+  static const Color lightBoardWell = Color(0xFF5E6A6E); // sampled
+  static const Color darkBoardFrame = Color(0xFF1B2733); // sampled
+  static const Color darkTileTop = Color(0xFF223040); // sampled
+  static const Color darkTileLocked = Color(0xFF2B3846); // derived
+  static const Color terminalTeal = Color(0xFF2EC4B6); // derived
+  static const Color terminalTealDeep = Color(0xFF14786F); // derived
+  static const Color steel = Color(0xFF9AA8B4); // derived
+  static const Color steelDeep = Color(0xFF5B6A77); // derived
+  static const Color glass = Color(0xFFDDEBF5); // derived
 
   // Accessible link/text variants of the brand blue.
   static const Color blueOnLight = Color(0xFF0052CC); // derived

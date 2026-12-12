@@ -5,6 +5,9 @@ class FakeSaveStore implements SaveStore {
   String? primary;
   String? backup;
   bool failWrites = false;
+
+  /// Successful writes so far.
+  int writes = 0;
   final List<String> quarantined = [];
 
   @override
@@ -18,6 +21,7 @@ class FakeSaveStore implements SaveStore {
     if (failWrites) throw const DiskFull();
     backup = primary;
     primary = text;
+    writes++;
   }
 
   @override

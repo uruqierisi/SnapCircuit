@@ -80,11 +80,6 @@ void main() {
         expect(
           contrast(c.conduitIdle, c.tile),
           greaterThanOrEqualTo(_nonTextAA),
-          skip: name == 'light'
-              ? 'OUTSTANDING REQUIREMENT (PROJECT_STATUS U-4): light tiles '
-                    'are coloured per circuit in V5; un-skip once the tile '
-                    'art meets 3:1 (DESIGN_SYSTEM §5).'
-              : null,
         );
       });
     });

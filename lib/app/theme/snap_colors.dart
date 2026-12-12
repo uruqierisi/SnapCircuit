@@ -48,7 +48,7 @@ class SnapColors extends ThemeExtension<SnapColors> {
   final Color reward;
   final Color special;
 
-  /// Unpowered conduit colour on a tile.
+  /// Tile-facing colour of an unpowered conduit (its outer band).
   final Color conduitIdle;
   final Color scrim;
 
@@ -71,7 +71,8 @@ class SnapColors extends ThemeExtension<SnapColors> {
     dangerSurface: Palette.red,
     reward: Palette.gold,
     special: Palette.violet,
-    conduitIdle: Palette.white,
+    // Navy ink band; the white core is drawn inside it (BoardStyle, D-044).
+    conduitIdle: Palette.lightText,
     scrim: Color(0x99080F1E),
   );
 
