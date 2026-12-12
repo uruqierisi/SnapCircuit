@@ -1,0 +1,36 @@
+name: snap_circuit
+description: "SNAP CIRCUIT - Rotate. Connect. Ignite."
+publish_to: 'none'
+
+# Store version. Bump the build number (+N) for every store upload.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+  flutter: ">=3.47.5"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Game engine.
+  flame: ^1.38.2
+  # Audio (music + SFX). Declared in Phase 0 to validate native builds; no assets yet.
+  flame_audio: ^2.12.2
+
+  # App state management (no code generation).
+  flutter_riverpod: ^3.5.0
+
+  # Lightweight key/value settings (theme mode, audio/haptics toggles).
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flame_test: ^2.3.1
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
