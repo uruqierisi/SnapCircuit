@@ -7,6 +7,8 @@ import 'dart:ui';
 /// so it is recorded at device resolution and blitted. Anything moving
 /// (rotation, power fade, refusal shake, win flourish) is painted live.
 final class TileRaster {
+  static final Paint _blit = Paint()..filterQuality = FilterQuality.medium;
+
   /// Extra room around the tile, as a fraction of its size, for glows that
   /// bleed past the tile edge.
   static const double margin = 0.2;
@@ -45,7 +47,7 @@ final class TileRaster {
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
       Rect.fromLTWH(-pad, -pad, size + 2 * pad, size + 2 * pad),
-      Paint()..filterQuality = FilterQuality.medium,
+      _blit,
     );
   }
 

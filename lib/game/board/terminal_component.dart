@@ -35,6 +35,12 @@ class TerminalComponent extends PositionComponent {
   double _delay = 0;
   double _time = 0;
   double _celebrate = 0;
+  bool _wrong = false;
+  double _spin = 0;
+  double _spinSpeed = 0;
+
+  /// Fan blade speed when fully powered (radians per second).
+  static const double _fanSpeed = 14;
 
   bool get isOn => _on;
   double get powerLevel => _level;
@@ -52,7 +58,8 @@ class TerminalComponent extends PositionComponent {
   }
 
   /// Shows the terminal as powered (or attached, for a source).
-  void showPowered(bool on, {required Duration delay}) {
+  void showPowered(bool on, {required Duration delay, bool wrong = false}) {
+    _wrong = wrong;
     if (on == _on) return;
     _on = on;
     _delay = on ? delay.inMicroseconds / 1e6 : 0;
@@ -65,6 +72,10 @@ class TerminalComponent extends PositionComponent {
     super.update(dt);
     _time += dt;
     if (_celebrate > 0) _celebrate = math.max(0, _celebrate - dt / 1.2);
+    // The fan spins up and coasts down instead of jumping to speed.
+    final targetSpeed = _fanSpeed * _level;
+    _spinSpeed += (targetSpeed - _spinSpeed) * math.min(1, dt * 1.6);
+    _spin = (_spin + _spinSpeed * dt) % (2 * math.pi);
     if (_delay > 0) {
       _delay -= dt;
       return;
@@ -95,8 +106,13 @@ class TerminalComponent extends PositionComponent {
       art,
       style: _style,
       channel: channel,
-      level: _level,
-      time: _time,
+      pose: DevicePose(
+        level: _level,
+        time: _time,
+        spin: _spin,
+        wrong: _wrong,
+        celebrate: _celebrate,
+      ),
     );
     canvas.restore();
   }
@@ -104,8 +120,8 @@ class TerminalComponent extends PositionComponent {
   void _paintStub(Canvas canvas, Offset centre) {
     final end = centre + _edge;
     final dir = _edge.distance == 0 ? Offset.zero : _edge / _edge.distance;
-    final start = centre + dir * (size.x * 0.36);
-    final w = _conduit * 0.62;
+    final start = centre + dir * (size.x * 0.3);
+    final w = _conduit * 0.9;
     Paint stroke(double width, Color c) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width

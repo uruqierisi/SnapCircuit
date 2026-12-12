@@ -75,6 +75,19 @@ class BoardStyle {
   /// Short-circuit warning colour.
   final Color danger;
 
+  /// Dark tiles carry a restrained tint of their decorative colour.
+  static const double darkTint = 0.12;
+
+  /// The face colour of a tile decorated with [decor] (bottom of its
+  /// gradient). Light: the saturated colour; dark: tinted slate.
+  Color surfaceFor(Color decor) =>
+      isDark ? Color.lerp(tileNeutral, decor, darkTint) ?? tileNeutral : decor;
+
+  /// The top of a tile face decorated with [decor].
+  Color surfaceTopFor(Color decor) => isDark
+      ? Color.lerp(tileTop, decor, darkTint * 1.3) ?? tileTop
+      : Color.lerp(decor, Palette.white, 0.08) ?? decor;
+
   bool get isDark => brightness == Brightness.dark;
 
   /// Colour of channel [channel] (wraps for safety).
@@ -90,9 +103,12 @@ class BoardStyle {
   static const double minConduitContrast = 3;
 
   /// Every surface a conduit can sit on in this theme.
-  List<Color> get conduitSurfaces => isDark
-      ? [tileNeutral, tileTop, tileLocked]
-      : [...tileBodies, tileNeutral, tileLocked];
+  List<Color> get conduitSurfaces => [
+    for (final b in tileBodies) ...[surfaceFor(b), surfaceTopFor(b)],
+    tileNeutral,
+    tileTop,
+    tileLocked,
+  ];
 
   static final Map<(Color, Brightness), Color> _lifted = {};
 

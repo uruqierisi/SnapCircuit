@@ -62,9 +62,13 @@ void main() {
             art,
             style: style,
             channel: 1,
-            level: level,
-            time: 0.3,
-            showBadge: true,
+            pose: DevicePose(
+              level: level,
+              time: 0.3,
+              spin: level,
+              wrong: level == 0.5,
+              celebrate: level,
+            ),
           );
         }
       }

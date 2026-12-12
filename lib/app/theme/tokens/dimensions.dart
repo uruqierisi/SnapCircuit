@@ -38,6 +38,13 @@ abstract final class LayoutTokens {
   /// The puzzle board targets ~90 % of the available width.
   static const double boardWidthFraction = 0.90;
 
+  /// The board frame plus its sources and devices (full visual bounds).
+  static const double boardAssemblyFraction = 0.94;
+
+  /// Height reserved under the board for the five-booster toolbar
+  /// (Phase 7); result panels dock here meanwhile.
+  static const double toolbarHeight = 76;
+
   /// Gap between tiles as a fraction of tile width.
   static const double tileGapFraction = 0.04;
 
@@ -56,14 +63,31 @@ abstract final class LayoutTokens {
 /// during game-feel work; every animation must reference these tokens.
 abstract final class Motion {
   static const Duration press = Duration(milliseconds: 90);
-  static const Duration tileRotate = Duration(milliseconds: 180);
+  static const Duration tileRotate = Duration(milliseconds: 190);
+
+  /// Connected-port flash and the mechanical snap after a rotation lands.
+  static const Duration portFlash = Duration(milliseconds: 300);
+
+  /// Sparks where power first enters a tile.
+  static const Duration spark = Duration(milliseconds: 260);
+
+  /// Victory: stars stagger, coin flight.
+  static const Duration starStagger = Duration(milliseconds: 180);
+  static const Duration coinFlight = Duration(milliseconds: 900);
+
+  /// Heart loss in the HUD, in step with the actual deduction.
+  static const Duration heartLoss = Duration(milliseconds: 900);
+
+  /// Refresh interval of live countdowns (next life).
+  static const Duration countdownTick = Duration(seconds: 1);
   static const Duration snap = Duration(milliseconds: 120);
   static const Duration standard = Duration(milliseconds: 240);
   static const Duration emphasized = Duration(milliseconds: 400);
   static const Duration powerFlowPerTile = Duration(milliseconds: 60);
   static const Duration reward = Duration(milliseconds: 700);
 
-  static const Curve rotateCurve = Curves.easeOutBack;
+  /// Quick ease-out to a 3 % overshoot, then a magnetic settle (no bounce).
+  static const Curve rotateCurve = MagneticSnapCurve();
   static const Curve standardCurve = Curves.easeOutCubic;
   static const Curve emphasizedCurve = Curves.easeInOutCubicEmphasized;
 
@@ -72,18 +96,38 @@ abstract final class Motion {
       reduceMotion ? Duration.zero : d;
 }
 
-/// Gameplay HUD sizes (V5 proportions at 1 dp = 3 px).
+/// Gameplay HUD sizes: compact, so the board gets the screen (Phase 5.1).
 abstract final class HudTokens {
-  static const double levelNumeral = 44;
-  static const double movesNumeral = 48;
-  static const double coinNumeral = 26;
-  static const double countNumeral = 22;
+  static const double levelNumeral = 30;
+  static const double movesNumeral = 34;
+  static const double coinNumeral = 20;
+  static const double countNumeral = 20;
   static const double statusLabel = 16;
-  static const double icon = 26;
-  static const double deviceIcon = 40;
+  static const double icon = 22;
+  static const double heartPip = 17;
+  static const double deviceIcon = 30;
   static const double panelIcon = 56;
   static const double progressHeight = 6;
 
   /// Scale a changed counter pops from.
   static const double counterPop = 1.25;
+}
+
+/// A tile rotation: fast acceleration, a slight overshoot at 70 %, then a
+/// damped settle onto the exact quarter turn. Ends at exactly 1.
+final class MagneticSnapCurve extends Curve {
+  const MagneticSnapCurve();
+
+  static const double _peakAt = 0.7;
+  static const double _overshoot = 0.03;
+
+  @override
+  double transformInternal(double t) {
+    if (t < _peakAt) {
+      final u = t / _peakAt;
+      return (1 + _overshoot) * Curves.easeOutCubic.transform(u);
+    }
+    final u = (t - _peakAt) / (1 - _peakAt);
+    return 1 + _overshoot * (1 - Curves.easeInOut.transform(u));
+  }
 }

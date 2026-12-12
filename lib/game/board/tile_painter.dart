@@ -9,14 +9,18 @@ import 'package:snap_circuit/game/board/channel_symbol.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
 /// Procedural tile art (TDD §9, DESIGN_SYSTEM §5). All methods draw into a
-/// tile-local square `0..s`. Conduits are drawn in the tile's *base*
+/// tile-local square `0..s`. Conductors are drawn in the tile's *base*
 /// orientation; the caller rotates the canvas.
+///
+/// A conductor is a slim track in [BoardStyle.conduitBand] (the tile-facing
+/// edge, ≥ 3:1 on every surface, U-4) around a core. Powered, the core
+/// carries the channel colour with a white-hot centre line.
 abstract final class TilePainter {
-  /// Elbow radius of a corner conduit, per tile.
-  static const double elbowFraction = 0.24;
+  /// Elbow radius of a corner conductor, per tile.
+  static const double elbowFraction = 0.22;
 
-  /// Inner stripe width, per conduit band.
-  static const double stripeFraction = 0.52;
+  /// Core width, per track width.
+  static const double coreFraction = 0.5;
 
   /// Lightens (positive) or darkens (negative) [c] in HSL lightness.
   static Color shade(Color c, double amount) {
@@ -26,7 +30,22 @@ abstract final class TilePainter {
         .toColor();
   }
 
-  /// The rounded tile body, its bevel lip and corner details.
+  /// Track width for a tile of side [s].
+  static double trackWidth(double s) => s * BoardLayout.conduitFraction;
+
+  static Paint _fill(Color c) => Paint()..color = c;
+
+  static Paint _stroke(double w, Color c, {StrokeCap cap = StrokeCap.butt}) =>
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..strokeCap = cap
+        ..strokeJoin = StrokeJoin.round
+        ..color = c;
+
+  /// The tile face: a flat plate with a hairline highlight and a soft
+  /// contact shadow. Locked tiles get a reinforced steel face; empty cells a
+  /// recessed slot.
   static void paintBody(
     Canvas canvas,
     double s, {
@@ -36,89 +55,131 @@ abstract final class TilePainter {
     required bool empty,
   }) {
     final radius = Radius.circular(s * 0.10);
+    final rect = Rect.fromLTWH(0, 0, s, s);
     if (empty) {
       _paintSlot(canvas, s, radius, style);
       return;
     }
-    final lip = s * 0.045;
-    final body = Rect.fromLTWH(0, 0, s, s - lip);
-    final base = empty
-        ? style.tileNeutral
-        : locked
-        ? style.tileLocked
-        : style.isDark
-        ? style.tileNeutral
-        : decor;
-    // Bevel lip below the body.
+    final face = locked ? style.tileLocked : style.surfaceFor(decor);
+    final top = locked
+        ? shade(style.tileLocked, style.isDark ? 0.03 : 0.05)
+        : style.surfaceTopFor(decor);
+    // Contact shadow on the well.
+    canvas
+      ..drawRRect(
+        RRect.fromRectAndRadius(rect.shift(Offset(0, s * 0.03)), radius),
+        _fill(style.well.withValues(alpha: style.isDark ? 0.9 : 0.45)),
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(rect, radius),
+        Paint()
+          ..shader = Gradient.linear(rect.topCenter, rect.bottomCenter, [
+            top,
+            face,
+          ]),
+      );
+    // Bottom inner shade: depth without a plastic lip.
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(rect, radius))
+      ..drawRect(
+        Rect.fromLTWH(0, s * 0.9, s, s * 0.1),
+        Paint()
+          ..shader = Gradient.linear(Offset(0, s * 0.9), Offset(0, s), [
+            style.well.withValues(alpha: 0),
+            style.well.withValues(alpha: style.isDark ? 0.35 : 0.16),
+          ]),
+      )
+      ..restore();
+    // Hairline edge highlight along the top.
+    final hairline = math.max(1.0, s * 0.012);
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(0, lip, s, s - lip), radius),
-      Paint()..color = shade(base, style.isDark ? -0.05 : -0.16),
-    );
-    final top = style.isDark && !locked ? style.tileTop : shade(base, 0.05);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(body, radius),
+      RRect.fromRectAndRadius(rect.deflate(hairline / 2), radius),
       Paint()
-        ..shader = Gradient.linear(body.topCenter, body.bottomCenter, [
-          top,
-          base,
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = hairline
+        ..shader = Gradient.linear(rect.topCenter, rect.center, [
+          style.conduitCore.withValues(alpha: style.isDark ? 0.16 : 0.42),
+          style.conduitCore.withValues(alpha: 0),
         ]),
     );
-    if (style.isDark) {
-      // V5 dark tiles: a crisp decorative rim.
-      final rim = math.max(1.4, s * 0.022);
+    if (style.isDark && !locked) {
+      // A restrained decorative rim (V5), not a thick outline.
       canvas.drawRRect(
-        RRect.fromRectAndRadius(body.deflate(rim / 2), radius),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = rim
-          ..color = (locked ? style.deviceMetalDeep : decor).withValues(
-            alpha: 0.9,
-          ),
+        RRect.fromRectAndRadius(rect.deflate(hairline), radius),
+        _stroke(hairline, decor.withValues(alpha: 0.42)),
       );
     }
-    // Screw dot, top right.
-    canvas.drawCircle(
-      Offset(s * 0.86, s * 0.13),
-      s * 0.02,
-      Paint()
-        ..color = style.isDark
-            ? style.markerIdle.withValues(alpha: 0.45)
-            : shade(base, -0.22).withValues(alpha: 0.55),
-    );
+    if (locked) _paintReinforcement(canvas, s, style);
   }
 
-  /// An empty cell is a recessed slot in the board well, so playable tiles
-  /// stand out (V5 vents).
+  /// Steel corner brackets: a reinforced, fixed tile.
+  static void _paintReinforcement(Canvas canvas, double s, BoardStyle style) {
+    final arm = s * 0.16;
+    final inset = s * 0.07;
+    final w = math.max(1.5, s * 0.03);
+    final paint = _stroke(
+      w,
+      style.isDark ? style.deviceMetal.withValues(alpha: 0.7) : style.lockPlate,
+      cap: StrokeCap.round,
+    );
+    for (final (x, y, dx, dy) in [
+      (inset, inset, 1.0, 1.0),
+      (s - inset, inset, -1.0, 1.0),
+      (inset, s - inset, 1.0, -1.0),
+      (s - inset, s - inset, -1.0, -1.0),
+    ]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, y + dy * arm)
+          ..lineTo(x, y)
+          ..lineTo(x + dx * arm, y),
+        paint,
+      );
+    }
+  }
+
+  /// An empty cell: a quiet recessed slot that never reads as a tile.
   static void _paintSlot(
     Canvas canvas,
     double s,
     Radius radius,
     BoardStyle style,
   ) {
-    final rect = Rect.fromLTWH(0, 0, s, s);
-    final floor = shade(style.well, style.isDark ? 0.035 : 0.05);
+    final rect = Rect.fromLTWH(0, 0, s, s).deflate(s * 0.04);
+    // Light: a pale recess just below the frame; dark: barely off the well.
+    final floor = style.isDark
+        ? shade(style.well, 0.025)
+        : Color.lerp(style.frame, style.well, 0.28) ?? style.well;
     canvas
-      ..drawRRect(RRect.fromRectAndRadius(rect, radius), Paint()..color = floor)
-      ..drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, s, s * 0.06), radius),
-        Paint()..color = shade(style.well, -0.04).withValues(alpha: 0.6),
-      );
-    _paintVents(canvas, s, style);
-  }
-
-  static void _paintVents(Canvas canvas, double s, BoardStyle style) {
-    final paint = Paint()
-      ..color = shade(style.well, style.isDark ? 0.12 : 0.16)
-      ..strokeWidth = math.max(1, s * 0.022)
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 4; i++) {
-      final y = s * (0.34 + i * 0.1);
-      canvas.drawLine(Offset(s * 0.28, y), Offset(s * 0.72, y), paint);
+      ..drawRRect(RRect.fromRectAndRadius(rect, radius), _fill(floor))
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(rect, radius))
+      ..drawRect(
+        Rect.fromLTWH(rect.left, rect.top, rect.width, s * 0.14),
+        Paint()
+          ..shader = Gradient.linear(
+            rect.topCenter,
+            Offset(rect.center.dx, rect.top + s * 0.14),
+            [
+              style.well.withValues(alpha: style.isDark ? 0.7 : 0.35),
+              style.well.withValues(alpha: 0),
+            ],
+          ),
+      )
+      ..restore();
+    final dot = _fill(
+      style.isDark
+          ? shade(style.well, 0.09)
+          : style.well.withValues(alpha: 0.35),
+    );
+    for (final (x, y) in [(0.2, 0.2), (0.8, 0.2), (0.2, 0.8), (0.8, 0.8)]) {
+      canvas.drawCircle(Offset(s * x, s * y), s * 0.018, dot);
     }
   }
 
-  /// Top-left marker. Unpowered: a neutral bar. Powered: the channel's
-  /// colour bar and symbol, so identity never depends on colour alone.
+  /// Corner identity. Dark idle: the V5 decorative tick. Powered: the
+  /// channel's symbol, so identity never depends on colour alone.
   static void paintMarker(
     Canvas canvas,
     double s, {
@@ -128,43 +189,39 @@ abstract final class TilePainter {
     required bool shorted,
     required double level,
   }) {
-    final bar = RRect.fromRectAndRadius(
-      Rect.fromLTWH(s * 0.09, s * 0.085, s * 0.18, s * 0.035),
-      Radius.circular(s * 0.02),
-    );
-    final idle = style.isDark
-        ? decor.withValues(alpha: 0.95)
-        : style.markerIdle.withValues(alpha: 0.32);
-    canvas.drawRRect(bar, Paint()..color = idle);
+    if (style.isDark) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(s * 0.1, s * 0.09, s * 0.14, s * 0.03),
+          Radius.circular(s * 0.015),
+        ),
+        _fill(decor.withValues(alpha: 0.9 * (1 - level))),
+      );
+    }
     final on = shorted
         ? style.danger
         : channel == null
         ? null
         : style.channel(channel);
     if (on == null || level <= 0) return;
-    final ink = style.isDark ? on : style.conduitBand;
-    canvas.drawRRect(
-      bar,
-      Paint()..color = (style.isDark ? on : ink).withValues(alpha: level),
-    );
     final symbol = shorted
         ? ChannelSymbol.triangle
         : ChannelSymbol.forChannel(channel ?? 0);
-    final path = symbol.path(Offset(s * 0.155, s * 0.2), s * 0.052);
+    final path = symbol.path(Offset(s * 0.16, s * 0.16), s * 0.06);
     canvas
-      ..drawPath(path, Paint()..color = ink.withValues(alpha: level))
+      ..drawPath(path, _fill(on.withValues(alpha: level)))
       ..drawPath(
         path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, s * 0.012)
-          ..color = (style.isDark ? style.well : style.conduitCore).withValues(
-            alpha: level * 0.9,
+        _stroke(
+          math.max(1, s * 0.014),
+          (style.isDark ? style.poweredCore : style.conduitBand).withValues(
+            alpha: level,
           ),
+        ),
       );
   }
 
-  /// The conduit geometry of [type] in base orientation.
+  /// The conductor geometry of [type] in base orientation.
   static List<Path> conduitPaths(TileType type, double s) {
     final c = s / 2;
     Path arm(Direction d) => Path()
@@ -211,12 +268,13 @@ abstract final class TilePainter {
     }
   }
 
-  /// Draws the conduit band and stripe, blending to the powered look by
-  /// [level] (0 = idle, 1 = fully powered).
+  /// Draws the conductor, blending to the powered look by [level]
+  /// (0 = idle, 1 = fully powered). [glow] (0..1) is the win flourish.
   static void paintConduit(
     Canvas canvas,
     double s,
     List<Path> paths, {
+    required TileType type,
     required BoardStyle style,
     required int? channel,
     required bool shorted,
@@ -224,14 +282,7 @@ abstract final class TilePainter {
     required double glow,
   }) {
     if (paths.isEmpty) return;
-    // Dark conduits are slimmer (V5): white on slate needs less mass.
-    final w = s * BoardLayout.conduitFraction * (style.isDark ? 0.8 : 1);
-    Paint stroke(double width, Color color) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.butt
-      ..strokeJoin = StrokeJoin.round
-      ..color = color;
+    final w = trackWidth(s);
     void all(Paint p) {
       for (final path in paths) {
         canvas.drawPath(path, p);
@@ -242,108 +293,65 @@ abstract final class TilePainter {
         ? style.danger
         : channel == null
         ? null
-        : style.channel(channel);
+        : style.poweredBand(channel);
     final on = hot == null ? 0.0 : level;
+    // Recessed groove under the track (dark) / luminous halo (powered).
+    if (style.isDark) all(_stroke(w * 1.55, style.well.withValues(alpha: 0.8)));
     if (hot != null && on > 0 && !shorted) {
-      if (style.isDark) {
-        // Controlled glow: one soft blurred halo plus a tight inner one.
-        all(
-          stroke(w * 1.9, hot.withValues(alpha: 0.32 * on * (1 + glow)))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.45),
-        );
-        all(stroke(w * 1.35, hot.withValues(alpha: 0.28 * on * (1 + glow))));
-      } else {
-        // On saturated light tiles a coloured haze turns muddy; an
-        // energised white outline reads cleanly on every body colour.
-        all(
-          stroke(
-            w * (1.3 + 0.12 * glow),
-            style.poweredCore.withValues(alpha: 0.95 * on),
-          ),
-        );
-      }
-    }
-    if (style.isDark) {
-      all(stroke(w + s * 0.04, style.well));
-    }
-    final band = hot == null
-        ? style.conduitBand
-        : Color.lerp(
-                style.conduitBand,
-                shorted
-                    ? (style.isDark ? style.danger : style.conduitBand)
-                    : style.poweredBand(channel ?? 0),
-                on,
-              ) ??
-              style.conduitBand;
-    all(stroke(w, band));
-    final stripeIdle = style.conduitCore;
-    final stripeOn = shorted
-        ? (style.isDark ? style.poweredCore : style.danger)
-        : style.poweredStripe(channel ?? 0);
-    final stripeWidth = style.isDark
-        ? w * (stripeFraction - 0.24 * on)
-        : w * stripeFraction;
-    if (!style.isDark || on > 0) {
+      final halo = style.isDark ? hot : style.poweredCore;
       all(
-        stroke(stripeWidth, Color.lerp(stripeIdle, stripeOn, on) ?? stripeIdle),
+        _stroke(
+          w * (2.3 + glow * 0.6),
+          halo.withValues(alpha: (style.isDark ? 0.22 : 0.5) * on),
+        ),
+      );
+      all(
+        _stroke(
+          w * (1.55 + glow * 0.3),
+          halo.withValues(alpha: (style.isDark ? 0.3 : 0.75) * on),
+        ),
       );
     }
-    if (!style.isDark && on > 0 && !shorted) {
-      // White-hot centre line inside the channel stripe.
-      all(stroke(w * 0.14, style.poweredCore.withValues(alpha: 0.85 * on)));
+    // Track: the tile-facing edge (U-4).
+    final idleTrack = style.conduitBand;
+    final track = style.isDark && hot != null
+        ? Color.lerp(idleTrack, hot, on) ?? idleTrack
+        : idleTrack;
+    all(_stroke(w, track));
+    // Core.
+    // Light plate: a white wire inside the ink track. Trace and dark: the
+    // track alone until powered.
+    final idleCore = style.isDark ? style.conduitBand : style.conduitCore;
+    final hotCore = shorted
+        ? style.danger
+        : style.isDark
+        ? style.poweredCore
+        : (channel == null ? idleCore : style.channel(channel));
+    final core = Color.lerp(idleCore, hotCore, on) ?? idleCore;
+    final coreW = style.isDark ? w * coreFraction * on : w * coreFraction;
+    if (coreW > 0.2) all(_stroke(coreW, core));
+    if (on > 0 && !style.isDark && !shorted) {
+      all(_stroke(w * 0.16, style.poweredCore.withValues(alpha: 0.9 * on)));
     }
+    _paintNode(canvas, s, type, style, track, core, on);
   }
 
-  /// Energy beads travelling along powered conduits. [phase] runs 0→1 once
-  /// per tile length. Directions are in base orientation.
-  static void paintPulses(
+  /// A node where three or four arms meet.
+  static void _paintNode(
     Canvas canvas,
-    double s, {
-    required TileType type,
-    required BoardStyle style,
-    required Set<Direction> outward,
-    required Set<Direction> inward,
-    required double phase,
-    required double level,
-  }) {
-    if (level <= 0 || (outward.isEmpty && inward.isEmpty)) return;
-    final w = s * BoardLayout.conduitFraction * (style.isDark ? 0.8 : 1);
-    final paint = Paint()..color = style.poweredCore.withValues(alpha: level);
-    final radius = w * (style.isDark ? 0.2 : 0.17);
-    void bead(Offset at, double t) {
-      // Beads fade in and out at the tile edges for a seamless stream.
-      final a = math.sin(math.pi * t.clamp(0.0, 1.0));
-      canvas.drawCircle(
-        at,
-        radius * (0.7 + 0.3 * a),
-        paint
-          ..color = style.poweredCore.withValues(
-            alpha: level * (0.35 + 0.65 * a),
-          ),
-      );
-    }
-
-    if (type == TileType.corner) {
-      // One curved path N→E in base orientation.
-      final metric = conduitPaths(type, s).single.computeMetrics().first;
-      final reverse =
-          outward.contains(Direction.north) || inward.contains(Direction.east);
-      final t = reverse ? 1 - phase : phase;
-      final at = metric.getTangentForOffset(metric.length * t)?.position;
-      if (at != null) bead(at, phase);
-      return;
-    }
+    double s,
+    TileType type,
+    BoardStyle style,
+    Color track,
+    Color core,
+    double on,
+  ) {
+    if (type != TileType.tee && type != TileType.cross) return;
+    final w = trackWidth(s);
     final c = Offset(s / 2, s / 2);
-    for (final d in inward) {
-      if (phase >= 0.5) continue;
-      final f = 1 - phase * 2;
-      bead(c + Offset(d.colDelta * s / 2 * f, d.rowDelta * s / 2 * f), phase);
-    }
-    for (final d in outward) {
-      if (phase < 0.5) continue;
-      final f = (phase - 0.5) * 2;
-      bead(c + Offset(d.colDelta * s / 2 * f, d.rowDelta * s / 2 * f), phase);
-    }
+    final idle = style.isDark ? style.conduitBand : style.conduitCore;
+    canvas
+      ..drawCircle(c, w * 0.85, _fill(track))
+      ..drawCircle(c, w * 0.42, _fill(Color.lerp(idle, core, on) ?? core));
   }
 }

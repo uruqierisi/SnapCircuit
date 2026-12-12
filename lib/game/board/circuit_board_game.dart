@@ -11,6 +11,7 @@ import 'package:snap_circuit/game/board/device_painter.dart';
 import 'package:snap_circuit/game/board/power_view.dart';
 import 'package:snap_circuit/game/board/terminal_component.dart';
 import 'package:snap_circuit/game/board/tile_component.dart';
+import 'package:snap_circuit/game/board/tutorial_guide_component.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_rejection.dart';
@@ -40,6 +41,14 @@ class CircuitBoardGame extends FlameGame {
   BoardLayout? _layout;
   GameSession? _session;
   PowerView? _power;
+  TutorialGuideComponent? _guide;
+  GridPosition? _guideCell;
+
+  /// Called once when the player taps the guided tile.
+  void Function()? onGuideTapped;
+
+  /// The tile the tutorial points at, if any.
+  GridPosition? get guideCell => _guideCell;
 
   GameSession? get session => _session;
   BoardLayout? get layout => _layout;
@@ -54,6 +63,7 @@ class CircuitBoardGame extends FlameGame {
     if (value == _style) return;
     _style = value;
     _frame?.style = value;
+    _guide?.style = value;
     for (final t in _tiles.values) {
       t.style = value;
     }
@@ -72,6 +82,31 @@ class CircuitBoardGame extends FlameGame {
     for (final t in _terminals) {
       t.fade = _motion.powerFade;
     }
+    _guide?.animate = !value;
+  }
+
+  /// Points the tutorial guide at [cell], or removes it (null).
+  void guide(GridPosition? cell) {
+    if (cell == _guideCell) return;
+    _guideCell = cell;
+    _guide?.removeFromParent();
+    _guide = null;
+    if (cell == null) return;
+    final g = TutorialGuideComponent(style: _style, animate: !_reduceMotion);
+    _guide = g;
+    add(g);
+    _placeGuide();
+  }
+
+  void _placeGuide() {
+    final cell = _guideCell;
+    final layout = _layout;
+    final g = _guide;
+    if (cell == null || layout == null || g == null) return;
+    final r = layout.tileRect(cell);
+    g
+      ..position = Vector2(r.center.dx, r.center.dy)
+      ..size = Vector2.all(r.width);
   }
 
   /// Shows [next]. A new attempt rebuilds the board with an opening power
@@ -113,6 +148,10 @@ class CircuitBoardGame extends FlameGame {
   /// Applies a tap on [cell] (from a tile, or a screen-reader action) and
   /// plays refusal feedback when the session rejects it.
   void tapCell(GridPosition cell) {
+    if (cell == _guideCell) {
+      guide(null);
+      onGuideTapped?.call();
+    }
     final rejection = onTileTap(cell);
     final tile = _tiles[cell];
     if (tile == null) return;
@@ -217,6 +256,7 @@ class CircuitBoardGame extends FlameGame {
     for (final t in _terminals) {
       t.place(layout);
     }
+    _placeGuide();
   }
 
   void _showPower(PowerView power, {required bool opening}) {
@@ -244,7 +284,9 @@ class CircuitBoardGame extends FlameGame {
         base + perTile * ((depth ?? minDepth) - minDepth).clamp(0, 64);
     for (final entry in _tiles.entries) {
       final next = power.at(entry.key);
-      entry.value.showPower(next, delay: delayFor(next.depth));
+      entry.value
+        ..showLinks(power.links[entry.key] ?? const {})
+        ..showPower(next, delay: delayFor(next.depth));
     }
     final session = _session;
     if (session == null) return;
@@ -254,8 +296,12 @@ class CircuitBoardGame extends FlameGame {
         SourceArt() => power.sources.contains(t.id),
         DeviceArt() => power.receivers[t.id] == ReceiverState.powered,
       };
+      final state = power.receivers[t.id];
       t.showPowered(
         on,
+        wrong:
+            state == ReceiverState.wrongChannel ||
+            state == ReceiverState.conflicted,
         delay: t.art is SourceArt ? Duration.zero : delayFor(depth) + perTile,
       );
     }

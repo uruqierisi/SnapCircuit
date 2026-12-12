@@ -7,6 +7,34 @@ import 'board_fixtures.dart';
 
 void main() {
   group('PowerView', () {
+    test('links are reciprocal and only name the tile ports', () {
+      for (final n in [1, 16, 50, 100]) {
+        var s = sessionFor(n);
+        for (final p in witnessTaps(s, n)) {
+          s = rotated(s, p);
+        }
+        final board = s.puzzle.board;
+        final view = PowerView.of(s.puzzle, s.analysis);
+        for (final p in board.positions) {
+          final links = view.links[p] ?? const {};
+          for (final d in links) {
+            expect(board.tileAt(p).ports.directions, contains(d));
+            final q = p.step(d);
+            if (board.contains(q)) {
+              expect(view.links[q], contains(d.opposite), reason: '$n $p $d');
+            }
+          }
+        }
+        // Solved: every terminal's boundary tile links towards it.
+        for (final a in [
+          for (final x in s.puzzle.sources) x.anchor,
+          for (final x in s.puzzle.receivers) x.anchor,
+        ]) {
+          expect(view.links[a.cell], contains(a.side), reason: '$n $a');
+        }
+      }
+    });
+
     test('an unsolved start reports unpowered receivers', () {
       final s = sessionFor(1);
       final view = PowerView.of(s.puzzle, s.analysis);

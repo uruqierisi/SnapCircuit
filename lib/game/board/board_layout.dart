@@ -4,11 +4,13 @@ import 'dart:ui';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
-/// Geometry of the board inside the game area (DESIGN_SYSTEM §5, TDD §5).
+/// Geometry of the board assembly inside the game area (DESIGN_SYSTEM §5).
 ///
-/// The frame targets [LayoutTokens.boardWidthFraction] of the width. Tiles
-/// are square. Sources and devices sit outside the frame, so the board
-/// shrinks only as far as needed to keep them on screen.
+/// The *assembly* is the frame plus the sources and devices that sit on its
+/// edge. The assembly is centred horizontally and anchored to the top of the
+/// area, so the board sits right under the HUD (V5). Its full visual bounds
+/// (device art, glow and channel plates included) always stay inside the
+/// area: nothing is clipped on any level or viewport.
 final class BoardLayout {
   BoardLayout._({
     required this.rows,
@@ -37,57 +39,54 @@ final class BoardLayout {
         terminalSize: 0,
       );
     }
-    final horizontal = [
-      Direction.west,
-      Direction.east,
-    ].where(terminalSides.contains).length;
-    final vertical = [
-      Direction.north,
-      Direction.south,
-    ].where(terminalSides.contains).length;
-    // Largest tile that keeps the frame within 90 % of the width and the
-    // frame plus terminals inside the area.
+    double reach(Direction d, double t) =>
+        terminalSides.contains(d) ? _reach(terminalSizeFor(t)) : 0;
+    double assemblyW(double t) =>
+        _span(cols) * t + reach(Direction.west, t) + reach(Direction.east, t);
+    double assemblyH(double t) =>
+        _span(rows) * t + reach(Direction.north, t) + reach(Direction.south, t);
+    // Largest tile whose frame meets the board width target and whose whole
+    // assembly fits the area.
     var tile = width * LayoutTokens.boardWidthFraction / _span(cols);
-    for (var i = 0; i < 200; i++) {
-      final t = terminalSizeFor(tile);
-      final w = _span(cols) * tile + horizontal * _sideReach(t);
-      final h = _span(rows) * tile + vertical * _endReach(t);
-      if (w <= width * _edgeFraction && h <= height) break;
-      tile *= 0.98;
+    for (var i = 0; i < 400; i++) {
+      if (assemblyW(tile) <= width * LayoutTokens.boardAssemblyFraction &&
+          assemblyH(tile) <= height) {
+        break;
+      }
+      tile *= 0.99;
     }
-    final t = terminalSizeFor(tile);
-    final frameW = _span(cols) * tile;
-    final frameH = _span(rows) * tile;
-    final top = terminalSides.contains(Direction.north) ? _endReach(t) : 0.0;
-    final bottom = terminalSides.contains(Direction.south) ? _endReach(t) : 0.0;
-    final used = frameH + top + bottom;
-    final y = (height - used) / 2 + top;
-    final x = (width - frameW) / 2;
+    final left = reach(Direction.west, tile);
     return BoardLayout._(
       rows: rows,
       cols: cols,
       tileSize: tile,
-      frame: Rect.fromLTWH(x, y, frameW, frameH),
-      terminalSize: t,
+      frame: Rect.fromLTWH(
+        (width - assemblyW(tile)) / 2 + left,
+        reach(Direction.north, tile),
+        _span(cols) * tile,
+        _span(rows) * tile,
+      ),
+      terminalSize: terminalSizeFor(tile),
     );
   }
-
-  /// Devices may reach into the outer 1 % of the screen edge.
-  static const double _edgeFraction = 0.98;
 
   /// Frame padding around the tiles, as a fraction of the tile.
   static const double padFraction = 0.08;
 
-  /// Connector stub between a terminal and the frame, per terminal size.
-  static const double stubFraction = 0.22;
+  /// Distance from the frame edge to a terminal's centre, per terminal
+  /// size: devices sit on the frame rim (V5).
+  static const double centreOffset = 0.30;
 
-  /// Side terminals sit closer: centre offset from the tile edge, per
-  /// terminal size (beyond the frame padding).
-  static const double sideOffset = 0.42;
+  /// Visual half-extent of a terminal (art, glow, channel plate), per
+  /// terminal size. Painters stay inside it.
+  static const double visualHalf = 0.60;
 
   /// Smallest and largest terminal (logical pixels).
-  static const double minTerminal = 32;
-  static const double maxTerminal = 48;
+  static const double minTerminal = 34;
+  static const double maxTerminal = 84;
+
+  /// Terminal size per tile.
+  static const double terminalFraction = 0.76;
 
   final int rows;
   final int cols;
@@ -100,20 +99,23 @@ final class BoardLayout {
   double get gap => tileSize * LayoutTokens.tileGapFraction;
   double get padding => tileSize * padFraction;
 
-  /// Terminal size for a tile of [tile] logical pixels.
-  static double terminalSizeFor(double tile) =>
-      (tile * 0.56).clamp(minTerminal, maxTerminal);
+  /// Terminal size for a tile of [tile] logical pixels. Neighbouring
+  /// terminals on one side never overlap: the size stays under the pitch.
+  static double terminalSizeFor(double tile) {
+    final pitch = tile * (1 + LayoutTokens.tileGapFraction) * 0.92;
+    return (tile * terminalFraction).clamp(
+      math.min(minTerminal, pitch),
+      math.min(maxTerminal, math.max(minTerminal, pitch)),
+    );
+  }
 
   /// Frame size in tiles for [n] cells (tiles, gaps, padding).
   static double _span(int n) =>
       n + (n - 1) * LayoutTokens.tileGapFraction + 2 * padFraction;
 
-  /// How far a side terminal reaches beyond the frame (it may overlap the
-  /// frame padding slightly, as in V5).
-  static double _sideReach(double t) => t * (0.5 + sideOffset);
-
-  /// How far a top or bottom terminal reaches beyond the frame.
-  static double _endReach(double t) => t * (1 + stubFraction);
+  /// How far a terminal's visual bounds reach beyond the frame edge.
+  static double _reach(double terminal) =>
+      terminal * (centreOffset + visualHalf);
 
   /// Rectangle of the tile at [position].
   Rect tileRect(GridPosition position) => Rect.fromLTWH(
@@ -137,18 +139,20 @@ final class BoardLayout {
   /// Centre of the terminal attached to [anchor].
   Offset terminalCenter(TerminalAnchor anchor) {
     final tile = tileRect(anchor.cell);
-    final reach = switch (anchor.side) {
-      Direction.north ||
-      Direction.south => padding + terminalSize * (0.5 + stubFraction),
-      Direction.east || Direction.west => padding + terminalSize * sideOffset,
-    };
+    final out = padding + terminalSize * centreOffset;
     return switch (anchor.side) {
-      Direction.north => Offset(tile.center.dx, tile.top - reach),
-      Direction.south => Offset(tile.center.dx, tile.bottom + reach),
-      Direction.west => Offset(tile.left - reach, tile.center.dy),
-      Direction.east => Offset(tile.right + reach, tile.center.dy),
+      Direction.north => Offset(tile.center.dx, tile.top - out),
+      Direction.south => Offset(tile.center.dx, tile.bottom + out),
+      Direction.west => Offset(tile.left - out, tile.center.dy),
+      Direction.east => Offset(tile.right + out, tile.center.dy),
     };
   }
+
+  /// Everything a terminal can paint (art, glow, channel plate).
+  Rect terminalVisualRect(TerminalAnchor anchor) => Rect.fromCircle(
+    center: terminalCenter(anchor),
+    radius: terminalSize * visualHalf,
+  );
 
   /// Point on the tile edge where [anchor]'s connector meets the tile.
   Offset tileEdgePoint(TerminalAnchor anchor) {
@@ -161,11 +165,20 @@ final class BoardLayout {
     };
   }
 
-  /// Width of a conduit band on a tile of this layout.
+  /// The visual bounds of the whole assembly for [anchors].
+  Rect assemblyBounds(Iterable<TerminalAnchor> anchors) {
+    var r = frame;
+    for (final a in anchors) {
+      r = r.expandToInclude(terminalVisualRect(a));
+    }
+    return r;
+  }
+
+  /// Width of a conductor track on a tile of this layout.
   double get conduitWidth => tileSize * conduitFraction;
 
-  /// Conduit band width as a fraction of the tile (DESIGN_SYSTEM §5).
-  static const double conduitFraction = 0.22;
+  /// Conductor track width as a fraction of the tile (DESIGN_SYSTEM §5).
+  static const double conduitFraction = 0.13;
 
   /// Corner radius of a tile.
   double get tileRadius => Radii.forTile(tileSize);

@@ -8,7 +8,9 @@ import 'package:snap_circuit/app/theme/board_style.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/game/board/lock_painter.dart';
 import 'package:snap_circuit/game/board/power_view.dart';
+import 'package:snap_circuit/game/board/tile_effects.dart';
 import 'package:snap_circuit/game/board/tile_painter.dart';
+import 'package:snap_circuit/game/board/tile_pulses.dart';
 import 'package:snap_circuit/game/board/tile_raster.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
@@ -81,6 +83,10 @@ class TileComponent extends PositionComponent with TapCallbacks {
   double _refuseStrength = 0;
   double _time = 0;
   double _celebrate = 0;
+  double _pressScale = 1;
+  final TileEffects _effects = TileEffects();
+  final TilePulses _pulses = TilePulses();
+  Set<Direction> _links = const {};
   final TileRaster _raster = TileRaster();
 
   Color get decor => _style.tileBodies[decorIndex % _style.tileBodies.length];
@@ -134,6 +140,10 @@ class TileComponent extends PositionComponent with TapCallbacks {
     _rotElapsed = 0;
   }
 
+  /// Directions in which this tile now connects (to a neighbour or a
+  /// terminal); they flash when a rotation lands.
+  void showLinks(Set<Direction> links) => _links = links;
+
   /// Shows [next] power after [delay] (propagation stagger).
   void showPower(TilePower next, {required Duration delay}) {
     if (next == _power) return;
@@ -174,12 +184,14 @@ class TileComponent extends PositionComponent with TapCallbacks {
     _time += dt;
     _stepRotation(dt);
     _stepPower(dt);
+    _effects.update(dt);
     _refuseElapsed += dt;
     if (_celebrate > 0) _celebrate = math.max(0, _celebrate - dt / 0.9);
     final press = _seconds(_motion.press);
     final target = _pressed > 0 ? 0.95 : 1.0;
     final k = press == 0 ? 1.0 : math.min(1.0, dt / press);
-    scale.setAll(scale.x + (target - scale.x) * k);
+    _pressScale += (target - _pressScale) * k;
+    scale.setAll(_pressScale * _effects.snapScale);
   }
 
   void _stepRotation(double dt) {
@@ -191,12 +203,20 @@ class TileComponent extends PositionComponent with TapCallbacks {
     _rotElapsed += dt;
     final t = duration == 0 ? 1.0 : math.min(1.0, _rotElapsed / duration);
     _angle = _from + (_target - _from) * Motion.rotateCurve.transform(t);
+    // The quarter turn landed: mechanical snap and connected-port flash.
+    if (_rotElapsed >= duration && duration > 0) _effects.land(_links);
   }
 
   void _stepPower(double dt) {
     if (_levelElapsed >= 1 && _levelDelay <= 0) return;
     if (_levelDelay > 0) {
       _levelDelay -= dt;
+      if (_levelDelay <= 0 && _levelTo == 1 && _levelFrom == 0) {
+        final channel = _shown.channel;
+        if (channel != null && _motion.powerFade > Duration.zero) {
+          _effects.sparkAt(_shown.inward, _style.poweredBand(channel));
+        }
+      }
       return;
     }
     final fade = _seconds(_motion.powerFade);
@@ -250,6 +270,7 @@ class TileComponent extends PositionComponent with TapCallbacks {
       _paintPulses(canvas, s, level);
       canvas.restore();
     }
+    _effects.paint(canvas, s, style: _style, shorted: shorted, time: _time);
     canvas.restore();
   }
 
@@ -285,6 +306,7 @@ class TileComponent extends PositionComponent with TapCallbacks {
       canvas,
       s,
       _paths,
+      type: _tile.type,
       style: _style,
       channel: channel,
       shorted: shorted,
@@ -292,7 +314,13 @@ class TileComponent extends PositionComponent with TapCallbacks {
       glow: _celebrate,
     );
     canvas.restore();
-    if (_tile.locked) LockPainter.paint(canvas, s, _style);
+    if (_tile.locked) {
+      final refuse = _seconds(_motion.refuse);
+      final nudge = _refuseElapsed < refuse
+          ? math.sin(math.pi * _refuseElapsed / refuse)
+          : 0.0;
+      LockPainter.paint(canvas, s, _style, nudge: nudge);
+    }
   }
 
   /// Physical pixels per logical pixel, for crisp cached art.
@@ -306,20 +334,14 @@ class TileComponent extends PositionComponent with TapCallbacks {
   }
 
   void _paintPulses(Canvas canvas, double s, double level) {
-    // Map logical directions back into the base orientation by the visual
-    // quarter turns (a straight may sit at 180° for orientation 0).
-    final quarter = (_target / (math.pi / 2)).round() % 4;
-    final back = (4 - quarter) % 4;
-    Set<Direction> base(Set<Direction> dirs) => {
-      for (final d in dirs) d.rotatedClockwise(back),
-    };
-    TilePainter.paintPulses(
+    _pulses.paint(
       canvas,
       s,
       type: _tile.type,
       style: _style,
-      outward: base(_shown.outward),
-      inward: base(_shown.inward),
+      outward: _shown.outward,
+      inward: _shown.inward,
+      quarter: (_target / (math.pi / 2)).round() % 4,
       phase: (_time / _pulsePeriod) % 1,
       level: level,
     );

@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:snap_circuit/app/theme/board_style.dart';
+import 'package:snap_circuit/app/theme/tokens/palette.dart';
 import 'package:snap_circuit/game/board/channel_symbol.dart';
-import 'package:snap_circuit/game/board/tile_painter.dart';
+import 'package:snap_circuit/game/board/device_parts.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
 /// What a terminal is: a power source or a receiver device.
@@ -20,10 +21,36 @@ final class DeviceArt extends TerminalArt {
   final DeviceKind kind;
 }
 
-/// Original procedural terminal artwork on a 48-unit grid (DESIGN_SYSTEM §8).
-/// [level] blends unpowered (0) to activated (1); [time] drives the
-/// device-specific animation (lamp glow, fan spin, robot eyes, battery
-/// charge).
+/// Everything that animates a terminal, beyond its identity.
+final class DevicePose {
+  const DevicePose({
+    this.level = 0,
+    this.time = 0,
+    this.spin = 0,
+    this.wrong = false,
+    this.celebrate = 0,
+  });
+
+  /// 0 = inactive, 1 = fully active.
+  final double level;
+
+  /// Seconds, for idle and active loops.
+  final double time;
+
+  /// Fan blade angle (radians), integrated by the component so the fan
+  /// accelerates and slows down smoothly.
+  final double spin;
+
+  /// The device is reached only by another channel, or shorted.
+  final bool wrong;
+
+  /// Win flourish, 1 → 0.
+  final double celebrate;
+}
+
+/// Original procedural device illustrations on a 48-unit grid (DESIGN_SYSTEM
+/// §8). One industrial-electrical language: machined housings with a
+/// contour, a coloured functional part and a riveted channel plate.
 abstract final class DevicePainter {
   static const double grid = 48;
 
@@ -34,338 +61,310 @@ abstract final class DevicePainter {
     TerminalArt art, {
     required BoardStyle style,
     required int channel,
-    required double level,
-    required double time,
-    bool showBadge = true,
+    DevicePose pose = const DevicePose(),
+    bool showPlate = true,
   }) {
     canvas
       ..save()
       ..scale(size / grid);
+    final p = DeviceParts(style, pose);
     final accent = style.channel(channel);
-    _shadow(canvas, style);
+    p.shadow(canvas);
+    if (pose.celebrate > 0) p.celebrateRing(canvas, accent);
     switch (art) {
       case SourceArt():
-        _source(canvas, style, accent, level, time);
+        _source(canvas, p, accent);
       case DeviceArt(kind: DeviceKind.lamp):
-        _lamp(canvas, style, accent, level, time);
+        _lamp(canvas, p);
       case DeviceArt(kind: DeviceKind.fan):
-        _fan(canvas, style, accent, level, time);
+        _fan(canvas, p);
       case DeviceArt(kind: DeviceKind.robot):
-        _robot(canvas, style, accent, level, time);
+        _robot(canvas, p);
       case DeviceArt(kind: DeviceKind.battery):
-        _battery(canvas, style, accent, level, time);
+        _battery(canvas, p);
     }
-    if (showBadge) _badge(canvas, style, channel, accent);
+    if (showPlate) {
+      p.channelPlate(canvas, ChannelSymbol.forChannel(channel), accent);
+    }
+    if (pose.wrong) p.wrongMark(canvas);
     canvas.restore();
   }
 
-  static Paint _fill(Color c) => Paint()..color = c;
-
-  static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t) ?? b;
-
-  static Paint _line(Color c, double w) => Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = w
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round
-    ..color = c;
-
-  static void _shadow(Canvas canvas, BoardStyle style) {
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(24, 45), width: 34, height: 5),
-      _fill(style.well.withValues(alpha: style.isDark ? 0.55 : 0.22)),
-    );
-  }
-
-  /// Channel symbol badge, top left, for colour-independent identity.
-  static void _badge(Canvas canvas, BoardStyle style, int ch, Color accent) {
-    final path = ChannelSymbol.forChannel(ch).path(const Offset(6, 7), 4.6);
-    canvas
-      ..drawPath(path, _fill(accent))
-      ..drawPath(
-        path,
-        _line(style.isDark ? style.well : style.conduitCore, 1.4),
-      );
-  }
-
-  static void _source(
-    Canvas canvas,
-    BoardStyle style,
-    Color accent,
-    double level,
-    double time,
-  ) {
-    const housing = Rect.fromLTWH(7, 5, 34, 36);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          housing.shift(const Offset(0, 3)),
-          const Radius.circular(8),
-        ),
-        _fill(style.terminalDeep),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(housing, const Radius.circular(8)),
-        Paint()
-          ..shader = Gradient.linear(housing.topCenter, housing.bottomCenter, [
-            TilePainter.shade(style.terminalBody, 0.08),
-            style.terminalBody,
-          ]),
-      );
-    const face = Rect.fromLTWH(12, 10, 24, 26);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(face, const Radius.circular(5)),
-      _fill(style.isDark ? style.well : style.conduitCore),
-    );
-    final bolt = Path()
-      ..moveTo(26.5, 12.5)
-      ..lineTo(17, 24.5)
-      ..lineTo(23, 24.5)
-      ..lineTo(21, 33.5)
-      ..lineTo(31, 21)
-      ..lineTo(25, 21)
-      ..close();
-    final pulse = 0.5 + 0.5 * math.sin(time * 4);
-    if (level > 0) {
-      canvas.drawPath(
-        bolt,
-        _line(accent.withValues(alpha: 0.35 * level * (0.6 + 0.4 * pulse)), 5),
-      );
+  /// Generator: teal housing, rivets and a pulsing energy core in the
+  /// channel colour with a bolt.
+  static void _source(Canvas canvas, DeviceParts p, Color accent) {
+    final s = p.style;
+    const housing = Rect.fromLTWH(6, 5, 36, 36);
+    p.housing(canvas, housing, 9, s.terminalBody, s.terminalDeep);
+    for (final (x, y) in [(11.0, 10.0), (37.0, 10.0), (11.0, 36.0)]) {
+      p.rivet(canvas, Offset(x, y));
     }
+    const c = Offset(24, 23);
+    canvas.drawCircle(c, 12.5, DeviceParts.fill(s.well));
+    final pulse = 0.55 + 0.45 * (math.sin(p.pose.time * 3) + 1) / 2;
+    final energy = math.max(pulse * 0.7, p.pose.level);
     canvas
-      ..drawPath(bolt, _fill(accent))
-      ..drawPath(
-        bolt,
-        _line(
-          style.isDark ? style.conduitCore : style.conduitBand,
-          style.isDark ? 1.1 : 1.4,
-        ),
-      );
-  }
-
-  static void _lamp(
-    Canvas canvas,
-    BoardStyle style,
-    Color accent,
-    double level,
-    double time,
-  ) {
-    const center = Offset(24, 19);
-    if (level > 0) {
-      final flicker = 0.92 + 0.08 * math.sin(time * 9);
-      canvas.drawCircle(
-        center,
-        19 * flicker,
-        Paint()
-          ..shader = Gradient.radial(center, 19, [
-            style.channelColors[4].withValues(alpha: 0.55 * level),
-            style.channelColors[4].withValues(alpha: 0),
-          ]),
-      );
-      final ray = _line(style.channelColors[4].withValues(alpha: level), 2);
-      for (var i = 0; i < 5; i++) {
-        final a = math.pi * (1.1 + i * 0.2);
-        canvas.drawLine(
-          center + Offset(math.cos(a) * 15, math.sin(a) * 15),
-          center + Offset(math.cos(a) * 19, math.sin(a) * 19),
-          ray,
-        );
-      }
-    }
-    final glass = _mix(style.deviceGlass, style.channelColors[4], level * 0.85);
-    canvas
-      ..drawCircle(center, 12.5, _fill(glass))
-      ..drawCircle(
-        center,
-        12.5,
-        _line(style.deviceMetalDeep.withValues(alpha: 0.55), 1.4),
-      )
-      ..drawCircle(
-        center.translate(-4.5, -4.5),
-        3,
-        _fill(style.conduitCore.withValues(alpha: 0.7)),
-      );
-    final filament = Path()
-      ..moveTo(20, 24)
-      ..lineTo(20, 18)
-      ..lineTo(22.5, 21)
-      ..lineTo(25.5, 17)
-      ..lineTo(28, 21)
-      ..lineTo(28, 24);
-    canvas.drawPath(
-      filament,
-      _line(_mix(style.deviceMetalDeep, style.conduitBand, level), 1.6),
-    );
-    for (var i = 0; i < 3; i++) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(18, 31.5 + i * 3.6, 12, 3),
-          const Radius.circular(1.5),
-        ),
-        _fill(i.isEven ? style.deviceMetalDeep : style.deviceMetal),
-      );
-    }
-  }
-
-  static void _fan(
-    Canvas canvas,
-    BoardStyle style,
-    Color accent,
-    double level,
-    double time,
-  ) {
-    const c = Offset(24, 21);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(16, 36, 16, 6),
-          const Radius.circular(3),
-        ),
-        _fill(style.deviceMetalDeep),
-      )
-      ..drawCircle(c, 17, _fill(style.deviceMetalDeep))
       ..drawCircle(
         c,
-        14.5,
-        _fill(_mix(style.deviceGlass, accent, 0.18 * level)),
-      );
-    final blade = _mix(style.deviceMetal, accent, level);
-    final angle = time * 14 * level;
-    for (var i = 0; i < 4; i++) {
-      canvas
-        ..save()
-        ..translate(c.dx, c.dy)
-        ..rotate(angle + i * math.pi / 2);
-      final path = Path()
-        ..moveTo(0, 0)
-        ..quadraticBezierTo(9, -3, 11, 3)
-        ..quadraticBezierTo(5, 5, 0, 0);
-      canvas
-        ..drawPath(path, _fill(blade))
-        ..restore();
-    }
-    canvas
-      ..drawCircle(c, 3.6, _fill(style.conduitCore))
-      ..drawCircle(c, 3.6, _line(style.deviceMetalDeep, 1.2));
-  }
-
-  static void _robot(
-    Canvas canvas,
-    BoardStyle style,
-    Color accent,
-    double level,
-    double time,
-  ) {
-    final blink = level > 0 && (time % 3.2) < 0.12 ? 0.2 : 1.0;
-    canvas
-      ..drawLine(
-        const Offset(24, 5),
-        const Offset(24, 11),
-        _line(style.deviceMetalDeep, 2),
+        11 + 2.5 * energy,
+        DeviceParts.fill(accent.withValues(alpha: 0.25 * energy)),
       )
       ..drawCircle(
-        const Offset(24, 5),
-        2.8,
-        _fill(_mix(style.deviceMetal, accent, level)),
-      );
-    const head = Rect.fromLTWH(10, 11, 28, 22);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          head.shift(const Offset(0, 2)),
-          const Radius.circular(7),
-        ),
-        _fill(style.deviceMetalDeep),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(head, const Radius.circular(7)),
-        _fill(style.deviceMetal),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(14, 15, 20, 13),
-          const Radius.circular(5),
-        ),
-        _fill(style.isDark ? style.well : style.conduitBand),
-      );
-    final eye = _mix(style.deviceMetalDeep, accent, level);
-    for (final x in [19.5, 28.5]) {
-      if (level > 0) {
-        canvas.drawCircle(
-          Offset(x, 21.5),
-          4.2,
-          _fill(accent.withValues(alpha: 0.3 * level)),
-        );
-      }
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(x, 21.5),
-            width: 4.4,
-            height: 5 * blink,
+        c,
+        9.5,
+        Paint()
+          ..shader = Gradient.radial(
+            c,
+            9.5,
+            [
+              DeviceParts.mix(accent, Palette.white, 0.55 * energy),
+              accent,
+              DeviceParts.mix(accent, s.well, 0.35),
+            ],
+            [0, 0.55, 1],
           ),
-          const Radius.circular(2),
-        ),
-        _fill(eye),
       );
-    }
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(15, 34, 18, 8),
-        const Radius.circular(3),
-      ),
-      _fill(style.deviceMetalDeep),
-    );
+    final bolt = Path()
+      ..moveTo(26, 15.5)
+      ..lineTo(19.5, 24.5)
+      ..lineTo(23.5, 24.5)
+      ..lineTo(21.5, 31)
+      ..lineTo(28.5, 21.5)
+      ..lineTo(24.5, 21.5)
+      ..close();
+    canvas
+      ..drawPath(bolt, DeviceParts.fill(Palette.white))
+      ..drawPath(bolt, DeviceParts.line(s.well.withValues(alpha: 0.6), 0.8));
   }
 
-  static void _battery(
-    Canvas canvas,
-    BoardStyle style,
-    Color accent,
-    double level,
-    double time,
-  ) {
-    const body = Rect.fromLTWH(12, 8, 24, 34);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(19, 4, 10, 5),
-          const Radius.circular(2),
-        ),
-        _fill(style.deviceMetalDeep),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          body.shift(const Offset(0, 2)),
-          const Radius.circular(6),
-        ),
-        _fill(style.deviceMetalDeep),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(body, const Radius.circular(6)),
-        _fill(style.deviceMetal),
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(body.deflate(3.5), const Radius.circular(4)),
-        _fill(style.isDark ? style.well : style.conduitBand),
+  /// Bulb on a screw base; warms from glass to a glowing filament and halo.
+  static void _lamp(Canvas canvas, DeviceParts p) {
+    final s = p.style;
+    final on = p.pose.level;
+    const c = Offset(24, 18);
+    if (on > 0) {
+      final breathe = 0.92 + 0.08 * math.sin(p.pose.time * 4);
+      final r = (13 + 7 * on) * breathe;
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = Gradient.radial(c, r, [
+            Palette.gold.withValues(alpha: 0.5 * on),
+            Palette.gold.withValues(alpha: 0),
+          ]),
       );
-    // Cells fill bottom-up while powered, then hold full.
-    final charge = level <= 0
-        ? 0.0
-        : math.min(1.0, (time % 2.4) / 1.6 + level * 0.34);
-    for (var i = 0; i < 3; i++) {
-      final lit = level > 0 && charge >= (i + 1) / 3 - 0.01;
+    }
+    final bulb = Path()
+      ..addOval(Rect.fromCircle(center: c, radius: 12.5))
+      ..moveTo(17, 26)
+      ..lineTo(19.5, 31.5)
+      ..lineTo(28.5, 31.5)
+      ..lineTo(31, 26)
+      ..close();
+    final warm = DeviceParts.mix(Palette.gold, Palette.white, 0.35);
+    final idleGlass = DeviceParts.mix(s.deviceGlass, s.deviceMetal, 0.35);
+    canvas.drawPath(
+      bulb,
+      Paint()
+        ..shader = Gradient.radial(
+          c,
+          14,
+          [
+            DeviceParts.mix(s.deviceGlass, Palette.white, on),
+            DeviceParts.mix(s.deviceGlass, warm, on),
+            DeviceParts.mix(idleGlass, Palette.gold, on),
+          ],
+          [0, 0.5, 1],
+        ),
+    );
+    p.outline(canvas, bulb);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: 8.5),
+      math.pi * 1.1,
+      math.pi * 0.45,
+      false,
+      DeviceParts.line(Palette.white.withValues(alpha: 0.85), 1.8),
+    );
+    final filament = Path()
+      ..moveTo(20, 26)
+      ..lineTo(20, 20)
+      ..lineTo(22, 17)
+      ..lineTo(24, 20)
+      ..lineTo(26, 17)
+      ..lineTo(28, 20)
+      ..lineTo(28, 26);
+    canvas.drawPath(
+      filament,
+      DeviceParts.line(
+        DeviceParts.mix(s.deviceMetalDeep, Palette.white, on),
+        1.3,
+      ),
+    );
+    p.screwBase(canvas, const Rect.fromLTWH(18, 31, 12, 9));
+  }
+
+  /// Cell with a terminal cap and four charge segments that fill in turn.
+  static void _battery(Canvas canvas, DeviceParts p) {
+    final s = p.style;
+    final on = p.pose.level;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(19, 4, 10, 5),
+        const Radius.circular(1.5),
+      ),
+      DeviceParts.fill(s.deviceMetalDeep),
+    );
+    p.housing(
+      canvas,
+      const Rect.fromLTWH(12, 8, 24, 34),
+      6,
+      s.deviceMetal,
+      s.deviceMetalDeep,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(16, 12, 16, 26),
+        const Radius.circular(3),
+      ),
+      DeviceParts.fill(s.well),
+    );
+    // Sequential charge, then a shimmer climbing the full stack.
+    final shimmer = ((p.pose.time * 2.5) % 4).floor();
+    for (var i = 0; i < 4; i++) {
+      final lit = ((on * 4) - i).clamp(0.0, 1.0);
+      final base = DeviceParts.mix(s.deviceMetalDeep, Palette.green, lit);
+      final bright = on >= 1 && shimmer == i;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(17, 31.5 - i * 8.5, 14, 6.5),
-          const Radius.circular(2),
+          Rect.fromLTWH(18, 32.5 - i * 6.2, 12, 4.6),
+          const Radius.circular(1.4),
         ),
-        _fill(
-          lit
-              ? accent.withValues(alpha: level)
-              : style.deviceMetalDeep.withValues(alpha: 0.6),
+        DeviceParts.fill(
+          bright ? DeviceParts.mix(base, Palette.white, 0.45) : base,
         ),
       );
     }
+  }
+
+  /// Desk fan: guard ring, four blades at [DevicePose.spin], hub, stand.
+  static void _fan(Canvas canvas, DeviceParts p) {
+    final s = p.style;
+    final on = p.pose.level;
+    final stand = Path()
+      ..moveTo(21, 33)
+      ..lineTo(27, 33)
+      ..lineTo(29, 40)
+      ..lineTo(19, 40)
+      ..close();
+    canvas
+      ..drawPath(stand, DeviceParts.fill(s.deviceMetalDeep))
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(13, 39, 22, 4),
+          const Radius.circular(2),
+        ),
+        DeviceParts.fill(s.deviceMetal),
+      );
+    const c = Offset(24, 20);
+    canvas
+      ..drawCircle(c, 16, DeviceParts.fill(s.deviceMetal))
+      ..drawCircle(c, 13.5, DeviceParts.fill(s.well));
+    p.outline(canvas, Path()..addOval(Rect.fromCircle(center: c, radius: 16)));
+    final blade = DeviceParts.mix(s.deviceMetal, Palette.electricBlue, on);
+    canvas
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(p.pose.spin);
+    final shape = Path()
+      ..moveTo(0, -2)
+      ..cubicTo(4, -6, 4, -12, 0, -12.5)
+      ..cubicTo(-3, -11, -3, -5, 0, -2)
+      ..close();
+    for (var i = 0; i < 4; i++) {
+      canvas
+        ..drawPath(shape, DeviceParts.fill(blade))
+        ..rotate(math.pi / 2);
+    }
+    canvas.restore();
+    if (on > 0.5) {
+      canvas.drawCircle(
+        c,
+        11,
+        DeviceParts.fill(blade.withValues(alpha: 0.18 * on)),
+      );
+    }
+    canvas
+      ..drawCircle(c, 3.2, DeviceParts.fill(s.deviceMetal))
+      ..drawCircle(c, 1.4, DeviceParts.fill(s.deviceMetalDeep));
+    final guard = DeviceParts.line(s.deviceMetal.withValues(alpha: 0.5), 0.7);
+    for (var i = 0; i < 4; i++) {
+      final d = Offset(math.cos(i * math.pi / 4), math.sin(i * math.pi / 4));
+      canvas.drawLine(c + d * 13, c - d * 13, guard);
+    }
+  }
+
+  /// Robot head and shoulders; powered, it bobs and its eyes light up.
+  static void _robot(Canvas canvas, DeviceParts p) {
+    final s = p.style;
+    final on = p.pose.level;
+    final bob = math.sin(p.pose.time * 4) * 0.9 * on;
+    final shell = DeviceParts.mix(s.deviceMetal, s.terminalBody, on);
+    final deep = DeviceParts.mix(s.deviceMetalDeep, s.terminalDeep, on);
+    p.housing(canvas, const Rect.fromLTWH(13, 33, 22, 9), 4, shell, deep);
+    canvas
+      ..save()
+      ..translate(0, bob)
+      ..drawLine(
+        const Offset(24, 10),
+        const Offset(24, 5),
+        DeviceParts.line(deep, 1.6),
+      );
+    final blink = on > 0 && (p.pose.time * 1.5) % 1 < 0.5;
+    canvas.drawCircle(
+      const Offset(24, 4.5),
+      blink ? 2.6 : 2.2,
+      DeviceParts.fill(DeviceParts.mix(s.deviceMetalDeep, Palette.red, on)),
+    );
+    for (final x in [9.0, 36.0]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x, 17, 3, 8),
+          const Radius.circular(1.5),
+        ),
+        DeviceParts.fill(deep),
+      );
+    }
+    p.housing(canvas, const Rect.fromLTWH(11, 10, 26, 23), 7, shell, deep);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(15, 15, 18, 11),
+        const Radius.circular(4.5),
+      ),
+      DeviceParts.fill(s.well),
+    );
+    final eye = DeviceParts.mix(s.deviceMetalDeep, Palette.white, on);
+    final closed = on > 0 && (p.pose.time % 3.2) > 3.05;
+    for (final x in [20.0, 28.0]) {
+      final e = Offset(x, 20.5);
+      if (on > 0) {
+        canvas.drawCircle(
+          e,
+          4.2,
+          DeviceParts.fill(s.terminalBody.withValues(alpha: 0.35 * on)),
+        );
+      }
+      canvas.drawOval(
+        Rect.fromCenter(center: e, width: 4.4, height: closed ? 0.9 : 4.4),
+        DeviceParts.fill(eye),
+      );
+    }
+    canvas
+      ..drawLine(
+        const Offset(21, 29.5),
+        const Offset(27, 29.5),
+        DeviceParts.line(deep, 1.2),
+      )
+      ..restore();
   }
 }

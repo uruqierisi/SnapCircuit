@@ -53,7 +53,13 @@ final class TilePower {
 
 /// Electrical view of a whole puzzle state.
 final class PowerView {
-  PowerView._(this.tiles, this.receivers, this.sources, this.solved);
+  PowerView._(
+    this.tiles,
+    this.receivers,
+    this.sources,
+    this.solved,
+    this.links,
+  );
 
   /// Builds the view of [puzzle] from its [analysis].
   factory PowerView.of(CircuitPuzzle puzzle, CircuitAnalysis analysis) {
@@ -65,8 +71,20 @@ final class PowerView {
       for (final s in puzzle.sources)
         if (analysis.attachedSourceIds.contains(s.id)) s.anchor,
     };
+    final anchors = <TerminalAnchor>{
+      for (final s in puzzle.sources) s.anchor,
+      for (final r in puzzle.receivers) r.anchor,
+    };
+    final links = <GridPosition, Set<Direction>>{};
     final tiles = <GridPosition, TilePower>{};
     for (final p in board.positions) {
+      links[p] = Set.unmodifiable({
+        for (final d in board.tileAt(p).ports.directions)
+          if (board.contains(p.step(d))
+              ? board.connects(p, d)
+              : anchors.contains(TerminalAnchor(p, d)))
+            d,
+      });
       final channels = analysis.channelsAt(p);
       final depth = analysis.flowDepthAt(p);
       if (channels.isEmpty) {
@@ -105,6 +123,7 @@ final class PowerView {
       }),
       Set.unmodifiable(analysis.attachedSourceIds),
       analysis.isSolved,
+      Map.unmodifiable(links),
     );
   }
 
@@ -114,6 +133,10 @@ final class PowerView {
   /// Sources whose cell accepts their power.
   final Set<String> sources;
   final bool solved;
+
+  /// Per tile, the directions in which it connects to a neighbour or a
+  /// terminal (from the engine's reciprocal connectivity).
+  final Map<GridPosition, Set<Direction>> links;
 
   TilePower at(GridPosition p) => tiles[p] ?? TilePower.off;
 }
