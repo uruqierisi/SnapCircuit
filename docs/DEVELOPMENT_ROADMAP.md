@@ -1,0 +1,69 @@
+# SNAP CIRCUIT — Development Roadmap
+
+_Source: GDD v1.0 §43–44. Status labels: COMPLETED · VERIFIED · IN PROGRESS ·
+PENDING · BLOCKED · REQUIRES APPROVAL. One local commit per validated phase,
+created after owner approval (D-036)._
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Environment, foundation, branding, design system | COMPLETED (`d7df032`, `78314f2`) |
+| 1 | GDD, TDD, roadmap, test strategy, decisions | COMPLETED (awaiting commit approval) |
+| 2 | Pure Dart circuit engine | COMPLETED (awaiting commit approval) |
+| 3 | Level format, solver, generator, 100-level campaign | PENDING |
+| 4 | Game session state machine, persistence, resume | PENDING |
+| 5 | Flame board and core gameplay (resolves U-4) | PENDING |
+| 6 | Splash, menu, map, HUD, dialogs, settings, About/Credits (resolves U-3, U-5 investigation, U-6/D-029) | PENDING |
+| 7 | Lives, coins, stars, rewards, five boosters | PENDING |
+| 8 | Collection, daily rewards, daily challenge | PENDING |
+| 9 | Final art, effects, audio, haptics, reduced motion | PENDING |
+| 10 | Ads (fake/test only) and analytics abstractions | PENDING |
+| 11 | Balancing, QA, accessibility, performance | PENDING |
+| 12 | Release preparation (no publishing) | PENDING |
+
+## Acceptance criteria per phase
+
+**Phase 2 — circuit engine**
+- [x] Pure Dart, no Flutter/Flame/dart:ui imports (enforced by test).
+- [x] Directions, masks, tiles, rotation (4 turns = identity, symmetric tiles).
+- [x] Board, terminals, puzzle validation with typed issues.
+- [x] Reciprocal connectivity, cycles, branches, T, cross, empty, locked.
+- [x] Multiple sources/receivers, channel purity (powered / conflicted / wrongChannel).
+- [x] Win condition (required receivers only, dangling ports allowed, any valid solution).
+- [x] Deterministic analysis and flow depth. Seeded property tests. Line coverage ≥ 90 %.
+
+**Phase 3:** all 100 levels load and are solver-verified with witnesses. Generation
+is deterministic. Invalid levels are rejected. No solved starts outside the tutorials.
+Validation report generated.
+
+**Phase 4:** save/resume round-trips. No duplicate rewards or deductions. No illegal
+transitions. Final-move win. Interrupt-safe writes. Migration fixtures.
+
+**Phase 5:** levels playable on device. Logical and visual state agree. Smooth
+rotation. 3×3–7×7 layouts. U-4 fixed and its test un-skipped.
+
+**Phase 6:** attribution on splash, menu, About (link), Credits. Both themes. Navigation
+and adaptive layouts work. V5 comparison report.
+
+**Phase 7:** central economy values. Five boosters. Balance never negative. Exactly-once
+transactions. Shuffle is always solvable. Offline regeneration.
+
+**Phase 8:** daily rewards claim once. Daily challenge works offline and
+deterministically. Collection persists. Clock limitations documented.
+
+**Phase 9:** consistent original art and audio with licences recorded. Smooth
+performance. Preferences respected. Gameplay video captured.
+
+**Phase 10:** no ads during play. Frequency caps tested. Rewards applied once.
+Failures handled. No production ids.
+
+**Phase 11:** all levels validated. No critical defects. Measured performance report.
+Balancing log.
+
+**Phase 12:** release configs, store material, privacy and licence docs, release checklist.
+No publishing, account purchases or signing secrets.
+
+## Quality gate (every phase)
+
+Format, analyze (no issues), all tests, integration test where relevant, visual
+inspection where relevant, diff review, independent review pass, docs updated,
+limitations and independent decisions recorded, phase report.

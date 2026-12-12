@@ -10,8 +10,9 @@ to every receiver device.
 
 **Created by elevateurbox.com**
 
-> **Status: Phase 0 and pre-development preparation approved** (branding,
-> design system, assets). Gameplay has not been implemented yet. See
+> **Status: in development.** Phase 0 and pre-development are approved. Phases 1–2
+> (GDD, technical plan, pure Dart circuit engine) are complete. See
+> [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md). Gameplay has not been implemented yet. See
 > [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
 
 ## Quick start
@@ -41,6 +42,10 @@ flutter build apk --debug
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module boundaries, logic/render split, state and persistence |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Technical decision log |
 | [`docs/SETUP.md`](docs/SETUP.md) | Toolchain, emulator, run, test, build, future iOS |
+| [`docs/GAME_DESIGN_DOCUMENT.md`](docs/GAME_DESIGN_DOCUMENT.md) | Gameplay, economy and feature rules (source of truth) |
+| [`docs/TECHNICAL_DESIGN_DOCUMENT.md`](docs/TECHNICAL_DESIGN_DOCUMENT.md) | Engine, solver, state machine, persistence design |
+| [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md) | Phases, status, acceptance criteria |
+| [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md) | Test layers, coverage targets, property tests |
 | [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) | Official identity, logo usage, attribution, app icon |
 | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Design tokens, typography, colour, tiles, motion, accessibility |
 | [`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md) | Validated assets, derivatives, fonts, missing art/audio, licensing |

@@ -241,3 +241,65 @@ materials (D-025). Outstanding items carried forward: the light-theme circuit
 contrast test stays skipped (not removed or weakened) until the tile art
 resolves it; the cold-start black frame needs release-build validation; iOS
 runtime validation waits for a Mac; the trademark clearance search is pending.
+
+---
+
+_Development decisions (Master Development Prompt / GDD v1.0, 2026-12-12)._
+
+### D-032 · 2026-12-12 · Accepted (owner) — GDD v1.0 adopted; gameplay development authorised
+The owner's Master Development Prompt v1.0 is the authoritative GDD, recorded in
+`docs/GAME_DESIGN_DOCUMENT.md` (single source of truth for gameplay and economy
+rules). It **supersedes**: D-026 (economy values now exist as owner-approved
+**provisional defaults**, still centralised in versioned config), D-028 (rewarded
+**and** interstitial ads approved, test identifiers only, no production ad
+configuration without approval, no IAP), D-030 (the development boundary is lifted
+under the phased roadmap). V5 vs GDD differences are listed in GDD §19.
+
+### D-033 · 2026-12-12 · Accepted (independent) — Keep the `lib/game/<module>` layout
+Pure rule modules live under `lib/game/{circuit,levels,generation,state,
+boosters,economy,progression}` as already approved in ARCHITECTURE, instead of
+the GDD §36 `domain/`/`data/` example. GDD §36 explicitly says to adapt to the
+existing architecture. The rule is enforced by `test/architecture/pure_dart_modules_test.dart`.
+
+### D-034 · 2026-12-12 · Accepted (independent) — Circuit data model
+Bitmask N=1, E=2, S=4, W=8 (`PortMask` extension type). Logical orientation is integer
+quarter turns. Visual rotation is never the source of truth. Base ports: straight N+S,
+corner N+E, tee N+E+S, cross all, empty none. Tile id = row-major index, because
+topology is fixed during play. **Powered state is derived** (`CircuitAnalysis`),
+never stored on tiles. Terminals attach to a boundary cell and face outward
+(V5 layout). Interior terminals are not supported in v1 and would be a schema change.
+
+### D-035 · 2026-12-12 · Accepted (independent) — Channel and win semantics
+A component's channel set is the union of attached sources' channels. A receiver is
+`powered` only if its cell faces it **and** the set is exactly `{its channel}`.
+Otherwise it is `conflicted` (own + others), `wrongChannel` (others only) or `unpowered`.
+Shorts affect only receivers in that component. Win = all required receivers
+powered. Dangling ports and unpowered tiles are allowed, and any valid orientation
+set wins. Taps on cross/empty tiles report `RotationWithoutEffect`, and on locked tiles
+`RotationBlockedLocked`, so the session can avoid charging a move.
+
+### D-036 · 2026-12-12 · Accepted (owner) — Phase commits
+One local conventional commit per validated phase (GDD §47). **Amended by the owner
+2026-12-12:** standing authorisation to commit each phase (several logical
+commits per phase allowed) once all 13 owner conditions hold: scope, tests, format,
+analyze, no regressions, acceptance criteria, diff reviewed, nothing forbidden
+staged, docs and status updated, decisions recorded, honest limitations,
+conventional message, no AI trailers. Never push, add a remote, rewrite history,
+publish or spend money. Phases 1 and 2 are delivered together as one reviewable unit
+because Phase 1 produced documentation only.
+
+### D-037 · 2026-12-12 · Accepted (independent) — Engine review fixes
+An independent reviewer agent with a fresh context reviewed the circuit engine before
+the Phase 1–2 commit. Verdict: approve, no critical or high findings. Applied:
+(1) **canonical orientation**: `Tile` stores `orientation % period`, so tiles
+with identical ports and lock are equal and `Board` equality is canonical
+(needed for undo, state dedup and solver). Visual rotation stays a separate
+animation value. (2) `turnsToReach` and `reachablePorts` are **player-aware**: locked,
+cross and empty tiles only reach their current ports. (3) The purity guard is an
+**allowlist** with a self-test (only listed `dart:` libraries, pure-module packages
+and same-folder files). (4) Negative channel ids are rejected (`invalidChannel`).
+(5) `channelsAt` returns channels in ascending id order. (6) `CircuitPuzzle` has
+value equality. (7) The `CircuitAnalysis` constructor asserts its invariants.
+Plus 21 edge-case tests from the review. Not changed: level-content problems (an
+unsolvable or already-solved start) are the job of the Phase 3 level validator and solver, not
+of the structural `CircuitPuzzle.validate`.

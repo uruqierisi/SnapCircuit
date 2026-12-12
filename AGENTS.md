@@ -6,22 +6,26 @@
 
 ## 1. Current phase — read first
 
-**Phase 0 (environment & foundation) is complete and approved. Pre-development
-preparation (branding, design system, assets, docs) is done and approved
-(2026-12-12, D-031). Gameplay development has NOT started. Wait for the Master
-Development Prompt and the Game Design Document.**
+**Gameplay development is authorised** under the owner's Master Development
+Prompt (GDD v1.0, D-032). Work phase by phase per `docs/DEVELOPMENT_ROADMAP.md`.
+Current status is in `docs/PROJECT_STATUS.md`.
 
-- Do **not** implement gameplay, levels, boosters, lives, coins, menus,
-  production art, monetization or analytics until the project owner explicitly
-  approves the next phase and supplies the Game Design Document.
-- The only screen is `lib/features/dev_smoke/` + `lib/game/engine/smoke_test_game.dart`:
-  a throwaway environment check, now styled by the production tokens. It will
-  be deleted when gameplay starts.
-- Do not invent economy or progression values (lives, coins, prices, rewards,
-  move limits, star thresholds, booster limits). They come from the GDD and must
-  live in centralised, configurable definitions (D-026).
-- Track phase status in `docs/PROJECT_STATUS.md`. Record decisions in
-  `docs/DECISIONS.md`.
+- **Rules source of truth:** `docs/GAME_DESIGN_DOCUMENT.md` (gameplay, economy,
+  boosters, lives, dailies, ads). Technical design:
+  `docs/TECHNICAL_DESIGN_DOCUMENT.md`. Tests: `docs/TEST_STRATEGY.md`.
+- Balancing numbers are **provisional defaults**. They live only in versioned
+  config (`EconomyConfig`, level data), never in widgets or engine code.
+- **Commit policy:** standing authorisation (D-036): commit each validated
+  phase (several logical commits allowed) once format, analyze and tests pass, the diff
+  is reviewed, docs and status are updated, and nothing forbidden is staged.
+  Conventional message, no AI trailers. Never push, add a remote, rewrite history,
+  publish, or spend money.
+- Ask the owner only about money, paid services, credentials, publishing,
+  business-model, core-gameplay or branding changes, legal/privacy, or
+  irreversible actions (GDD §48). Decide minor reversible details yourself and
+  record them in `docs/DECISIONS.md`.
+- `lib/features/dev_smoke/` + `lib/game/engine/smoke_test_game.dart` are the
+  Phase 0 environment check. They are replaced by the real screens in Phases 5–6.
 - Visual references: `docs/DESIGN_REFERENCES.md` (inventory of
   `design-references/`). They were captured from a **Unity** prototype and are
   **visual references only**. Do not port Unity code or assets. Never modify,
@@ -82,9 +86,12 @@ dependency in `docs/DECISIONS.md`.
 
 See `docs/ARCHITECTURE.md` for detail.
 
-- `lib/game/circuit/` (future) is **pure Dart**: no `package:flutter`, no
-  `package:flame`. Deterministic and unit-testable. Rendering reads its state;
-  it never owns rules.
+- `lib/game/circuit/` (**exists**, Phase 2) and the other rule modules
+  (`levels`, `generation`, `state`, `boosters`, `economy`, `progression`) are
+  **pure Dart**: no `package:flutter`, `package:flame` or `dart:ui`
+  (`test/architecture/pure_dart_modules_test.dart`; add new pure modules to its
+  list). They are deterministic, so inject clocks and RNG. Rendering reads `CircuitAnalysis`;
+  it never computes connectivity or owns rules.
 - Flame (`lib/game/`) renders and forwards input. Flutter (`lib/features/`,
   `lib/app/`) owns screens, overlays, settings.
 - Features depend on **interfaces** in `lib/services/` (storage, audio,

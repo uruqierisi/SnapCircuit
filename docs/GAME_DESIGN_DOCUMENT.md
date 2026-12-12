@@ -1,0 +1,280 @@
+# SNAP CIRCUIT — Game Design Document
+
+_Version 1.0 · adopted 2026-12-12 (D-032) · authoritative source: the owner's
+"Master Development Prompt" v1.0. This file is the project's single source of
+truth for gameplay, economy and feature rules. Section numbers in brackets
+(`[GDD §n]`) refer to the original prompt. Technical realisation:
+`TECHNICAL_DESIGN_DOCUMENT.md`. Visual rules: `DESIGN_SYSTEM.md`,
+`BRAND_GUIDELINES.md`._
+
+**All numeric balancing values in this document are provisional defaults**
+(owner-approved for implementation and playtesting, not commercially validated).
+In code they live only in versioned config (`EconomyConfig`, level data), never
+in widgets.
+
+## 1. Product
+
+| Item | Value |
+|---|---|
+| Name / developer | SNAP CIRCUIT by **ElevateUrBox** (https://elevateurbox.com) |
+| Attribution | **Created by elevateurbox.com**: splash, main-menu footer, Settings → About (clickable link), credits, marketing, store, website |
+| Genre / audience | Premium electrical circuit logic puzzle, 13+ and adults |
+| Platforms | Android + iOS, portrait-first, adaptive on large screens |
+| Business model | Free-to-play; optional rewarded ads and rate-limited interstitials; **no IAP** without separate approval |
+| Connectivity | Offline-first: everything except ads works without network |
+| Launch content | 100-level campaign, daily challenge, daily rewards, device collection |
+
+Emotional core: **understand → rotate → connect → watch electricity flow →
+activate devices → win → reward.** Difficulty comes from the puzzle itself,
+never from unfair levels, misleading visuals, forced ads or timers. There is
+**no countdown timer** in the campaign. A typical level takes 20 s to a few minutes.
+
+## 2. Core loop [§7]
+
+Launch → continue at current level → read board (sources, receivers) → rotate
+tiles → connectivity updates live → receivers activate → all required receivers
+powered → stars + coins → next level unlocked → continue or map.
+
+## 3. Board [§8]
+
+- Square boards 3×3 … 7×7 in the campaign. The engine supports any rectangular size.
+- About 90 % of available width; tiles always square; layout accounts for safe areas, HUD and toolbar.
+- Coordinates: `(row, col)`, row 0 at the top. Directions **N=1, E=2, S=4, W=8** (bitmask).
+- Logical orientation (quarter turns, integer) is the source of truth. Visual rotation is animation only.
+- **Sources and receivers sit outside the grid**, attached to a boundary cell and facing it (V5 layout). Interior terminals are not used in v1.
+
+## 4. Tiles [§9]
+
+| Type | Ports (orientation 0) | Distinct orientations | Rotation |
+|---|---|---|---|
+| Straight | N+S | 2 | 90° clockwise per tap |
+| Corner | N+E | 4 | 90° clockwise per tap |
+| T-junction | N+E+S | 4 | introduced gradually |
+| Cross | N+E+S+W (one junction) | 1 | tap costs **no move**; subtle "no rotation needed" feedback |
+| Empty / blocked | none | 1 | cannot conduct; tap does nothing |
+| Locked (flag on any type) | unchanged | — | tap never rotates and never costs a move; clear lock visual in both themes |
+
+Independent crossing channels on a cross tile are **not** part of v1.
+
+## 5. Rotation rules [§10]
+
+A valid tap performs, atomically: check that gameplay is active, the tile is
+rotatable, and a move or armed Free Turn is available → compute the next logical
+orientation → record history → apply the move cost → recompute connectivity →
+(render) animate → evaluate **win first**, then out-of-moves.
+
+- One tap = at most one move. Gesture duplicates are ignored.
+- Input during animation: logical state updates immediately. Each tile's visual
+  catches up through a per-tile rotation queue. Other tiles stay interactive.
+  The board is never frozen longer than needed (TDD §5).
+
+## 6. Connectivity [§11]
+
+- Neighbours connect only through **reciprocal** ports (A east ↔ B west).
+- No jumps across empty cells. Mismatched ports don't conduct.
+- Graph traversal with visited-set (cycles safe). Handles branches, T, cross, multiple sources and receivers, and locked tiles.
+- A source feeds its cell only if the cell exposes a port toward the source's side. The same applies to receivers.
+- Each connected component carries the **set of source channels** reaching it.
+  A component with more than one channel is **shorted**. Channels never merge into a valid mixed solution.
+- Channels are shown with **colour plus a shape symbol** (colour-blind safe).
+  Early levels use a single channel. Multiple channels come only after a tutorial.
+
+## 7. Receivers and win condition [§12–13]
+
+Receiver kinds v1: **lamp, robot, fan, battery** (more added over the campaign).
+A receiver has an id, kind, anchor, required channel, and a required/optional flag.
+
+Receiver state (always derived from logical connectivity, never from animation):
+
+| State | Meaning |
+|---|---|
+| unpowered | no compatible power reaches it |
+| powered | its component carries **exactly** its channel |
+| wrong channel | only other channels reach it |
+| conflicted | its channel plus another (short circuit) |
+
+**Win:** every *required* receiver is `powered` and every extra level objective
+is met. Unpowered tiles and dangling ports do **not** block a win. **Any**
+logically valid solution is accepted. The level is not compared to the
+generator's solution. The final move may win, and win is always evaluated before
+out-of-moves.
+
+On win, in order: mark the attempt completed atomically, block further moves,
+persist the completion and rewards, play effects, show victory.
+
+## 8. Failure, retry, lives [§14, §18]
+
+- Moves reach 0 without a win → **Out of Moves** dialog. Recovery options: Undo (if
+  available), an eligible booster, +5 moves for coins, +5 moves via rewarded ad,
+  retry, or map. Successful recovery continues the **same attempt**.
+- The dialog alone never costs a life. A life is deducted only when a failed attempt is
+  **finalised**, at most once per attempt (idempotent across taps, restarts, ad failures).
+- Retry = a fresh attempt from the original level definition.
+- **Lives:** max 5, start 5. **+1 every 30 min**, computed from persisted timestamps
+  (works offline and across restarts). Capped at 5. The timer doesn't accrue while full.
+  Clock changes and corrupt timestamps are handled defensively (TDD §8). Clock
+  tampering can't be fully prevented offline, so we don't claim it can.
+- Starting a level costs nothing. Winning costs nothing. Leaving before any
+  meaningful action costs nothing. Abandoning after meaningful play counts as a
+  failure, and the pause dialog warns first. A crash or backgrounding never costs a
+  life: the attempt is persisted and resumable.
+- At 0 lives: countdown to the next heart, menus/settings/collection still
+  usable, optional ad for 1 life, coin refill (150). Never a forced purchase.
+
+## 9. Campaign: 100 levels [§15–16]
+
+| Levels | Board | Difficulty | Required receivers |
+|---|---|---|---|
+| 1–5 | 3×3 | Tutorial | 1 |
+| 6–10 | 3×3 | Easy | 1–2 |
+| 11–20 | 4×4 | Easy–Medium | 1–2 |
+| 21–35 | 4×4 | Medium | 2–3 |
+| 36–50 | 5×5 | Medium–Hard | 2–4 |
+| 51–70 | 5×5 / 6×6 | Hard | 3–4 |
+| 71–90 | 6×6 | Advanced | 3–5 |
+| 91–100 | 7×7 | Expert | 4–6 |
+
+- Ranges are targets. Justified deviations are documented in `CAMPAIGN_VALIDATION_REPORT.md`.
+- Tutorials (1–5) teach by doing: (1) rotate one straight, (2) corners, (3) a whole
+  path, (4) a longer path, (5) a small free puzzle. One new concept at a time.
+- Difficulty factors beyond size: required rotations, wrong initial orientations,
+  branches, receivers, alternative solutions, locked tiles, channels, ambiguity,
+  move slack, meaningful decisions, plausible dead ends. Insert easier
+  "breather" levels after hard runs.
+- **Hybrid creation:** levels 1–10 and milestones are handcrafted. The rest are
+  seeded generated candidates, curated. All levels are deterministic and versioned. A retry
+  never regenerates.
+- **Generation:** solved configuration first (sources → receivers → paths →
+  branches → masks → locks) → scramble eligible tiles → reject already-solved starts
+  (except intentional tutorials) → solver-verify → difficulty estimate → move
+  budget → accept or reject → export.
+- **Solver:** finds a solution witness, detects unsolvable boards, and computes the
+  rotation cost. That cost is labelled **proven minimum** only when the search proved it,
+  otherwise **upper bound**. Hint and Shuffle use it at runtime. Search is bounded and never
+  runs unbounded on the UI thread.
+- **Level file** fields: id, schema version, generator version, seed, size, tiles
+  (type, start orientation, locked), sources, receivers, move budget,
+  difficulty, tutorial metadata, booster availability, star thresholds, optional
+  objectives, solution witness, validation metadata. A developer command validates
+  the whole campaign.
+
+## 10. Moves and stars [§17]
+
+- Move budget = verified solution cost + slack: tutorial ≈ +6, easy ≈ +5,
+  medium ≈ +4, hard ≈ +3, expert ≈ +2–3.
+- Stars: 3 = within the 3-star threshold, 2 = within the 2-star threshold, 1 = any win.
+  Thresholds are stored per level. **Boosters don't reduce stars.** Best stars persist, and
+  a replay never lowers them.
+
+## 11. Economy [§19]
+
+| Item | Coins |
+|---|---:|
+| Starting balance | 200 |
+| First completion 1★ / 2★ / 3★ | 20 / 30 / 40 |
+| Each extra star gained on replay | 10 |
+| Hammer | 80 |
+| Hint | 40 |
+| Extra Undo (after 3 free per attempt) | 15 |
+| Extra Shuffle (after 1 free per attempt) | 50 |
+| Free Turn | 25 |
+| +5 moves | 75 |
+| Refill lives | 150 |
+| Rewarded-ad coin reward | 30 |
+| Daily challenge first win | 60 |
+
+Every transaction has a stable id, reason, timestamp and amount. It applies
+**exactly once**, never drives a balance negative, and persists atomically with
+the game state it belongs to. A replay grants only the star *difference*. Coins
+are virtual and non-transferable.
+
+## 12. Boosters [§20]
+
+Unlock levels (provisional): **Undo 3 · Hint 5 · Free Turn 8 · Hammer 12 ·
+Shuffle 15**, each with a short contextual tutorial. All boosters share these rules:
+- They are charged only after a successful application.
+- They never charge when no useful action exists.
+- They are atomic, persisted, and safe against double taps, interruption, and a win
+  or loss mid-use.
+
+| Booster | Behaviour |
+|---|---|
+| **Hammer** | Arm, then pick an eligible (unlocked, rotatable, currently wrong) tile. It snaps to its orientation in a solution from the **current** board. No move cost. No topology change. Locked tiles are ineligible |
+| **Hint** | Highlight one tile that must rotate in a valid solution from the current board, and show the turn count/direction. Does not rotate. No move cost. Never misleading |
+| **Undo** | Reverts the latest manual rotation and refunds its move if it cost one. 3 free per attempt, then 15 coins. Not after a win. Booster actions (Hammer, Shuffle) are **history barriers**: Undo can't cross them, and paid transactions are never refunded |
+| **Shuffle** | Re-orients eligible unlocked tiles into a different, **solver-verified solvable** configuration within the remaining moves. Preserves topology, locks, terminals and objectives. Never solves the level. Never changes the move budget. Clears move history. Cancels free of charge if no candidate is found. 1 free per attempt, then 50 coins |
+| **Free Turn** | Arm (cancellable), and the next valid rotation costs no move. Consumed only by a successful rotation. Taps on locked or invalid tiles don't consume it. The armed state survives interruption |
+
+Booster inventory (from daily rewards) is used before coins.
+
+## 13. Device collection [§21]
+
+Ten devices, unlocked at campaign milestones: Basic Lamp, Mini Robot, Cooling
+Fan, Energy Battery, Neon Lamp, Industrial Fan, Power Cell, Advanced Robot,
+Energy Generator, Circuit Core. Each has a name, original illustration,
+locked/unlocked state, unlock requirement, description and animation preview.
+It is cosmetic progression only. No pay-to-win.
+
+## 14. Daily rewards and daily challenge [§22–23]
+
+- **Daily rewards**, 7-step cycle: 30 coins · 40 coins · 1 Hint · 60 coins · 1 Free
+  Turn · 1 Hammer · 100 coins. One claim per local calendar day. A missed day does **not**
+  reset progress (forgiving). No ad needed. An optional ad bonus is clearly disclosed.
+- **Daily challenge:** one deterministic puzzle per local date (date seed +
+  versioned generator). It is solver-validated, offline, separate from campaign
+  progress, and rewards 60 coins once. If generation fails, a deterministic
+  pick comes from a validated fallback pool. No pressure countdowns.
+
+## 15. Screens [§24]
+
+Splash (logo + attribution, no artificial delay, no black frame) · Main menu
+(logo, Play/Continue, level, hearts, coins, map, daily reward, daily challenge,
+collection, settings, footer attribution) · Level map (100 levels, lazy,
+auto-scroll to current, stars, milestones, replay) · Gameplay (level, moves,
+hearts, coins, pause, objectives, board, terminals, 5-booster bar) · Pause
+(resume, restart, settings, map, with a life-loss warning) · Out of Moves · Heart
+loss / Retry · Victory (stars, coins, devices, milestones, next, replay, map,
+optional ad bonus; rewards already persisted) · Daily rewards · Daily challenge
+· Collection · Settings (Light/Dark/System, music, SFX, volumes, haptics,
+reduced motion, privacy, About, Credits, Licences, version) · About/Credits
+(identity, attribution, link, version, licences, asset credits).
+
+## 16. Monetization [§33]
+
+- **Rewarded (voluntary):** +5 moves, +1 life, bonus coins, victory bonus, daily
+  bonus. The reward is stated before watching and granted only on the verified reward
+  callback, exactly once. Unavailable, failed or offline ads are hidden or disabled,
+  never blocking.
+- **Interstitial:** only after a completed level, before the next one. Never during
+  play, boosters, startup, tutorials, or right after a life loss or a rewarded ad. Rules:
+  none in levels 1–10, ≤ 1 per 3 completions, ≥ 180 s apart, configurable
+  session cap, skipped if not loaded.
+- No banners over gameplay. **Test ad identifiers only.** Production ad accounts, IDs
+  and consent configuration are a release gate that needs owner approval.
+- 13+ audience: non-personalised ads unless valid consent and age rules allow
+  otherwise. No deceptive age gates. No unnecessary personal data.
+
+## 17. Retention and analytics [§34–35]
+
+Retention comes from good puzzles, progression, the daily features, the collection and
+star replay. **No** dark patterns, punitive streaks, fake countdowns, gambling
+mechanics or push notifications in v1. Analytics is an abstraction with a no-op
+default. The events are listed in GDD §35. A production provider needs a privacy review.
+
+## 18. Accessibility, performance, platforms [§38–40]
+
+60 fps target, measured not assumed. Solver work off the UI thread. Adaptive
+layout when Android 16+ ignores the portrait lock (U-3). WCAG AA contrast.
+48 dp controls. Screen-reader semantics for tiles (position, type, orientation,
+lock, power), moves and objectives. Reduced motion supported. Colour-independent
+channels. No accessibility or iOS claims without real validation.
+
+## 19. Known differences from the V5 references
+
+| V5 shows | GDD rule (wins) |
+|---|---|
+| Undo/Shuffle with ∞ supply | Limited: 3 free Undo, 1 free Shuffle per attempt, then coins |
+| "SCORE" counter in the tools bar | No score system. Stars and coins only |
+| Per-tile decorative colours (green/yellow/red/violet tiles) | Tile colour is decorative. **Channel** identity is shown on sources, receivers and powered conduits with colour + symbol. Light-theme conduit contrast must pass 3:1 (U-4) |
+| Level 100 on a 6×6 board | Levels 91–100 are 7×7 |
+| Unity rendering | Flutter + Flame, original artwork |

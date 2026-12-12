@@ -7,11 +7,22 @@ _Last updated: 2026-12-12_
 | Stage | Status |
 |---|---|
 | Phase 0: Environment and foundation | **APPROVED** (commit `d7df032`) |
-| Pre-development: identity, branding, design system, assets, docs | **APPROVED** (D-031). Committed locally: `chore: apply official branding and design system foundation` |
-| Gameplay development | **NOT STARTED.** Waiting for the Master Development Prompt and the Game Design Document |
+| Pre-development: identity, branding, design system | **APPROVED** (commit `78314f2`, D-031) |
+| Phase 1: GDD and implementation planning | **COMPLETED** (approved) |
+| Phase 2: Pure Dart circuit engine | **COMPLETED / VERIFIED** (approved; independently reviewed, D-037) |
+| Phases 3–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phases 1–2 (2026-12-12)
+
+- [x] GDD v1.0 recorded as the single rules source (`GAME_DESIGN_DOCUMENT.md`, D-032).
+- [x] `TECHNICAL_DESIGN_DOCUMENT.md`, `DEVELOPMENT_ROADMAP.md`, `TEST_STRATEGY.md`. Decisions D-032 to D-036.
+- [x] `lib/game/circuit/`: directions and port masks, tiles (straight, corner, tee, cross, empty, locked), board + rotation outcomes, terminals and channels, puzzle validation, connectivity/power analysis, receiver states, win condition, flow depth.
+- [x] 90 new tests (unit, seeded property, edge cases, architecture allowlist guard). Circuit line coverage 100 %. Mutation check: 3/3 planted defects caught.
+- [x] Independent fresh-context review: approve, no critical/high findings. 3 medium and 4 low fixes applied (D-037).
+- [x] Measured analysis cost: ≈ 11.5 µs per 7×7 board (desktop AOT).
 
 ## Pre-development work (2026-12-12)
 
@@ -25,17 +36,15 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 - [x] WCAG AA contrast enforced by tests (D-023).
 - [x] Docs: BRAND_GUIDELINES, DESIGN_SYSTEM, ASSET_INVENTORY, PRE_DEVELOPMENT_REPORT (new); DECISIONS, AGENTS, README, ARCHITECTURE, SETUP, DESIGN_REFERENCES (updated).
 
-## Latest validation (2026-12-12, final tree)
+## Latest validation (2026-12-12, Phase 2 tree)
 
 | Check | Result |
 |---|---|
 | `dart format --output=none --set-exit-if-changed .` | ✅ 0 changed |
 | `flutter analyze` | ✅ No issues found |
-| `flutter test --coverage` | ✅ 44 passed, 1 skipped (documented: light-tile contrast pending tile art), line coverage 97.6 % |
-| `flutter test integration_test -d emulator-5554` | ✅ 1/1 |
-| `flutter build apk --debug` | ✅ package `com.elevateurbox.snapcircuit`, label `SNAP CIRCUIT`, icon `mipmap-anydpi-v26/ic_launcher.xml` |
-| Emulator (Android 17) | ✅ navy system splash with full symbol; adaptive icon in a circle mask, terminals intact; app renders with bundled fonts and tokens; no Flutter exceptions |
-| Reference originals | ✅ 19/19 branding files byte-identical (SHA-256); V5 screenshots unchanged (git); video hash unchanged |
+| `flutter test --coverage` | ✅ 134 passed, 1 skipped (U-4, outstanding requirement). Lines: 99.1 % overall, 100 % `lib/game/circuit` |
+| Architecture guard | ✅ allowlist: `lib/game/circuit` uses only pure Dart imports |
+| Android build / emulator | Unchanged since `78314f2` (no platform or UI changes in Phases 1–2); re-verified in Phase 5 |
 | Application identifiers | ✅ unchanged |
 | iOS build/runtime | ⏳ PENDING: requires macOS |
 
@@ -51,16 +60,15 @@ Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 | U-6 | In-app SVG rendering of the masked logo undecided | D-029 when the first logo screen is built |
 | U-7 | Trademark clearance search **PENDING** | Owner action before registration |
 
-## Pending decisions (owner / GDD)
+## Pending decisions
 
-1. All economy and progression values: lives, regeneration, coins, prices, rewards, move limits, stars, booster limits including Undo/Shuffle, ad rewards (D-026).
-2. Exact booster behaviours (Hammer especially), level progression, difficulty curve, generation algorithm.
-3. Structured progress persistence: SharedPreferences JSON vs Hive CE (D-005).
-4. Device roster for receivers, and whether art/audio are produced in-house or commissioned.
-5. Monetization specifics: ad placements, consent flow, IAP (D-028).
-6. Remote repository (D-017).
+Gameplay and economy decisions are settled by GDD v1.0 (provisional balancing
+defaults). Still open: the persistence implementation (D-005, decided in Phase 4),
+in-app logo rendering (D-029, Phase 6), and the remote repository (D-017). Production
+ad configuration, store accounts and trademark clearance remain owner release gates.
 
 ## Next step
 
-Wait for the Master Development Prompt and the complete Game Design Document.
-Gameplay implementation does not start before then.
+Phase 3: level schema, solver, seeded generator and the 100-level campaign with a
+validation report. Standing commit authorisation applies (D-036 as amended by the
+owner on 2026-12-12).

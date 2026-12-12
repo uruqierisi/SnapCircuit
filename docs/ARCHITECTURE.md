@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Architecture
 
-Status: **Phase 0 foundation + pre-development preparation (2026-12-12).** This describes the target module boundaries.
+Status: **Phases 0–2 (2026-12-12). Gameplay rules: GAME_DESIGN_DOCUMENT; technical design: TECHNICAL_DESIGN_DOCUMENT.** This describes the target module boundaries.
 Only the parts marked *exists* are in the repository today. Folders are created
 when they get real code, never as empty placeholders.
 
@@ -55,7 +55,7 @@ nothing inside the app.
 | `lib/core/constants/` | App-wide constants: display name, tagline, developer, website, attribution | *exists* |
 | `lib/core/config/` | Build-time flags via `--dart-define` (never secrets) | when needed |
 | `lib/game/engine/` | `FlameGame` subclasses, camera/viewport, game loop glue | *exists* (smoke test only) |
-| `lib/game/circuit/` | **Pure Dart** tile model, rotation, connectivity, power propagation (graph traversal), win detection | Phase 1 |
+| `lib/game/circuit/` | **Pure Dart** tile model, rotation, connectivity, power propagation (graph traversal), channels, win detection (TDD §2) | *exists* (Phase 2) |
 | `lib/game/levels/` | **Pure Dart** level schema, JSON parsing + validation, solver/verifier | Phase 1 |
 | `lib/game/generation/` | **Pure Dart** seeded puzzle generator (same seed → same puzzle); every output verified solvable by the solver | per GDD |
 | `lib/game/state/` | **Pure Dart** game session state machine (moves, outcome, undo history) | Phase 1 |
@@ -65,7 +65,7 @@ nothing inside the app.
 | `lib/game/components/` | Individual Flame tile/destination components | Phase 1 |
 | `lib/game/effects/` | Particles, glow, ignite animations | Phase 2+ |
 | `lib/features/<name>/` | One folder per feature: screen widgets + controller (`Notifier`) | per phase |
-| `lib/features/dev_smoke/` | Phase 0 smoke screen — **delete in Phase 1** | *exists* |
+| `lib/features/dev_smoke/` | Phase 0 smoke screen. **Replaced in Phases 5–6** | *exists* |
 | `lib/features/settings/` | Theme mode (now); audio/haptics toggles later | *exists* |
 | `lib/services/storage/` | `SettingsStorage` interface + SharedPreferences impl | *exists* |
 | `lib/services/audio/` | `AudioService` interface over `flame_audio` | Phase 1/2 |
