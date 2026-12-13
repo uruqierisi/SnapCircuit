@@ -79,3 +79,26 @@ the owner approves it.
    advertising ID declaration.
 6. Review the Watch & Earn values and interstitial pacing in `AdConfig`
    (provisional) against the economy. Coins already accumulate.
+
+## 6. Owner updates (2026-12-13): deferred
+
+Live advertising integration is **deferred** (D-068):
+
+- AdMob does not accept publishers in Kosovo.
+- The owner then suspended all ad-network work pending a provider choice
+  and publisher eligibility.
+
+The architecture in this report is kept intact and provider-neutral.
+Release builds use `NoAdService`, and every ad action stays hidden.
+
+The owner's variable interstitial policy is recorded in D-068 for
+implementation when ads resume:
+
+- 3–10 levels;
+- a 30 % chance after a failure;
+- a 90 s cooldown;
+- 15 a day;
+- levels 1–5 ad-free.
+
+The mandatory internet requirement (D-067) is implemented independently
+of any ad provider.

@@ -21,7 +21,7 @@ in widgets.
 | Genre / audience | Premium electrical circuit logic puzzle, 13+ and adults |
 | Platforms | Android + iOS, portrait-first, adaptive on large screens |
 | Business model | Free-to-play; optional rewarded ads and rate-limited interstitials; **no IAP** without separate approval |
-| Connectivity | Offline-first: everything except ads works without network |
+| Connectivity | Internet required to play (D-067); saves and lives regeneration stay local |
 | Launch content | 100-level campaign, daily challenge, daily rewards, device collection |
 
 Emotional core: **understand → rotate → connect → watch electricity flow →
@@ -281,6 +281,22 @@ one is still waiting.
   - a tap skips the animation, and reduced motion shows it complete;
   - no rewards attached.
 
+### 14c. Internet connection (D-067)
+
+Playing needs an internet connection: starting, continuing or retrying a
+level, the daily challenge, and opening event crates.
+
+- **At launch.** If the game is offline, the CONNECTION LOST overlay
+  appears over Home. CLOSE lets the player browse.
+- **During a level.**
+  - Short drops are tolerated for 5 s.
+  - After that, the level pauses behind the overlay. The attempt is kept
+    exactly as it was: no life, move, coin or booster is lost.
+  - CONTINUE becomes available as soon as the connection returns; HOME
+    keeps the attempt for later.
+- **What stays local.** Lives keep regenerating with time, online or not.
+- **Ads.** A missing ad is never treated as a connection problem.
+
 ## 15. Screens [§24]
 
 Cinematic startup (D-062): the studio title with the website, circuit traces and
@@ -298,6 +314,11 @@ reduced motion, privacy, About, Credits, Licences, version) · About/Credits
 (identity, attribution, link, version, licences, asset credits).
 
 ## 16. Monetization [§33]
+
+> **Status (D-068).** Live advertising is deferred pending the owner's
+> provider choice and publisher eligibility. Release builds show no ad
+> actions. The approved variable interstitial policy for later is recorded
+> in D-068.
 
 - **Rewarded (voluntary):** +5 moves, +1 life, bonus coins, victory bonus, daily
   bonus. The reward is stated before watching and granted only on the verified reward

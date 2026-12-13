@@ -1254,3 +1254,141 @@ completion. Each must be:
 - **Home and map.** The lab and the map already derive their look from the
   saved progress (lit sector windows, collected devices, unlocked nodes), so
   they update with the save.
+
+## D-066: In-app purchase infrastructure, no live store (Phase 12, 2026-12-13)
+
+**Context.** Phase 12 asks for purchase infrastructure with no live store
+products and no real transactions. Production delivery must rest on
+verified transactions, never on a client-side flag.
+
+**Decision.**
+
+- **Pure rules** (`lib/game/purchases/`, `PlayerPurchases`).
+  - `PurchaseCatalog` lists what each product delivers, never a price.
+    Provisional line-up: 500, 1,200 and 3,000 coin packs (consumables) and
+    Remove Ads (non-consumable). The owner approves the final line-up and
+    prices.
+  - Goods are delivered only for a `VerifiedPurchase`, once per store
+    transaction id. Save v8 holds the `PurchaseLedger`: delivered
+    transaction ids and owned products. Coins go through the wallet as
+    `iap:<transaction>`.
+  - Restore brings back non-consumables only.
+  - Sandbox (test) purchases are refused unless explicitly accepted.
+  - Booster bundles were left out: the booster cap could make a paid
+    bundle undeliverable.
+- **Services.**
+  - `PurchaseService` covers the whole lifecycle: products with the
+    store's localized prices, buy (paid, pending, cancelled, failed),
+    unfinished receipts, restore, and finish (acknowledge).
+  - `PurchaseVerifier` returns verified, rejected or unavailable.
+  - Release: `NoPurchaseService` plus `NoPurchaseVerifier`, so nothing is
+    offered and nothing can be delivered.
+  - Debug only, with `--dart-define=SNAP_DEV_IAP=true`: `DevPurchaseService`
+    plus `SandboxPurchaseVerifier`, behind a labelled "DEVELOPMENT TEST
+    PURCHASE" sheet. No money moves.
+- **Flow** (`purchase_flow.dart`): verify, save the delivery, then
+  acknowledge.
+  - A crash at any step re-delivers on the next launch, and exactly once.
+  - Duplicates are acknowledged but pay nothing.
+  - Rejected or unverifiable receipts are never acknowledged, so stores
+    refund them.
+  - Unfinished receipts are delivered when the hub first appears and
+    whenever the Store opens.
+- **UI.** An ENERGY PACKS section with RESTORE PURCHASES appears in the
+  Store only when a store is available. Otherwise the existing "No
+  real-money purchases in this version" note stays.
+- **Remove Ads.** Owning it suppresses automatic interstitials. Opt-in
+  rewarded ads remain (D-068).
+- **Still needed for production** (owner actions):
+  - Play Console and App Store Connect products;
+  - the `in_app_purchase` plugin, which needs the Play Billing permission
+    and approval;
+  - a server that verifies receipts with the Google Play Developer API and
+    App Store Server API, with credentials kept server-side.
+
+## D-067: Internet connection required to play (owner decision, 2026-12-13)
+
+**Context.** The owner changed SNAP CIRCUIT from an offline-capable game
+to one that needs an active internet connection to play. This supersedes
+the earlier offline-first decisions. It applies to gameplay only:
+elapsed-time life regeneration stays local.
+
+**Decision.**
+
+- **Gated.** Every level start runs through one gate,
+  `SigGameplayFlow.start`. That covers campaign levels, NEXT, retry,
+  replay and the daily challenge. Opening an event crate is gated too.
+- **Checked.**
+  - Once when the hub first appears (app start, including a restart with
+    no connection).
+  - Every 15 s while a level is on screen.
+  - When the app returns from the background during a level.
+  - Continuously, with back-off (3 s up to 15 s), while the connection
+    overlay is open.
+- **Verification.** `HttpReachability` requests the standard
+  `generate_204` probes (`www.gstatic.com`, then `cp.cloudflare.com`):
+  - no identifiers, cookies or user agent;
+  - only a 204 counts, so a captive portal is not internet;
+  - Wi-Fi and mobile data are treated alike, and the interface state is
+    never trusted alone;
+  - no backend, no cost.
+- **Grace and loss.** Failed checks during play are tolerated for 5 s
+  (`ConnectivityConfig.graceMs`). After that:
+  - the attempt is flushed to the save as it is;
+  - the CONNECTION LOST overlay takes every touch;
+  - it enables CONTINUE as soon as the internet answers;
+  - HOME leaves without settling, so the saved attempt resumes later.
+  - Nothing is ever deducted: no life, move, coin or booster, no forced
+    restart.
+- **One overlay at a time.** Overlays never stack. All timings live in
+  `ConnectivityConfig`, and the state machine is pure
+  (`lib/game/connectivity/`) with an injected clock.
+- **Android.** The release manifest now declares `INTERNET`, approved by
+  this decision. No `ACCESS_NETWORK_STATE`: reachability is probed
+  directly.
+- **Tests and tools.** They default to `AssumedReachable`; only the
+  composition root installs the real check.
+
+## D-068: Advertising deferred; variable interstitial policy recorded (owner decisions, 2026-12-13)
+
+**Context.** The owner sent three updates in sequence:
+
+1. A variable interstitial policy.
+2. Kosovo is not supported by AdMob, so providers must be
+   interchangeable (AppLovin MAX, Unity LevelPlay).
+3. All advertising work is suspended until a provider is chosen and
+   publisher eligibility is verified.
+
+**Decision.** No advertising code was changed or added.
+
+- The Phase 11 architecture (D-064), its tests and its documentation are
+  kept as they are. `AdService` is provider-neutral, so a future AdMob,
+  AppLovin MAX or LevelPlay adapter plugs in behind it.
+- Release builds keep `NoAdService`. Every ad-dependent action (Watch &
+  Earn, AD · +5, WATCH AD · +1 LIFE) is hidden unless a live provider is
+  ready, so players never see a misleading button or a fake reward.
+- **Approved policy, recorded for when ads resume** (not implemented):
+  - an interstitial after a randomly chosen 3–10 completed campaign
+    levels;
+    - the threshold is persisted and re-drawn only after a shown ad;
+    - completion counts are de-duplicated per attempt;
+    - daily challenges do not count;
+    - no backlog of pending ads;
+  - a 30 % chance after a failed campaign attempt:
+    - drawn once per attempt;
+    - shown only after the failure panel and its recovery options;
+    - not repeated on the same level;
+  - ≥ 90 s between full-screen ads; a completed rewarded ad restarts that
+    cooldown;
+  - at most 15 interstitials a day; levels 1–5 are ad-free;
+  - placements only at natural breaks (continue, retry or leave after a
+    result, back to Home), after milestone celebrations, and never during
+    purchases or another ad;
+  - clock rollback handled safely;
+  - Remove Ads (D-066) suppresses interstitials but keeps opt-in rewarded
+    ads.
+- **Kept apart from connectivity.** A missing ad (no fill, SDK error,
+  consent) never counts as a connection failure and never blocks play.
+- **Live advertising integration: DEFERRED** pending the owner's provider
+  choice and publisher eligibility and payout verification. Never use
+  false country, identity or payment details.

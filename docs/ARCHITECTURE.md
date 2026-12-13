@@ -8,8 +8,11 @@ when they get real code, never as empty placeholders.
 
 1. **Rules in pure Dart, pixels in Flame, chrome in Flutter.** Puzzle rules are
    deterministic, synchronous and testable without a renderer.
-2. **Offline-first.** Every gameplay feature works with no network. Future
-   online services are optional add-ons behind interfaces.
+2. **Internet required to play (owner decision D-067).** Levels, retries,
+   the daily challenge and events need a verified internet connection
+   (`InternetReachability`, `ConnectivityController`). Everything else is
+   still local: saves, lives regeneration, rules. Online services remain
+   add-ons behind interfaces.
 3. **Interfaces at side-effect boundaries** (storage, audio, haptics, ads,
    analytics, IAP), wired once at the composition root and faked in tests.
 4. **Simple until proven otherwise.** No code generation, no use-case layer,

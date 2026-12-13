@@ -52,7 +52,8 @@ mobile puzzle game. Tagline **ROTATE. CONNECT. IGNITE.**
 Players rotate circuit tiles (4-direction connections: straight, corner,
 branch, advanced) to power electrical destinations. Planned systems: progressive
 board sizes, limited moves, 5 lives, coins, 5 boosters, level progression,
-Light/Dark mode, music + SFX, haptics. **Offline-first, portrait-only.**
+Light/Dark mode, music + SFX, haptics. **Internet required to play (owner
+decision D-067); portrait-only.** Lives still regenerate offline.
 
 All content must be original. Never copy assets, names, levels or UI from
 existing games.
@@ -166,7 +167,8 @@ and `dart run tool/validate_campaign.dart --report docs/CAMPAIGN_VALIDATION_REPO
 ## 8. Security & privacy constraints
 
 - No credentials, API keys, ad unit IDs or Firebase config in source or Git.
-- No network calls, telemetry, analytics or user-data collection.
+- No network calls, telemetry, analytics or user-data collection, except the
+  anonymous internet reachability probe required by D-067.
 - No ads, IAP, Firebase, backend or cloud services until explicitly approved.
   The architecture leaves interfaces for them (ARCHITECTURE §6).
 - No new Android permissions or iOS usage descriptions without approval.

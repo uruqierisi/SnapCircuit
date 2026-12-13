@@ -23,7 +23,8 @@ Another session can resume from here._
 | 10 Events, Reactor, Crates | **Done** | `docs/PHASE10_POWER_EVENTS_REPORT.md` | 814 tests; save v5; emulator verified |
 | 11 Ads / Watch & Earn | **Done** | `docs/PHASE11_ADVERTISING_REPORT.md` | 840 tests; save v6; no live SDK (owner actions) |
 | 11.5 Milestone celebrations (owner request) | **Done** | `docs/PHASE11_5_CELEBRATIONS_REPORT.md` | 860 tests; save v7; emulator verified with recording |
-| 12 IAP infrastructure | Not started | — | |
+| 11.6 Internet required (owner) | **Done** | D-067 | Real-network emulator test; ads deferred (D-068) |
+| 12 IAP infrastructure | **Done** | `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md` | Save v8; no live store, no billing permission |
 | 13 Analytics interface | Not started | — | |
 | 14 Production QA | Not started | — | |
 | 15 Release readiness | Not started | — | |
@@ -145,3 +146,23 @@ OPPO returns.
   - **Verification.** 860 tests; emulator test in both themes; screen
     recording of the live reveal.
   - **Next.** Phase 12 (IAP infrastructure, sandbox only).
+- **2026-12-13: Owner decisions, internet and advertising (D-067, D-068).**
+  - **Internet required to play.**
+    - Reachability probe (`generate_204`, no identifiers).
+    - Gate on every level start, retry, next, challenge and crate.
+    - 5 s grace during play, then the CONNECTION LOST overlay. The attempt
+      is kept intact.
+    - Launch check on the hub; release `INTERNET` permission.
+  - **Verified** on the emulator with real network changes (Wi-Fi off with
+    data on, both off, airplane mode), driven by
+    `scripts/device/connectivity_drive.sh`.
+  - **Advertising.** All ad work suspended by the owner. The Phase 11 code
+    is kept, release shows no ad actions, and the variable policy is
+    recorded for later.
+- **2026-12-13: Phase 12 (D-066).** Purchase ledger (save v8), verified
+  delivery, lifecycle services, debug test store, Store ENERGY PACKS
+  (hidden without a store), restore, and Remove Ads suppressing
+  interstitials.
+  - **Owner actions.** Products, plugin and billing permission, a
+    verification server.
+  - **Next.** Phase 13 (analytics interface, no external telemetry).
