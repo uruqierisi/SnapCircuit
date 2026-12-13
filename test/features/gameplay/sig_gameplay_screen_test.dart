@@ -314,4 +314,33 @@ void main() {
     expect(game.guide, isNull);
     expect(find.text('TAP A TILE TO ROTATE IT'), findsNothing);
   });
+
+  testWidgets('after a win, pause stays reachable and MENU goes home', (
+    tester,
+  ) async {
+    await bootToGame(tester);
+    await _solve(tester, 1);
+    await pumpUntil(tester, find.byType(SigVictory));
+    await pumpFrames(tester, total: const Duration(seconds: 3));
+    final coins = player(tester).wallet.balance;
+    await _pause(tester);
+    expect(find.byType(SigPause), findsOneWidget);
+    await tester.tap(find.text('MENU'));
+    await pumpFrames(tester, total: const Duration(seconds: 1));
+    expect(find.byType(SigGameplayScreen), findsNothing);
+    expect(find.textContaining('PLAY  ·  LEVEL 2'), findsOneWidget);
+    expect(player(tester).wallet.balance, coins, reason: 'nothing re-settled');
+  });
+
+  testWidgets('out of moves: pause stays reachable over the panel', (
+    tester,
+  ) async {
+    await bootToGame(tester);
+    await _exhaust(tester);
+    await pumpUntil(tester, find.byType(SigFailure));
+    await pumpFrames(tester);
+    await _pause(tester);
+    expect(find.byType(SigPause), findsOneWidget);
+    expect(find.text('Restarting or leaving now uses 1 life'), findsOneWidget);
+  });
 }

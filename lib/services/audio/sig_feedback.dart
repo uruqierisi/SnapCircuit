@@ -133,7 +133,9 @@ final class SigFeedbackLive implements SigFeedback {
   Future<void> _audio(SigSound s) async {
     try {
       final player = _players[s] ??= AudioPlayer()
-        ..audioCache = FlameAudio.audioCache;
+        ..audioCache = FlameAudio.audioCache
+        // Short effects never read their position: no per-frame updates.
+        ..positionUpdater = null;
       await player.stop();
       await player.play(
         AssetSource('sfx/${s.file}.wav'),

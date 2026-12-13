@@ -217,21 +217,26 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
       return Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: showWin ? skipVictory : null,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        p.scrim.withValues(alpha: 0),
-                        p.scrim.withValues(alpha: 0),
-                        p.scrim.withValues(alpha: p.scrim.a * 0.6 * dim),
-                      ],
-                      stops: const [0, 0.6, 1],
+            // Catches taps only to skip a running victory sequence; then
+            // the HUD (pause) stays reachable.
+            child: IgnorePointer(
+              ignoring: !(showWin && win.value < 1),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: skipVictory,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          p.scrim.withValues(alpha: 0),
+                          p.scrim.withValues(alpha: 0),
+                          p.scrim.withValues(alpha: p.scrim.a * 0.6 * dim),
+                        ],
+                        stops: const [0, 0.6, 1],
+                      ),
                     ),
                   ),
                 ),

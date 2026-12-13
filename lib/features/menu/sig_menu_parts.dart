@@ -100,6 +100,7 @@ class SigDestination extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     return Semantics(
+      container: true,
       button: true,
       label: label,
       onTap: onTap,

@@ -54,6 +54,7 @@ class SigBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     return Semantics(
+      container: true,
       button: true,
       label: 'Back',
       onTap: onTap,

@@ -277,6 +277,7 @@ class _TopBar extends StatelessWidget {
         ),
         const Spacer(),
         Semantics(
+          container: true,
           button: true,
           label: 'Settings',
           onTap: onSettings,

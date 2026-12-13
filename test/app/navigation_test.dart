@@ -82,6 +82,11 @@ void main() {
     expect(find.byType(SigSettingsScreen), findsOneWidget);
     expect(find.text(AppConstants.attribution), findsOneWidget);
     expect(find.text(AppConstants.developerUrl), findsOneWidget);
+    // Back is its own control, never merged with the title.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Back')),
+      matchesSemantics(label: 'Back', isButton: true, hasTapAction: true),
+    );
 
     await tester.tap(find.bySemanticsLabel('Sound effects'));
     await tester.tap(find.bySemanticsLabel('Haptics'));

@@ -134,6 +134,7 @@ class _SigButtonState extends State<SigButton> {
     final lip = widget.height * 0.09;
     final shade = Color.lerp(base, p.groove, 0.42) ?? base;
     return Semantics(
+      container: true,
       button: true,
       enabled: enabled,
       label: widget.label,

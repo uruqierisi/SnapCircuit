@@ -154,6 +154,7 @@ class _About extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Semantics(
+            container: true,
             button: true,
             label:
                 '${AppConstants.attribution}. '
@@ -191,6 +192,7 @@ class _About extends StatelessWidget {
           ),
           if (onLicences case final licences?)
             Semantics(
+              container: true,
               button: true,
               label: 'Licences',
               onTap: licences,
@@ -340,6 +342,7 @@ class _Segments extends StatelessWidget {
             (ThemeMode.system, 'SYSTEM'),
           ])
             Semantics(
+              container: true,
               button: true,
               selected: mode == selected,
               label: '$label theme',

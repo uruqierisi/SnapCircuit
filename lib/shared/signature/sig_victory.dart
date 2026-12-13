@@ -372,6 +372,7 @@ class _ReplayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     label: 'Replay',
     excludeSemantics: true,
