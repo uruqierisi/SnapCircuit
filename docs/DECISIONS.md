@@ -710,3 +710,105 @@ production visual direction.
 
 Evidence, profile timings (emulator only) and the backlog are in
 `docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`.
+
+### D-056 · 2026-12-13 · Accepted (owner) — Roadmap extension to Phases 6–15 and autonomous delivery
+
+The owner approved Phase 5.5 (reviewed on an OPPO A72) and issued the Master
+Autonomous Development Prompt. It replaces the GDD §43–44 phase list from
+Phase 6 on and authorises work across Phases 6–15 without a stop between
+phases: complete, test, fix, commit locally, update docs, continue.
+
+| Phase | Scope (owner prompt) | Old roadmap item it absorbs |
+|---|---|---|
+| 6 | Five functional boosters; rapid-tap audio optimisation; `lib/services` coverage | Old 7 (boosters) |
+| 7 | Home Hub, bottom navigation, improved Level Map | Old 6 (navigation, Credits) |
+| 8 | Economy audit and simulation, Energy Store (coins only), Player Profile, Device Collection | Old 7 (economy), old 8 (collection) |
+| 9 | Daily Rewards, Daily Challenges, Voltage Streak | Old 8 (dailies) |
+| 10 | Event framework, Power Reactor, Energy Crates (no paid randomness) | New |
+| 11 | Ads abstraction, rewarded and interstitial rules, consent; test ids and dev fake only | Old 10 |
+| 12 | IAP infrastructure, sandbox and test only | New |
+| 13 | Privacy-conscious analytics interface, external telemetry disabled | Old 10 (analytics) |
+| 14 | Production QA and performance | Old 11 |
+| 15 | Release preparation, no publishing | Old 12 |
+
+The work happens on `feature/post-5.5-commercial-development`, branched from
+`feature/phase-5.5-production-design`.
+
+Unchanged limits:
+- never push, merge into `main`, publish, spend money or enter production ids
+  or credentials;
+- never touch the owner's install or save;
+- the core rules stay as they are: 100 levels, 5 lives, 30 min regeneration,
+  200 starting coins, GDD prices and unlocks.
+
+Progress is tracked in `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`.
+
+### D-057 · 2026-12-13 · Accepted (independent, reversible within GDD §12) — Phase 6 boosters and audio
+
+*Boosters*
+- **Rules.** GDD §12, unchanged:
+
+  | Booster | Unlock level | Price (coins) | Free allowance |
+  |---|---|---|---|
+  | Undo | 3 | 15 | 3 per attempt |
+  | Hint | 5 | 40 | — |
+  | Free Turn | 8 | 25 | — |
+  | Hammer | 12 | 80 | — |
+  | Shuffle | 15 | 50 | 1 per attempt |
+
+- **Payment order.** Free allowance first, then owned inventory, then coins.
+  Payment and the board change happen in one `PlayerState` step
+  (`PlayerBoosters`), so a booster is never paid without effect, nor applied
+  without payment.
+- **Transaction ids.** `booster:<code>:<attemptId>:<n>`, deduplicated by the
+  wallet.
+- **Free Turn.** Arming and cancelling are free. The rotation that uses it pays
+  for it; a refused rotation pays nothing.
+- **Hint and Hammer.** Both target a solution of the *current* board. A bounded
+  background solve runs first (40 000 nodes, isolate). If it fails, the
+  level's stored witness is used, but only after being revalidated as
+  completable within the moves left. A solver that runs out of budget is never
+  reported as "unsolvable".
+  - Hint prefers a wrong tile next to live power. It is shown again for free
+    while it still applies.
+  - Hammer refuses, without charge, a tile that is already right.
+- **Shuffle.** It scrambles from a verified solution, with a seed from
+  `attemptId#shufflesUsed` (FNV-1a). It is accepted only if the solver proves
+  it solvable within the moves left (verified on all 100 levels). Locks and
+  tile types never change.
+- **History barriers.** Hammer and Shuffle add a barrier: Undo never reverts a
+  booster.
+- **Out of Moves recovery.** The same attempt continues, and no life is spent,
+  through one of:
+  - Undo, Free Turn or `+5 MOVES · 75`, with id `moves:<attemptId>:<budget>`;
+  - otherwise retry (−1 life) as before.
+- **Save v2.** It adds `inventory` and the session counters `shufflesUsed` and
+  `boostersUsed`. Migration from v1 is tested.
+- **Synchronous action.** `PlayerController.act()` applies a change
+  synchronously and saves behind (write-behind, as `play()` does), so a double
+  tap cannot pay twice.
+- **Locked boosters.** They explain themselves ("UNLOCKS AT LEVEL n") and charge
+  nothing. On its unlock level, a booster's first appearance carries a "NEW"
+  tag.
+
+*Audio (rapid-tap stutter)*
+- **Root cause.** Every play re-sent mode, volume and source and took Android
+  audio focus: about five platform calls plus a focus request per sound, and
+  three to four sounds per tap.
+- **Fix.**
+  - Each sound is now a `SigVoice`, preloaded once with
+    `AudioContextConfigFocus.mixWithOthers` (focus `none`).
+  - A play is stop plus resume.
+  - A sound still starting is coalesced rather than queued.
+  - All 17 sounds warm up behind the splash.
+  - The game no longer pauses the player's own music (side effect of
+    mixing instead of taking focus).
+
+*Test app id*
+- **Isolated install.** `-P snapTestId=true` builds the app as
+  `com.elevateurbox.snapcircuit.test` ("SNAP CIRCUIT TEST"), so device
+  measurements install beside the owner's game.
+- **Uninstall hazard.** `flutter drive` uninstalls the *base* id after a run.
+  On the owner's phone, every drive therefore also passes `--keep-app-running`.
+
+Details: `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`.

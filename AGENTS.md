@@ -30,10 +30,15 @@ Current status is in `docs/PROJECT_STATUS.md`.
   lib/design_lab/main.dart`); never expose lab or preview UI in production.
   Device tests (`integration_test/phase5_5_*`) use an isolated profile
   (`integration_test/support/prod_support.dart`) and never touch the real
-  save. On-device evidence: `flutter drive
-  --driver=test_driver/integration_test.dart
+  save. On-device evidence: `flutter drive -P snapTestId=true
+  --keep-app-running --driver=test_driver/integration_test.dart
   --target=integration_test/<test>.dart` writes to `build/evidence/`
-  (gitignored).
+  (gitignored). **Both flags are mandatory on a personal phone:** the
+  first installs as `com.elevateurbox.snapcircuit.test`, and without the
+  second `flutter drive` uninstalls the base app (and its save) afterwards
+  (D-057).
+- Phases 6–15 run autonomously under D-056; progress and resume point:
+  `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`.
 - Visual references: `docs/DESIGN_REFERENCES.md` (inventory of
   `design-references/`). They were captured from a **Unity** prototype and are
   **visual references only**. Do not port Unity code or assets. Never modify,

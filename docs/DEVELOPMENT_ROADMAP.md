@@ -13,13 +13,21 @@ created after owner approval (D-036)._
 | 4 | Game session state machine, persistence, resume | COMPLETED / VERIFIED |
 | 5 | Flame board and core gameplay (resolves U-4) | COMPLETED / VERIFIED on emulator; awaiting owner visual review |
 | 5.5 | Production integration of the approved Signature design: splash, menu, map, collection, HUD, dialogs, settings, About (D-055) | IMPLEMENTED on `feature/phase-5.5-production-design`; awaiting owner review and merge |
-| 6 | Booster rules first (owner direction), then remaining Phase 6 items: Credits screen, U-3/U-5 follow-ups | PENDING (requires approval) |
-| 7 | Lives, coins, stars, rewards, five boosters | PENDING |
-| 8 | Collection, daily rewards, daily challenge | PENDING |
-| 9 | Final art, effects, audio, haptics, reduced motion | PENDING |
-| 10 | Ads (fake/test only) and analytics abstractions | PENDING |
-| 11 | Balancing, QA, accessibility, performance | PENDING |
-| 12 | Release preparation (no publishing) | PENDING |
+| 5.5 review | Approved by the owner on an OPPO A72 | APPROVED (D-056) |
+| 6 | Five boosters, rapid-tap audio optimisation, `lib/services` coverage | COMPLETED (hardware timing pending) |
+| 7 | Home Hub, bottom navigation, improved Level Map | PENDING |
+| 8 | Economy audit and simulation, Energy Store (coins), Player Profile, Device Collection | PENDING |
+| 9 | Daily Rewards, Daily Challenges, Voltage Streak | PENDING |
+| 10 | Event framework, Power Reactor, Energy Crates | PENDING |
+| 11 | Ads abstraction (test ids and dev fake only), consent architecture | PENDING |
+| 12 | IAP infrastructure (sandbox/test only) | PENDING |
+| 13 | Privacy-conscious analytics interface (external telemetry off) | PENDING |
+| 14 | Production QA and performance | PENDING |
+| 15 | Release preparation (no publishing) | PENDING |
+
+Phases 6–15 follow the owner's Master Autonomous Development Prompt (D-056),
+which supersedes the old Phase 6–12 list below the table. The old acceptance
+criteria remain as guidance where the scope is unchanged.
 
 ## Acceptance criteria per phase
 
@@ -69,10 +77,10 @@ rotation. 3×3–7×7 layouts. U-4 fixed and its test un-skipped.
 - [x] Verified on the emulator (`docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`).
 - [ ] Physical-device frame timing.
 
-**Phase 6:** attribution on splash, menu, About (link), Credits. Both themes. Navigation
+**Old Phase 6 (now 7):** attribution on splash, menu, About (link), Credits. Both themes. Navigation
 and adaptive layouts work. V5 comparison report.
 
-**Phase 7:** central economy values. Five boosters. Balance never negative. Exactly-once
+**Old Phase 7 (now 6 and 8):** central economy values. Five boosters. Balance never negative. Exactly-once
 transactions. Shuffle is always solvable. Offline regeneration.
 
 **Phase 8:** daily rewards claim once. Daily challenge works offline and

@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 5.5)_
+_Last updated: 2026-12-13 (Phase 6)_
 
 ## Current phase
 
@@ -18,10 +18,25 @@ _Last updated: 2026-12-13 (Phase 5.5)_
 | Phase 5.3: Concept D "SNAP CIRCUIT Signature" | **Implemented in the design lab (branch `design/phase-5.3-signature`) — awaiting owner review, not approved** (`docs/PHASE5_3_SIGNATURE_ART_DIRECTION.md`) |
 | Phase 5.4: Premium refinement of Concept D | **APPROVED by the owner as the production direction** (D-055) |
 | Phase 5.5: Production design integration | **Implemented on `feature/phase-5.5-production-design`, not merged — awaiting owner review** (`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`) |
-| Phases 6–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
+| Phase 5.5 review | **APPROVED by the owner** (OPPO A72); Phases 6–15 authorised for autonomous delivery (D-056) |
+| Phase 6: Boosters and audio performance | **COMPLETED** on `feature/post-5.5-commercial-development` (hardware timing pending) (`docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`) |
+| Phases 7–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 6 (2026-12-13)
+
+- [x] Five boosters (GDD §12): unlocks, free allowances, inventory, coins,
+  exactly-once ids; Hint and Hammer against the current board; Shuffle proven
+  solvable on all 100 levels (D-057).
+- [x] Out of Moves recovery in the same attempt (Undo, Free Turn, +5 moves).
+- [x] Save v2 (inventory, session counters) with a tested v1 migration.
+- [x] Audio: preloaded voices, 2 platform calls per sound, no audio focus,
+  coalescing, warm-up. `lib/services` coverage 73 % → 95.1 %.
+- [x] Test app id `com.elevateurbox.snapcircuit.test` for device runs.
+- [x] Gates: format, analyze, **688 tests**, 95.9 % lines.
+- [ ] OPPO A72 profile timing before and after (device not connected).
 
 ## Phase 5.5 (2026-12-13)
 
@@ -273,6 +288,15 @@ defaults). Persistence is decided (D-041). Still open: in-app logo rendering
 (D-029, Phase 6) and the remote repository (D-017). Production
 ad configuration, store accounts and trademark clearance remain owner release gates.
 
+## Latest validation (2026-12-13, Phase 6)
+
+| Check | Result |
+|---|---|
+| Format / analyze | ✅ 0 changed / No issues found |
+| `flutter test --coverage` | ✅ 688 passed; 95.9 % lines (`lib/services` 95.1 %) |
+| Integration (emulator-5554, profile, test id) | ✅ `phase5_5_perf_test` × 3 |
+| Physical device | ⏳ OPPO A72 not connected this session |
+
 ## Latest validation (2026-12-13, Phase 5.5 branch)
 
 | Check | Result |
@@ -285,8 +309,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-**Stop for the owner's review of Phase 5.5.** Review
-`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md` and `build/evidence/phase5_5/`,
-then `git checkout feature/phase-5.5-production-design` and `flutter run`.
-The branch is not merged or pushed. The next phase (booster rules) starts only
-after the owner's approval.
+Continue autonomously with Phase 7 (Home Hub, navigation, Level Map), per
+`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
+no merge into `main`).
