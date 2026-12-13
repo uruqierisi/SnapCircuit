@@ -22,7 +22,7 @@ Another session can resume from here._
 | 9 Dailies and streak | **Done** | `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md` | 770 tests; save v4; verified on OPPO |
 | 10 Events, Reactor, Crates | **Done** | `docs/PHASE10_POWER_EVENTS_REPORT.md` | 814 tests; save v5; emulator verified |
 | 11 Ads / Watch & Earn | **Done** | `docs/PHASE11_ADVERTISING_REPORT.md` | 840 tests; save v6; no live SDK (owner actions) |
-| 11.5 Milestone celebrations (owner request) | In progress | | Device and sector unlock celebrations, celebration queue |
+| 11.5 Milestone celebrations (owner request) | **Done** | `docs/PHASE11_5_CELEBRATIONS_REPORT.md` | 860 tests; save v7; emulator verified with recording |
 | 12 IAP infrastructure | Not started | — | |
 | 13 Analytics interface | Not started | — | |
 | 14 Production QA | Not started | — | |
@@ -46,6 +46,8 @@ every 15 s. Settings cannot be changed from adb.
 5. **Pending.** `phase5_5_journey_test` and `phase5_5_screens_test` for the
    new cinematic intro (D-062).
 9. **Pending.** `phase11_ads_test` on the OPPO (it passed on the emulator).
+10. **Pending.** `phase11_5_celebrations_test` on the OPPO (it passed on the
+   emulator).
 8. **Pending.** `phase10_events_test` on the OPPO (it passed on the
    emulator).
 6. **Pending.** Re-record cold starts after the system-bar fix:
@@ -131,3 +133,15 @@ OPPO returns.
     - Milestone celebrations, inserted as Phase 11.5 before IAP.
     - A demo release APK, built from the Phase 11 commit to
       `build/demo/SNAP_CIRCUIT_Demo.apk`.
+- **2026-12-13: Demo APK delivered.** `flutter build apk --release` at
+  `9d1e727` (Phase 11), copied to `build/demo/SNAP_CIRCUIT_Demo.apk`
+  (54,462,111 bytes, SHA-256 `5ba20bcb…e4e4cc`). Package
+  `com.elevateurbox.snapcircuit`, 0.1.0 (1), signed with the existing
+  release config (debug key; no `key.properties`). Not installed anywhere.
+- **2026-12-13: Phase 11.5 (D-065).**
+  - **Built.** Milestone rules, save v7 `celebrated`, device / sector /
+    event / campaign celebration overlay and queue, victory and Home
+    triggers.
+  - **Verification.** 860 tests; emulator test in both themes; screen
+    recording of the live reveal.
+  - **Next.** Phase 12 (IAP infrastructure, sandbox only).

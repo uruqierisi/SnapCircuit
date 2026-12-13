@@ -323,6 +323,33 @@ shared `PlayerRewards.grant` used by daily rewards. The app layer is in
 - Surfaces: `SigWatchEarnEntry` / `Sheet` and `SigDevAdSheet`, plus the
   `SigGameplayAds` mixin for recovery.
 
+### 6c. Milestone celebrations (Phase 11.5, D-065)
+
+**Pure rules.**
+
+- `lib/game/milestones/`: the sealed `Milestone` type, with subtypes
+  `DeviceMilestone`, `SectorMilestone`, `EventMilestoneReached` and
+  `CampaignMilestone`, each with a stable `key`.
+- `Milestones.achieved(progress, campaign, events, eventConfig)` lists the
+  reached milestones.
+- `PlayerCelebrations.pendingCelebrations` returns the reached milestones
+  minus `celebrated`. `markCelebrated` records keys and prunes the keys of
+  events that are gone.
+- Save v7 adds `celebrated`, a sorted list. A null value, after migration,
+  is back-filled by the codec.
+
+**App.**
+
+- `celebratePending(context, ref)` marks the pending milestones through
+  `controller.command`, then shows `SigCelebrationOverlay` in a general
+  dialog.
+- The overlay drives `CelebrationTimeline`, a set of pure beats, with
+  `SigCelebrationCard`, `CelebrationRevealPainter` and
+  `SectorNetworkPainter`.
+- `SigGameplayCelebrations` overrides the flow hooks `onVictoryShown` and
+  `beforeBreak`.
+- `SigCelebrationGate` wraps the hub.
+
 ## 7. Persistence (Phase 4, implemented, D-041)
 
 - One versioned JSON **save document** behind a `SaveRepository` interface:

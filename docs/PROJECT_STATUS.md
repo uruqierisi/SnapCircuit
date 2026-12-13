@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 11)_
+_Last updated: 2026-12-13 (Phase 11.5)_
 
 ## Current phase
 
@@ -27,7 +27,7 @@ _Last updated: 2026-12-13 (Phase 11)_
 | Startup redesign (owner review) | **COMPLETED** (D-062, `docs/STARTUP_EXPERIENCE_REPORT.md`); OPPO re-recording after the system-bar fix is queued |
 | Phase 10: Power events, Reactor, Energy Crates | **COMPLETED** (D-063, `docs/PHASE10_POWER_EVENTS_REPORT.md`); verified on the emulator |
 | Phase 11: Ads architecture, Watch & Earn | **COMPLETED** (D-064, `docs/PHASE11_ADVERTISING_REPORT.md`); no live SDK, owner actions listed |
-| Phase 11.5: Milestone celebrations (owner request) | IN PROGRESS |
+| Phase 11.5: Milestone celebrations (owner request) | **COMPLETED** (D-065, `docs/PHASE11_5_CELEBRATIONS_REPORT.md`) |
 | Phases 12–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
@@ -348,6 +348,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 11.5 (milestone celebrations), then Phase 12, per
+Continue autonomously with Phase 12 (IAP infrastructure, sandbox only), per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

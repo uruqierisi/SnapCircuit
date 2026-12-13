@@ -1198,3 +1198,59 @@ However:
 
 **Owner actions** before live ads are listed in
 `docs/PHASE11_ADVERTISING_REPORT.md` §5.
+
+## D-065: Milestone celebrations (owner request, 2026-12-13)
+
+**Context.** The owner asked for premium celebrations when a device or a
+campaign sector unlocks, plus a reusable system for event and campaign
+completion. Each must be:
+
+- presented exactly once and never replayed;
+- driven only by persisted progression;
+- coordinated with the Victory screen;
+- skippable, honouring reduced motion and the sound and haptics settings;
+- offline and save-compatible.
+
+**Decision.** Inserted as Phase 11.5, before IAP.
+
+- **Rules (pure, `lib/game/milestones/`).**
+  - `Milestones.achieved` derives every reached milestone from the saved
+    progress and events, in presentation order:
+    - a device, when its sector milestone level is cleared (the collection's
+      own rule);
+    - a sector, when its first level unlocks;
+    - an event, when every one of its milestones is reached;
+    - the campaign, when every level is complete.
+  - A device and the sector it opens therefore queue as one sequence.
+- **Exactly once.**
+  - `PlayerState.celebrated` (save v7) records the keys of milestones
+    already shown.
+  - They are recorded and saved **before** the overlay appears, so an
+    interruption never replays one.
+  - Replays cannot add keys that already exist.
+- **Upgrades never replay.** The v6 → v7 migration leaves `celebrated` null.
+  The codec then marks every milestone the save has already reached as
+  presented.
+- **Presentation (`lib/features/celebrations/`).**
+  - The overlay queues the cards and shows "1 OF 2".
+  - Reveal sequence: the art stands dark, energy arcs run in, it ignites
+    with a flash and sparks, rays turn, the real progress bar fills, then
+    the actions appear.
+  - Device cards use the real device artwork and its flavour text, with
+    collection progress, CONTINUE and VIEW COLLECTION.
+  - Sector cards show the real sector name and level range, and a power
+    network of every sector. The new node switches on as current arrives
+    from the previous one, showing its milestone device, with segmented
+    sector progress and ENTER SECTOR.
+  - A tap skips the animation. Reduced motion shows each card complete.
+  - Sounds reuse the existing SFX (`connect`, `deviceOn`, `star`,
+    `victory`) through the settings-aware feedback.
+- **When it shows.**
+  - In a level: after the victory sequence finishes or is skipped (rewards
+    are already saved), and again at NEXT before the interstitial break.
+  - On the hub: whenever something is still pending (`SigCelebrationGate`).
+  - Never during play.
+- **No economy change.** Celebrations pay nothing; no reward was added.
+- **Home and map.** The lab and the map already derive their look from the
+  saved progress (lit sector windows, collected devices, unlocked nodes), so
+  they update with the save.

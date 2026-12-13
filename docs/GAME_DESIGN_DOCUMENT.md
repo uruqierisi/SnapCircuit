@@ -263,6 +263,24 @@ Home shows an EVENTS button only while something is running.
 - **Eligibility:** the Reactor from level 2, challenges from level 3.
 - **Not built:** paid activation (no store product or approved price exists).
 
+### 14b. Milestone celebrations (Phase 11.5, D-065)
+
+New devices, new campaign sectors, completed power events and the finished
+campaign each get a one-time celebration after the victory, or on Home if
+one is still waiting.
+
+- **Device:** NEW DEVICE UNLOCKED. The real artwork starts dark and is
+  energised, with the device's name, its flavour text, collection progress,
+  CONTINUE and VIEW COLLECTION.
+- **Sector:** SECTOR UNLOCKED. The sector's name and level range, and the
+  power network with the new sector switching on. ENTER SECTOR.
+- **Simultaneous unlocks** play in order (device, then sector), marked
+  "1 OF 2".
+- **Behaviour:**
+  - shown once, never on replays and never during play;
+  - a tap skips the animation, and reduced motion shows it complete;
+  - no rewards attached.
+
 ## 15. Screens [§24]
 
 Cinematic startup (D-062): the studio title with the website, circuit traces and

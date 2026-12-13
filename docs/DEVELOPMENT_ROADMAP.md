@@ -20,7 +20,7 @@ created after owner approval (D-036)._
 | 9 | Daily Rewards, Daily Challenges, Voltage Streak | COMPLETED (D-061) |
 | 10 | Event framework, Power Reactor, Energy Crates | COMPLETED (D-063) |
 | 11 | Ads abstraction (test ids and dev fake only), consent architecture | COMPLETED (D-064; no live SDK, owner actions listed) |
-| 11.5 | Milestone celebrations: device and sector unlocks, events, campaign (owner request 2026-12-13) | IN PROGRESS |
+| 11.5 | Milestone celebrations: device and sector unlocks, events, campaign (owner request 2026-12-13) | COMPLETED |
 | 12 | IAP infrastructure (sandbox/test only) | PENDING |
 | 13 | Privacy-conscious analytics interface (external telemetry off) | PENDING |
 | 14 | Production QA and performance | PENDING |
