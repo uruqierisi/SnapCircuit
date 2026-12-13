@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// dart:io, escaping relative paths) fails.
 const pureModules = [
   'ads',
+  'analytics',
   'milestones',
   'purchases',
   'boosters',

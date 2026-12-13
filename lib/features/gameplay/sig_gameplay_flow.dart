@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
@@ -390,6 +391,7 @@ mixin SigGameplayFlow
 
   void report(String message, Exception error) {
     debugPrint('$message: $error');
+    track(ref, 'app_error', const {'kind': 'gameplay'});
     if (!mounted) return;
     ScaffoldMessenger.maybeOf(context)
         ?.showSnackBar(SnackBar(content: Text(message)));

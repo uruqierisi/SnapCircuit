@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/game/progression/player_purchases.dart';
@@ -37,12 +38,15 @@ String purchaseFlowMessage(PurchaseFlowResult result) => switch (result) {
 /// Buys [productId] through the store, then delivers it (Phase 12).
 Future<PurchaseFlowResult> buyProduct(WidgetRef ref, String productId) async {
   final result = await ref.read(purchaseServiceProvider).buy(productId);
-  return switch (result) {
+  final flow = switch (result) {
     PurchasePaid(:final receipt) => await deliverReceipt(ref, receipt),
     PurchasePending() => PurchaseFlowResult.pending,
     PurchaseCancelled() => PurchaseFlowResult.cancelled,
     PurchaseFailed() => PurchaseFlowResult.failed,
   };
+  // Purchase state transitions (Phase 13): product and outcome only.
+  track(ref, 'purchase_state', {'product': productId, 'state': flow.name});
+  return flow;
 }
 
 /// Verifies [receipt], saves its delivery, and only then acknowledges it

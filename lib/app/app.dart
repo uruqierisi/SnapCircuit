@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
+import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/menu/sig_launch_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
@@ -25,6 +26,8 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onHide: _silence, onPause: _silence);
+    // Local measurements (Phase 13); nothing leaves the device.
+    ref.read(analyticsObserverProvider);
   }
 
   void _silence() {

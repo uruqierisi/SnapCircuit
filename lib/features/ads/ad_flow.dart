@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
+import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
@@ -38,8 +39,13 @@ Future<AdFlowResult> watchRewardedAd(
     unawaited(service.load(AdKind.rewarded));
     return AdFlowResult.unavailable;
   }
+  track(ref, 'ad_offer_accepted', const {'kind': 'rewarded'});
   final result = await service.show(AdKind.rewarded);
   unawaited(service.load(AdKind.rewarded));
+  track(ref, 'ad_result', {
+    'kind': 'rewarded',
+    'completed': result is AdCompleted,
+  });
   return switch (result) {
     AdCompleted(:final token) =>
       await reward(token) is PlayerUpdated
