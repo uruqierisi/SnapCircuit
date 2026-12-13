@@ -20,6 +20,7 @@ class SigMapSector extends StatelessWidget {
     required this.sector,
     required this.progress,
     this.onLevel,
+    this.onLocked,
     this.time = 0,
     super.key,
   });
@@ -28,6 +29,9 @@ class SigMapSector extends StatelessWidget {
   final int sector;
   final ProgressView progress;
   final ValueChanged<int>? onLevel;
+
+  /// A tap on a locked level (the map explains how to unlock it).
+  final ValueChanged<int>? onLocked;
   final double time;
 
   int get current => progress.current;
@@ -93,6 +97,7 @@ class SigMapSector extends StatelessWidget {
                   level: _first + i,
                   progress: progress,
                   onLevel: onLevel,
+                  onLocked: onLocked,
                   time: time,
                 ),
               ),
@@ -106,6 +111,7 @@ class SigMapSector extends StatelessWidget {
                 level: _first + 9,
                 progress: progress,
                 onLevel: onLevel,
+                onLocked: onLocked,
                 time: time,
               ),
             ),
@@ -220,6 +226,7 @@ class _Node extends StatelessWidget {
     required this.level,
     required this.progress,
     required this.onLevel,
+    required this.onLocked,
     required this.time,
   });
 
@@ -227,6 +234,7 @@ class _Node extends StatelessWidget {
   final int level;
   final ProgressView progress;
   final ValueChanged<int>? onLevel;
+  final ValueChanged<int>? onLocked;
   final double time;
 
   @override
@@ -237,7 +245,8 @@ class _Node extends StatelessWidget {
     final open = progress.isUnlocked(level);
     final stars = progress.starsOf(level);
     final state = done ? 'completed, $stars stars' : (here ? 'play' : 'locked');
-    final tap = open && onLevel != null ? () => onLevel?.call(level) : null;
+    final call = open ? onLevel : onLocked;
+    final tap = call == null ? null : () => call(level);
     final face = done
         ? p.energyBodyOf(0)
         : here

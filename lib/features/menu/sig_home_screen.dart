@@ -3,20 +3,31 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
-import 'package:snap_circuit/features/menu/sig_menus.dart';
+import 'package:snap_circuit/features/menu/sig_home_hub.dart';
+import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
+import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
+import 'package:snap_circuit/features/settings/feedback_provider.dart';
+import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 
-/// The main menu bound to the real save: progress, lives and coins.
+/// The hub (Phase 7, D-058): Home, Levels and Devices behind one bottom
+/// bar. Only the selected destination is built, so hidden screens never
+/// animate. Back on Levels or Devices returns Home; back on Home leaves.
 class SigHomeScreen extends ConsumerWidget {
   const SigHomeScreen({super.key});
 
-  /// Level whose solved board is the menu hero once it is completed;
+  /// Level whose solved board is the hub hero once it is completed;
   /// before that, Level 1's (already taught), so nothing is spoiled.
   static const int heroLevel = 5;
 
@@ -26,40 +37,127 @@ class SigHomeScreen extends ConsumerWidget {
     return PuzzleScene(level.puzzle.withBoard(level.solution.board));
   }
 
+  static List<SigHubItem> items(SignaturePalette p) => [
+    for (final tab in SigHubTab.values)
+      (
+        label: tab.label,
+        icon: (on) => SigHubIcons.of(tab, p, selected: on),
+        badge: null,
+      ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final p = SigNavigation.paletteOf(context);
+    final tab = ref.watch(hubTabProvider);
+    void select(int i) {
+      final next = SigHubTab.values[i];
+      if (next == tab) return;
+      ref.read(feedbackProvider).play(SigSound.ui);
+      ref.read(hubTabProvider.notifier).select(next);
+    }
+
+    return PopScope(
+      canPop: tab == SigHubTab.home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) select(SigHubTab.home.index);
+      },
+      child: Scaffold(
+        backgroundColor: p.backgroundTop,
+        body: AnimatedSwitcher(
+          duration: SigMotion.tab,
+          child: KeyedSubtree(
+            key: ValueKey(tab),
+            child: switch (tab) {
+              SigHubTab.home => const SigHomePage(),
+              SigHubTab.levels => const SigMapScreen(),
+              SigHubTab.devices => const SigCollectionScreen(),
+            },
+          ),
+        ),
+        bottomNavigationBar: SigHubBar(
+          palette: p,
+          items: items(p),
+          selected: tab.index,
+          onSelect: select,
+        ),
+      ),
+    );
+  }
+}
+
+/// The Home destination bound to the real save: lives with the live
+/// next-life countdown, coins, progress and PLAY.
+class SigHomePage extends ConsumerStatefulWidget {
+  const SigHomePage({super.key});
+
+  @override
+  ConsumerState<SigHomePage> createState() => _SigHomePageState();
+}
+
+class _SigHomePageState extends ConsumerState<SigHomePage> {
+  Timer? _tick;
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  /// Ticks once a second only while a life is regenerating.
+  void _keepTicking(bool regenerating) {
+    if (!regenerating) {
+      _tick?.cancel();
+      _tick = null;
+    } else {
+      _tick ??= Timer.periodic(
+        SigMotion.countdownTick,
+        (_) => mounted ? setState(() {}) : null,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final p = SigNavigation.paletteOf(context);
     final progress = ref.watch(progressViewProvider);
     final campaign = ref.watch(campaignProvider).value;
     final player = ref.watch(playerControllerProvider).value?.player;
     final level = ref.watch(playLevelProvider);
+    final calm =
+        ref.watch(preferencesControllerProvider).reducedMotion ||
+        MediaQuery.disableAnimationsOf(context);
     if (progress == null || campaign == null || player == null) {
-      return Scaffold(backgroundColor: p.backgroundTop);
+      return ColoredBox(color: p.backgroundTop);
     }
     final config = ref.read(economyConfigProvider);
+    final now = ref.read(clockProvider)();
     final lives = player.lives.refresh(
-      nowMs: ref.read(clockProvider)(),
+      nowMs: now,
       max: config.maxLives,
       regen: config.lifeRegen,
     );
-    return Scaffold(
-      backgroundColor: p.backgroundTop,
-      body: SigMainMenu(
-        palette: p,
-        hero: heroFor(campaign, progress),
-        data: (
-          progress: progress,
-          lives: lives.count,
-          coins: player.wallet.balance,
-          level: level ?? progress.current,
-        ),
-        onPlay: level == null
-            ? null
-            : () => unawaited(SigNavigation.play(context, ref, level)),
-        onMap: () => unawaited(SigNavigation.map(context, ref)),
-        onDevices: () => unawaited(SigNavigation.devices(context, ref)),
-        onSettings: () => unawaited(SigNavigation.settings(context, ref)),
+    final next = lives.millisUntilNext(
+      nowMs: now,
+      max: config.maxLives,
+      regen: config.lifeRegen,
+    );
+    _keepTicking(next != null);
+    return SigHomeHub(
+      palette: p,
+      hero: SigHomeScreen.heroFor(campaign, progress),
+      still: calm,
+      data: (
+        progress: progress,
+        lives: lives.count,
+        millisUntilNext: next,
+        coins: player.wallet.balance,
+        level: level ?? progress.current,
       ),
+      onPlay: level == null
+          ? null
+          : () => unawaited(SigNavigation.play(context, ref, level)),
+      onSettings: () => unawaited(SigNavigation.settings(context, ref)),
     );
   }
 }

@@ -107,6 +107,18 @@ abstract final class SigMotion {
   /// Minimum splash beat: the charge bar fills in 1.6 s.
   static const Duration splash = Duration(milliseconds: 1800);
 
+  /// Hub tab change (cross-fade between Home, Levels and Devices).
+  static const Duration tab = Duration(milliseconds: 220);
+
+  /// Map "back to my level" scroll.
+  static const Duration scrollTo = Duration(milliseconds: 560);
+
+  /// One lap of a pulse around the Home Hub power field.
+  static const Duration fieldLap = Duration(milliseconds: 4200);
+
+  /// Refresh of visible countdowns (next life, daily reset).
+  static const Duration countdownTick = Duration(seconds: 1);
+
   /// Turn curve: fast out, gentle magnetic overshoot, exact rest.
   static const Curve turnCurve = Cubic(0.22, 1.0, 0.36, 1.06);
   static const Curve outCurve = Curves.easeOutCubic;
@@ -175,4 +187,6 @@ abstract final class SigRadii {
   static const double button = 16;
   static const double chip = 10;
   static const double tool = 18;
+  static const double bar = 26;
+  static const double sheet = 28;
 }

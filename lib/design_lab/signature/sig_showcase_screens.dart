@@ -4,6 +4,7 @@ import 'package:snap_circuit/design_lab/signature/sig_gallery.dart';
 import 'package:snap_circuit/design_lab/signature/sig_progress_preview.dart';
 import 'package:snap_circuit/design_lab/signature/sig_scenes.dart';
 import 'package:snap_circuit/design_lab/signature/sig_showcase.dart';
+import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_menus.dart';
 import 'package:snap_circuit/features/progression/sig_collection.dart';
 import 'package:snap_circuit/features/progression/sig_device_detail.dart';
@@ -32,19 +33,18 @@ abstract final class SigShowcaseScreens {
     ),
     SigShot(
       '20_main_menu',
-      'Main menu',
-      (p) => SigMainMenu(
+      'Home Hub',
+      (p) => SigHomeHub(
         palette: p,
         hero: sc.solved(5),
         data: (
           progress: SigProgressPreview.view,
           lives: SigProgressPreview.lives,
+          millisUntilNext: null,
           coins: SigProgressPreview.coins,
           level: SigProgressPreview.view.current,
         ),
         onPlay: () {},
-        onMap: () {},
-        onDevices: () {},
         onSettings: () {},
       ),
     ),

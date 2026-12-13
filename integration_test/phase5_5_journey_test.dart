@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/features/settings/sig_settings_screen.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
@@ -96,18 +96,17 @@ void main() {
     await shot(tester, '07_menu_after_win');
 
     // 08 Map with real progress, 09 devices.
-    await tapText(tester, 'MAP');
+    await tapLabel(tester, 'LEVELS tab');
     expect(find.byType(SigMapScreen), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp('^Level 1, completed')),
       findsOneWidget,
     );
     await shot(tester, '08_map');
-    await tapLabel(tester, 'Back');
-    await tapText(tester, 'DEVICES');
+    await tapLabel(tester, 'DEVICES tab');
     expect(find.byType(SigCollectionScreen), findsOneWidget);
     await shot(tester, '09_devices');
-    await tapLabel(tester, 'Back');
+    await tapLabel(tester, 'HOME tab');
 
     // 10 Settings: dark theme.
     await tapLabel(tester, 'Settings');

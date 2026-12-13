@@ -6,9 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -199,7 +199,7 @@ void main() {
     await leaveToMenu(tester);
 
     // Map scroll.
-    await tester.tap(find.text('MAP'));
+    await tester.tap(find.bySemanticsLabel('LEVELS tab'));
     await wait(tester, 1200);
     expect(find.byType(SigMapScreen), findsOneWidget);
     await measure(tester, 'map_scroll', () async {

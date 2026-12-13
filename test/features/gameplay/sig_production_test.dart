@@ -105,7 +105,7 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     await bootToMenu(tester);
-    for (final label in ['MAP', 'DEVICES', 'Settings']) {
+    for (final label in ['HOME tab', 'LEVELS tab', 'DEVICES tab', 'Settings']) {
       expect(
         tester.getSemantics(find.bySemanticsLabel(label)),
         isSemantics(hasTapAction: true),

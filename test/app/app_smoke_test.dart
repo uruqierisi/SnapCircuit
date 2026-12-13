@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
+import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/features/menu/sig_menus.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
@@ -28,10 +29,10 @@ void main() {
 
       await pumpFrames(tester, total: const Duration(milliseconds: 2600));
       expect(find.byType(SigHomeScreen), findsOneWidget);
-      expect(find.byType(SigMainMenu), findsOneWidget);
+      expect(find.byType(SigHomeHub), findsOneWidget);
       expect(find.text(AppConstants.attribution), findsOneWidget);
       expect(find.textContaining('PLAY  ·  LEVEL 1'), findsOneWidget);
-      expect(find.bySemanticsLabel('5 lives'), findsOneWidget);
+      expect(find.bySemanticsLabel('5 lives, full'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

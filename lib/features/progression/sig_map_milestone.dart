@@ -17,6 +17,7 @@ class SigMapMilestone extends StatelessWidget {
     required this.progress,
     required this.onLevel,
     required this.time,
+    this.onLocked,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class SigMapMilestone extends StatelessWidget {
   final int level;
   final ProgressView progress;
   final ValueChanged<int>? onLevel;
+  final ValueChanged<int>? onLocked;
   final double time;
 
   @override
@@ -33,9 +35,8 @@ class SigMapMilestone extends StatelessWidget {
     final device = CampaignSectors.milestoneDevice(sector);
     final open = progress.isCompleted(level);
     final here = !open && level == progress.current;
-    final tap = progress.isUnlocked(level) && onLevel != null
-        ? () => onLevel?.call(level)
-        : null;
+    final call = progress.isUnlocked(level) ? onLevel : onLocked;
+    final tap = call == null ? null : () => call(level);
     return Semantics(
       container: true,
       button: tap != null,

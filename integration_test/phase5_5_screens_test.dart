@@ -80,16 +80,19 @@ void main() {
       await run(tester, beat);
       await shot('02_menu');
 
-      await tap(find.text('MAP'));
+      await tap(find.bySemanticsLabel('LEVELS tab'));
       await run(tester, beat);
       await shot('03_map');
-      await tap(find.bySemanticsLabel('Back'));
-      await tap(find.text('DEVICES'));
+      await tap(find.bySemanticsLabel(RegExp('^Level 45, play')));
+      await shot('03b_level_sheet');
+      await tester.binding.handlePopRoute();
+      await run(tester, beat);
+      await tap(find.bySemanticsLabel('DEVICES tab'));
       await shot('04_devices');
       await tap(find.bySemanticsLabel(RegExp(r', unlocked$')));
       await shot('05_device_detail');
       await tap(find.bySemanticsLabel('Back'));
-      await tap(find.bySemanticsLabel('Back'));
+      await tap(find.bySemanticsLabel('HOME tab'));
       await tap(find.bySemanticsLabel('Settings'));
       await shot('06_settings');
       await tap(find.bySemanticsLabel('Back'));
