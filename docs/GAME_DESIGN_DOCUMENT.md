@@ -235,10 +235,39 @@ It is cosmetic progression only. No pay-to-win.
   - Lighting all 7 pays a 50-coin Full Voltage bonus, at most once per 7 days.
   - No reminders, no countdowns, no loss messaging.
 
+### 14a. Power events and Energy Crates (Phase 10, D-063)
+
+All events come from a deterministic local calendar. They work offline, and
+every device shows the same events on the same date. There is never a popup:
+Home shows an EVENTS button only while something is running.
+
+- **Power Reactor**, every week from Monday to Sunday. Each star from a win
+  charges it.
+  - Milestones at 8, 20, 36 and 56 charge.
+  - The crates hold 40 coins · 40 coins + Hint · Free Turn + Undo · 120
+    coins + Hammer.
+- **Challenges**: one runs at a time, each for 3 days, in this rotation:
+  - **Circuit Completion:** win levels; milestones at 4 and 10.
+  - **Energy Collection:** coins from wins; milestones at 80 and 200.
+  - **Perfect Circuit:** 3-star wins; milestones at 2 and 6.
+  - **Sector Milestone:** first-time clears; milestones at 2 and 5. It is
+    only shown while uncleared levels remain.
+
+  Each challenge pays a Spark crate (30 coins), then a Charge crate (40 coins
+  and a booster).
+- **Energy Crates** have fixed contents that are shown before opening. They
+  are never random and never sold. A booster over the 99 cap is paid as its
+  coin price.
+- **Expiry is never a loss.** Crates can still be opened for 2 days after an
+  event ends. After that, every reached crate is delivered automatically.
+- **Eligibility:** the Reactor from level 2, challenges from level 3.
+- **Not built:** paid activation (no store product or approved price exists).
+
 ## 15. Screens [§24]
 
-Studio intro (exact attribution) then splash (logo; no artificial delay, no black
-frame) · Home hub (illustrated power laboratory that grows with progress, profile,
+Cinematic startup (D-062): the studio title with the website, circuit traces and
+the logo reveal on navy, then a fade into Home. There is no artificial delay
+and no white frame · Home hub (illustrated power laboratory that grows with progress, profile,
 Play with the real level, hearts with countdown, coins, sector progress, daily
 reward, daily challenge, events, settings; no attribution) · Level map (100 levels, lazy,
 auto-scroll to current, stars, milestones, replay) · Gameplay (level, moves,

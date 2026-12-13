@@ -257,6 +257,44 @@ Loading → Ready → Playing ⇄ BoosterSelection
     from the date, so an attempt saved before midnight still resumes.
   - Challenges are built off the UI thread with `compute`.
 
+### 6a. Power events (Phase 10, D-063)
+
+The pure module `lib/game/events/` holds the calendar and the balancing:
+
+- `EventConfig` builds the calendar and carries every tuning value.
+  - `scheduledOn(day)` is plain arithmetic on local day numbers. It uses floor
+    division for 3-day blocks, so days before the anchor work too.
+  - `byId` parses `key-startDay`.
+- `EventTemplate`, `EventMilestone` and `ScheduledEvent` describe the events.
+- `EnergyCrate` holds fixed contents.
+- `EventsState` and `EventProgress` are saved under `events` in save v5.
+
+The rules live in the extension `PlayerEvents`
+(`lib/game/progression/player_events.dart`):
+
+- `eventViews(...)`: the running events and the ended ones still in their
+  grace period.
+- `recordEventWin(...)`: adds a win's progress, capped at the final
+  milestone.
+- `openCrate(...)`: pays a crate. Each item uses the transaction id
+  `event:<id>:<milestone>:<item>`, and the claim is stored in the same state
+  as the payment.
+- `settleExpiredEvents(...)`: auto-delivers reached crates once an event is
+  past its grace period, then drops its progress.
+- `settleWithEvents(...)`: the controller's settle. The win, its reward and its
+  event progress are saved as one document.
+
+Rewards (coins and boosters, including the overflow rule) go through the
+shared `PlayerRewards.grant` used by daily rewards. The app layer is in
+`lib/features/events/`:
+
+- `SigEventsEntry` is the Home button. It also delivers expired crates once
+  per visit.
+- `SigEventsSheet` shows the events.
+- `SigEventCard` is a single generic card used for every event type.
+- `SigCrateSheet` shows a crate. Only its first OPEN tap counts.
+- `SigEventIcons` paints the reactor, the crates and the metric icons.
+
 ## 7. Persistence (Phase 4, implemented, D-041)
 
 - One versioned JSON **save document** behind a `SaveRepository` interface:

@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (owner update D-060, Phase 9)_
+_Last updated: 2026-12-13 (D-062 startup, Phase 10)_
 
 ## Current phase
 
@@ -24,7 +24,9 @@ _Last updated: 2026-12-13 (owner update D-060, Phase 9)_
 | Phase 8: Economy, Energy Store, Profile, Collection | **COMPLETED** (`docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md`) |
 | Owner update after the Phase 8 review | **COMPLETED** (D-060). The changes are 3-minute lives, a visible Cancel, the studio intro, the power-lab Home and the Concept A icon. Verified on the OPPO A72 (`docs/OWNER_UPDATE_PHASE8_REVIEW_REPORT.md`); booster and perf timing are pending reconnection. |
 | Phase 9: Daily rewards, daily challenge, Voltage Streak | **COMPLETED** (D-061, `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md`) |
-| Phases 10–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Startup redesign (owner review) | **COMPLETED** (D-062, `docs/STARTUP_EXPERIENCE_REPORT.md`); OPPO re-recording after the system-bar fix is queued |
+| Phase 10: Power events, Reactor, Energy Crates | **COMPLETED** (D-063, `docs/PHASE10_POWER_EVENTS_REPORT.md`); verified on the emulator |
+| Phases 11–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
@@ -344,6 +346,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 10 (events, Power Reactor, Energy Crates), per
+Continue autonomously with Phase 11 (ads abstraction, test ids and dev fake only), per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

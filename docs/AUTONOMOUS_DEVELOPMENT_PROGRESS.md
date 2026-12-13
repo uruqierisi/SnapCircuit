@@ -20,7 +20,7 @@ Another session can resume from here._
 | 7 Home Hub, navigation, map | **Done** (hardware review pending) | `docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md` | 698 tests; Shop and Events tabs arrive with Phases 8 and 10 |
 | 8 Economy, store, profile, collection | **Done** (hardware review pending) | `docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md` | 722 tests; save v3; Store tab |
 | 9 Dailies and streak | **Done** | `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md` | 770 tests; save v4; verified on OPPO |
-| 10 Events, Reactor, Crates | Not started | — | |
+| 10 Events, Reactor, Crates | **Done** | `docs/PHASE10_POWER_EVENTS_REPORT.md` | 814 tests; save v5; emulator verified |
 | 11 Ads abstraction | Not started | — | |
 | 12 IAP infrastructure | Not started | — | |
 | 13 Analytics interface | Not started | — | |
@@ -44,6 +44,8 @@ every 15 s. Settings cannot be changed from adb.
    sound, 21.1 ms without). Also take `dumpsys meminfo` for the test id.
 5. **Pending.** `phase5_5_journey_test` and `phase5_5_screens_test` for the
    new cinematic intro (D-062).
+8. **Pending.** `phase10_events_test` on the OPPO (it passed on the
+   emulator).
 6. **Pending.** Re-record cold starts after the system-bar fix:
    `python scripts/device/record_cold_start.py --device 97dc1f89 --scrcpy
    <scrcpy.exe> …` (see `docs/STARTUP_EXPERIENCE_REPORT.md` §4).
@@ -109,3 +111,12 @@ OPPO returns.
     window was found on the device and fixed.
   - **Still queued.** Re-recording on the OPPO.
   - **Next.** Phase 10 on the emulator.
+- **2026-12-13: Phase 10 (D-063).**
+  - **Events.** A deterministic local calendar: the weekly Power Reactor and
+    rotating 3-day challenges.
+  - **Crates.** Energy Crates with fixed contents, opened once, with safe
+    expiry.
+  - **Save.** v5.
+  - **Home.** An EVENTS button.
+  - **Verification.** Emulator integration test in both themes.
+  - **Next.** Phase 11 (ads abstraction, test ids and dev fake only).

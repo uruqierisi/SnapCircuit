@@ -1125,3 +1125,45 @@ Navy (`lib/features/menu/intro/`):
 - Video or Lottie: needs an asset pipeline and a new dependency, and cannot
   adapt to screen sizes.
 - Redrawing the logo as vector paths, to animate it: violates the brand rule.
+
+## D-063: Power events, Power Reactor and Energy Crates (2026-12-13)
+
+**Context.** Phase 10 of the master prompt asks for:
+
+- an original, extensible event system;
+- a Reactor progression;
+- transparent reward crates, with no paid randomised mechanics;
+- a small set of challenge types sharing one screen.
+
+**Decision.**
+
+- **Calendar.** Events follow a deterministic local calendar (`EventConfig`,
+  version 1):
+  - the weekly **Power Reactor**, charged by the stars of each win;
+  - **one 3-day challenge** at a time, rotating through Circuit Completion,
+    Energy Collection, Perfect Circuit and Sector Milestone.
+- **No network.** There is no server schedule; everything is derived from
+  local day numbers, like the dailies (D-061).
+- **Energy Crates.** Contents are fixed, listed and shown before opening.
+  Nothing is random and nothing is for sale. Paid reactor activation is not
+  built, because no store product or approved price exists.
+- **Exactly once.**
+  - Each crate item has its own transaction id.
+  - The claim is stored with the payment.
+  - The UI ignores repeated OPEN taps.
+  - Win progress is saved in the same document as the win, by
+    `settleWithEvents`.
+- **Safe expiry.** Crates stay openable for 2 days after an event ends. Then
+  reached crates are delivered automatically, with a snackbar on Home, and
+  the progress is dropped. A player never loses an earned crate.
+- **Save v5** adds `events`.
+- **Eligibility.**
+  - The Reactor starts from level 2, challenges from level 3.
+  - Sector Milestone only runs while uncleared levels remain.
+- **Home.** One EVENTS button, right of the lab, shown only while an event is
+  live. A dot marks a ready crate. Nothing opens by itself.
+
+**Economy (provisional).** An engaged player who completes everything earns
+about 360 coins and about 6 boosters a week. Coins already accumulate (Phase 9
+simulation), so the owner should review coin sinks together with the Phase 11
+rewarded-ad economy. Every number is in `EventConfig.standard`.
