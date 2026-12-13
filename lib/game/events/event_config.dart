@@ -49,16 +49,17 @@ final class EventConfig {
 
   /// The occurrence a saved id names, or null if it names none.
   ScheduledEvent? byId(String id) {
-    final cut = id.lastIndexOf('-');
-    if (cut <= 0) return null;
-    final start = int.tryParse(id.substring(cut + 1));
-    if (start == null) return null;
-    final key = id.substring(0, cut);
+    final m = _id.firstMatch(id);
+    if (m == null) return null;
+    final start = int.parse(m.group(2)!);
     for (final t in [reactor, ...challenges]) {
-      if (t.key == key) return ScheduledEvent(t, start);
+      if (t.key == m.group(1)) return ScheduledEvent(t, start);
     }
     return null;
   }
+
+  /// `key-startDay`; the day may be negative (before 1970, in tests).
+  static final RegExp _id = RegExp(r'^([a-z]+)-(-?\d+)$');
 
   static const EnergyCrate _spark = EnergyCrate(CrateTier.spark, [
     DailyCoins(30),

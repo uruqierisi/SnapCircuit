@@ -81,6 +81,8 @@ void main() {
       expect(config.byId('mystery-20000'), isNull);
       expect(config.byId('reactor'), isNull);
       expect(config.byId('reactor-x'), isNull);
+      expect(config.byId('reactor--3')?.startDay, -3);
+      expect(config.byId('Reactor-3'), isNull);
     });
 
     test('milestones ascend and every crate has contents', () {

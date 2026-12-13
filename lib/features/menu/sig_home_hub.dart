@@ -36,6 +36,7 @@ class SigHomeHub extends StatelessWidget {
     this.onProfile,
     this.badge,
     this.daily,
+    this.events,
     this.still = false,
     super.key,
   });
@@ -53,6 +54,9 @@ class SigHomeHub extends StatelessWidget {
 
   /// The daily entry points (Phase 9), on the left over the lab.
   final Widget? daily;
+
+  /// The power events entry (Phase 10), on the right over the lab.
+  final Widget? events;
 
   /// Reduced motion: the laboratory holds still.
   final bool still;
@@ -93,8 +97,10 @@ class SigHomeHub extends StatelessWidget {
                   child: SigMenuProgress(palette: p, progress: d.progress),
                 ),
                 const SizedBox(height: 12),
-                if (daily case final side?)
-                  Align(alignment: Alignment.centerLeft, child: side),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [?daily, const Spacer(), ?events],
+                ),
                 const Spacer(),
                 SigGlass(
                   palette: p,
