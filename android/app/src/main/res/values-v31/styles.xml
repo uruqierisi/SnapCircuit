@@ -6,6 +6,6 @@
         <item name="android:windowSplashScreenBackground">@color/snap_midnight_navy</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <item name="android:windowBackground">@color/snap_midnight_navy</item>
     </style>
 </resources>

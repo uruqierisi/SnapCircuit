@@ -50,11 +50,11 @@ void main() {
 
     // 01 Splash, 02 main menu.
     await profile.launch(tester);
-    await run(tester, const Duration(milliseconds: 500));
-    // The studio intro carries the attribution; Home never does (D-060).
+    await run(tester, const Duration(milliseconds: 420));
+    // The intro carries the attribution; Home never does (D-060, D-062).
     expect(find.text(AppConstants.attribution), findsOneWidget);
     await shot(tester, '00_studio_intro');
-    await run(tester, const Duration(milliseconds: 900));
+    await run(tester, const Duration(milliseconds: 1100));
     await shot(tester, '01_splash');
     await until(tester, find.byType(SigHomeScreen));
     await run(tester, beat);

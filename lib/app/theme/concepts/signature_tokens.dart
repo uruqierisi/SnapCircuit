@@ -104,11 +104,17 @@ abstract final class SigMotion {
   /// Whole victory sequence, from the final snap to NEXT LEVEL.
   static const Duration victory = Duration(milliseconds: 2400);
 
-  /// The ElevateUrBox studio introduction at launch (owner update, D-060).
-  static const Duration studio = Duration(milliseconds: 1000);
+  /// The cinematic startup (D-062): studio title, circuit traces, the
+  /// logo reveal and a short hold, as one timeline.
+  static const Duration intro = Duration(milliseconds: 1800);
 
-  /// Minimum SNAP CIRCUIT brand beat after the studio intro; the charge bar
-  /// fills in this time while the save loads.
+  /// The fade from the intro into the Home hub.
+  static const Duration introExit = Duration(milliseconds: 420);
+
+  /// Reduced motion: how long each still frame (studio, logo) shows.
+  static const Duration introStill = Duration(milliseconds: 650);
+
+  /// Charge-bar fill of the design lab's legacy splash (not in production).
   static const Duration splash = Duration(milliseconds: 900);
 
   /// Hub tab change (cross-fade between Home, Levels and Devices).

@@ -90,9 +90,9 @@ void main() {
       await binding.convertFlutterSurfaceToImage();
       converted = true;
       await profile.launch(tester);
-      await run(tester, const Duration(milliseconds: 300));
+      await run(tester, const Duration(milliseconds: 420));
       await shot('00_studio_intro');
-      await run(tester, const Duration(milliseconds: 900));
+      await run(tester, const Duration(milliseconds: 1100));
       await shot('01_splash');
       await until(tester, find.byType(SigHomeScreen));
       await run(tester, beat);
