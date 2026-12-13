@@ -5,18 +5,18 @@ import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/design_lab/art/glyphs.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_board_game.dart';
-import 'package:snap_circuit/design_lab/signature/sig_boosters.dart';
-import 'package:snap_circuit/design_lab/signature/sig_energy.dart';
-import 'package:snap_circuit/design_lab/signature/sig_failure.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
-import 'package:snap_circuit/design_lab/signature/sig_hud.dart';
-import 'package:snap_circuit/design_lab/signature/sig_layers.dart';
-import 'package:snap_circuit/design_lab/signature/sig_result_lift.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen.dart';
-import 'package:snap_circuit/design_lab/signature/sig_victory.dart';
+import 'package:snap_circuit/game/board/sig_board_game.dart';
+import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_boosters.dart';
+import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_hud.dart';
+import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
+import 'package:snap_circuit/shared/signature/sig_victory.dart';
 
 /// Which result state a preview starts in.
 enum SigOverlay { none, victory, failure, heartLoss }

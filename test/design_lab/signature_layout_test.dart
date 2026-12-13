@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_layout.dart';
-import 'package:snap_circuit/design_lab/signature/sig_moves.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen.dart';
+import 'package:snap_circuit/game/board/sig_layout.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/shared/signature/sig_moves.dart';
 
 import '../helpers/pump_app.dart';
 

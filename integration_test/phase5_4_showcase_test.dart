@@ -6,12 +6,12 @@ import 'package:integration_test/integration_test.dart';
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_board_game.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
 import 'package:snap_circuit/design_lab/signature/sig_scenes.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen.dart';
 import 'package:snap_circuit/design_lab/signature/sig_showcase.dart';
+import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 
 /// Scripted real play of the refined Concept D for the Phase 5.4

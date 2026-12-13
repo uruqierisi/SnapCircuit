@@ -2,15 +2,15 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_boosters.dart';
-import 'package:snap_circuit/design_lab/signature/sig_failure.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
-import 'package:snap_circuit/design_lab/signature/sig_hud.dart';
-import 'package:snap_circuit/design_lab/signature/sig_layers.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen_state.dart';
-import 'package:snap_circuit/design_lab/signature/sig_victory.dart';
-import 'package:snap_circuit/design_lab/signature/sig_widgets.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_boosters.dart';
+import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_hud.dart';
+import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 export 'package:snap_circuit/design_lab/signature/sig_screen_state.dart'
     show SigOverlay;

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 
 /// A sink whose audio and haptic outputs are recorded, with a manual clock.
 ({SigFeedbackLive sink, List<SigSound> sounds, List<SigHaptic> haptics}) _sink({
@@ -25,7 +25,7 @@ import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
 void main() {
   test('every sound has its original asset on disk', () {
     for (final s in SigSound.values) {
-      final f = File('assets/audio/design_lab/${s.file}.wav');
+      final f = File('assets/audio/sfx/${s.file}.wav');
       expect(f.existsSync(), isTrue, reason: s.file);
       expect(f.lengthSync(), greaterThan(1000), reason: s.file);
     }

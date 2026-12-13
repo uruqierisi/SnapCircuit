@@ -3,6 +3,12 @@ import 'dart:ui';
 
 import 'package:snap_circuit/design_lab/art/device_glyphs.dart';
 import 'package:snap_circuit/design_lab/art/glyph_path.dart';
+import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+
+export 'package:snap_circuit/game/boosters/booster_type.dart';
+export 'package:snap_circuit/game/progression/device_roster.dart';
+export 'package:snap_circuit/shared/signature/booster_label.dart';
 
 /// How a concept treats one piece of a glyph.
 enum GlyphRole {
@@ -31,34 +37,11 @@ final class GlyphPart {
 
 /// Every device in the GDD collection (§13). The first four are the campaign
 /// `DeviceKind`s; the rest are designed now so the art system scales.
-enum LabDevice {
-  source('Power source'),
-  lamp('Basic Lamp'),
-  robot('Mini Robot'),
-  fan('Cooling Fan'),
-  battery('Energy Battery'),
-  neonLamp('Neon Lamp'),
-  industrialFan('Industrial Fan'),
-  powerCell('Power Cell'),
-  advancedRobot('Advanced Robot'),
-  generator('Energy Generator'),
-  circuitCore('Circuit Core');
+/// The eleven devices (production roster, D-055).
+typedef LabDevice = DeviceModel;
 
-  const LabDevice(this.label);
-  final String label;
-}
-
-/// The five boosters (GDD §12).
-enum LabBooster {
-  hammer('Hammer'),
-  hint('Hint'),
-  freeTurn('Free Turn'),
-  undo('Undo'),
-  shuffle('Shuffle');
-
-  const LabBooster(this.label);
-  final String label;
-}
+/// The five boosters (production ids; labels from [BoosterLabel]).
+typedef LabBooster = BoosterType;
 
 /// HUD icons.
 enum LabIcon { heart, coin, gear, pause, star, lock }

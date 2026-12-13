@@ -5,10 +5,10 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_board_game.dart';
-import 'package:snap_circuit/design_lab/signature/sig_board_painter.dart';
-import 'package:snap_circuit/design_lab/signature/sig_pulses.dart';
-import 'package:snap_circuit/design_lab/signature/sig_result_lift.dart';
+import 'package:snap_circuit/game/board/sig_board_game.dart';
+import 'package:snap_circuit/game/board/sig_board_painter.dart';
+import 'package:snap_circuit/game/board/sig_pulses.dart';
+import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
 
 import '../helpers/pump_app.dart';
 

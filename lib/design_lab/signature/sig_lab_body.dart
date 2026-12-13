@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
 import 'package:snap_circuit/design_lab/signature/sig_scenes.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen.dart';
 import 'package:snap_circuit/design_lab/signature/sig_showcase.dart';
 import 'package:snap_circuit/design_lab/signature/sig_sound_board.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 
 /// What the Concept D part of the lab shows.
 enum SigLabView { play, preview, sounds }

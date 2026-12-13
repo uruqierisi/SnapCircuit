@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/design_lab/art/glyphs.dart';
-import 'package:snap_circuit/design_lab/signature/sig_booster_art.dart';
-import 'package:snap_circuit/design_lab/signature/sig_boosters.dart';
-import 'package:snap_circuit/design_lab/signature/sig_device_art.dart';
-import 'package:snap_circuit/design_lab/signature/sig_icons.dart';
-import 'package:snap_circuit/design_lab/signature/sig_ink.dart';
-import 'package:snap_circuit/design_lab/signature/sig_layers.dart';
-import 'package:snap_circuit/design_lab/signature/sig_widgets.dart';
+import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
+import 'package:snap_circuit/shared/signature/sig_boosters.dart';
+import 'package:snap_circuit/shared/signature/sig_icons.dart';
+import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Large previews of every Concept D device, off and powered, plus the
 /// lamp in every documented state. Animated live.

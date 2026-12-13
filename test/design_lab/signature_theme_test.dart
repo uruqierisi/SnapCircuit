@@ -4,8 +4,8 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_energy.dart';
 import 'package:snap_circuit/game/board/channel_symbol.dart';
+import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
 import '../helpers/pump_app.dart';
@@ -173,11 +173,15 @@ void main() {
   group('Preview isolation', () {
     test('the lab never touches saves, progression or production '
         'services', () {
+      // Since Phase 5.5 the lab is a harness over the production
+      // presentation (D-055): it may render production widgets and the
+      // read-only progress view, but never player data or its storage.
       const forbidden = [
         'game/save/',
-        'game/progression/',
+        'progression/player_state.dart',
+        'progression/progress_state.dart',
         'services/storage/',
-        'features/',
+        '_controller.dart',
         'shared_preferences',
         'path_provider',
       ];
@@ -186,10 +190,9 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'));
       for (final f in files) {
-        final imports = f
-            .readAsLinesSync()
-            .where((l) => l.startsWith('import '))
-            .where((l) => !l.contains('features/gameplay/tutorial_'));
+        final imports = f.readAsLinesSync().where(
+          (l) => l.startsWith('import '),
+        );
         for (final line in imports) {
           for (final bad in forbidden) {
             expect(line.contains(bad), isFalse, reason: '${f.path}: $line');
@@ -214,9 +217,15 @@ void main() {
     });
 
     test('Concept D files stay under 400 lines', () {
-      final files = Directory('lib/design_lab/signature')
-          .listSync()
-          .whereType<File>();
+      final files = [
+        for (final dir in const [
+          'lib/design_lab/signature',
+          'lib/game/board',
+          'lib/shared/signature',
+          'lib/features',
+        ])
+          ...Directory(dir).listSync(recursive: true).whereType<File>(),
+      ].where((f) => f.path.endsWith('.dart'));
       for (final f in files) {
         expect(f.readAsLinesSync().length, lessThan(400), reason: f.path);
       }

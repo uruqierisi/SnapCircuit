@@ -1,13 +1,14 @@
 import 'package:snap_circuit/design_lab/art/glyphs.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
+import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/solver/witness_plan.dart';
 
 /// A board state of a real campaign level, analysed by the real engine.
 /// The design lab never computes connectivity itself.
-final class LabScene {
+final class LabScene implements BoardScene {
   LabScene._(this.level, this.puzzle, this.movesUsed)
     : analysis = CircuitAnalyzer.analyze(puzzle);
 
@@ -16,7 +17,9 @@ final class LabScene {
       LabScene._(level, level.puzzle, 0);
 
   final LevelDefinition level;
+  @override
   final CircuitPuzzle puzzle;
+  @override
   final CircuitAnalysis analysis;
   final int movesUsed;
 
@@ -81,10 +84,5 @@ final class LabScene {
     for (final r in puzzle.receivers) r.anchor.side,
   };
 
-  static LabDevice deviceOf(DeviceKind kind) => switch (kind) {
-    DeviceKind.lamp => LabDevice.lamp,
-    DeviceKind.robot => LabDevice.robot,
-    DeviceKind.fan => LabDevice.fan,
-    DeviceKind.battery => LabDevice.battery,
-  };
+  static LabDevice deviceOf(DeviceKind kind) => DeviceModel.fromKind(kind);
 }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
-import 'package:snap_circuit/design_lab/signature/sig_map.dart';
 import 'package:snap_circuit/design_lab/signature/sig_progress_preview.dart';
+import 'package:snap_circuit/features/progression/sig_map.dart';
+import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 
 import '../helpers/pump_app.dart';
 import '../helpers/real_fonts.dart';
@@ -11,18 +12,12 @@ void main() {
   setUpAll(loadRealFonts);
 
   test('preview progress is consistent across menu, map and collection', () {
-    expect(SigProgressPreview.sectors * SigProgressPreview.sectorSize, 100);
-    expect(SigProgressPreview.sectorNames, hasLength(10));
-    expect(
-      SigProgressPreview.unlockedDevices,
-      SigProgressPreview.sectorOf(SigProgressPreview.current),
-    );
+    final v = SigProgressPreview.view;
+    expect(v.sectors * CampaignSectors.size, 100);
+    expect(CampaignSectors.names, hasLength(10));
+    expect(v.revealedDevices, CampaignSectors.sectorOf(v.current));
     for (var l = 1; l <= 100; l++) {
-      final stars = SigProgressPreview.starsOf(l);
-      expect(
-        stars,
-        l < SigProgressPreview.current ? inInclusiveRange(1, 3) : 0,
-      );
+      expect(v.starsOf(l), l < v.current ? inInclusiveRange(1, 3) : 0);
     }
   });
 
@@ -37,7 +32,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           key: UniqueKey(),
-          home: Scaffold(body: SigLevelMap(palette: p)),
+          home: Scaffold(
+            body: SigLevelMap(palette: p, progress: SigProgressPreview.view),
+          ),
         ),
       );
       await pumpFrames(tester, total: const Duration(milliseconds: 200));

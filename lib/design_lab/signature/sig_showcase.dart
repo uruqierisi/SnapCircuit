@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/design_lab/art/glyphs.dart';
 import 'package:snap_circuit/design_lab/board/lab_scene.dart';
-import 'package:snap_circuit/design_lab/signature/sig_boosters.dart';
 import 'package:snap_circuit/design_lab/signature/sig_scenes.dart';
 import 'package:snap_circuit/design_lab/signature/sig_screen.dart';
 import 'package:snap_circuit/design_lab/signature/sig_showcase_screens.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 
 /// One named Concept D preview state.
 final class SigShot {

@@ -1,72 +1,27 @@
-import 'package:snap_circuit/design_lab/art/glyphs.dart';
+import 'package:snap_circuit/game/progression/progress_view.dart';
 
-/// Fixed preview progress shared by the Concept D menu, map and
-/// collection, so the three screens agree. It is constant data: nothing
-/// here reads or writes the production save.
+/// Fixed preview progress for the design lab, so its menu, map and
+/// collection shots agree with Phase 5.4. Production screens take the
+/// same [ProgressView] type built from the real save; this one is
+/// constant sample data and never touches a save.
 abstract final class SigProgressPreview {
-  /// Campaign length (GDD: 100 handcrafted levels).
   static const int levels = 100;
-
-  /// Levels per sector; a device milestone closes each sector.
-  static const int sectorSize = 10;
-  static const int sectors = levels ~/ sectorSize;
 
   /// The next level to play in the preview.
   static const int current = 45;
 
-  /// Original sector names (placeholders until the owner names them).
-  static const List<String> sectorNames = [
-    'Starter Grid',
-    'Relay Yard',
-    'Copper Flats',
-    'Signal Works',
-    'Junction City',
-    'Transformer Ridge',
-    'Neon Docks',
-    'Turbine Heights',
-    'Core Array',
-    'Prime Network',
-  ];
+  /// Deterministic, varied best stars for completed preview levels.
+  static int starsOf(int level) => level >= current
+      ? 0
+      : const [3, 2, 3, 3, 1, 3, 2, 3, 3, 2][(level * 7) % 10];
 
-  /// Devices in collection order (the source is not collected).
-  static List<LabDevice> get devices =>
-      LabDevice.values.where((d) => d != LabDevice.source).toList();
+  static final ProgressView view = ProgressView(
+    levels: levels,
+    unlockedLevel: current,
+    stars: [for (var l = 1; l <= levels; l++) starsOf(l)],
+  );
 
-  /// Sector (0-based) of [level].
-  static int sectorOf(int level) => (level - 1) ~/ sectorSize;
-
-  /// Whether [level] closes its sector (a milestone).
-  static bool isMilestone(int level) => level % sectorSize == 0;
-
-  /// The device a completed sector [sector] unlocks.
-  static LabDevice milestoneDevice(int sector) =>
-      devices[sector % devices.length];
-
-  /// Devices unlocked by the preview progress.
-  static const int unlockedDevices = (current - 1) ~/ sectorSize;
-
-  /// Preview best stars of a completed [level] (deterministic, varied);
-  /// 0 for levels not yet completed.
-  static int starsOf(int level) {
-    if (level >= current) return 0;
-    return const [3, 2, 3, 3, 1, 3, 2, 3, 3, 2][(level * 7) % 10];
-  }
-
-  /// Stars earned in [sector] and the most it can give.
-  static (int, int) sectorStars(int sector) {
-    final first = sector * sectorSize + 1;
-    var got = 0;
-    for (var l = first; l < first + sectorSize; l++) {
-      got += starsOf(l);
-    }
-    return (got, sectorSize * 3);
-  }
-
-  static int get totalStars {
-    var got = 0;
-    for (var l = 1; l < current; l++) {
-      got += starsOf(l);
-    }
-    return got;
-  }
+  /// Preview HUD values (sample data, lab only).
+  static const int lives = 5;
+  static const int coins = 240;
 }

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/design_lab/signature/sig_feedback.dart';
-import 'package:snap_circuit/design_lab/signature/sig_layers.dart';
-import 'package:snap_circuit/design_lab/signature/sig_widgets.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Design-only audio and haptics preview: every Concept D feedback moment
 /// on one board, with the haptic that accompanies it. The sounds are the
-/// original synthesised set in `assets/audio/design_lab/` (D-053).
+/// original synthesised set in `assets/audio/sfx/` (D-053).
 class SigSoundBoard extends StatelessWidget {
   const SigSoundBoard({
     required this.palette,

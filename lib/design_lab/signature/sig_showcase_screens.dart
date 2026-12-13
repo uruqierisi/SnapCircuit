@@ -1,12 +1,13 @@
 import 'package:snap_circuit/design_lab/art/glyphs.dart';
-import 'package:snap_circuit/design_lab/signature/sig_collection.dart';
-import 'package:snap_circuit/design_lab/signature/sig_device_detail.dart';
 import 'package:snap_circuit/design_lab/signature/sig_gallery.dart';
-import 'package:snap_circuit/design_lab/signature/sig_map.dart';
-import 'package:snap_circuit/design_lab/signature/sig_menus.dart';
-import 'package:snap_circuit/design_lab/signature/sig_panels.dart';
+import 'package:snap_circuit/design_lab/signature/sig_progress_preview.dart';
 import 'package:snap_circuit/design_lab/signature/sig_scenes.dart';
 import 'package:snap_circuit/design_lab/signature/sig_showcase.dart';
+import 'package:snap_circuit/features/menu/sig_menus.dart';
+import 'package:snap_circuit/features/progression/sig_collection.dart';
+import 'package:snap_circuit/features/progression/sig_device_detail.dart';
+import 'package:snap_circuit/features/progression/sig_map.dart';
+import 'package:snap_circuit/shared/signature/sig_panels.dart';
 
 /// Concept D non-gameplay previews (galleries and other screens).
 abstract final class SigShowcaseScreens {
@@ -29,19 +30,36 @@ abstract final class SigShowcaseScreens {
     SigShot(
       '20_main_menu',
       'Main menu',
-      (p) => SigMainMenu(palette: p, hero: sc.solved(5)),
+      (p) => SigMainMenu(
+        palette: p,
+        hero: sc.solved(5),
+        data: (
+          progress: SigProgressPreview.view,
+          lives: SigProgressPreview.lives,
+          coins: SigProgressPreview.coins,
+        ),
+        onPlay: () {},
+        onMap: () {},
+        onDevices: () {},
+        onSettings: () {},
+      ),
     ),
-    SigShot('21_level_map', 'Level map', (p) => SigLevelMap(palette: p)),
+    SigShot(
+      '21_level_map',
+      'Level map',
+      (p) => SigLevelMap(palette: p, progress: SigProgressPreview.view),
+    ),
     SigShot('22_settings', 'Settings', (p) => SigSettings(palette: p)),
     SigShot(
       '23_collection',
       'Device collection',
-      (p) => SigCollection(palette: p),
+      (p) => SigCollection(palette: p, progress: SigProgressPreview.view),
     ),
     SigShot(
       '23b_device_detail',
       'Device detail',
-      (p) => SigDeviceDetail(palette: p, device: LabDevice.robot),
+      (p) =>
+          SigDeviceDetail(palette: p, device: LabDevice.robot, milestone: 20),
     ),
     SigShot(
       '24_splash',
