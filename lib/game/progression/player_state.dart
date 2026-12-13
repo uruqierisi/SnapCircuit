@@ -3,6 +3,7 @@ import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
@@ -30,6 +31,15 @@ enum PlayerRejection {
 
   /// No free use, owned booster or enough coins to pay for it.
   boosterUnaffordable,
+
+  /// A store pack would take the inventory past its cap.
+  inventoryFull,
+
+  /// Lives are already full: a refill would buy nothing.
+  livesFull,
+
+  /// The badge device has not been collected yet.
+  badgeLocked,
 
   /// The booster has nothing useful to do now (nothing is charged).
   boosterNotApplicable,
@@ -87,6 +97,7 @@ final class PlayerState {
     required this.lives,
     this.active,
     BoosterInventory? inventory,
+    this.profile = PlayerProfile.empty,
   }) : inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -112,6 +123,9 @@ final class PlayerState {
 
   /// Owned boosters (used before coins, GDD §12).
   final BoosterInventory inventory;
+
+  /// Badge and lifetime counters (Phase 8, D-059).
+  final PlayerProfile profile;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -185,6 +199,7 @@ final class PlayerState {
       wallet: wallet,
       lives: lives,
       inventory: inventory,
+      profile: profile,
     );
     switch (session.phase) {
       case Won(:final stars):
@@ -198,7 +213,10 @@ final class PlayerState {
             )
             .spend(nowMs: nowMs, max: config.maxLives);
         return PlayerUpdated(
-          cleared.copyWith(lives: spent ?? lives),
+          cleared.copyWith(
+            lives: spent ?? lives,
+            profile: profile.withStats(profile.stats.failed()),
+          ),
           const SettledFailure(),
         );
       case Abandoned():
@@ -237,6 +255,9 @@ final class PlayerState {
     return PlayerUpdated(
       cleared.copyWith(
         wallet: nextWallet,
+        profile: profile.withStats(
+          profile.stats.won(nextWallet == wallet ? 0 : coins),
+        ),
         progress: progress.recordWin(
           levelId: level.id,
           levelNumber: level.number,
@@ -256,11 +277,13 @@ final class PlayerState {
     LivesState? lives,
     GameSession? active,
     BoosterInventory? inventory,
+    PlayerProfile? profile,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
     lives: lives ?? this.lives,
     active: active ?? this.active,
     inventory: inventory ?? this.inventory,
+    profile: profile ?? this.profile,
   );
 }

@@ -280,7 +280,11 @@ extension PlayerBoosters on PlayerState {
       return const PlayerRejected(PlayerRejection.boosterUnaffordable);
     }
     return PlayerUpdated(
-      copyWith(active: granted.session, wallet: paid.wallet),
+      copyWith(
+        active: granted.session,
+        wallet: paid.wallet,
+        profile: profile.withStats(profile.stats.spent(config.extraMovesCost)),
+      ),
     );
   }
 
@@ -318,6 +322,7 @@ extension PlayerBoosters on PlayerState {
   ) {
     var nextWallet = wallet;
     var nextInventory = inventory;
+    var coins = 0;
     switch (access(type, campaign, config)) {
       case BoosterLocked():
         return const PlayerRejected(PlayerRejection.boosterLocked);
@@ -345,9 +350,15 @@ extension PlayerBoosters on PlayerState {
           return const PlayerRejected(PlayerRejection.boosterUnaffordable);
         }
         nextWallet = outcome.wallet;
+        coins = cost;
     }
     return PlayerUpdated(
-      copyWith(active: after, wallet: nextWallet, inventory: nextInventory),
+      copyWith(
+        active: after,
+        wallet: nextWallet,
+        inventory: nextInventory,
+        profile: profile.withStats(profile.stats.usedBooster(coins: coins)),
+      ),
     );
   }
 

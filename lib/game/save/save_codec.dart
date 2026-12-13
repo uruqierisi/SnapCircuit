@@ -5,6 +5,7 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
+import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
@@ -28,6 +29,7 @@ abstract final class SaveCodec {
     'wallet': state.wallet.toJson(),
     'lives': state.lives.toJson(),
     'inventory': state.inventory.toJson(),
+    'profile': state.profile.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -55,6 +57,7 @@ abstract final class SaveCodec {
       'wallet',
       'lives',
       'inventory',
+      'profile',
       'active',
     });
     final p = r.object('progress', const {
@@ -96,6 +99,10 @@ abstract final class SaveCodec {
       'save.inventory',
       () => BoosterInventory.fromJson(r.map('inventory')),
     );
+    final profile = _guardFormat(
+      'save.profile',
+      () => PlayerProfile.fromJson(r.map('profile')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -105,6 +112,7 @@ abstract final class SaveCodec {
         lives: lives,
         active: session,
         inventory: inventory,
+        profile: profile,
       ),
       discardedAttempt: active != null && session == null,
     );

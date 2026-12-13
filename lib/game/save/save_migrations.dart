@@ -1,14 +1,14 @@
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 2;
+const int currentSaveVersion = 3;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
 
 /// Registered upgrades, keyed by the version they upgrade from. Add one per
 /// format change together with a fixture test of the old version.
-const Map<int, SaveMigration> saveMigrations = {1: _v1ToV2};
+const Map<int, SaveMigration> saveMigrations = {1: _v1ToV2, 2: _v2ToV3};
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
 /// booster counters. A v1 player owns none and has used none.
@@ -22,6 +22,23 @@ Map<String, Object?> _v1ToV2(Map<String, Object?> json) {
         : active,
   };
 }
+
+/// v3 (Phase 8, D-059): the player profile. Earlier players start with no
+/// badge and zero lifetime counters (history before v3 was not recorded).
+Map<String, Object?> _v2ToV3(Map<String, Object?> json) => {
+  ...json,
+  'profile': const <String, Object?>{
+    'badge': null,
+    'stats': <String, Object?>{
+      'wins': 0,
+      'failures': 0,
+      'coinsEarned': 0,
+      'coinsSpent': 0,
+      'boostersUsed': 0,
+      'purchases': 0,
+    },
+  },
+};
 
 /// Upgrades [json] to [target] by applying [migrations] in order.
 /// Throws a [SaveFormatException] for unknown, future or unmigratable

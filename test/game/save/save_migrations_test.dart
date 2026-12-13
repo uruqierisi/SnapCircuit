@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 import 'package:snap_circuit/game/save/save_migrations.dart';
 
@@ -9,8 +10,8 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1]);
-    final idle = migrateSave({'saveVersion': 1, 'active': null});
+    expect(saveMigrations.keys, [1, 2]);
+    final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
       'active': null,
@@ -19,12 +20,18 @@ void main() {
     final playing = migrateSave({
       'saveVersion': 1,
       'active': {'undosUsed': 2},
-    });
+    }, target: 2);
     expect(playing['active'], {
       'undosUsed': 2,
       'shufflesUsed': 0,
       'boostersUsed': 0,
     });
+  });
+
+  test('v2 → v3 adds an empty profile with zero lifetime counters', () {
+    final up = migrateSave({'saveVersion': 2, 'active': null});
+    expect(up['saveVersion'], 3);
+    expect(up['profile'], {'badge': null, 'stats': PlayerStats.zero.toJson()});
   });
 
   test('migrations run in order and stamp each version', () {

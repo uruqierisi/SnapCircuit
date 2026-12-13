@@ -1,5 +1,21 @@
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 
+/// A coin-priced pack of [count] boosters of one type.
+final class StorePack {
+  const StorePack({
+    required this.id,
+    required this.booster,
+    required this.count,
+    required this.price,
+  });
+
+  /// Stable id, part of each purchase's transaction id.
+  final String id;
+  final BoosterType booster;
+  final int count;
+  final int price;
+}
+
 /// Every economy number in one versioned, injectable object (GDD §8, §11,
 /// §12). Values are the GDD v1.0 provisional defaults. Gameplay and UI read
 /// them from here; no widget or rule hardcodes a price or reward.
@@ -32,6 +48,28 @@ final class EconomyConfig {
     },
     this.rewardedAdCoins = 30,
     this.dailyChallengeCoins = 60,
+    this.storePacks = const [
+      StorePack(id: 'undo3', booster: BoosterType.undo, count: 3, price: 40),
+      StorePack(id: 'hint3', booster: BoosterType.hint, count: 3, price: 105),
+      StorePack(
+        id: 'freeturn3',
+        booster: BoosterType.freeTurn,
+        count: 3,
+        price: 65,
+      ),
+      StorePack(
+        id: 'hammer2',
+        booster: BoosterType.hammer,
+        count: 2,
+        price: 145,
+      ),
+      StorePack(
+        id: 'shuffle2',
+        booster: BoosterType.shuffle,
+        count: 2,
+        price: 90,
+      ),
+    ],
   });
 
   /// GDD v1.0 defaults.
@@ -54,6 +92,10 @@ final class EconomyConfig {
   final Map<BoosterType, int> boosterUnlockLevels;
   final int rewardedAdCoins;
   final int dailyChallengeCoins;
+
+  /// Energy Store booster packs, coins only (Phase 8, D-059). Provisional:
+  /// about 10 % below buying each use in a level.
+  final List<StorePack> storePacks;
 
   /// Coins for a win with [stars] when the best previous result was
   /// [previousBest] stars (0 = never completed). Replays pay only for new

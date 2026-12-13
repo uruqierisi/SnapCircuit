@@ -55,6 +55,9 @@ final class ProgressView {
 
   int get totalStars => _stars.fold(0, (sum, s) => sum + s);
 
+  /// Levels finished with all three stars.
+  int get perfectLevels => _stars.where((s) => s >= 3).length;
+
   /// Stars earned in [sector] and the most it can give.
   (int, int) sectorStars(int sector) {
     final first = sector * CampaignSectors.size + 1;

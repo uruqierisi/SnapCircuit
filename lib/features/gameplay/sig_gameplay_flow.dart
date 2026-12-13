@@ -300,7 +300,10 @@ mixin SigGameplayFlow
           PlayerRejection.boosterLocked ||
           PlayerRejection.boosterUnaffordable ||
           PlayerRejection.boosterNotApplicable ||
-          PlayerRejection.moveRefused:
+          PlayerRejection.moveRefused ||
+          PlayerRejection.inventoryFull ||
+          PlayerRejection.livesFull ||
+          PlayerRejection.badgeLocked:
         break;
     }
   }

@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
@@ -18,6 +20,7 @@ void main() {
   final campaign = smallCampaign();
   const fixturePath = 'test/fixtures/saves/v1_mid_attempt.json';
   const v2Path = 'test/fixtures/saves/v2_inventory_mid_attempt.json';
+  const v3Path = 'test/fixtures/saves/v3_profile_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -67,14 +70,47 @@ void main() {
     );
   });
 
-  test('the committed v2 fixture decodes and re-encodes identically', () {
+  test('the committed v2 fixture decodes and re-encodes as migrated', () {
     final text = File(v2Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.inventory.count(BoosterType.hint), 2);
     expect(loaded.state.inventory.count(BoosterType.hammer), 1);
     expect(loaded.state.active!.shufflesUsed, 1);
     expect(loaded.state.active!.boostersUsed, 3);
+    expect(loaded.state.profile, PlayerProfile.empty);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v3 fixture decodes and re-encodes identically', () {
+    final text = File(v3Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.profile.badge, DeviceModel.lamp);
+    expect(loaded.state.profile.stats.wins, 12);
+    expect(loaded.state.profile.stats.purchases, 2);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid profile is reported at its path', () {
+    final bad = <Map<String, Object?>>[
+      {'badge': 'source', 'stats': PlayerStats.zero.toJson()},
+      {'badge': 7, 'stats': PlayerStats.zero.toJson()},
+      {'badge': null},
+      {
+        'badge': null,
+        'stats': {...PlayerStats.zero.toJson(), 'wins': -1},
+      },
+      {
+        'badge': null,
+        'stats': {...PlayerStats.zero.toJson(), 'extra': 0},
+      },
+    ];
+    for (final p in bad) {
+      final j = json()..['profile'] = p;
+      expect(() => SaveCodec.decode(j, campaign), failsAt('save.profile'));
+    }
   });
 
   test('an invalid inventory is reported at its path', () {

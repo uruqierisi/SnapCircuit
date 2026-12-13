@@ -166,6 +166,13 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
         player.settle(campaign, config, nowMs: now),
   );
 
+  /// Applies an out-of-level change (Energy Store purchase, lives refill,
+  /// profile badge). Saved before the UI sees it, like [settle], so a
+  /// purchase is never shown and then lost.
+  Future<PlayerOutcome> command(
+    PlayerOutcome Function(PlayerState, Campaign, EconomyConfig, int) change,
+  ) => _commit(change);
+
   /// Commands run one at a time, in call order, each on the state the
   /// previous one saved.
   Future<void> _queue = Future<void>.value();

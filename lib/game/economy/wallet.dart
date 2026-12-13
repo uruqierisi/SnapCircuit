@@ -9,7 +9,8 @@ enum CoinReason {
   rewardedAd,
   boosterPurchase,
   extraMoves,
-  livesRefill;
+  livesRefill,
+  storePurchase;
 
   static CoinReason fromName(String name) {
     for (final reason in values) {
