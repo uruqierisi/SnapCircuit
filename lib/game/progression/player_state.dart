@@ -125,7 +125,9 @@ final class PlayerState {
     this.daily = DailyState.empty,
     this.events = EventsState.empty,
     this.ads = AdState.empty,
-  }) : inventory = inventory ?? BoosterInventory.empty;
+    Set<String> celebrated = const {},
+  }) : celebrated = Set.unmodifiable(celebrated),
+       inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
   factory PlayerState.initial(EconomyConfig config, {required int nowMs}) {
@@ -162,6 +164,10 @@ final class PlayerState {
 
   /// Watch & Earn and interstitial pacing (Phase 11, D-064).
   final AdState ads;
+
+  /// Keys of milestones whose celebration was presented (Phase 11.5,
+  /// D-065); never shown again.
+  final Set<String> celebrated;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -239,6 +245,7 @@ final class PlayerState {
       daily: daily,
       events: events,
       ads: ads,
+      celebrated: celebrated,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
@@ -347,6 +354,7 @@ final class PlayerState {
     DailyState? daily,
     EventsState? events,
     AdState? ads,
+    Set<String>? celebrated,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -357,5 +365,6 @@ final class PlayerState {
     daily: daily ?? this.daily,
     events: events ?? this.events,
     ads: ads ?? this.ads,
+    celebrated: celebrated ?? this.celebrated,
   );
 }

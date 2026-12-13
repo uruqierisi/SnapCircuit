@@ -193,6 +193,12 @@ mixin SigGameplayFlow
   /// A tap the engine refused, with its reason.
   void onTapRefused(PlayerRejection reason) {}
 
+  /// The victory sequence finished or was skipped (celebrations).
+  void onVictoryShown() {}
+
+  /// Runs before NEXT leaves a won level (celebrations, then ads).
+  Future<void> beforeBreak() async {}
+
   /// A new attempt started (booster selections end with the old one).
   void onNewAttempt() {}
 

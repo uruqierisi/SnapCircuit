@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
+import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
+import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
+import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
+import 'package:snap_circuit/game/milestones/milestone.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
+
+/// How the player left the celebrations.
+enum CelebrationExit { continued, viewCollection }
+
+/// Milestone celebrations, one card after another (Phase 11.5, D-065):
+/// a device and the sector it opens arrive together and play in order.
+/// A tap on the card skips its animation; reduced motion shows each card
+/// already complete. Sound and haptics go through [feedback], which
+/// honours the player's settings.
+class SigCelebrationOverlay extends StatefulWidget {
+  const SigCelebrationOverlay({
+    required this.palette,
+    required this.milestones,
+    required this.still,
+    required this.feedback,
+    required this.onExit,
+    super.key,
+  });
+
+  final SignaturePalette palette;
+  final List<Milestone> milestones;
+  final bool still;
+  final SigFeedback feedback;
+  final ValueChanged<CelebrationExit> onExit;
+
+  /// One reveal.
+  static const Duration reveal = Duration(milliseconds: 2600);
+
+  @override
+  State<SigCelebrationOverlay> createState() => _SigCelebrationOverlayState();
+}
+
+class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
+    with TickerProviderStateMixin {
+  late final AnimationController _reveal = AnimationController(
+    vsync: this,
+    duration: SigCelebrationOverlay.reveal,
+  )..addListener(_beats);
+
+  /// Ambient time for the lit art and drifting rays, after the reveal.
+  late final AnimationController _ambient = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 60),
+  );
+
+  int _index = 0;
+  double _last = 0;
+  bool _left = false;
+
+  Milestone get _current => widget.milestones[_index];
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _start() {
+    _last = 0;
+    if (widget.still) {
+      _reveal.value = 1;
+      widget.feedback.play(SigSound.deviceOn);
+      return;
+    }
+    _reveal.forward(from: 0);
+    _ambient.repeat();
+  }
+
+  /// Sounds (and their haptics) at the reveal's beats.
+  void _beats() {
+    final t = _reveal.value;
+    bool crossed(double at) => _last < at && t >= at;
+    if (crossed(CelebrationTimeline.chargeStart)) {
+      widget.feedback.play(SigSound.connect);
+    }
+    if (crossed(CelebrationTimeline.ignite)) {
+      widget.feedback.play(
+        _current is CampaignMilestone ? SigSound.victory : SigSound.deviceOn,
+      );
+    }
+    if (crossed(CelebrationTimeline.barEnd)) {
+      widget.feedback.play(SigSound.star);
+    }
+    _last = t;
+  }
+
+  void _skip() {
+    if (!_reveal.isAnimating) return;
+    _last = 1; // no late beats after a skip
+    _reveal.value = 1;
+  }
+
+  void _continue() {
+    if (_index + 1 < widget.milestones.length) {
+      widget.feedback.play(SigSound.ui);
+      setState(() => _index++);
+      _start();
+    } else {
+      _leave(CelebrationExit.continued);
+    }
+  }
+
+  void _leave(CelebrationExit exit) {
+    if (_left) return;
+    _left = true;
+    widget.feedback.play(SigSound.ui);
+    widget.onExit(exit);
+  }
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    _ambient.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.palette;
+    final count = widget.milestones.length;
+    return Material(
+      color: p.scrim,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Space.lg),
+            child: GestureDetector(
+              onTap: _skip,
+              behavior: HitTestBehavior.opaque,
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_reveal, _ambient]),
+                builder: (context, _) {
+                  final t = _reveal.value;
+                  final time =
+                      t * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
+                      _ambient.value * 60;
+                  return SigCelebrationCard(
+                    key: ValueKey(_current.key),
+                    palette: p,
+                    milestone: _current,
+                    t: t,
+                    time: time,
+                    position: count > 1 ? '${_index + 1} OF $count' : null,
+                    onContinue: _continue,
+                    onViewCollection: _current is DeviceMilestone
+                        ? () => _leave(CelebrationExit.viewCollection)
+                        : null,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The art stage for [m].
+CustomPainter celebrationPainter(
+  Milestone m,
+  SignaturePalette p,
+  double t,
+  double time,
+  CelebrationArt eventArt,
+) => switch (m) {
+  SectorMilestone(:final sector, :final sectors, :final featured) =>
+    SectorNetworkPainter(
+      palette: p,
+      t: t,
+      time: time,
+      sector: sector,
+      sectors: sectors,
+      featured: featured,
+    ),
+  DeviceMilestone(:final device) => CelebrationRevealPainter(
+    palette: p,
+    t: t,
+    time: time,
+    art: deviceArt(device, p),
+  ),
+  EventMilestoneReached() => CelebrationRevealPainter(
+    palette: p,
+    t: t,
+    time: time,
+    art: eventArt,
+  ),
+  CampaignMilestone() => CelebrationRevealPainter(
+    palette: p,
+    t: t,
+    time: time,
+    art: deviceArt(DeviceModel.circuitCore, p),
+  ),
+};

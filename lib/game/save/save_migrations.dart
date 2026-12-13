@@ -1,7 +1,7 @@
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 6;
+const int currentSaveVersion = 7;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -14,6 +14,7 @@ const Map<int, SaveMigration> saveMigrations = {
   3: _v3ToV4,
   4: _v4ToV5,
   5: _v5ToV6,
+  6: _v6ToV7,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -79,6 +80,14 @@ Map<String, Object?> _v5ToV6(Map<String, Object?> json) => {
     'lastInterstitialMs': null,
     'completions': 0,
   },
+};
+
+/// v7 (Phase 11.5, D-065): celebrations already presented. Null means
+/// "not recorded yet": the codec then marks every milestone the save has
+/// already reached as presented, so an update never replays old unlocks.
+Map<String, Object?> _v6ToV7(Map<String, Object?> json) => {
+  ...json,
+  'celebrated': null,
 };
 
 /// Upgrades [json] to [target] by applying [migrations] in order.

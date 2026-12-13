@@ -7,6 +7,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_ads.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
@@ -43,7 +44,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         SigGameplaySettle,
         SigGameplayResults,
         SigGameplayBoosters,
-        SigGameplayAds {
+        SigGameplayAds,
+        SigGameplayCelebrations {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||

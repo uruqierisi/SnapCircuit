@@ -8,6 +8,7 @@ import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/ads/sig_watch_earn.dart';
+import 'package:snap_circuit/features/celebrations/celebrations.dart';
 import 'package:snap_circuit/features/daily/sig_daily_entry.dart';
 import 'package:snap_circuit/features/events/sig_events_entry.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
@@ -54,16 +55,18 @@ class SigHomeScreen extends ConsumerWidget {
       },
       child: Scaffold(
         backgroundColor: p.backgroundTop,
-        body: AnimatedSwitcher(
-          duration: SigMotion.tab,
-          child: KeyedSubtree(
-            key: ValueKey(tab),
-            child: switch (tab) {
-              SigHubTab.store => const SigStoreScreen(),
-              SigHubTab.home => const SigHomePage(),
-              SigHubTab.levels => const SigMapScreen(),
-              SigHubTab.devices => const SigCollectionScreen(),
-            },
+        body: SigCelebrationGate(
+          child: AnimatedSwitcher(
+            duration: SigMotion.tab,
+            child: KeyedSubtree(
+              key: ValueKey(tab),
+              child: switch (tab) {
+                SigHubTab.store => const SigStoreScreen(),
+                SigHubTab.home => const SigHomePage(),
+                SigHubTab.levels => const SigMapScreen(),
+                SigHubTab.devices => const SigCollectionScreen(),
+              },
+            ),
           ),
         ),
         bottomNavigationBar: SigHubBar(

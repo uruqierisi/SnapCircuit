@@ -6,8 +6,10 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/daily/daily_challenge.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
+import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
+import 'package:snap_circuit/game/milestones/milestones.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -37,6 +39,7 @@ abstract final class SaveCodec {
     'daily': state.daily.toJson(),
     'events': state.events.toJson(),
     'ads': state.ads.toJson(),
+    'celebrated': state.celebrated.toList()..sort(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -68,6 +71,7 @@ abstract final class SaveCodec {
       'daily',
       'events',
       'ads',
+      'celebrated',
       'active',
     });
     final p = r.object('progress', const {
@@ -122,6 +126,12 @@ abstract final class SaveCodec {
       () => EventsState.fromJson(r.map('events')),
     );
     final ads = _guardFormat('save.ads', () => AdState.fromJson(r.map('ads')));
+    final celebrated = _celebrated(
+      r.raw('celebrated'),
+      progress,
+      campaign,
+      events,
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -135,10 +145,36 @@ abstract final class SaveCodec {
         daily: daily,
         events: events,
         ads: ads,
+        celebrated: celebrated,
       ),
       discardedAttempt: active != null && session == null,
     );
   }
+
+  /// Presented celebrations; null (a migrated save) marks everything the
+  /// save already reached as presented, so updates never replay unlocks.
+  static Set<String> _celebrated(
+    Object? json,
+    ProgressState progress,
+    Campaign campaign,
+    EventsState events,
+  ) => switch (json) {
+    null => {
+      for (final m in Milestones.achieved(
+        progress,
+        campaign,
+        events,
+        EventConfig.standard,
+      ))
+        m.key,
+    },
+    final List<Object?> keys when keys.every((k) => k is String) =>
+      keys.cast<String>().toSet(),
+    _ => throw const SaveFormatException(
+      'save.celebrated',
+      'expected a list of milestone keys',
+    ),
+  };
 
   static Map<String, Object?> _encodeSession(GameSession s) => {
     'levelId': s.levelId,

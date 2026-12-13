@@ -40,7 +40,9 @@ mixin SigGameplaySettle on SigGameplayFlow {
               liftForFailure = false;
             });
             unawaited(lift.forward());
-            unawaited(win.forward(from: 0));
+            win.forward(from: 0).whenCompleteOrCancel(() {
+              if (mounted && stage == PlayStage.victory) onVictoryShown();
+            });
           }
         } on Exception catch (e) {
           _settling = null;

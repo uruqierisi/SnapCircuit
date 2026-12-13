@@ -203,7 +203,8 @@ void main() {
     tester,
   ) async {
     final ads = ScriptedAdService(results: [const AdCompleted('i1')]);
-    final saves = _saves(ads: const AdState(completions: 2));
+    // Level 15: no milestone, so no celebration precedes the break.
+    final saves = _saves(unlocked: 15, ads: const AdState(completions: 2));
     await bootToGame(
       tester,
       saves: saves,

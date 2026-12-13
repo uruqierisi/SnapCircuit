@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,7 +52,17 @@ Future<void> pumpSnapCircuitApp(
   FakeSaveStore? saves,
   Campaign? campaign,
   List<Override> extra = const [],
+  bool celebrateSeeded = false,
 }) async {
+  // A seeded save stands for a player who already saw its milestones
+  // (the v7 migration does the same), unless a test asks otherwise.
+  final seeded = saves?.primary;
+  if (!celebrateSeeded && seeded != null) {
+    final json = jsonDecode(seeded) as Map<String, Object?>;
+    if (json['celebrated'] case final List<Object?> list when list.isEmpty) {
+      saves!.primary = jsonEncode({...json, 'celebrated': null});
+    }
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [

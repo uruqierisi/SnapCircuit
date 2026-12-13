@@ -24,6 +24,7 @@ Future<void> bootToMenu(
   FakeSaveStore? saves,
   Size size = const Size(412, 915),
   List<Override> extra = const [],
+  bool celebrateSeeded = false,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -32,6 +33,7 @@ Future<void> bootToMenu(
     storage: storage ?? FakeSettingsStorage(),
     saves: saves,
     extra: extra,
+    celebrateSeeded: celebrateSeeded,
   );
   await pumpFrames(tester, total: const Duration(milliseconds: 2600));
 }

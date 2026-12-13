@@ -65,6 +65,8 @@ mixin SigGameplayResults on SigGameplayFlow {
     if (!isChallenge) {
       _breaking = true;
       try {
+        await beforeBreak();
+        if (!mounted) return;
         await interstitialAtBreak(ref, completedLevel: levelNumber);
       } finally {
         _breaking = false;

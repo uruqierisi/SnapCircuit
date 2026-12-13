@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/milestones/milestones.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
@@ -27,10 +29,22 @@ void main() {
   const v4Path = 'test/fixtures/saves/v4_daily_mid_attempt.json';
   const v5Path = 'test/fixtures/saves/v5_events_mid_attempt.json';
   const v6Path = 'test/fixtures/saves/v6_ads_mid_attempt.json';
+  const v7Path = 'test/fixtures/saves/v7_celebrations_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
           as Map<String, Object?>;
+
+  /// Re-encodes as the migrated document; `celebrated` (null after the
+  /// v7 migration) is filled from the reached milestones.
+  void expectMigrated(PlayerState state, String text) {
+    final encoded = SaveCodec.encode(state);
+    expect(encoded['celebrated'], isA<List<Object?>>());
+    expect({
+      ...encoded,
+      'celebrated': null,
+    }, migrateSave(jsonDecode(text) as Map<String, Object?>));
+  }
 
   Matcher failsAt(String path) =>
       throwsA(isA<SaveFormatException>().having((e) => e.path, 'path', path));
@@ -70,10 +84,7 @@ void main() {
     final loaded = SaveCodec.decodeText(text, campaign);
     expectSameState(loaded.state, midAttemptPlayer());
     // It is written back as v2: the v1 document plus the v2 defaults.
-    expect(
-      SaveCodec.encode(loaded.state),
-      migrateSave(jsonDecode(text) as Map<String, Object?>),
-    );
+    expectMigrated(loaded.state, text);
   });
 
   test('the committed v2 fixture decodes and re-encodes as migrated', () {
@@ -84,10 +95,7 @@ void main() {
     expect(loaded.state.active!.shufflesUsed, 1);
     expect(loaded.state.active!.boostersUsed, 3);
     expect(loaded.state.profile, PlayerProfile.empty);
-    expect(
-      SaveCodec.encode(loaded.state),
-      migrateSave(jsonDecode(text) as Map<String, Object?>),
-    );
+    expectMigrated(loaded.state, text);
   });
 
   test('the committed v3 fixture decodes and re-encodes as migrated', () {
@@ -97,10 +105,7 @@ void main() {
     expect(loaded.state.profile.stats.wins, 12);
     expect(loaded.state.profile.stats.purchases, 2);
     expect(loaded.state.daily, DailyState.empty);
-    expect(
-      SaveCodec.encode(loaded.state),
-      migrateSave(jsonDecode(text) as Map<String, Object?>),
-    );
+    expectMigrated(loaded.state, text);
   });
 
   test('the committed v4 fixture decodes and re-encodes as migrated', () {
@@ -111,10 +116,7 @@ void main() {
     expect(loaded.state.daily.challengeWins, 2);
     expect(loaded.state.profile.badge, DeviceModel.lamp);
     expect(loaded.state.events, EventsState.empty);
-    expect(
-      SaveCodec.encode(loaded.state),
-      migrateSave(jsonDecode(text) as Map<String, Object?>),
-    );
+    expectMigrated(loaded.state, text);
   });
 
   test('the committed v5 fixture decodes and re-encodes as migrated', () {
@@ -125,20 +127,66 @@ void main() {
     expect(loaded.state.events.of('perfect-20435').value, 2);
     expect(loaded.state.daily.claims, 9);
     expect(loaded.state.ads, AdState.empty);
-    expect(
-      SaveCodec.encode(loaded.state),
-      migrateSave(jsonDecode(text) as Map<String, Object?>),
-    );
+    expectMigrated(loaded.state, text);
   });
 
-  test('the committed v6 fixture decodes and re-encodes identically', () {
+  test('the committed v6 fixture decodes and re-encodes as migrated', () {
     final text = File(v6Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.ads.watchedOn(20437), 2);
     expect(loaded.state.ads.used('dev-a2'), isTrue);
     expect(loaded.state.ads.completions, 1);
     expect(loaded.state.events.of('reactor-20437').value, 21);
+    expectMigrated(loaded.state, text);
+  });
+
+  test('the committed v7 fixture decodes and re-encodes identically', () {
+    final text = File(v7Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.celebrated, {'device:lamp', 'sector:1'});
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('a migrated save marks reached milestones as already presented', () {
+    final real = Campaign.parse(
+      File('assets/levels/campaign_v1.json').readAsStringSync(),
+    );
+    final json =
+        jsonDecode(File(v6Path).readAsStringSync()) as Map<String, Object?>;
+    final ahead = {
+      ...json,
+      'progress': {
+        'unlockedLevel': 12,
+        'bestStars': {for (var n = 1; n <= 11; n++) real.byNumber(n)!.id: 2},
+        'attemptCounter': 20,
+      },
+      'active': null,
+    };
+    final loaded = SaveCodec.decode(ahead, real);
+    final reached = Milestones.achieved(
+      loaded.state.progress,
+      real,
+      loaded.state.events,
+      EventConfig.standard,
+    ).map((m) => m.key).toSet();
+    expect(reached, containsAll(['device:lamp', 'sector:1']));
+    expect(loaded.state.celebrated, reached);
+  });
+
+  test('an invalid celebrated list is reported at its path', () {
+    final json =
+        jsonDecode(File(v7Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      'device:lamp',
+      [1],
+      <String, Object?>{},
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'celebrated': bad}, campaign),
+        failsAt('save.celebrated'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('an invalid ads section is reported at its path', () {

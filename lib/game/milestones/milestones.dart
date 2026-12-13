@@ -1,0 +1,55 @@
+import 'package:snap_circuit/game/events/event_config.dart';
+import 'package:snap_circuit/game/events/events_state.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/milestones/milestone.dart';
+import 'package:snap_circuit/game/progression/campaign_sectors.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/progression/progress_view.dart';
+
+/// Which milestones the saved progress has reached (Phase 11.5, D-065).
+/// Pure and deterministic: the same save always gives the same list, in
+/// presentation order (devices, then sectors, then events, then the
+/// campaign), so a device and the sector it opens show one after another.
+abstract final class Milestones {
+  static List<Milestone> achieved(
+    ProgressState progress,
+    Campaign campaign,
+    EventsState events,
+    EventConfig eventConfig,
+  ) {
+    final view = ProgressView.of(progress, campaign);
+    final devices = DeviceModel.collectable
+        .where(
+          (d) => CampaignSectors.milestoneOf(d, levels: view.levels) != null,
+        )
+        .toList();
+    final collected = devices.where(view.isRevealed).toList()
+      ..sort(
+        (a, b) => CampaignSectors.milestoneOf(
+          a,
+          levels: view.levels,
+        )!.compareTo(CampaignSectors.milestoneOf(b, levels: view.levels)!),
+      );
+    final complete = view.completedLevels == view.levels;
+    return [
+      for (final (i, d) in collected.indexed)
+        DeviceMilestone(device: d, collected: i + 1, total: devices.length),
+      for (var s = 1; s < view.sectors; s++)
+        if (view.unlockedLevel > s * CampaignSectors.size)
+          SectorMilestone(
+            sector: s,
+            sectors: view.sectors,
+            firstLevel: s * CampaignSectors.size + 1,
+            lastLevel: ((s + 1) * CampaignSectors.size).clamp(1, view.levels),
+            featured: CampaignSectors.milestoneDevice(s),
+          ),
+      for (final MapEntry(key: id, value: p) in events.progress.entries)
+        if (eventConfig.byId(id) case final e?
+            when p.value >= e.template.finalTarget)
+          EventMilestoneReached(eventId: id, title: e.template.title),
+      if (complete)
+        CampaignMilestone(levels: view.levels, stars: view.totalStars),
+    ];
+  }
+}

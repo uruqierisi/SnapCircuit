@@ -13,7 +13,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -50,10 +50,17 @@ void main() {
   });
 
   test('v5 → v6 adds empty ad progress', () {
-    final up = migrateSave({'saveVersion': 5, 'active': null});
+    final up = migrateSave({'saveVersion': 5, 'active': null}, target: 6);
     expect(up['saveVersion'], 6);
     expect(up['ads'], AdState.empty.toJson());
     expect(AdState.fromJson(up['ads']), AdState.empty);
+  });
+
+  test('v6 → v7 leaves celebrations unrecorded for the codec to fill', () {
+    final up = migrateSave({'saveVersion': 6, 'active': null});
+    expect(up['saveVersion'], 7);
+    expect(up.containsKey('celebrated'), isTrue);
+    expect(up['celebrated'], isNull);
   });
 
   test('migrations run in order and stamp each version', () {
