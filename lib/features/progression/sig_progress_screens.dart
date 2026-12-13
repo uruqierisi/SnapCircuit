@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
+import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/progression/sig_collection.dart';
 import 'package:snap_circuit/features/progression/sig_level_sheet.dart';
 import 'package:snap_circuit/features/progression/sig_map.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
+import 'package:snap_circuit/game/progression/player_store.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 
@@ -97,7 +99,27 @@ class SigCollectionScreen extends ConsumerWidget {
       color: p.backgroundTop,
       child: progress == null
           ? const SizedBox.shrink()
-          : SigCollection(palette: p, progress: progress),
+          : SigCollection(
+              palette: p,
+              progress: progress,
+              badge: ref
+                  .watch(playerControllerProvider)
+                  .value
+                  ?.player
+                  .profile
+                  .badge,
+              onBadge: (device) {
+                ref.read(feedbackProvider).play(SigSound.ui);
+                unawaited(
+                  ref
+                      .read(playerControllerProvider.notifier)
+                      .command(
+                        (player, campaign, _, _) =>
+                            player.setBadge(device, campaign),
+                      ),
+                );
+              },
+            ),
     );
   }
 }

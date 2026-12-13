@@ -39,6 +39,8 @@ class SigHomeHub extends StatefulWidget {
     required this.data,
     required this.onPlay,
     required this.onSettings,
+    this.onProfile,
+    this.badge,
     this.still = false,
     super.key,
   });
@@ -50,6 +52,12 @@ class SigHomeHub extends StatefulWidget {
   final SigHubData data;
   final VoidCallback? onPlay;
   final VoidCallback onSettings;
+
+  /// Opens the Player Profile (Phase 8); hidden when null.
+  final VoidCallback? onProfile;
+
+  /// The profile badge device (null: the power source).
+  final DeviceModel? badge;
 
   /// Reduced motion: the environment holds still.
   final bool still;
@@ -93,6 +101,8 @@ class _SigHomeHubState extends State<SigHomeHub> {
                   millisUntilNext: d.millisUntilNext,
                   coins: d.coins,
                   onSettings: widget.onSettings,
+                  onProfile: widget.onProfile,
+                  badge: widget.badge,
                 ),
                 SigLogo(palette: p, width: 200),
                 Expanded(
@@ -147,6 +157,8 @@ class SigHubTopBar extends StatelessWidget {
     required this.millisUntilNext,
     required this.coins,
     required this.onSettings,
+    this.onProfile,
+    this.badge,
     super.key,
   });
 
@@ -155,6 +167,8 @@ class SigHubTopBar extends StatelessWidget {
   final int? millisUntilNext;
   final int coins;
   final VoidCallback onSettings;
+  final VoidCallback? onProfile;
+  final DeviceModel? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -186,6 +200,32 @@ class SigHubTopBar extends StatelessWidget {
           ),
         ),
         const Spacer(),
+        if (onProfile case final open?)
+          Semantics(
+            container: true,
+            button: true,
+            label: 'Profile',
+            onTap: open,
+            excludeSemantics: true,
+            child: SigPressable(
+              onTap: open,
+              child: SizedBox.square(
+                dimension: 48,
+                child: Center(
+                  child: SigDeviceView(
+                    palette: p,
+                    size: 32,
+                    state: SigDeviceState(
+                      device: badge ?? DeviceModel.source,
+                      channel: 0,
+                      lit: 1,
+                      badge: false,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         Semantics(
           container: true,
           button: true,

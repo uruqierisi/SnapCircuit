@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
@@ -15,10 +16,17 @@ abstract final class SigHubIcons {
     SignaturePalette p, {
     required bool selected,
   }) => switch (tab) {
+    SigHubTab.store => store(p, selected: selected),
     SigHubTab.home => home(p, selected: selected),
     SigHubTab.levels => levels(p, selected: selected),
     SigHubTab.devices => devices(p, selected: selected),
   };
+
+  /// Store: a coin, bright when selected.
+  static Widget store(SignaturePalette p, {required bool selected}) => Opacity(
+    opacity: selected ? 1 : 0.55,
+    child: SigArt(size: 28, draw: (c) => SigIcons.coin(c, p)),
+  );
 
   /// Home: the hub core with four conduits feeding it.
   static Widget home(SignaturePalette p, {required bool selected}) => SigArt(

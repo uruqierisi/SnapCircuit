@@ -18,12 +18,18 @@ class SigCollection extends StatelessWidget {
     required this.palette,
     required this.progress,
     this.onBack,
+    this.badge,
+    this.onBadge,
     super.key,
   });
 
   final SignaturePalette palette;
   final ProgressView progress;
   final VoidCallback? onBack;
+
+  /// The profile badge, and how to change it (null: no badge action).
+  final DeviceModel? badge;
+  final ValueChanged<DeviceModel>? onBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +71,16 @@ class SigCollection extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: _Meter(
+                      palette: p,
+                      have: progress.revealedDevices,
+                      of: devices.length,
+                    ),
+                  ),
+                ),
+                SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                   sliver: SliverGrid.count(
                     crossAxisCount: 2,
@@ -82,6 +98,11 @@ class SigCollection extends StatelessWidget {
                             levels: progress.levels,
                           ),
                           time: t,
+                          isBadge: d == badge,
+                          onBadge: switch (onBadge) {
+                            final choose? => () => choose(d),
+                            null => null,
+                          },
                         ),
                     ],
                   ),
@@ -102,6 +123,8 @@ class _Card extends StatelessWidget {
     required this.open,
     required this.milestone,
     required this.time,
+    required this.isBadge,
+    required this.onBadge,
   });
 
   final SignaturePalette palette;
@@ -109,6 +132,22 @@ class _Card extends StatelessWidget {
   final bool open;
   final int? milestone;
   final double time;
+  final bool isBadge;
+  final VoidCallback? onBadge;
+
+  void _detail(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => SigDeviceDetail(
+        palette: palette,
+        device: device,
+        milestone: milestone,
+        open: open,
+        isBadge: isBadge,
+        onBadge: onBadge,
+        onBack: () => Navigator.of(context).maybePop(),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -120,34 +159,12 @@ class _Card extends StatelessWidget {
         : 'UNLOCKS AT LV $milestone';
     return Semantics(
       container: true,
-      button: open,
+      button: true,
       label: '${device.label}, ${status.toLowerCase()}',
-      onTap: open
-          ? () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SigDeviceDetail(
-                  palette: p,
-                  device: device,
-                  milestone: milestone,
-                  onBack: () => Navigator.of(context).maybePop(),
-                ),
-              ),
-            )
-          : null,
+      onTap: () => _detail(context),
       excludeSemantics: true,
       child: SigPressable(
-        onTap: open
-            ? () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SigDeviceDetail(
-                    palette: p,
-                    device: device,
-                    milestone: milestone,
-                    onBack: () => Navigator.of(context).maybePop(),
-                  ),
-                ),
-              )
-            : null,
+        onTap: () => _detail(context),
         child: Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
           decoration: BoxDecoration(
@@ -202,6 +219,44 @@ class _Card extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Collection progress, and a quiet celebration once all are collected.
+class _Meter extends StatelessWidget {
+  const _Meter({required this.palette, required this.have, required this.of});
+
+  final SignaturePalette palette;
+  final int have;
+  final int of;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final done = have >= of;
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(SigRadii.chip),
+            child: LinearProgressIndicator(
+              value: of == 0 ? 0 : have / of,
+              minHeight: 8,
+              color: done ? p.success : p.accent,
+              backgroundColor: p.surfaceHigh,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            done
+                ? 'COLLECTION COMPLETE · EVERY DEVICE IS POWERED'
+                : 'COMPLETE MILESTONE LEVELS TO COLLECT DEVICES',
+            style: SigType.label.copyWith(color: done ? p.text : p.textMuted),
+          ),
+        ],
       ),
     );
   }

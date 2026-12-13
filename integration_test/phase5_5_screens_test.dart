@@ -92,9 +92,21 @@ void main() {
       await tap(find.bySemanticsLabel(RegExp(r', unlocked$')));
       await shot('05_device_detail');
       await tap(find.bySemanticsLabel('Back'));
+      await tap(find.bySemanticsLabel(RegExp(r', unlocks at lv \d+$')));
+      await shot('05b_device_locked');
+      await tap(find.bySemanticsLabel('Back'));
       await tap(find.bySemanticsLabel('HOME tab'));
       await tap(find.bySemanticsLabel('Settings'));
       await shot('06_settings');
+      await tap(find.bySemanticsLabel('Back'));
+      await tap(find.bySemanticsLabel('STORE tab'));
+      await shot('06b_store');
+      await tap(find.bySemanticsLabel('Buy 3 × Hint for 105 coins'));
+      await shot('06c_store_confirm');
+      await tap(find.text('CANCEL'));
+      await tap(find.bySemanticsLabel('HOME tab'));
+      await tap(find.bySemanticsLabel('Profile'));
+      await shot('06d_profile');
       await tap(find.bySemanticsLabel('Back'));
 
       await tap(find.textContaining('PLAY  ·  LEVEL 45'));

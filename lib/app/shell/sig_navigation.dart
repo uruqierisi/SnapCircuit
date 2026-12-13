@@ -6,6 +6,7 @@ import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
+import 'package:snap_circuit/features/profile/sig_profile_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/sig_settings_screen.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -51,6 +52,9 @@ abstract final class SigNavigation {
 
   static Future<void> settings(BuildContext context, WidgetRef ref) =>
       _push(context, ref, const SigSettingsScreen());
+
+  static Future<void> profile(BuildContext context, WidgetRef ref) =>
+      _push(context, ref, const SigProfileScreen());
 
   static void back(BuildContext context, WidgetRef ref) {
     ref.read(feedbackProvider).play(SigSound.ui);

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
@@ -14,6 +13,7 @@ import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
 import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
+import 'package:snap_circuit/features/store/sig_store_screen.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
@@ -21,7 +21,7 @@ import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 
-/// The hub (Phase 7, D-058): Home, Levels and Devices behind one bottom
+/// The hub (Phase 7, D-058; Store D-059): Store, Home, Levels and Devices behind one bottom
 /// bar. Only the selected destination is built, so hidden screens never
 /// animate. Back on Levels or Devices returns Home; back on Home leaves.
 class SigHomeScreen extends ConsumerWidget {
@@ -69,6 +69,7 @@ class SigHomeScreen extends ConsumerWidget {
           child: KeyedSubtree(
             key: ValueKey(tab),
             child: switch (tab) {
+              SigHubTab.store => const SigStoreScreen(),
               SigHubTab.home => const SigHomePage(),
               SigHubTab.levels => const SigMapScreen(),
               SigHubTab.devices => const SigCollectionScreen(),
@@ -158,6 +159,8 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
           ? null
           : () => unawaited(SigNavigation.play(context, ref, level)),
       onSettings: () => unawaited(SigNavigation.settings(context, ref)),
+      onProfile: () => unawaited(SigNavigation.profile(context, ref)),
+      badge: player.profile.badge,
     );
   }
 }

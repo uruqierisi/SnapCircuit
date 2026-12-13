@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The hub's bottom-navigation destinations, in bar order. Only real
-/// features get a tab: Shop and Events join when their phases ship
-/// (D-058), which puts Home in the centre of five.
+/// features get a tab: the Store joined in Phase 8 (D-059); Events joins
+/// when its phase ships, which puts Home in the centre of five (D-058).
 enum SigHubTab {
+  store('STORE'),
   home('HOME'),
   levels('LEVELS'),
   devices('DEVICES');
