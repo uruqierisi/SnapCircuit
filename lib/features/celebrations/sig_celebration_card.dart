@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_overlay.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
 import 'package:snap_circuit/features/progression/sig_device_detail.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
@@ -53,6 +54,29 @@ class SigCelebrationCard extends StatelessWidget {
       line: 'A new part of the network is live.',
       action: 'ENTER SECTOR',
     ),
+    ZoneMilestone(:final world, :final inWorld, :final firstLevel) => (
+      tag: 'SECTOR UNLOCKED',
+      tone: p.accent,
+      name:
+          '${CampaignStructure.worldName(world).toUpperCase()} · '
+          'SECTOR ${inWorld + 1}',
+      line: 'Levels $firstLevel–${firstLevel + 99} are live.',
+      action: 'ENTER SECTOR',
+    ),
+    WorldMilestone(:final name, :final world) => (
+      tag: 'NEW WORLD UNLOCKED',
+      tone: p.success,
+      name: name.toUpperCase(),
+      line: 'World ${world + 1} is online. Five new sectors to power.',
+      action: 'ENTER WORLD',
+    ),
+    LandmarkMilestone(:final levels) => (
+      tag: 'LANDMARK REACHED',
+      tone: p.coin,
+      name: '$levels LEVELS POWERED',
+      line: 'A landmark for the whole network. Keep the current flowing.',
+      action: 'CONTINUE',
+    ),
     EventMilestoneReached(:final title) => (
       tag: 'EVENT COMPLETE',
       tone: p.coin,
@@ -92,6 +116,28 @@ class SigCelebrationCard extends StatelessWidget {
             to: (sector + 1) / sectors,
             segments: sectors,
           ),
+        ZoneMilestone(:final world, :final inWorld) => (
+          label:
+              'WORLD ${world + 1} · SECTOR ${inWorld + 1} OF '
+              '${CampaignStructure.sectorsPerWorld}',
+          from: inWorld / CampaignStructure.sectorsPerWorld,
+          to: (inWorld + 1) / CampaignStructure.sectorsPerWorld,
+          segments: CampaignStructure.sectorsPerWorld,
+        ),
+        WorldMilestone(:final world, :final worlds) => (
+          label: 'WORLD ${world + 1} OF $worlds',
+          from: world / worlds,
+          to: (world + 1) / worlds,
+          segments: worlds,
+        ),
+        LandmarkMilestone(:final levels, :final stars) => (
+          label:
+              '$levels OF ${CampaignStructure.levels} LEVELS · '
+              '$stars STARS',
+          from: (levels - 1) / CampaignStructure.levels,
+          to: levels / CampaignStructure.levels,
+          segments: 0,
+        ),
         CampaignMilestone(:final levels, :final stars) => (
           label: '$levels LEVELS · $stars STARS',
           from: 1,
@@ -149,7 +195,12 @@ class SigCelebrationCard extends StatelessWidget {
                   style: SigType.headline.copyWith(color: p.text, fontSize: 30),
                 ),
                 AspectRatio(
-                  aspectRatio: milestone is SectorMilestone ? 1.5 : 1.15,
+                  aspectRatio:
+                      milestone is SectorMilestone ||
+                          milestone is ZoneMilestone ||
+                          milestone is WorldMilestone
+                      ? 1.5
+                      : 1.15,
                   child: CustomPaint(
                     painter: celebrationPainter(milestone, p, t, time, (
                       c,
@@ -208,7 +259,9 @@ class SigCelebrationCard extends StatelessWidget {
                         SigButton(
                           palette: p,
                           label: copy.action,
-                          colour: milestone is SectorMilestone
+                          colour:
+                              milestone is SectorMilestone ||
+                                  milestone is ZoneMilestone
                               ? p.accent
                               : p.success,
                           onPressed: onContinue,

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -22,7 +23,8 @@ final attemptLevelProvider = Provider<int?>((ref) {
   final active = player?.active;
   if (active == null || campaign == null) return null;
   if (DailyIds.dayOf(active.levelId) != null) return 0;
-  return campaign.byId(active.levelId)?.number;
+  // From the id: the level's segment need not be in memory.
+  return CampaignStructure.numberOf(active.levelId);
 });
 
 /// The level PLAY opens: the saved attempt if there is one, otherwise the
@@ -33,5 +35,5 @@ final playLevelProvider = Provider<int?>((ref) {
   final player = ref.watch(playerControllerProvider).value?.player;
   final campaign = ref.watch(campaignProvider).value;
   if (player == null || campaign == null) return null;
-  return player.progress.unlockedLevel.clamp(1, campaign.levels.length);
+  return player.progress.unlockedLevel.clamp(1, campaign.length);
 });

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/progression/sig_map_sector.dart';
+import 'package:snap_circuit/features/progression/sig_map_zones.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
@@ -10,11 +12,12 @@ import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_pressable.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
-/// Level map preview (Phase 5.4): the whole 100-level campaign as one
-/// power network. Ten sectors, each a run of level nodes on an energised
-/// trace that ends in a device milestone. Level 1 is at the bottom; the
-/// map opens on the current sector and scrolls lazily (one list item per
-/// sector). Everything comes from the player's real [progress]; only
+/// Level map (Phase 5.4, scaled in Phase 16): one 100-level sector of the
+/// campaign at a time as a power network of ten checkpoints, each a run
+/// of level nodes on an energised trace that ends in a device milestone.
+/// The first level is at the bottom; the map opens on the current level
+/// and builds lazily (one list item per checkpoint). The zone bar and the
+/// WORLDS picker reach other open sectors. Everything comes from the player's real [progress]; only
 /// unlocked levels open through [onLevel].
 class SigLevelMap extends StatefulWidget {
   const SigLevelMap({
@@ -43,8 +46,12 @@ class SigLevelMap extends StatefulWidget {
 }
 
 class _SigLevelMapState extends State<SigLevelMap> {
+  /// The 100-level sector on screen (Phase 16): the map lists one sector
+  /// of ten checkpoints at a time, never the whole campaign.
+  late int _zone = widget.progress.currentZone;
+
   late final ScrollController _scroll = ScrollController(
-    initialScrollOffset: SigMapSector.offsetOf(widget.progress.current),
+    initialScrollOffset: _offsetOf(widget.progress.current),
   );
 
   @override
@@ -53,9 +60,40 @@ class _SigLevelMapState extends State<SigLevelMap> {
     super.dispose();
   }
 
-  double get _home => SigMapSector.offsetOf(widget.progress.current);
+  int get _zoneFirst => CampaignStructure.firstOfSector(_zone);
+
+  /// Checkpoints (10-level map sectors) in the shown zone.
+  int get _checkpoints {
+    final left = widget.progress.levels - _zoneFirst + 1;
+    const perZone = CampaignStructure.levelsPerSector ~/ CampaignSectors.size;
+    final count = (left + CampaignSectors.size - 1) ~/ CampaignSectors.size;
+    return count.clamp(1, perZone);
+  }
+
+  /// Scroll offset of [level] inside the shown zone.
+  double _offsetOf(int level) =>
+      SigMapSector.offsetOf(level - CampaignStructure.firstOfSector(_zone) + 1);
+
+  double get _home => _offsetOf(widget.progress.current);
+
+  bool get _homeZone => _zone == widget.progress.currentZone;
+
+  void _showZone(int zone) {
+    if (zone == _zone || !widget.progress.isZoneOpen(zone)) return;
+    setState(() => _zone = zone);
+    final to = zone == widget.progress.currentZone ? _home : 0.0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) {
+        _scroll.jumpTo(to.clamp(0.0, _scroll.position.maxScrollExtent));
+      }
+    });
+  }
 
   void _jumpHome() {
+    if (!_homeZone) {
+      _showZone(widget.progress.currentZone);
+      return;
+    }
     if (!_scroll.hasClients) return;
     final to = _home.clamp(0.0, _scroll.position.maxScrollExtent);
     if (widget.still) {
@@ -83,6 +121,13 @@ class _SigLevelMapState extends State<SigLevelMap> {
                 progress: widget.progress,
                 onBack: widget.onBack,
               ),
+              if (widget.progress.zones > 1)
+                SigZoneBar(
+                  palette: p,
+                  progress: widget.progress,
+                  zone: _zone,
+                  onZone: _showZone,
+                ),
               Expanded(
                 child: Stack(
                   children: [
@@ -90,11 +135,15 @@ class _SigLevelMapState extends State<SigLevelMap> {
                       builder: (context, t) => ListView.builder(
                         controller: _scroll,
                         reverse: true,
-                        itemCount: widget.progress.sectors,
+                        itemCount: _checkpoints,
                         itemExtent: SigMapSector.height,
                         itemBuilder: (context, i) => SigMapSector(
                           palette: p,
-                          sector: i,
+                          sector:
+                              _zone *
+                                  (CampaignStructure.levelsPerSector ~/
+                                      CampaignSectors.size) +
+                              i,
                           progress: widget.progress,
                           onLevel: widget.onLevel,
                           onLocked: widget.onLocked,
@@ -111,11 +160,14 @@ class _SigLevelMapState extends State<SigLevelMap> {
                         builder: (context, _) => _JumpHome(
                           palette: p,
                           level: widget.progress.current,
-                          visible: _away(context),
+                          visible: !_homeZone || _away(context),
                           up:
-                              _scroll.hasClients &&
-                              _scroll.position.hasPixels &&
-                              _scroll.offset < _home,
+                              !_homeZone &&
+                                  _zone < widget.progress.currentZone ||
+                              _homeZone &&
+                                  _scroll.hasClients &&
+                                  _scroll.position.hasPixels &&
+                                  _scroll.offset < _home,
                           onTap: _jumpHome,
                         ),
                       ),
@@ -243,8 +295,10 @@ class _Header extends StatelessWidget {
                   style: SigType.headline.copyWith(color: p.text),
                 ),
                 Text(
-                  'NOW IN SECTOR ${sector + 1} · '
-                  '${CampaignSectors.nameOf(sector).toUpperCase()}',
+                  progress.current <= CampaignStructure.levelsPerSector
+                      ? 'NOW IN SECTOR ${sector + 1} · '
+                            '${CampaignSectors.nameOf(sector).toUpperCase()}'
+                      : 'NOW AT LEVEL ${progress.current}',
                   style: SigType.label.copyWith(color: p.textMuted),
                 ),
               ],

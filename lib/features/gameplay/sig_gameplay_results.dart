@@ -61,7 +61,7 @@ mixin SigGameplayResults on SigGameplayFlow {
   bool _breaking = false;
 
   Future<void> _nextAfterBreak() async {
-    final count = ref.read(campaignProvider).value?.levels.length ?? 0;
+    final count = ref.read(campaignProvider).value?.length ?? 0;
     if (!isChallenge) {
       _breaking = true;
       try {

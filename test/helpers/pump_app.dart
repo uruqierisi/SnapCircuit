@@ -33,7 +33,9 @@ List<Override> appOverrides({
   Campaign? campaign,
 }) => [
   settingsStorageProvider.overrideWithValue(storage),
-  campaignProvider.overrideWith((ref) async => campaign ?? bundledCampaign()),
+  campaignBaseProvider.overrideWith(
+    (ref) async => campaign ?? bundledCampaign(),
+  ),
   saveRepositoryProvider.overrideWithValue(
     SaveRepository(
       saves ?? FakeSaveStore(),

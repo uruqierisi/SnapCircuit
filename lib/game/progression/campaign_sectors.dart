@@ -1,3 +1,4 @@
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
 /// How the campaign is presented as a power network: consecutive sectors
@@ -28,9 +29,29 @@ abstract final class CampaignSectors {
   /// Sector (0-based) of 1-based [level].
   static int sectorOf(int level) => (level - 1) ~/ size;
 
-  /// Name of [sector]; sectors past the named list are numbered.
-  static String nameOf(int sector) =>
-      sector < names.length ? names[sector] : 'Sector ${sector + 1}';
+  /// Name of [sector]. Past the original ten, 10-level sectors are the
+  /// checkpoints of their 100-level sector (Phase 16, D-070).
+  static String nameOf(int sector) => sector < names.length
+      ? names[sector]
+      : 'Checkpoint ${sector % names.length + 1}';
+
+  /// Where [level] sits, for labels: "SECTOR 3 · COPPER FLATS" in the
+  /// original 100 levels, "WORLD 11 · SECTOR 3 · CHECKPOINT 4" after them.
+  static String placeOf(int level) {
+    final sector = sectorOf(level);
+    if (sector < names.length) {
+      return 'SECTOR ${sector + 1} · ${nameOf(sector).toUpperCase()}';
+    }
+    return 'WORLD ${CampaignStructure.worldOf(level) + 1} · '
+        'SECTOR ${CampaignStructure.sectorInWorld(level) + 1} · '
+        'CHECKPOINT ${sector % names.length + 1}';
+  }
+
+  /// Plate title of [sector]: "SECTOR 3" for the original ten, the level
+  /// range after them.
+  static String titleOf(int sector) => sector < names.length
+      ? 'SECTOR ${sector + 1}'
+      : 'LEVELS ${sector * size + 1}–${(sector + 1) * size}';
 
   /// Whether [level] closes its sector.
   static bool isMilestone(int level) => level % size == 0;

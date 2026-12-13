@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
+import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 
@@ -17,17 +19,32 @@ final class LabProgress {
     required this.complete,
   });
 
+  /// The lab powers the current world (Phase 16, D-070): a campaign
+  /// shorter than a world (the original 100 levels) is measured whole, as
+  /// before; in the 10,000-level campaign each world is a lab to charge,
+  /// with the device cabinets kept lit.
   factory LabProgress.of(ProgressView v) {
+    final first = CampaignStructure.firstOfWorld(
+      CampaignStructure.worldOf(v.current),
+    );
+    final last = math.min(
+      first + CampaignStructure.levelsPerWorld - 1,
+      v.levels,
+    );
+    final from = CampaignSectors.sectorOf(first);
+    final to = CampaignSectors.sectorOf(last);
     var done = 0;
-    for (var s = 0; s < v.sectors; s++) {
-      if (v.sectorCompleted(s) >= 10) done++;
+    for (var s = from; s <= to; s++) {
+      if (v.sectorCompleted(s) >= CampaignSectors.size) done++;
     }
+    final completed = v.completedIn(first, last);
+    final span = last - first + 1;
     return LabProgress(
-      charge: v.levels == 0 ? 0 : v.completedLevels / v.levels,
+      charge: span <= 0 ? 0 : completed / span,
       sectorsDone: done,
-      sectors: v.sectors,
+      sectors: to - from + 1,
       collected: [for (final d in DeviceModel.collectable) v.isRevealed(d)],
-      complete: v.completedLevels >= v.levels,
+      complete: completed >= span,
     );
   }
 

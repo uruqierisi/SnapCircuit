@@ -126,3 +126,48 @@ int _mapMask(PortMask mask, _Transform transform) {
   }
   return bits;
 }
+
+/// Like [puzzleSignature], and also blind to channel numbering: two
+/// puzzles whose channels are merely relabelled (channel 0 swapped with
+/// channel 1) share one fingerprint. Used by campaign v2 (Phase 16) to
+/// reject duplicates and near-duplicates across all 10,000 levels.
+/// [puzzleSignature] stays unchanged so campaign v1 rebuilds identically.
+String topologyFingerprint(CircuitPuzzle puzzle, Board solution) {
+  final analysis = CircuitAnalyzer.analyze(puzzle.withBoard(solution));
+  final square = solution.rows == solution.cols;
+  String? best;
+  for (final transform in square ? _all : _rectangular) {
+    final key = _relabel(_encode(puzzle, solution, analysis, transform));
+    if (best == null || key.compareTo(best) < 0) best = key;
+  }
+  return best ?? '';
+}
+
+/// Renumbers channels in [signature] by first appearance in its sorted
+/// terminal list (terminals sort by position once the channel digit is
+/// masked), so channel labels carry no identity.
+String _relabel(String signature) {
+  final parts = signature.split('|');
+  if (parts.length != 3 || parts[2].isEmpty) return signature;
+  final terminals =
+      parts[2].split(',').map((t) {
+        final at = t.indexOf('@');
+        // tag = s<ch> or r<ch>[?]; position after '@'.
+        return (
+          kind: t[0],
+          channel: t.substring(1, at).replaceAll('?', ''),
+          optional: t.substring(1, at).endsWith('?'),
+          where: t.substring(at + 1),
+        );
+      }).toList()..sort((a, b) {
+        final byWhere = a.where.compareTo(b.where);
+        return byWhere != 0 ? byWhere : a.kind.compareTo(b.kind);
+      });
+  final labels = <String, int>{};
+  final out = [
+    for (final t in terminals)
+      '${t.kind}${labels.putIfAbsent(t.channel, () => labels.length)}'
+          '${t.optional ? '?' : ''}@${t.where}',
+  ]..sort();
+  return '${parts[0]}|${parts[1]}|${out.join(',')}';
+}

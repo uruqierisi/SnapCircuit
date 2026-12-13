@@ -37,8 +37,7 @@ class SigMenuProgress extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'SECTOR ${sector + 1} · '
-                  '${CampaignSectors.nameOf(sector).toUpperCase()}',
+                  CampaignSectors.placeOf(progress.current),
                   style: SigType.label.copyWith(color: p.textMuted),
                 ),
               ),

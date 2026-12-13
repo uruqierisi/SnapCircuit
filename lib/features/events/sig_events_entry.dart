@@ -38,7 +38,7 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
   List<EventView> _views(PlayerState player) => player.eventViews(
     ref.read(eventConfigProvider),
     localDayAt(_now),
-    levels: ref.read(campaignProvider).value?.levels.length ?? 100,
+    levels: ref.read(campaignProvider).value?.length ?? 100,
   );
 
   @override

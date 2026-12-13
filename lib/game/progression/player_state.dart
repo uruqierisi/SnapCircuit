@@ -336,7 +336,7 @@ final class PlayerState {
           levelId: level.id,
           levelNumber: level.number,
           stars: stars,
-          lastLevel: campaign.levels.length,
+          lastLevel: campaign.length,
         ),
       ),
       SettledWin(stars: stars, previousBest: previousBest, coins: coins),

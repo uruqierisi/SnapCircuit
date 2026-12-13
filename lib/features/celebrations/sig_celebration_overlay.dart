@@ -4,6 +4,7 @@ import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -84,7 +85,9 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
     }
     if (crossed(CelebrationTimeline.ignite)) {
       widget.feedback.play(
-        _current is CampaignMilestone ? SigSound.victory : SigSound.deviceOn,
+        _current is CampaignMilestone || _current is LandmarkMilestone
+            ? SigSound.victory
+            : SigSound.deviceOn,
       );
     }
     if (crossed(CelebrationTimeline.barEnd)) {
@@ -182,6 +185,28 @@ CustomPainter celebrationPainter(
       sectors: sectors,
       featured: featured,
     ),
+  ZoneMilestone(:final inWorld, :final featured) => SectorNetworkPainter(
+    palette: p,
+    t: t,
+    time: time,
+    sector: inWorld,
+    sectors: CampaignStructure.sectorsPerWorld,
+    featured: featured,
+  ),
+  WorldMilestone(:final world, :final worlds) => SectorNetworkPainter(
+    palette: p,
+    t: t,
+    time: time,
+    sector: world,
+    sectors: worlds,
+    featured: DeviceModel.generator,
+  ),
+  LandmarkMilestone() => CelebrationRevealPainter(
+    palette: p,
+    t: t,
+    time: time,
+    art: deviceArt(DeviceModel.powerCell, p),
+  ),
   DeviceMilestone(:final device) => CelebrationRevealPainter(
     palette: p,
     t: t,

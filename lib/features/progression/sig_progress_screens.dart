@@ -53,12 +53,17 @@ class SigMapScreen extends ConsumerWidget {
   }
 
   /// Opens the preview of unlocked [level]; its action starts play.
-  static Future<void> preview(BuildContext context, WidgetRef ref, int n) {
+  static Future<void> preview(
+    BuildContext context,
+    WidgetRef ref,
+    int n,
+  ) async {
     final progress = ref.read(progressViewProvider);
-    final def = ref.read(campaignProvider).value?.byNumber(n);
-    if (progress == null || def == null || !progress.isUnlocked(n)) {
-      return Future.value();
-    }
+    if (progress == null || !progress.isUnlocked(n)) return;
+    // Levels past the first 100 live in segments loaded on demand.
+    final campaign = await ref.read(campaignProvider.notifier).ensure([n]);
+    final def = campaign.byNumber(n);
+    if (def == null || !context.mounted) return;
     ref.read(feedbackProvider).play(SigSound.ui);
     final p = SigNavigation.paletteOf(context);
     final board = def.puzzle.board;

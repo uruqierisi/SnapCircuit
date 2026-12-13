@@ -7,6 +7,7 @@ import 'package:snap_circuit/game/daily/daily_challenge.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
@@ -86,14 +87,13 @@ abstract final class SaveCodec {
     final stars = p.map('bestStars');
     final progress = _guard('save.progress', () {
       final unlocked = p.integer('unlockedLevel', min: 1);
+      final best = {
+        for (final key in stars.keys)
+          key: _Reader.toInt(stars[key], 'save.progress.bestStars.$key'),
+      };
       return ProgressState(
-        unlockedLevel: unlocked > campaign.levels.length
-            ? campaign.levels.length
-            : unlocked,
-        bestStars: {
-          for (final key in stars.keys)
-            key: _Reader.toInt(stars[key], 'save.progress.bestStars.$key'),
-        },
+        unlockedLevel: _reachable(unlocked, best, campaign.length),
+        bestStars: best,
         attemptCounter: p.integer('attemptCounter', min: 0),
       );
     });
@@ -191,6 +191,19 @@ abstract final class SaveCodec {
 
   /// Rebuilds the attempt, or returns null when it no longer fits its
   /// level. Malformed data still throws.
+  /// The level a save may open in a campaign of [length] levels: capped
+  /// at the end, and moved past levels already completed. A save from the
+  /// 100-level campaign that finished level 100 stored 100 (the old cap);
+  /// with a longer campaign it continues at 101 (Phase 16, D-070).
+  static int _reachable(int unlocked, Map<String, int> best, int length) {
+    var level = unlocked > length ? length : unlocked;
+    while (level < length &&
+        (best[CampaignStructure.levelId(level)] ?? 0) > 0) {
+      level++;
+    }
+    return level;
+  }
+
   static GameSession? _decodeSession(Object? json, Campaign campaign) {
     final r = _Reader(json, 'save.active', const {
       'levelId',

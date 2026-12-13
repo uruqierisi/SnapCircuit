@@ -20,7 +20,7 @@ void main() {
   ProviderContainer container() {
     final c = ProviderContainer(
       overrides: [
-        campaignProvider.overrideWith((ref) async => campaign),
+        campaignBaseProvider.overrideWith((ref) async => campaign),
         saveRepositoryProvider.overrideWithValue(
           SaveRepository(store, EconomyConfig.standard, () => now),
         ),

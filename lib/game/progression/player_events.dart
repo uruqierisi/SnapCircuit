@@ -183,7 +183,7 @@ extension PlayerEvents on PlayerState {
     final levelId = active?.levelId;
     final outcome = settle(campaign, economy, nowMs: nowMs);
     if (outcome is! PlayerUpdated) return outcome;
-    final levels = campaign.levels.length;
+    final levels = campaign.length;
     var next = outcome.state.settleExpiredEvents(
       config,
       economy,

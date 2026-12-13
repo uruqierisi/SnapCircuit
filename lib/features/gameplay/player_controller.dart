@@ -44,8 +44,16 @@ typedef PlayerSnapshot = ({
 class PlayerController extends AsyncNotifier<PlayerSnapshot> {
   @override
   Future<PlayerSnapshot> build() async {
-    final campaign = await ref.watch(campaignProvider.future);
-    final loaded = await ref.read(saveRepositoryProvider).load(campaign);
+    // Read, not watched: loading a segment later must never reload the
+    // player from disk.
+    final campaign = await ref.read(campaignProvider.future);
+    final loaded = await ref
+        .read(saveRepositoryProvider)
+        .load(
+          campaign,
+          prepare: (levels) =>
+              ref.read(campaignProvider.notifier).ensure(levels),
+        );
     final player = loaded.state.refreshLives(
       ref.read(economyConfigProvider),
       nowMs: ref.read(clockProvider)(),
@@ -57,11 +65,15 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     );
   }
 
-  /// Starts (or retries) campaign level [number].
-  Future<PlayerOutcome> startLevel(int number) => _commit(
-    (player, campaign, config, now) =>
-        player.startLevel(campaign, number, config, nowMs: now),
-  );
+  /// Starts (or retries) campaign level [number], loading its segment
+  /// (and the next level's) first.
+  Future<PlayerOutcome> startLevel(int number) async {
+    await ref.read(campaignProvider.notifier).ensure([number, number + 1]);
+    return _commit(
+      (player, campaign, config, now) =>
+          player.startLevel(campaign, number, config, nowMs: now),
+    );
+  }
 
   /// Starts (or replays) a daily challenge [level] (Phase 9).
   Future<PlayerOutcome> startChallenge(LevelDefinition level) =>

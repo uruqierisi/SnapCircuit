@@ -67,6 +67,10 @@ abstract final class LevelGenerator {
     if (solved == null) return null;
     final start = _scramble(solved, random);
     if (start == null) return null;
+    // The witness cost bounds the optimum from above: below the window,
+    // the seed can never qualify, so skip the (expensive) search. Output
+    // is unchanged; only wasted solver runs are avoided.
+    if (rotationCost(start.board, solved.board) < params.minCost) return null;
 
     final result = CircuitSolver.solve(start, limits: limits);
     final Board solution;

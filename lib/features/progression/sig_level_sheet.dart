@@ -79,8 +79,7 @@ class SigLevelSheet extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'SECTOR ${sector + 1} · '
-            '${CampaignSectors.nameOf(sector).toUpperCase()}',
+            CampaignSectors.placeOf(f.level),
             textAlign: TextAlign.center,
             style: SigType.label.copyWith(color: p.textMuted),
           ),

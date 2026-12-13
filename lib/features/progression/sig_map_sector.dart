@@ -193,7 +193,7 @@ class _Plate extends StatelessWidget {
       children: [
         Expanded(
           child: Text(
-            'SECTOR ${sector + 1}\n'
+            '${CampaignSectors.titleOf(sector)}\n'
             '${CampaignSectors.nameOf(sector).toUpperCase()}',
             style: SigType.label.copyWith(color: p.textMuted, height: 1.3),
           ),

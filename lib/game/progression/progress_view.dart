@@ -1,4 +1,5 @@
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
@@ -21,11 +22,18 @@ final class ProgressView {
 
   /// The real progress of [progress] over [campaign].
   factory ProgressView.of(ProgressState progress, Campaign campaign) {
-    final levels = campaign.levels.length;
+    final levels = campaign.length;
+    // From the saved stars, not the level data: most segments are not in
+    // memory (Phase 16), and this stays O(completed levels).
+    final stars = List<int>.filled(levels, 0);
+    for (final MapEntry(:key, :value) in progress.bestStars.entries) {
+      final n = CampaignStructure.numberOf(key);
+      if (n != null && n <= levels) stars[n - 1] = value.clamp(0, 3);
+    }
     return ProgressView(
       levels: levels,
       unlockedLevel: progress.unlockedLevel.clamp(1, levels),
-      stars: [for (final l in campaign.levels) progress.starsFor(l.id)],
+      stars: stars,
     );
   }
 
@@ -59,6 +67,51 @@ final class ProgressView {
   int get perfectLevels => _stars.where((s) => s >= 3).length;
 
   /// Stars earned in [sector] and the most it can give.
+  /// 100-level sectors in the campaign (Phase 16): 1 for the original
+  /// campaign, 100 for the full one.
+  int get zones => CampaignStructure.sectorOf(levels) + 1;
+
+  /// Worlds in the campaign.
+  int get worlds => CampaignStructure.worldOf(levels) + 1;
+
+  /// The 100-level sector holding the current level.
+  int get currentZone => CampaignStructure.sectorOf(current);
+
+  /// Whether the first level of 100-level sector [zone] is unlocked.
+  bool isZoneOpen(int zone) =>
+      zone >= 0 &&
+      zone < zones &&
+      isUnlocked(CampaignStructure.firstOfSector(zone));
+
+  /// Levels completed in [first]…[last] (clamped to the campaign).
+  int completedIn(int first, int last) {
+    var done = 0;
+    for (var l = first < 1 ? 1 : first; l <= last && l <= levels; l++) {
+      if (_stars[l - 1] > 0) done++;
+    }
+    return done;
+  }
+
+  /// Completed share (0…1) of 100-level sector [zone].
+  double zoneCompletion(int zone) {
+    final first = CampaignStructure.firstOfSector(zone);
+    final last = (first + CampaignStructure.levelsPerSector - 1).clamp(
+      1,
+      levels,
+    );
+    return last < first ? 0 : completedIn(first, last) / (last - first + 1);
+  }
+
+  /// Completed share (0…1) of [world].
+  double worldCompletion(int world) {
+    final first = CampaignStructure.firstOfWorld(world);
+    final last = (first + CampaignStructure.levelsPerWorld - 1).clamp(
+      1,
+      levels,
+    );
+    return last < first ? 0 : completedIn(first, last) / (last - first + 1);
+  }
+
   (int, int) sectorStars(int sector) {
     final first = sector * CampaignSectors.size + 1;
     final last = (first + CampaignSectors.size - 1).clamp(1, levels);

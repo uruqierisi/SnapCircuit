@@ -1,6 +1,7 @@
 import 'package:snap_circuit/game/generation/generator_params.dart';
 import 'package:snap_circuit/game/generation/level_generator.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/levels/difficulty.dart';
 import 'package:snap_circuit/game/levels/difficulty_metrics.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
@@ -174,12 +175,17 @@ abstract final class DailyChallenge {
 
   /// The validated campaign level standing in for [day].
   static DailyPuzzle fallback(int day, Campaign campaign) {
+    // Segment 1 is always in memory, so the pool never depends on which
+    // other segments happen to be loaded (deterministic per day).
     final pool = [
-      for (final l in campaign.levels)
-        if (l.number >= fallbackFirst && l.number <= fallbackLast) l,
+      for (var n = fallbackFirst; n <= fallbackLast; n++) ?campaign.byNumber(n),
+    ];
+    final first = [
+      for (var n = 1; n <= CampaignStructure.segmentSize; n++)
+        ?campaign.byNumber(n),
     ];
     final source = pool.isEmpty
-        ? campaign.levels[day % campaign.levels.length]
+        ? first[day % first.length]
         : pool[day % pool.length];
     return DailyPuzzle(
       day: day,
