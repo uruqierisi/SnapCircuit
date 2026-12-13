@@ -91,7 +91,7 @@ void main() {
       );
       expect(config.startingCoins, 200);
       expect(config.maxLives, 5);
-      expect(config.lifeRegen, const Duration(minutes: 30));
+      expect(config.lifeRegen, const Duration(minutes: 3));
     });
   });
 }

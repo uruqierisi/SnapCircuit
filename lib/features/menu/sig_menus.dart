@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// The official logo, unmodified (byte-identical copies of the approved
@@ -36,20 +35,9 @@ class SigLogo extends StatelessWidget {
   );
 }
 
-/// Mandatory attribution, exact text (`AppConstants.attribution`).
-class SigAttribution extends StatelessWidget {
-  const SigAttribution({required this.palette, super.key});
-
-  final SignaturePalette palette;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    AppConstants.attribution,
-    style: SigType.body.copyWith(color: palette.textMuted, fontSize: 12),
-  );
-}
-
-/// Splash: logo on the brand foundation, a charging bar, attribution.
+/// The SNAP CIRCUIT brand beat after the studio intro: the logo on the
+/// brand foundation and a charging bar. The attribution belongs to the
+/// studio intro (D-060), never to this logo lockup.
 class SigSplash extends StatelessWidget {
   const SigSplash({required this.palette, super.key});
 
@@ -67,10 +55,8 @@ class SigSplash extends StatelessWidget {
               const Spacer(flex: 3),
               SigLogo(palette: p, width: 300),
               const SizedBox(height: 28),
-              _ChargeBar(palette: p, k: (t / 1.6).clamp(0.0, 1.0)),
+              _ChargeBar(palette: p, k: (t / _fill).clamp(0.0, 1.0)),
               const Spacer(flex: 4),
-              SigAttribution(palette: p),
-              const SizedBox(height: 18),
             ],
           ),
         ),
@@ -78,6 +64,8 @@ class SigSplash extends StatelessWidget {
     );
   }
 }
+
+final double _fill = SigMotion.splash.inMilliseconds / 1000;
 
 class _ChargeBar extends StatelessWidget {
   const _ChargeBar({required this.palette, required this.k});

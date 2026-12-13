@@ -21,7 +21,12 @@ void main() {
   const beat = Duration(milliseconds: 900);
 
   /// Level 45 is current: levels 1–44 completed, four devices revealed.
-  PlayerState midCampaign(Campaign campaign, {int lives = 5}) {
+  /// With fewer than five lives, the next life is [regenLeft] away.
+  PlayerState midCampaign(
+    Campaign campaign, {
+    int lives = 5,
+    Duration? regenLeft,
+  }) {
     final fresh = PlayerState.initial(
       EconomyConfig.standard,
       nowMs: DateTime.now().toUtc().millisecondsSinceEpoch,
@@ -38,7 +43,11 @@ void main() {
           ? const LivesState.full(5)
           : LivesState(
               count: lives,
-              regenAnchorMs: DateTime.now().toUtc().millisecondsSinceEpoch,
+              regenAnchorMs:
+                  DateTime.now().toUtc().millisecondsSinceEpoch -
+                  (EconomyConfig.standard.lifeRegen -
+                          (regenLeft ?? EconomyConfig.standard.lifeRegen))
+                      .inMilliseconds,
             ),
     );
   }
@@ -69,12 +78,21 @@ void main() {
         dark ? 'dark' : 'light',
       );
       final campaign = profile.campaign;
-      await profile.seed(midCampaign(campaign));
+      // Three lives, the next one 2 minutes 30 seconds away.
+      await profile.seed(
+        midCampaign(
+          campaign,
+          lives: 3,
+          regenLeft: const Duration(minutes: 2, seconds: 30),
+        ),
+      );
       // Convert first: it takes long enough to miss the splash otherwise.
       await binding.convertFlutterSurfaceToImage();
       converted = true;
       await profile.launch(tester);
-      await run(tester, const Duration(milliseconds: 700));
+      await run(tester, const Duration(milliseconds: 550));
+      await shot('00_studio_intro');
+      await run(tester, const Duration(milliseconds: 900));
       await shot('01_splash');
       await until(tester, find.byType(SigHomeScreen));
       await run(tester, beat);
@@ -101,7 +119,7 @@ void main() {
       await tap(find.bySemanticsLabel('Back'));
       await tap(find.bySemanticsLabel('STORE tab'));
       await shot('06b_store');
-      await tap(find.bySemanticsLabel('Buy 3 × Hint for 105 coins'));
+      await tap(find.bySemanticsLabel('Buy 3 × Undo for 40 coins'));
       await shot('06c_store_confirm');
       await tap(find.text('CANCEL'));
       await tap(find.bySemanticsLabel('HOME tab'));

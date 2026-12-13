@@ -1,3 +1,5 @@
+import 'package:snap_circuit/game/economy/economy_config.dart';
+
 import 'economy_simulator.dart';
 
 /// Aggregates of one archetype over many seeded runs.
@@ -72,6 +74,8 @@ abstract final class EconomyReport {
         'numbers show the shape of the economy, not real player data.',
       )
       ..writeln()
+      ..writeln(_livesLine(simulator.config))
+      ..writeln()
       ..writeln(
         '| Archetype | Final coins (mean · p10–p90) | Earned | Spent | '
         'Boosters used | Wanted but unaffordable | Lives lost | Refills | '
@@ -103,5 +107,12 @@ abstract final class EconomyReport {
       );
     }
     return b.toString();
+  }
+
+  static String _livesLine(EconomyConfig c) {
+    final step = c.lifeRegen.inMinutes;
+    return 'Lives: ${c.maxLives}, one regenerates every $step min, so a full '
+        'set from zero takes ${step * c.maxLives} min. A full refill costs '
+        '${c.refillLivesCost} coins.';
   }
 }

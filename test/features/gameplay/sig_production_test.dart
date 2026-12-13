@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
-import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
-import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
@@ -122,20 +120,6 @@ void main() {
       isSemantics(isButton: true, hasTapAction: true),
     );
     handle.dispose();
-  });
-
-  test('the menu hero never spoils an unsolved level', () {
-    final campaign = bundledCampaign();
-    ProgressView view(int unlocked) => ProgressView(
-      levels: 100,
-      unlockedLevel: unlocked,
-      stars: [for (var n = 1; n <= 100; n++) n < unlocked ? 1 : 0],
-    );
-    final early = SigHomeScreen.heroFor(campaign, view(1));
-    expect(early.puzzle.board, level(1).solution.board);
-    final later = SigHomeScreen.heroFor(campaign, view(9));
-    expect(later.puzzle.board, level(5).solution.board);
-    expect(later.analysis.isSolved, isTrue);
   });
 
   testWidgets('a saved, unsettled win is settled exactly once on open', (

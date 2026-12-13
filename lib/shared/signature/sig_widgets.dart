@@ -6,6 +6,8 @@ import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
+export 'package:snap_circuit/shared/signature/sig_button.dart';
+
 /// One Concept D device drawn as a widget (HUD, cards, galleries).
 class SigDeviceView extends StatelessWidget {
   const SigDeviceView({
@@ -97,122 +99,6 @@ class SigCoinCount extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// The primary game button: a raised enamel slab with a bevel, pressed
-/// state and big condensed label.
-class SigButton extends StatefulWidget {
-  const SigButton({
-    required this.palette,
-    required this.label,
-    required this.onPressed,
-    this.colour,
-    this.height = 58,
-    this.icon,
-    super.key,
-  });
-
-  final SignaturePalette palette;
-  final String label;
-  final VoidCallback? onPressed;
-  final Color? colour;
-  final double height;
-  final Widget? icon;
-
-  @override
-  State<SigButton> createState() => _SigButtonState();
-}
-
-class _SigButtonState extends State<SigButton> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.palette;
-    final enabled = widget.onPressed != null;
-    final base = enabled ? (widget.colour ?? p.accent) : p.lockedBody;
-    final lip = widget.height * 0.09;
-    final shade = Color.lerp(base, p.groove, 0.42) ?? base;
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: enabled,
-      label: widget.label,
-      excludeSemantics: true,
-      // Screen readers activate the button through this action.
-      onTap: widget.onPressed,
-      child: GestureDetector(
-        onTapDown: enabled ? (_) => setState(() => _down = true) : null,
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: enabled
-            ? (_) {
-                setState(() => _down = false);
-                widget.onPressed?.call();
-              }
-            : null,
-        child: SizedBox(
-          height: widget.height,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                top: lip,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: shade,
-                    borderRadius: BorderRadius.circular(SigRadii.button),
-                  ),
-                ),
-              ),
-              AnimatedPositioned(
-                duration: SigMotion.rotate ~/ 3,
-                left: 0,
-                right: 0,
-                top: _down ? lip * 0.8 : 0,
-                bottom: _down ? lip * 0.2 : lip,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(SigRadii.button),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color.lerp(base, p.core, 0.18) ?? base, base],
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.icon != null) ...[
-                            widget.icon ?? const SizedBox(),
-                            const SizedBox(width: 8),
-                          ],
-                          // Long labels and large text scale down, never clip.
-                          Flexible(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                widget.label,
-                                maxLines: 1,
-                                style: SigType.button.copyWith(
-                                  color: p.onAccent,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Rebuilds [builder] every frame with the elapsed seconds (galleries and

@@ -120,13 +120,7 @@ class SigPause extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        SigButton(
-          palette: p,
-          label: 'MENU',
-          onPressed: onMenu,
-          colour: p.materials[0],
-          height: 50,
-        ),
+        SigButton.secondary(palette: p, label: 'MENU', onPressed: onMenu),
       ],
     );
   }
@@ -142,6 +136,7 @@ class SigOutOfLives extends StatelessWidget {
     required this.lives,
     required this.maxLives,
     required this.millisUntilNext,
+    required this.regen,
     required this.onMenu,
     this.onPlay,
     super.key,
@@ -154,6 +149,9 @@ class SigOutOfLives extends StatelessWidget {
 
   /// Time to the next life, or null when lives are full.
   final int? millisUntilNext;
+
+  /// Time for one life to regenerate.
+  final Duration regen;
   final VoidCallback onMenu;
   final VoidCallback? onPlay;
 
@@ -210,16 +208,11 @@ class SigOutOfLives extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        SigButton(
-          palette: p,
-          label: 'MENU',
-          onPressed: onMenu,
-          colour: p.materials[0],
-          height: 50,
-        ),
+        SigButton.secondary(palette: p, label: 'MENU', onPressed: onMenu),
         const SizedBox(height: 10),
         Text(
-          'Lives refill over time, even while the game is closed.',
+          'One life every ${regen.inMinutes} minutes, even while the game '
+          'is closed.',
           textAlign: TextAlign.center,
           style: SigType.body.copyWith(color: p.textMuted, fontSize: 13),
         ),

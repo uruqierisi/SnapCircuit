@@ -382,6 +382,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
             max: config.maxLives,
             regen: config.lifeRegen,
           ),
+          regen: config.lifeRegen,
           onMenu: () => exit(),
           onPlay: lives.count > 0 ? () => unawaited(start(levelNumber)) : null,
         );

@@ -11,6 +11,7 @@ import 'package:snap_circuit/features/progression/sig_device_detail.dart';
 import 'package:snap_circuit/features/progression/sig_map.dart';
 import 'package:snap_circuit/features/settings/game_preferences.dart';
 import 'package:snap_circuit/features/settings/sig_settings.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
 
 /// Concept D non-gameplay previews (galleries and other screens).
@@ -36,7 +37,6 @@ abstract final class SigShowcaseScreens {
       'Home Hub',
       (p) => SigHomeHub(
         palette: p,
-        hero: sc.solved(5),
         data: (
           progress: SigProgressPreview.view,
           lives: SigProgressPreview.lives,
@@ -106,7 +106,8 @@ abstract final class SigShowcaseScreens {
         behind: SigShowcase.screen(p, sc.outOfMoves(20), lives: 0),
         lives: 0,
         maxLives: 5,
-        millisUntilNext: 24 * 60 * 1000 + 13 * 1000,
+        millisUntilNext: 2 * 60 * 1000 + 13 * 1000,
+        regen: EconomyConfig.standard.lifeRegen,
         onMenu: () {},
       ),
     ),

@@ -104,8 +104,12 @@ abstract final class SigMotion {
   /// Whole victory sequence, from the final snap to NEXT LEVEL.
   static const Duration victory = Duration(milliseconds: 2400);
 
-  /// Minimum splash beat: the charge bar fills in 1.6 s.
-  static const Duration splash = Duration(milliseconds: 1800);
+  /// The ElevateUrBox studio introduction at launch (owner update, D-060).
+  static const Duration studio = Duration(milliseconds: 1000);
+
+  /// Minimum SNAP CIRCUIT brand beat after the studio intro; the charge bar
+  /// fills in this time while the save loads.
+  static const Duration splash = Duration(milliseconds: 900);
 
   /// Hub tab change (cross-fade between Home, Levels and Devices).
   static const Duration tab = Duration(milliseconds: 220);

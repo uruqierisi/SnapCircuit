@@ -21,12 +21,12 @@ final class StorePack {
 /// them from here; no widget or rule hardcodes a price or reward.
 final class EconomyConfig {
   const EconomyConfig({
-    this.version = 1,
+    this.version = 2,
     this.startingCoins = 200,
     this.firstWinCoins = const [20, 30, 40],
     this.replayCoinsPerExtraStar = 10,
     this.maxLives = 5,
-    this.lifeRegen = const Duration(minutes: 30),
+    this.lifeRegen = const Duration(minutes: 3),
     this.refillLivesCost = 150,
     this.extraMovesCount = 5,
     this.extraMovesCost = 75,
@@ -72,7 +72,8 @@ final class EconomyConfig {
     ],
   });
 
-  /// GDD v1.0 defaults.
+  /// GDD v1.0 defaults; version 2 shortens life regeneration to 3 minutes
+  /// (owner decision D-060).
   static const EconomyConfig standard = EconomyConfig();
 
   final int version;
@@ -82,6 +83,9 @@ final class EconomyConfig {
   final List<int> firstWinCoins;
   final int replayCoinsPerExtraStar;
   final int maxLives;
+
+  /// Time for one life to regenerate, offline included. A full refill from
+  /// zero takes [maxLives] × [lifeRegen].
   final Duration lifeRegen;
   final int refillLivesCost;
   final int extraMovesCount;

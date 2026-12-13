@@ -235,10 +235,14 @@ void main() {
     expect(player(tester).lives.count, 0);
     expect(find.byType(SigOutOfLives), findsOneWidget);
     expect(find.text('OUT OF LIVES'), findsOneWidget);
-    expect(find.text('30:00'), findsOneWidget);
+    expect(find.text('03:00'), findsOneWidget);
     expect(find.text('PLAY'), findsNothing, reason: 'no life to play with');
 
-    testNowMs += const Duration(minutes: 30).inMilliseconds;
+    expect(
+      find.text('One life every 3 minutes, even while the game is closed.'),
+      findsOneWidget,
+    );
+    testNowMs += const Duration(minutes: 3).inMilliseconds;
     await pumpFrames(tester);
     expect(find.text('LIFE RESTORED'), findsOneWidget);
     await tester.tap(find.text('PLAY'));

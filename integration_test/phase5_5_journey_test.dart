@@ -51,12 +51,16 @@ void main() {
     // 01 Splash, 02 main menu.
     await profile.launch(tester);
     await run(tester, const Duration(milliseconds: 500));
+    // The studio intro carries the attribution; Home never does (D-060).
     expect(find.text(AppConstants.attribution), findsOneWidget);
+    await shot(tester, '00_studio_intro');
+    await run(tester, const Duration(milliseconds: 900));
     await shot(tester, '01_splash');
     await until(tester, find.byType(SigHomeScreen));
     await run(tester, beat);
     expect(find.textContaining('PLAY  ·  LEVEL 1'), findsOneWidget);
     await shot(tester, '02_menu');
+    expect(find.text(AppConstants.attribution), findsNothing);
     final startCoins = playerOf(tester).wallet.balance;
     final startLives = playerOf(tester).lives.count;
 

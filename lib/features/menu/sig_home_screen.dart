@@ -14,9 +14,6 @@ import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
-import 'package:snap_circuit/game/board/board_scene.dart';
-import 'package:snap_circuit/game/levels/campaign.dart';
-import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
@@ -26,16 +23,6 @@ import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 /// animate. Back on Levels or Devices returns Home; back on Home leaves.
 class SigHomeScreen extends ConsumerWidget {
   const SigHomeScreen({super.key});
-
-  /// Level whose solved board is the hub hero once it is completed;
-  /// before that, Level 1's (already taught), so nothing is spoiled.
-  static const int heroLevel = 5;
-
-  static BoardScene heroFor(Campaign campaign, ProgressView progress) {
-    final number = progress.isCompleted(heroLevel) ? heroLevel : 1;
-    final level = campaign.byNumber(number) ?? campaign.levels.first;
-    return PuzzleScene(level.puzzle.withBoard(level.solution.board));
-  }
 
   static List<SigHubItem> items(SignaturePalette p) => [
     for (final tab in SigHubTab.values)
@@ -146,7 +133,6 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
     _keepTicking(next != null);
     return SigHomeHub(
       palette: p,
-      hero: SigHomeScreen.heroFor(campaign, progress),
       still: calm,
       data: (
         progress: progress,

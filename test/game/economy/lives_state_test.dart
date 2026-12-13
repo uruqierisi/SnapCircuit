@@ -1,13 +1,42 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 
 void main() {
   const max = 5;
-  const regen = Duration(minutes: 30);
+  // The shipped interval (D-060): 3 minutes per life.
+  final regen = EconomyConfig.standard.lifeRegen;
   final step = regen.inMilliseconds;
 
   LivesState refresh(LivesState s, int now) =>
       s.refresh(nowMs: now, max: max, regen: regen);
+
+  test('one life every 3 minutes; a full refill from zero takes 15', () {
+    expect(regen, const Duration(minutes: 3));
+    const empty = LivesState(count: 0, regenAnchorMs: 0);
+    final minute = const Duration(minutes: 1).inMilliseconds;
+    expect(refresh(empty, 3 * minute - 1).count, 0);
+    expect(refresh(empty, 3 * minute).count, 1);
+    expect(refresh(empty, 14 * minute).count, 4);
+    expect(refresh(empty, 15 * minute), const LivesState(count: max));
+    // Regeneration stops at five: hours later the count is still five.
+    expect(refresh(empty, 600 * minute), const LivesState(count: max));
+  });
+
+  test('a save anchored under the old 30-minute rule regenerates at 3', () {
+    // Saved 20 minutes into a 30-minute wait with 2 lives: the new rule
+    // credits six intervals, which fills the remaining three lives.
+    final minute = const Duration(minutes: 1).inMilliseconds;
+    const old = LivesState(count: 2, regenAnchorMs: 0);
+    expect(refresh(old, 20 * minute), const LivesState(count: max));
+    // Five minutes in: one life, and the next arrives at minute 6.
+    final partial = refresh(old, 5 * minute);
+    expect(partial, LivesState(count: 3, regenAnchorMs: 3 * minute));
+    expect(
+      partial.millisUntilNext(nowMs: 5 * minute, max: max, regen: regen),
+      minute,
+    );
+  });
 
   test('full lives have no timer', () {
     const full = LivesState.full(max);

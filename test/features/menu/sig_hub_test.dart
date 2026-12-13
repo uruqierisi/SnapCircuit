@@ -2,16 +2,18 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/theme/concepts/lab_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/menu/lab/lab_backdrop.dart';
+import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
+import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
-import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
-import 'package:snap_circuit/shared/signature/sig_power_field.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
@@ -43,18 +45,18 @@ void main() {
   testWidgets('the next-life countdown is the real remaining time', (
     tester,
   ) async {
-    // Anchor 5 minutes ago: 25:00 remain of the 30-minute regeneration.
-    final anchor = testNowMs - const Duration(minutes: 5).inMilliseconds;
+    // Anchor 1 minute ago: 02:00 remain of the 3-minute regeneration.
+    final anchor = testNowMs - const Duration(minutes: 1).inMilliseconds;
     await bootToMenu(tester, saves: withLives(3, anchorMs: anchor));
-    expect(find.text('25:00'), findsOneWidget);
+    expect(find.text('02:00'), findsOneWidget);
     expect(
-      find.bySemanticsLabel('3 lives, next life in 25:00'),
+      find.bySemanticsLabel('3 lives, next life in 02:00'),
       findsOneWidget,
     );
     // The display refreshes as the clock moves.
     testNowMs += const Duration(seconds: 61).inMilliseconds;
     await pumpFrames(tester, total: const Duration(seconds: 2));
-    expect(find.text('23:59'), findsOneWidget);
+    expect(find.text('00:59'), findsOneWidget);
     testNowMs -= const Duration(seconds: 61).inMilliseconds;
   });
 
@@ -87,55 +89,72 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Level 45, play')), findsOneWidget);
   });
 
-  test('the power field is deterministic and stays inside the screen', () {
-    const size = Size(360, 420);
-    final a = SigPowerFieldPainter.layout(size);
-    final b = SigPowerFieldPainter.layout(size);
-    expect(identical(a, b), isTrue, reason: 'cached per size');
-    expect(a, hasLength(4 * SigPowerFieldPainter.perSide));
-    final bounds = (Offset.zero & size).inflate(1);
-    for (final c in a) {
-      expect(c.length, greaterThan(20));
-      expect(c.joints, hasLength(2));
-      final box = c.path.getBounds();
-      expect(bounds.contains(box.topLeft), isTrue);
-      expect(bounds.contains(box.bottomRight), isTrue);
-    }
-    expect(SigPowerFieldPainter.layout(const Size(400, 500)), isNot(a));
+  test('the lab grows with the campaign', () {
+    ProgressView view(int unlocked, {bool all = false}) => ProgressView(
+      levels: 100,
+      unlockedLevel: unlocked,
+      stars: [for (var n = 1; n <= 100; n++) all || n < unlocked ? 1 : 0],
+    );
+    final start = LabProgress.of(view(1));
+    expect(start.charge, 0);
+    expect(start.rings, 1);
+    expect(start.collected.where((c) => c), isEmpty);
+    expect(start, LabProgress.empty);
+    final mid = LabProgress.of(view(46));
+    expect(mid.sectorsDone, 4);
+    expect(mid.rings, 2);
+    expect(mid.collected.where((c) => c), hasLength(4));
+    expect(mid.cityLight, greaterThan(start.cityLight));
+    final done = LabProgress.of(view(100, all: true));
+    expect(done.complete, isTrue);
+    expect(done.rings, 4);
+    expect(done.collected.every((c) => c), isTrue);
   });
 
-  test('the power field paints at any time without error', () {
+  test('the lab paints in both themes at any time and size', () {
     for (final p in [SignaturePalette.light, SignaturePalette.darkMode]) {
-      for (final t in [0.0, 1.3, 97.0]) {
-        final recorder = ui.PictureRecorder();
-        SigPowerFieldPainter(
-          p,
-          t,
-        ).paint(Canvas(recorder), const Size(320, 400));
-        recorder.endRecording().dispose();
+      final lab = LabPalette.of(dark: p.dark);
+      for (final size in const [Size(320, 560), Size(393, 780)]) {
+        for (final t in [0.0, 1.3, 97.0]) {
+          final time = ValueNotifier(t);
+          final recorder = ui.PictureRecorder();
+          final canvas = Canvas(recorder);
+          LabBackdropPainter(
+            lab: lab,
+            sig: p,
+            progress: LabProgress.empty,
+          ).paint(canvas, size);
+          LabLivePainter(
+            lab: lab,
+            progress: LabProgress.empty,
+            sectorLit: 3,
+            time: time,
+          ).paint(canvas, size);
+          recorder.endRecording().dispose();
+          time.dispose();
+        }
       }
     }
-    expect(
-      SigPowerFieldPainter(
-        SignaturePalette.darkMode,
-        1,
-      ).shouldRepaint(SigPowerFieldPainter(SignaturePalette.darkMode, 1)),
-      isFalse,
-    );
   });
 
-  testWidgets('reduced motion holds the field still', (tester) async {
+  test('the layout keeps the lab inside the canvas', () {
+    for (final size in const [Size(320, 560), Size(393, 780), Size(600, 900)]) {
+      final l = LabLayout(size);
+      final bounds = Offset.zero & size;
+      expect(bounds.contains(l.reactorBase), isTrue);
+      expect(l.reactorBase.dy - l.reactorHeight, greaterThan(0));
+      for (var i = 0; i < 10; i++) {
+        expect(bounds.contains(l.slot(i)), isTrue, reason: 'slot $i');
+      }
+      expect(l.roverLeft, lessThan(l.roverRight));
+    }
+  });
+
+  testWidgets('reduced motion holds the lab still', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: SigHomeHub(
           palette: SignaturePalette.darkMode,
-          hero: SigHomeScreen.heroFor(
-            bundledCampaign(),
-            ProgressView.of(
-              ProgressState(unlockedLevel: 1, bestStars: const {}),
-              bundledCampaign(),
-            ),
-          ),
           still: true,
           data: (
             progress: ProgressView.of(
@@ -153,8 +172,16 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    final field = tester.widget<SigPowerField>(find.byType(SigPowerField));
-    expect(field.still, isTrue);
-    expect(field.time, 0);
+    final scene = tester.widget<SigLabScene>(find.byType(SigLabScene));
+    expect(scene.still, isTrue);
+    final live = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<LabLivePainter>()
+        .single;
+    expect(live.time.value, SigLabScene.stillTime);
+    await pumpFrames(tester, total: const Duration(seconds: 1));
+    expect(live.time.value, SigLabScene.stillTime);
+    expect(find.text('Created by elevateurbox.com'), findsNothing);
   });
 }
