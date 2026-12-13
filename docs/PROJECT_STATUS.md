@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 7)_
+_Last updated: 2026-12-13 (Phase 8)_
 
 ## Current phase
 
@@ -21,10 +21,24 @@ _Last updated: 2026-12-13 (Phase 7)_
 | Phase 5.5 review | **APPROVED by the owner** (OPPO A72); Phases 6–15 authorised for autonomous delivery (D-056) |
 | Phase 6: Boosters and audio performance | **COMPLETED** on `feature/post-5.5-commercial-development` (hardware timing pending) (`docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`) |
 | Phase 7: Home Hub, navigation, Level Map | **COMPLETED** (`docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md`) |
-| Phases 8–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Phase 8: Economy, Energy Store, Profile, Collection | **COMPLETED** (`docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md`) |
+| Phases 9–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 8 (2026-12-13)
+
+- [x] Economy audit: deterministic simulator (`tool/simulate_economy.dart`),
+  report `docs/ECONOMY_SIMULATION_REPORT.md`; GDD §11 prices unchanged.
+- [x] Energy Store tab: coin booster packs and lives refill, confirm sheet,
+  atomic saved purchases; no real money (D-059).
+- [x] Player Profile: badge, rank, lifetime counters; save v3 with migration.
+- [x] Collection: locked device detail, badge from detail, completion meter;
+  fixed the missing `Material` behind the device detail.
+- [x] Gates: format, analyze, **722 tests**, 95.9 % lines; emulator screens
+  (light and dark) pass.
+- [ ] OPPO A72 review (device not connected).
 
 ## Phase 7 (2026-12-13)
 
@@ -320,6 +334,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 8 (economy audit, Energy Store, Player Profile, collection), per
+Continue autonomously with Phase 9 (daily rewards, daily challenge, Voltage Streak), per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

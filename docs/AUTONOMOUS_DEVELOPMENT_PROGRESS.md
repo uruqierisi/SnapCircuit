@@ -18,7 +18,7 @@ Another session can resume from here._
 |---|---|---|---|
 | 6 Boosters and audio | **Done** (hardware timing pending) | `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md` | 688 tests; `lib/services` 95.1 % |
 | 7 Home Hub, navigation, map | **Done** (hardware review pending) | `docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md` | 698 tests; Shop and Events tabs arrive with Phases 8 and 10 |
-| 8 Economy, store, profile, collection | Not started | — | |
+| 8 Economy, store, profile, collection | **Done** (hardware review pending) | `docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md` | 722 tests; save v3; Store tab |
 | 9 Dailies and streak | Not started | — | |
 | 10 Events, Reactor, Crates | Not started | — | |
 | 11 Ads abstraction | Not started | — | |
@@ -32,6 +32,9 @@ Another session can resume from here._
 1. Phase 6 audio. Run `phase5_5_perf_test` in profile on `97dc1f89`, with the
    flags above. Compare rapid taps against `rapid_taps_…_no_audio` (Phase 5.5
    OPPO baseline: raster p95 44.4 ms with sound, 21.1 ms without).
+
+2. Phases 7–8 visual review on the phone: hub, Store, confirm sheet,
+   Profile and device detail (`phase5_5_screens_test`, same flags).
 
 ## Log
 
@@ -49,3 +52,10 @@ Another session can resume from here._
     chip.
   - **Evidence.** In `build/evidence/phase7/`; the Phase 5.5 captures are
     kept intact.
+- **2026-12-13: Phase 8.**
+  - **Audit.** Deterministic economy simulator; GDD prices unchanged.
+  - **Store.** Coin-only packs and refill behind a confirm sheet.
+  - **Profile.** Badge, rank and lifetime counters (save v3).
+  - **Collection.** Locked detail, badge action, completion meter; fixed the
+    device detail's missing `Material` (debug underlines since Phase 5.4).
+  - **Evidence.** `build/evidence/phase8/screens` (38 captures).

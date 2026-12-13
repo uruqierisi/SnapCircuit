@@ -866,3 +866,53 @@ Details: `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`.
 - **No copied UI.** No layout, artwork, iconography or event illustration is
   taken from any existing game. The bar is a "busbar" with energised contacts
   drawn in the board's own visual language.
+
+### D-059 · 2026-12-13 · Accepted (independent, reversible; owner brief D-056) — Phase 8 economy audit, Energy Store, Player Profile, collection
+
+*Economy audit*
+- **GDD §11 numbers unchanged.** Starting coins, rewards, booster prices,
+  refill and +5 moves keep their GDD values. The audit found no reason to move
+  them (`docs/ECONOMY_SIMULATION_REPORT.md`, Phase 8 report §2).
+- **Simulator is a dev tool.** `tool/simulate_economy.dart` and
+  `tool/economy/` read `EconomyConfig.standard` and the real campaign. They are
+  deterministic per seed and never ship in the app. Puzzle outcomes are
+  modelled probabilities, labelled as such in the report.
+
+*Energy Store*
+- **Coins only.** A STORE hub tab (first in the bar, D-058) sells one pack per
+  booster and a lives refill. No real-money item, disabled offer or price in
+  currency exists; the store says "No real-money purchases in this version".
+- **Pack prices are provisional config.** `EconomyConfig.storePacks`: 3 Undo 40,
+  3 Hint 105, 3 Free Turn 65, 2 Hammer 145, 2 Shuffle 90. Each is 9–13 %
+  below buying the same uses in a level, so the store is a sink for saved
+  coins, not a cheaper path to power. A test pins every pack within 20 %.
+- **Rules.**
+  - A pack is offered only once its booster is unlocked in the campaign.
+  - The inventory cap (99) refuses a pack that would overflow it.
+  - A refill is refused while lives are full, after counting regenerated
+    lives.
+  - Every purchase needs a confirm sheet stating price and balance after;
+    cancel charges nothing.
+  - Coins, goods and counters change in one state under the transaction id
+    `store:<item>:<purchase n>` (reason `storePurchase`), saved before the UI
+    shows it (`PlayerController.command`).
+
+*Player Profile*
+- **Save v3.** Adds `profile`: a badge (a collected device or null for the
+  power source) and lifetime counters (wins, lives lost, coins earned and
+  spent, boosters used, store purchases). The v2 → v3 migration starts them at
+  zero, and the screen says lifetime numbers count from this version.
+- **No personal data.** No name, avatar upload or identifier.
+- **Ranks.** Original titles by total stars (Apprentice 0, Technician 30,
+  Engineer 90, Senior Engineer 160, Master Electrician 240, Grid Architect
+  300). Cosmetic.
+- **Entry point.** A Profile button (the badge device) in the Home top bar.
+
+*Collection*
+- **Locked devices open too.** Their detail shows a dark silhouette, "COMPLETE
+  LEVEL n TO COLLECT" and the board states.
+- **Badge from detail.** A collected device's detail offers "USE AS BADGE".
+- **Progress.** A collection meter, and "COLLECTION COMPLETE" at 10/10.
+- **Fix.** The device detail route had no `Material`, so its text showed debug
+  underlines since Phase 5.4. It now provides a transparent `Material`, with a
+  regression test.
