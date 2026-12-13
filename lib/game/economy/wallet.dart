@@ -11,7 +11,8 @@ enum CoinReason {
   boosterPurchase,
   extraMoves,
   livesRefill,
-  storePurchase;
+  storePurchase,
+  realMoneyPurchase;
 
   static CoinReason fromName(String name) {
     for (final reason in values) {

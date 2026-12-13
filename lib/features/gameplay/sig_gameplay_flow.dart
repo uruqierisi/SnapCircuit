@@ -326,7 +326,11 @@ mixin SigGameplayFlow
           PlayerRejection.eventUnavailable ||
           PlayerRejection.crateOpened ||
           PlayerRejection.adRewardUsed ||
-          PlayerRejection.adUnavailable:
+          PlayerRejection.adUnavailable ||
+          PlayerRejection.purchaseDelivered ||
+          PlayerRejection.purchaseUnverified ||
+          PlayerRejection.purchaseUnknown ||
+          PlayerRejection.nothingToRestore:
         break;
     }
   }

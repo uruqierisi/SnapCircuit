@@ -3,6 +3,7 @@ import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
+import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 import 'package:snap_circuit/game/save/save_migrations.dart';
 
@@ -13,7 +14,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -57,10 +58,16 @@ void main() {
   });
 
   test('v6 → v7 leaves celebrations unrecorded for the codec to fill', () {
-    final up = migrateSave({'saveVersion': 6, 'active': null});
+    final up = migrateSave({'saveVersion': 6, 'active': null}, target: 7);
     expect(up['saveVersion'], 7);
     expect(up.containsKey('celebrated'), isTrue);
     expect(up['celebrated'], isNull);
+  });
+
+  test('v7 → v8 adds an empty purchase ledger', () {
+    final up = migrateSave({'saveVersion': 7, 'active': null});
+    expect(up['saveVersion'], 8);
+    expect(PurchaseLedger.fromJson(up['purchases']), PurchaseLedger.empty);
   });
 
   test('migrations run in order and stamp each version', () {

@@ -1,7 +1,7 @@
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 7;
+const int currentSaveVersion = 8;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -15,6 +15,7 @@ const Map<int, SaveMigration> saveMigrations = {
   4: _v4ToV5,
   5: _v5ToV6,
   6: _v6ToV7,
+  7: _v7ToV8,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -118,3 +119,13 @@ Map<String, Object?> migrateSave(
   }
   return current;
 }
+
+/// v8 (Phase 12, D-066): the real-money purchase ledger. Earlier players
+/// have bought nothing and own nothing.
+Map<String, Object?> _v7ToV8(Map<String, Object?> json) => {
+  ...json,
+  'purchases': const <String, Object?>{
+    'transactions': <Object?>[],
+    'entitlements': <Object?>[],
+  },
+};

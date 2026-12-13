@@ -12,6 +12,7 @@ import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 import 'package:snap_circuit/game/save/save_migrations.dart';
@@ -30,6 +31,7 @@ void main() {
   const v5Path = 'test/fixtures/saves/v5_events_mid_attempt.json';
   const v6Path = 'test/fixtures/saves/v6_ads_mid_attempt.json';
   const v7Path = 'test/fixtures/saves/v7_celebrations_mid_attempt.json';
+  const v8Path = 'test/fixtures/saves/v8_purchases_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -140,11 +142,48 @@ void main() {
     expectMigrated(loaded.state, text);
   });
 
-  test('the committed v7 fixture decodes and re-encodes identically', () {
+  test('the committed v7 fixture decodes and re-encodes as migrated', () {
     final text = File(v7Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.celebrated, {'device:lamp', 'sector:1'});
+    expect(loaded.state.purchases, PurchaseLedger.empty);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v8 fixture decodes and re-encodes identically', () {
+    final text = File(v8Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.purchases.owns('remove_ads'), isTrue);
+    expect(loaded.state.purchases.transactions, hasLength(2));
+    expect(loaded.state.wallet.balance, 780);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid purchase ledger is refused', () {
+    final json =
+        jsonDecode(File(v8Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      null,
+      <String, Object?>{'transactions': 'x', 'entitlements': <Object?>[]},
+      <String, Object?>{
+        'transactions': <Object?>[1],
+        'entitlements': <Object?>[],
+      },
+      <String, Object?>{
+        'transactions': <Object?>[],
+        'entitlements': <Object?>[],
+        'paid': true,
+      },
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'purchases': bad}, campaign),
+        failsAt('save.purchases'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('a migrated save marks reached milestones as already presented', () {

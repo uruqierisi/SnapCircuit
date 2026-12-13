@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 const pureModules = [
   'ads',
   'milestones',
+  'purchases',
   'boosters',
   'circuit',
   'daily',

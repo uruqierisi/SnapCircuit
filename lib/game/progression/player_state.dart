@@ -9,6 +9,7 @@ import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_daily.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 
@@ -57,6 +58,18 @@ enum PlayerRejection {
 
   /// The badge device has not been collected yet.
   badgeLocked,
+
+  /// The purchase's transaction was delivered before (Phase 12).
+  purchaseDelivered,
+
+  /// The purchase lacks acceptable verification; nothing is granted.
+  purchaseUnverified,
+
+  /// The store reported a product this version does not offer.
+  purchaseUnknown,
+
+  /// A restore found no owned product that is not already applied.
+  nothingToRestore,
 
   /// Today's daily reward is already claimed (or the clock moved back
   /// before the last claim).
@@ -126,7 +139,9 @@ final class PlayerState {
     this.events = EventsState.empty,
     this.ads = AdState.empty,
     Set<String> celebrated = const {},
+    PurchaseLedger? purchases,
   }) : celebrated = Set.unmodifiable(celebrated),
+       purchases = purchases ?? PurchaseLedger.empty,
        inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -168,6 +183,9 @@ final class PlayerState {
   /// Keys of milestones whose celebration was presented (Phase 11.5,
   /// D-065); never shown again.
   final Set<String> celebrated;
+
+  /// Delivered real-money transactions and owned products (Phase 12).
+  final PurchaseLedger purchases;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -246,6 +264,7 @@ final class PlayerState {
       events: events,
       ads: ads,
       celebrated: celebrated,
+      purchases: purchases,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
@@ -355,6 +374,7 @@ final class PlayerState {
     EventsState? events,
     AdState? ads,
     Set<String>? celebrated,
+    PurchaseLedger? purchases,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -366,5 +386,6 @@ final class PlayerState {
     events: events ?? this.events,
     ads: ads ?? this.ads,
     celebrated: celebrated ?? this.celebrated,
+    purchases: purchases ?? this.purchases,
   );
 }
