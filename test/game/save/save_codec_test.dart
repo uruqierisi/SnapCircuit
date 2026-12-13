@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
@@ -25,6 +26,7 @@ void main() {
   const v3Path = 'test/fixtures/saves/v3_profile_mid_attempt.json';
   const v4Path = 'test/fixtures/saves/v4_daily_mid_attempt.json';
   const v5Path = 'test/fixtures/saves/v5_events_mid_attempt.json';
+  const v6Path = 'test/fixtures/saves/v6_ads_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -115,14 +117,48 @@ void main() {
     );
   });
 
-  test('the committed v5 fixture decodes and re-encodes identically', () {
+  test('the committed v5 fixture decodes and re-encodes as migrated', () {
     final text = File(v5Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.events.of('reactor-20437').value, 21);
     expect(loaded.state.events.of('reactor-20437').claimed, {0, 1});
     expect(loaded.state.events.of('perfect-20435').value, 2);
     expect(loaded.state.daily.claims, 9);
+    expect(loaded.state.ads, AdState.empty);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v6 fixture decodes and re-encodes identically', () {
+    final text = File(v6Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.ads.watchedOn(20437), 2);
+    expect(loaded.state.ads.used('dev-a2'), isTrue);
+    expect(loaded.state.ads.completions, 1);
+    expect(loaded.state.events.of('reactor-20437').value, 21);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid ads section is reported at its path', () {
+    final json =
+        jsonDecode(File(v6Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      [],
+      {'watched': -1, 'tokens': <String, Object?>{}, 'completions': 0},
+      {
+        'watched': 0,
+        'tokens': {'x': 'today'},
+        'completions': 0,
+      },
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'ads': bad}, campaign),
+        failsAt('save.ads'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('an invalid events section is reported at its path', () {

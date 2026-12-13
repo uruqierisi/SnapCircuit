@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// (Flutter, Flame, Riverpod, plugins, app/features/services code, dart:ui,
 /// dart:io, escaping relative paths) fails.
 const pureModules = [
+  'ads',
   'boosters',
   'circuit',
   'daily',

@@ -1,3 +1,4 @@
+import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
@@ -35,6 +36,12 @@ enum PlayerRejection {
 
   /// This Energy Crate was already opened.
   crateOpened,
+
+  /// This rewarded-ad reward was already paid (duplicate callback).
+  adRewardUsed,
+
+  /// Today's rewarded ads are used up, or the placement does not apply.
+  adUnavailable,
 
   /// The booster is not unlocked on this level, or disabled by it.
   boosterLocked,
@@ -117,6 +124,7 @@ final class PlayerState {
     this.profile = PlayerProfile.empty,
     this.daily = DailyState.empty,
     this.events = EventsState.empty,
+    this.ads = AdState.empty,
   }) : inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -151,6 +159,9 @@ final class PlayerState {
 
   /// Power events and Energy Crates (Phase 10, D-063).
   final EventsState events;
+
+  /// Watch & Earn and interstitial pacing (Phase 11, D-064).
+  final AdState ads;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -227,6 +238,7 @@ final class PlayerState {
       profile: profile,
       daily: daily,
       events: events,
+      ads: ads,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
@@ -334,6 +346,7 @@ final class PlayerState {
     PlayerProfile? profile,
     DailyState? daily,
     EventsState? events,
+    AdState? ads,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -343,5 +356,6 @@ final class PlayerState {
     profile: profile ?? this.profile,
     daily: daily ?? this.daily,
     events: events ?? this.events,
+    ads: ads ?? this.ads,
   );
 }

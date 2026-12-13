@@ -1,0 +1,108 @@
+{
+  "saveVersion": 6,
+  "progress": {
+    "unlockedLevel": 3,
+    "bestStars": {
+      "c001": 3,
+      "c002": 3
+    },
+    "attemptCounter": 3
+  },
+  "wallet": {
+    "balance": 280,
+    "appliedIds": [
+      "start",
+      "win:a1",
+      "win:a2"
+    ]
+  },
+  "lives": {
+    "count": 5,
+    "regenAnchorMs": null
+  },
+  "inventory": {
+    "hammer": 1,
+    "hint": 2
+  },
+  "profile": {
+    "badge": "lamp",
+    "stats": {
+      "wins": 12,
+      "failures": 3,
+      "coinsEarned": 410,
+      "coinsSpent": 185,
+      "boostersUsed": 7,
+      "purchases": 2
+    }
+  },
+  "daily": {
+    "claims": 9,
+    "lastClaimDay": 20435,
+    "activeDays": [
+      20431,
+      20433,
+      20435
+    ],
+    "voltageBonusDay": null,
+    "challengeDay": 20434,
+    "challengeWins": 2
+  },
+  "events": {
+    "reactor-20437": {
+      "value": 21,
+      "claimed": [
+        0,
+        1
+      ]
+    },
+    "perfect-20435": {
+      "value": 2,
+      "claimed": []
+    }
+  },
+  "ads": {
+    "day": 20437,
+    "watched": 2,
+    "tokens": {
+      "dev-a1": 20437,
+      "dev-a2": 20437
+    },
+    "lastRewardedMs": 1765900000000,
+    "lastInterstitialMs": 1765890000000,
+    "completions": 1
+  },
+  "active": {
+    "levelId": "c003",
+    "attemptId": "a3",
+    "tiles": [
+      "C3 E0 E0",
+      "S1 E0 E0",
+      "C0 S0 S1"
+    ],
+    "moveBudget": 9,
+    "movesUsed": 1,
+    "phase": "paused",
+    "wonStars": null,
+    "meaningfulAction": true,
+    "freeTurnArmed": false,
+    "undosUsed": 0,
+    "shufflesUsed": 1,
+    "boostersUsed": 3,
+    "history": [
+      {
+        "type": "rotation",
+        "row": 0,
+        "col": 0,
+        "previous": "C1",
+        "charged": true
+      },
+      {
+        "type": "rotation",
+        "row": 0,
+        "col": 0,
+        "previous": "C2",
+        "charged": false
+      }
+    ]
+  }
+}

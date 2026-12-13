@@ -318,7 +318,9 @@ mixin SigGameplayFlow
           PlayerRejection.dailyClaimed ||
           PlayerRejection.challengeDone ||
           PlayerRejection.eventUnavailable ||
-          PlayerRejection.crateOpened:
+          PlayerRejection.crateOpened ||
+          PlayerRejection.adRewardUsed ||
+          PlayerRejection.adUnavailable:
         break;
     }
   }

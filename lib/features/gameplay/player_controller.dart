@@ -5,6 +5,8 @@ import 'package:snap_circuit/features/events/event_providers.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
+import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/player_ads.dart';
 import 'package:snap_circuit/game/progression/player_daily.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -178,15 +180,23 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
 
   /// Settles a finished attempt (reward, stars, or life) exactly once,
   /// with its power-event progress in the same save (Phase 10).
-  Future<PlayerOutcome> settle() => _commit(
-    (player, campaign, config, now) => player.settleWithEvents(
+  Future<PlayerOutcome> settle() => _commit((player, campaign, config, now) {
+    final levelId = player.active?.levelId;
+    final campaignLevel = levelId != null && DailyIds.dayOf(levelId) == null;
+    final outcome = player.settleWithEvents(
       campaign,
       config,
       ref.read(eventConfigProvider),
       localDayAt(now),
       nowMs: now,
-    ),
-  );
+    );
+    // Completed campaign levels pace interstitials (Phase 11).
+    if (outcome case PlayerUpdated(:final state, :final settlement)
+        when settlement is SettledWin && campaignLevel) {
+      return PlayerUpdated(state.countAdCompletion(), settlement);
+    }
+    return outcome;
+  });
 
   /// Applies an out-of-level change (Energy Store purchase, lives refill,
   /// profile badge). Saved before the UI sees it, like [settle], so a

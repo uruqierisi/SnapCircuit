@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/daily/daily_challenge.dart';
@@ -35,6 +36,7 @@ abstract final class SaveCodec {
     'profile': state.profile.toJson(),
     'daily': state.daily.toJson(),
     'events': state.events.toJson(),
+    'ads': state.ads.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -65,6 +67,7 @@ abstract final class SaveCodec {
       'profile',
       'daily',
       'events',
+      'ads',
       'active',
     });
     final p = r.object('progress', const {
@@ -118,6 +121,7 @@ abstract final class SaveCodec {
       'save.events',
       () => EventsState.fromJson(r.map('events')),
     );
+    final ads = _guardFormat('save.ads', () => AdState.fromJson(r.map('ads')));
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -130,6 +134,7 @@ abstract final class SaveCodec {
         profile: profile,
         daily: daily,
         events: events,
+        ads: ads,
       ),
       discardedAttempt: active != null && session == null,
     );

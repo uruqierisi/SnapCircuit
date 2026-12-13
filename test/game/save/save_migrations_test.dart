@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
@@ -12,7 +13,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -43,9 +44,16 @@ void main() {
   });
 
   test('v4 → v5 adds empty event progress', () {
-    final up = migrateSave({'saveVersion': 4, 'active': null});
+    final up = migrateSave({'saveVersion': 4, 'active': null}, target: 5);
     expect(up['saveVersion'], 5);
     expect(up['events'], EventsState.empty.toJson());
+  });
+
+  test('v5 → v6 adds empty ad progress', () {
+    final up = migrateSave({'saveVersion': 5, 'active': null});
+    expect(up['saveVersion'], 6);
+    expect(up['ads'], AdState.empty.toJson());
+    expect(AdState.fromJson(up['ads']), AdState.empty);
   });
 
   test('migrations run in order and stamp each version', () {
