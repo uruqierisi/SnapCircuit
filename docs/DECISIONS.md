@@ -1167,3 +1167,34 @@ Navy (`lib/features/menu/intro/`):
 about 360 coins and about 6 boosters a week. Coins already accumulate (Phase 9
 simulation), so the owner should review coin sinks together with the Phase 11
 rewarded-ad economy. Every number is in `EventConfig.standard`.
+
+## D-064: Advertising architecture without a live SDK (2026-12-13)
+
+**Context.** Phase 11 asks for rewarded and interstitial advertising.
+However:
+
+- AGENTS.md §8 forbids ads, new Android permissions and production ad ids
+  without owner approval;
+- the master prompt forbids activating a fake provider in a release build.
+
+**Decision.**
+
+- **Interface.** Build the complete game side behind `AdService`:
+  - `AdConfig` and `InterstitialPolicy` hold the pacing rules, from GDD §16;
+  - `PlayerAds` holds the rules for exactly-once, token-based rewards;
+  - save v6 adds `ads`;
+  - Watch & Earn sits on Home, with Out of Moves and Out of Lives recovery
+    and an interstitial at the NEXT break.
+- **No SDK yet.** The composition root installs `NoAdService` in every
+  release build. The `DevAdService` fake, a labelled test sheet, exists only
+  in debug builds started with `SNAP_DEV_ADS=true`.
+- **Placements stay hidden** unless a live provider has an ad loaded.
+
+**Rewards (provisional, `AdConfig.standard`).** Three voluntary ads a day:
+
+- 30 coins, then 30 coins, then a Hint (the GDD's 30-coin rewarded value);
+- Out of Moves: +5 moves, free;
+- Out of Lives: +1 life.
+
+**Owner actions** before live ads are listed in
+`docs/PHASE11_ADVERTISING_REPORT.md` §5.

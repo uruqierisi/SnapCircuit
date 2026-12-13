@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (D-062 startup, Phase 10)_
+_Last updated: 2026-12-13 (Phase 11)_
 
 ## Current phase
 
@@ -26,7 +26,9 @@ _Last updated: 2026-12-13 (D-062 startup, Phase 10)_
 | Phase 9: Daily rewards, daily challenge, Voltage Streak | **COMPLETED** (D-061, `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md`) |
 | Startup redesign (owner review) | **COMPLETED** (D-062, `docs/STARTUP_EXPERIENCE_REPORT.md`); OPPO re-recording after the system-bar fix is queued |
 | Phase 10: Power events, Reactor, Energy Crates | **COMPLETED** (D-063, `docs/PHASE10_POWER_EVENTS_REPORT.md`); verified on the emulator |
-| Phases 11–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Phase 11: Ads architecture, Watch & Earn | **COMPLETED** (D-064, `docs/PHASE11_ADVERTISING_REPORT.md`); no live SDK, owner actions listed |
+| Phase 11.5: Milestone celebrations (owner request) | IN PROGRESS |
+| Phases 12–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
@@ -346,6 +348,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 11 (ads abstraction, test ids and dev fake only), per
+Continue autonomously with Phase 11.5 (milestone celebrations), then Phase 12, per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

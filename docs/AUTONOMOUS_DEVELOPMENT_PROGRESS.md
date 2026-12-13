@@ -21,7 +21,8 @@ Another session can resume from here._
 | 8 Economy, store, profile, collection | **Done** (hardware review pending) | `docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md` | 722 tests; save v3; Store tab |
 | 9 Dailies and streak | **Done** | `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md` | 770 tests; save v4; verified on OPPO |
 | 10 Events, Reactor, Crates | **Done** | `docs/PHASE10_POWER_EVENTS_REPORT.md` | 814 tests; save v5; emulator verified |
-| 11 Ads abstraction | Not started | — | |
+| 11 Ads / Watch & Earn | **Done** | `docs/PHASE11_ADVERTISING_REPORT.md` | 840 tests; save v6; no live SDK (owner actions) |
+| 11.5 Milestone celebrations (owner request) | In progress | | Device and sector unlock celebrations, celebration queue |
 | 12 IAP infrastructure | Not started | — | |
 | 13 Analytics interface | Not started | — | |
 | 14 Production QA | Not started | — | |
@@ -44,6 +45,7 @@ every 15 s. Settings cannot be changed from adb.
    sound, 21.1 ms without). Also take `dumpsys meminfo` for the test id.
 5. **Pending.** `phase5_5_journey_test` and `phase5_5_screens_test` for the
    new cinematic intro (D-062).
+9. **Pending.** `phase11_ads_test` on the OPPO (it passed on the emulator).
 8. **Pending.** `phase10_events_test` on the OPPO (it passed on the
    emulator).
 6. **Pending.** Re-record cold starts after the system-bar fix:
@@ -120,3 +122,12 @@ OPPO returns.
   - **Home.** An EVENTS button.
   - **Verification.** Emulator integration test in both themes.
   - **Next.** Phase 11 (ads abstraction, test ids and dev fake only).
+- **2026-12-13: Phase 11 (D-064).**
+  - **Built.** The ad architecture, Watch & Earn, recovery placements,
+    interstitial pacing and save v6.
+  - **No SDK yet.** Adding one needs a permission and owner approval.
+  - **Verification.** Emulator test with the dev fake.
+  - **Owner requests received.**
+    - Milestone celebrations, inserted as Phase 11.5 before IAP.
+    - A demo release APK, built from the Phase 11 commit to
+      `build/demo/SNAP_CIRCUIT_Demo.apk`.

@@ -294,6 +294,18 @@ reduced motion, privacy, About, Credits, Licences, version) · About/Credits
 - 13+ audience: non-personalised ads unless valid consent and age rules allow
   otherwise. No deceptive age gates. No unnecessary personal data.
 
+- **Implementation (Phase 11, D-064).** The rules and placements are built
+  behind `AdService`, but no ad SDK is integrated, so release builds show no
+  ads.
+  - **Watch & Earn:** up to 3 voluntary ads a day, paying 30 coins, 30 coins,
+    then a Hint.
+  - **Out of Moves:** an ad for +5 moves.
+  - **Out of Lives:** an ad for +1 life.
+  - **Interstitials:** only on NEXT after a campaign win, with the pacing
+    above plus none within 120 s of launch or of a rewarded ad, and a
+    session cap of 4.
+  - **Development:** a labelled dev fake exists in debug builds only.
+
 ## 17. Retention and analytics [§34–35]
 
 Retention comes from good puzzles, progression, the daily features, the collection and

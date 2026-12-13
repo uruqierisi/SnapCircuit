@@ -295,6 +295,34 @@ shared `PlayerRewards.grant` used by daily rewards. The app layer is in
 - `SigCrateSheet` shows a crate. Only its first OPEN tap counts.
 - `SigEventIcons` paints the reactor, the crates and the metric icons.
 
+### 6b. Advertising (Phase 11, D-064)
+
+**Pure rules.**
+
+- `lib/game/ads/`:
+  - `AdConfig` holds every rule and number;
+  - `AdState` is saved under `ads` in save v6: today's count, reward
+    tokens kept for 2 days, and interstitial pacing;
+  - `InterstitialPolicy.decide` returns a verdict.
+- The `PlayerAds` extension: `claimWatchReward`, `adExtraMoves`,
+  `adExtraLife` (each pays a completion token once), `countAdCompletion`
+  (called by the controller's settle for campaign wins) and
+  `recordInterstitial`.
+
+**Services (`lib/services/ads/`).**
+
+- `AdService`, with the `AdResult` sealed type.
+- `NoAdService`: the release default.
+- `DevAdService`: debug only.
+
+**App (`lib/features/ads/`).**
+
+- `adServiceFor` is the release guard.
+- `watchRewardedAd` shows an ad and applies its reward only on completion.
+- `interstitialAtBreak` checks the policy at the NEXT break.
+- Surfaces: `SigWatchEarnEntry` / `Sheet` and `SigDevAdSheet`, plus the
+  `SigGameplayAds` mixin for recovery.
+
 ## 7. Persistence (Phase 4, implemented, D-041)
 
 - One versioned JSON **save document** behind a `SaveRepository` interface:
