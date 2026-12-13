@@ -916,3 +916,95 @@ Details: `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`.
 - **Fix.** The device detail route had no `Material`, so its text showed debug
   underlines since Phase 5.4. It now provides a transparent `Material`, with a
   regression test.
+
+### D-060 · 2026-12-13 · Accepted (owner) — Owner update after the Phase 8 physical review
+
+The owner reviewed Phase 8 on the OPPO A72 and issued binding decisions that
+supersede earlier ones where they conflict. Gameplay (tiles, engine, solver,
+levels, boosters, rewards) is approved and unchanged.
+
+*Lives (overrides GDD v1.0 §8 and the 30 minutes in D-043)*
+- **3 minutes per life**, max 5, so a full set from zero takes 15 minutes.
+  `EconomyConfig.lifeRegen` (config version 2) is the only place the value
+  lives.
+- **Old saves need no migration.** A save stores the life count and the UTC
+  anchor of the running timer, not an interval, so a save made under the
+  30-minute rule regenerates at 3 minutes from its anchor. Players gain lives
+  sooner and never lose one. Backward clock changes still re-anchor to now and
+  never grant lives.
+- **The 150-coin refill stays** at its approved price. With 3-minute
+  regeneration it saves at most 15 minutes, and the economy simulation shows
+  no modelled player buying it (the model waits instead). Recommendation for
+  the owner, not applied: lower it to about 60 coins or replace it with a
+  single-life purchase. Out-of-lives copy now states "One life every 3
+  minutes".
+
+*Purchase confirmation and secondary buttons*
+- **Cause.** `SigButton` always drew its label in `onAccent` (white). The
+  confirm sheet's Cancel used the `surfaceHigh` fill, which is near-white in
+  Light mode, so its label vanished. Any light fill had the same flaw.
+- **Fix at the shared component.** `SigButton.labelOn` uses the light label
+  only while it reaches 3:1 (WCAG AA for the 22 px bold labels), otherwise the
+  darkest ink. This is why PLAY and other buttons on the brighter Dark-mode
+  green now use dark labels. A new `SigButton.secondary` is an outlined,
+  neutral button (text colour on the surface, `textMuted` outline), used for
+  CANCEL and for MENU on the pause and out-of-lives panels.
+- **The sheet states everything.** Product art, title, what is received,
+  price, current balance and balance after. Only the first decision counts,
+  so a double tap cannot buy twice or pop the screen underneath. The Store
+  also ignores taps while a purchase is in progress. Tests cover both themes
+  on three phone sizes.
+
+*Launch and attribution*
+- **Studio intro.** Each cold start opens with a typographic ElevateUrBox
+  intro (`SigMotion.studio`, 1.0 s): the exact attribution on Midnight Navy
+  (the native launch colour, so there is no flash) with a line of current.
+  It fades to the SNAP CIRCUIT logo beat (`SigMotion.splash`, 0.9 s, which
+  also covers save loading), then Home. Total ≈ 1.9 s, the old splash was
+  1.8 s. Reduced motion shows it without animation. No studio logo is
+  invented.
+- **Attribution leaves the Home hub** and the SNAP CIRCUIT splash. It remains
+  in Settings → About, licences, docs and store metadata.
+
+*Home hub redesign*
+- **An illustrated power laboratory** (`lib/features/menu/lab/`) replaces the
+  miniature board hero and power field. A central reactor stands in cobalt
+  and white cladding, with plasma, orbiting charge rings and an arcing
+  emitter. Around it are:
+  - a window onto a city skyline;
+  - display cabinets on both walls;
+  - an orange turbine generator and a battery bank, linked by conduits that
+    carry moving current;
+  - drifting sparks;
+  - two original robots: a hover drone and a wheeled maintenance rover.
+  Colours echo the approved icon and live in `LabPalette`: a saturated day
+  lab in Light mode and a night lab in Dark mode, neither a white page.
+- **It grows with real progress.**
+  - The reactor brightens with completion and gains a ring per third of the
+    campaign.
+  - Its base shows the current sector's ten levels as lamps.
+  - City windows light up as sectors are restored.
+  - Each collected device sits lit in the cabinets; uncollected ones are dim
+    silhouettes.
+- **Performance.** The still backdrop is a separate repaint boundary that
+  repaints only on theme or progress change. The animated layer repaints from
+  one ticker. Glows use gradients, not blur filters. Hidden routes pause the
+  ticker, and reduced motion holds one frame.
+- **Overlay.** Glass surfaces keep text readable on the artwork:
+  - top bar with the profile badge, lives with the live countdown, coins and
+    Settings;
+  - the sector progress card;
+  - the next-device card;
+  - PLAY with the real level.
+  Bottom navigation is unchanged (Store, Home, Levels, Devices); Events joins
+  when its system exists.
+
+*App icon*
+- **Concept A "Circuit Snap"** (owner-provided, `design-references/app-icon-v2/`)
+  is the launcher, iOS and store icon. Assets are only resized and padded
+  with the artwork's own edge colour (`#000821`).
+  - The Android adaptive foreground carries the artwork at 76/108 dp.
+  - There is no themed monochrome layer, because none is approved for this
+    artwork.
+  - Store icons are in `store_assets/icon/`.
+  - The application id and the SNAP CIRCUIT wordmark are unchanged.

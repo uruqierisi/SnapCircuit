@@ -234,7 +234,7 @@ Loading → Ready → Playing ⇄ BoosterSelection
 - `Wallet` uses a transaction ledger keyed by `TransactionId`. Applied ids persist
   (a bounded, pruned set). Balance is never negative.
 - `LivesState` stores the count + `regenAnchor` (UTC epoch ms). `refresh(now)` adds
-  ⌊elapsed / 30 min⌋, caps at 5, and clears the anchor when full. A backward clock jump
+  ⌊elapsed / `lifeRegen`⌋ (3 min since D-060), caps at 5, and clears the anchor when full. A backward clock jump
   (`now < anchor`) re-anchors to `now` and never grants lives. A non-finite or far-future
   anchor is reset.
 - Boosters are pure functions `(session, config) → BoosterResult`. Charging happens in

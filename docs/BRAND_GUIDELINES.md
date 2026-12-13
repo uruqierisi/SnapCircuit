@@ -26,8 +26,8 @@ The attribution is **mandatory** and must look premium and deliberate, never lik
 
 | Placement | Treatment | Status |
 |---|---|---|
-| App startup splash (Flutter, after the native launch screen) | Under the logo, matching approved `09-developer-splash`: Space Grotesk, white on Midnight Navy, small and centred near the bottom safe area | PENDING (splash screen is built in the next stage) |
-| Main menu footer | One line, `textMuted` colour, `bodySmall`, centred above the bottom safe area. Never over interactive UI | PENDING |
+| Studio intro at launch (Flutter, right after the native launch screen) | Typographic: the exact text in Space Grotesk on Midnight Navy with one line of current drawn beneath, about 1 s, then a fade to the SNAP CIRCUIT logo beat. No studio logo exists, so none is invented. Never attached to the logo lockup | DONE (D-060) |
+| Main menu / Home hub | **Not shown** (owner decision D-060). Returning from gameplay never replays the intro | DONE (D-060) |
 | Settings → About | Attribution line plus a tappable link to `https://elevateurbox.com` (opens the external browser), version and build, licences button | PENDING (link needs `url_launcher`, see DECISIONS D-025) |
 | Credits screen | Heading "Created by elevateurbox.com", then team/asset/font credits | PENDING |
 | Game website, store listings, marketing graphics, promo videos | End card or footer, same exact text | PENDING (marketing stage) |
@@ -88,9 +88,10 @@ Never put 01/02/04 on dark surfaces: the navy inner S and wordmark disappear (ve
 
 ## 5. App icon
 
-- **Source:** approved `03-app-icon-1024` (opaque, square, no pre-rounded corners). The OS applies its own mask.
-- **iOS:** all AppIcon sizes generated from 03. The 1024 marketing icon is a **byte-identical copy**. No alpha (App Store requirement).
-- **Android:** adaptive icon with a `#080F1E` background, the safe-zone foreground derivative (content radius 30.8 dp < 33 dp safe zone), and a monochrome layer for themed icons. Legacy square PNGs (API < 26) come from 03.
+- **Source (since D-060):** the owner-selected Concept A "Circuit Snap" artwork, `design-references/app-icon-v2/snap_circuit_icon.png` (1254 px, opaque, square, no pre-rounded corners): cobalt, white and orange circuit tiles, cyan conductors, a rotating tile and a central spark. The OS applies its own mask. The artwork is only resized and padded with its own edge colour, never redrawn or recoloured. The earlier icon from brand asset 03 is retired as the launcher icon; 03 stays part of the brand package.
+- **iOS:** all AppIcon sizes resized from a 1024 master. No alpha (App Store requirement).
+- **Android:** adaptive icon: background `#000821` (the artwork's own edge colour) and a foreground carrying the artwork at 76 of 108 dp, so it always fills the visible mask. Round masks trim the outer tile corners, as with any square design. No monochrome themed layer: none is approved for this artwork, so Android 13+ shows the full-colour icon. Legacy square PNGs (API < 26) are the full artwork.
+- **Store:** `store_assets/icon/app-icon-1024.png` (square master) and `play-store-icon-512.png` (Google Play listing).
 - **Regenerate** with `python scripts/branding/generate_app_icons.py`. Never edit icon PNGs by hand.
 - Store listings need extra exports: Google Play 512 × 512 icon and 1024 × 500 feature graphic, App Store screenshots. Produce them from the approved SVGs when the store stage starts.
 

@@ -64,7 +64,8 @@ existing games.
   `docs/BRAND_GUIDELINES.md` §3. For dark surfaces use the derivatives in
   `assets/branding/derivatives/`.
 - Attribution **"Created by elevateurbox.com"** (`AppConstants.attribution`,
-  exact text) appears on the splash, main-menu footer, Settings → About (link to
+  exact text) appears in the studio intro at launch (not on the Home hub,
+  owner update D-060), Settings → About (link to
   `AppConstants.developerUrl`) and credits. Never over gameplay and never
   attached to the logo.
 - **Design tokens only:** colours from `context.snapColors` / `Theme`, spacing
@@ -73,7 +74,8 @@ existing games.
   elsewhere. Spec: `docs/DESIGN_SYSTEM.md`.
 - Light, Dark and System themes get equal design attention. Contrast meets WCAG AA
   (tests enforce it). Honour reduced motion (`Motion.resolve`).
-- App icons are generated. Never hand-edit them; run
+- App icons are generated from the owner-approved Concept A artwork
+  (`design-references/app-icon-v2/`, D-060). Never hand-edit them; run
   `python scripts/branding/generate_app_icons.py`.
 - Assets: originals or licensed only, each recorded in `docs/ASSET_INVENTORY.md`.
 

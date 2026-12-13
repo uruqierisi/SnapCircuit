@@ -97,11 +97,15 @@ rectangle or a documented colour mapping differs.
 
 | Asset | Path | Source | Status |
 |---|---|---|---|
-| Android legacy icon 48–192 px (5 densities) | `android/app/src/main/res/mipmap-*/ic_launcher.png` | 03 PNG | VERIFIED on emulator |
-| Android adaptive foreground 108–432 px | `mipmap-*/ic_launcher_foreground.png` | derivative | VERIFIED on emulator (circle mask, full symbol) |
-| Android monochrome 108–432 px | `mipmap-*/ic_launcher_monochrome.png` | derivative | VERIFIED render |
-| Adaptive icon XML | `mipmap-anydpi-v26/ic_launcher.xml` | — | VERIFIED |
-| Launcher background / splash colour | `values/colors.xml` (`#080F1E`) | brand | VERIFIED |
+| Approved app icon source (owner-provided Concept A "Circuit Snap", D-060) | `design-references/app-icon-v2/snap_circuit_icon.png` | owner | 1254 × 1254 RGB, opaque. Original artwork commissioned for SNAP CIRCUIT; not from any other game |
+| Android legacy icon 48–192 px (5 densities) | `android/app/src/main/res/mipmap-*/ic_launcher.png` | app-icon-v2 | generated (D-060) |
+| Android adaptive foreground 108–432 px | `mipmap-*/ic_launcher_foreground.png` | app-icon-v2 at 76/108 dp | generated (D-060) |
+| Android monochrome | removed (no approved monochrome form of the new artwork) | — | — |
+| Adaptive icon XML | `mipmap-anydpi-v26/ic_launcher.xml` | — | generated |
+| Adaptive background | `values/ic_launcher_background.xml` (`#000821`, the artwork's edge) | app-icon-v2 | generated |
+| Splash colour | `values/colors.xml` (`#080F1E`) | brand | VERIFIED |
+| iOS AppIcon (all sizes) | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` | app-icon-v2 | generated; iOS build not verifiable on Windows |
+| Store icons | `store_assets/icon/app-icon-1024.png`, `play-store-icon-512.png` | app-icon-v2 | generated |
 | Android 12+ splash | `values-v31`, `values-night-v31/styles.xml` | — | VERIFIED on emulator (navy + icon) |
 | Pre-12 launch background | `drawable*/launch_background.xml` | navy | VERIFIED build |
 | iOS AppIcon (15 files, 20–1024) | `ios/Runner/Assets.xcassets/AppIcon.appiconset/` | 03 PNG (1024 byte-identical) | VERIFIED files (RGB, exact sizes); **iOS runtime PENDING (Mac)** |

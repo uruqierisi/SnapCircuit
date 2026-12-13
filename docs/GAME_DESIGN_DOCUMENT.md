@@ -17,7 +17,7 @@ in widgets.
 | Item | Value |
 |---|---|
 | Name / developer | SNAP CIRCUIT by **ElevateUrBox** (https://elevateurbox.com) |
-| Attribution | **Created by elevateurbox.com**: splash, main-menu footer, Settings → About (clickable link), credits, marketing, store, website |
+| Attribution | **Created by elevateurbox.com**: studio intro at launch (not the Home hub, D-060), Settings → About (clickable link), credits, marketing, store, website |
 | Genre / audience | Premium electrical circuit logic puzzle, 13+ and adults |
 | Platforms | Android + iOS, portrait-first, adaptive on large screens |
 | Business model | Free-to-play; optional rewarded ads and rate-limited interstitials; **no IAP** without separate approval |
@@ -110,7 +110,8 @@ persist the completion and rewards, play effects, show victory.
 - The dialog alone never costs a life. A life is deducted only when a failed attempt is
   **finalised**, at most once per attempt (idempotent across taps, restarts, ad failures).
 - Retry = a fresh attempt from the original level definition.
-- **Lives:** max 5, start 5. **+1 every 30 min**, computed from persisted timestamps
+- **Lives:** max 5, start 5. **+1 every 3 min** (owner decision D-060; a full set
+  from zero takes 15 min), computed from persisted timestamps
   (works offline and across restarts). Capped at 5. The timer doesn't accrue while full.
   Clock changes and corrupt timestamps are handled defensively (TDD §8). Clock
   tampering can't be fully prevented offline, so we don't claim it can.
@@ -227,9 +228,10 @@ It is cosmetic progression only. No pay-to-win.
 
 ## 15. Screens [§24]
 
-Splash (logo + attribution, no artificial delay, no black frame) · Main menu
-(logo, Play/Continue, level, hearts, coins, map, daily reward, daily challenge,
-collection, settings, footer attribution) · Level map (100 levels, lazy,
+Studio intro (exact attribution) then splash (logo; no artificial delay, no black
+frame) · Home hub (illustrated power laboratory that grows with progress, profile,
+Play with the real level, hearts with countdown, coins, sector progress, daily
+reward, daily challenge, events, settings; no attribution) · Level map (100 levels, lazy,
 auto-scroll to current, stars, milestones, replay) · Gameplay (level, moves,
 hearts, coins, pause, objectives, board, terminals, 5-booster bar) · Pause
 (resume, restart, settings, map, with a life-loss warning) · Out of Moves · Heart
