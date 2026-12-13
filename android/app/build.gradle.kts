@@ -27,6 +27,14 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "SNAP CIRCUIT"
+        // Device tests: `-P snapTestId=true` installs beside the player's
+        // app as com.elevateurbox.snapcircuit.test, so measurements on a
+        // personal phone never replace or touch the real app's data (D-057).
+        if (project.findProperty("snapTestId") == "true") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "SNAP CIRCUIT TEST"
+        }
     }
 
     buildTypes {
