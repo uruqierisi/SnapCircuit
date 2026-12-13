@@ -82,6 +82,20 @@ final class Archetype {
   ];
 }
 
+/// Totals at a checkpoint level (Phase 16 long-term audit).
+typedef Snapshot = ({
+  int coins,
+  int earned,
+  int spent,
+  int boostersUsed,
+  int boostersStarved,
+  int livesLost,
+  int refills,
+  int waitMinutes,
+  int days,
+  int stars,
+});
+
 /// One simulated playthrough of the campaign.
 final class SimulationRun {
   int coins = 0;
@@ -105,6 +119,9 @@ final class SimulationRun {
   /// Balance after each tenth level.
   final List<int> checkpoints = [];
 
+  /// Full state after each of the simulator's checkpoint levels.
+  final Map<int, Snapshot> snapshots = {};
+
   int get totalEarned => earned.values.fold(0, (a, b) => a + b);
   int get totalSpent => spent.values.fold(0, (a, b) => a + b);
 }
@@ -115,13 +132,30 @@ final class SimulationRun {
 /// regeneration); puzzle solving is a probability per difficulty.
 final class EconomySimulator {
   EconomySimulator(
-    this.campaign,
+    Campaign campaign,
     this.config, {
     this.dailyRewards = const [],
     this.dailyChallengeWinRate = 0,
+    this.checkpointLevels = const {},
+  }) : levels = [
+         for (final l in campaign.levels)
+           (number: l.number, difficulty: l.difficulty),
+       ];
+
+  /// A campaign given only as level numbers and difficulty classes (the
+  /// 10,000-level audit, Phase 16): all the simulation needs.
+  EconomySimulator.schedule(
+    this.levels,
+    this.config, {
+    this.dailyRewards = const [],
+    this.dailyChallengeWinRate = 0,
+    this.checkpointLevels = const {},
   });
 
-  final Campaign campaign;
+  final List<({int number, Difficulty difficulty})> levels;
+
+  /// Extra levels after which a full snapshot is recorded.
+  final Set<int> checkpointLevels;
   final EconomyConfig config;
 
   /// Coins credited on each new day, cycling (Phase 9 daily rewards).
@@ -192,7 +226,7 @@ final class EconomySimulator {
       }
     }
 
-    for (final level in campaign.levels) {
+    for (final level in levels) {
       final fail = baseFailure(level.difficulty) * (1.6 - a.skill);
       var won = false;
       while (!won) {
@@ -248,6 +282,20 @@ final class EconomySimulator {
         credit('level reward', config.winReward(stars: stars, previousBest: 0));
       }
       if (level.number % 10 == 0) r.checkpoints.add(r.coins);
+      if (checkpointLevels.contains(level.number)) {
+        r.snapshots[level.number] = (
+          coins: r.coins,
+          earned: r.totalEarned,
+          spent: r.totalSpent,
+          boostersUsed: r.boostersUsed,
+          boostersStarved: r.boostersStarved,
+          livesLost: r.livesLost,
+          refills: r.refills,
+          waitMinutes: r.waitMinutes,
+          days: r.days,
+          stars: r.stars,
+        );
+      }
     }
     return r;
   }

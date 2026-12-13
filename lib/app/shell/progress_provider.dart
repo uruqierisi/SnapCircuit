@@ -9,10 +9,14 @@ import 'package:snap_circuit/services/content/campaign_loader.dart';
 /// The read-only campaign progress every menu screen shows; null until
 /// the save and the campaign are loaded.
 final progressViewProvider = Provider<ProgressView?>((ref) {
-  final player = ref.watch(playerControllerProvider).value?.player;
-  final campaign = ref.watch(campaignProvider).value;
-  if (player == null || campaign == null) return null;
-  return ProgressView.of(player.progress, campaign);
+  // Only progress matters: rotations and other gameplay changes keep the
+  // same ProgressState, so the 10,000-level view is not rebuilt per move.
+  final progress = ref.watch(
+    playerControllerProvider.select((s) => s.value?.player.progress),
+  );
+  final length = ref.watch(campaignProvider.select((c) => c.value?.length));
+  if (progress == null || length == null) return null;
+  return ProgressView.of(progress, ref.read(campaignProvider).requireValue);
 });
 
 /// The level of the saved, unfinished attempt, if any: its campaign

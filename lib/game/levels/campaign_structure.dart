@@ -50,13 +50,19 @@ abstract final class CampaignStructure {
   /// The level number encoded in campaign [id], or null for other ids
   /// (daily challenges, malformed text).
   static int? numberOf(String id) {
-    final match = _id.firstMatch(id);
-    if (match == null) return null;
-    final n = int.parse(match.group(1)!);
-    return levelId(n) == id ? n : null;
+    // Hot path (progress over 10,000 levels): no RegExp, no allocation.
+    final length = id.length;
+    if (length < 4 || length > 6 || id.codeUnitAt(0) != 0x63) return null;
+    var n = 0;
+    for (var i = 1; i < length; i++) {
+      final digit = id.codeUnitAt(i) - 0x30;
+      if (digit < 0 || digit > 9) return null;
+      n = n * 10 + digit;
+    }
+    // Canonical form only: three digits, or more without a leading zero.
+    if (n < 1 || (length > 4 && id.codeUnitAt(1) == 0x30)) return null;
+    return n;
   }
-
-  static final RegExp _id = RegExp(r'^c(\d{3,5})$');
 
   /// 0-based world of 1-based [level].
   static int worldOf(int level) => (level - 1) ~/ levelsPerWorld;

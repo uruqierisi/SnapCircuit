@@ -167,3 +167,33 @@ OPPO returns.
   - **Owner actions.** Products, plugin and billing permission, a
     verification server.
   - **Next.** Phase 13 (analytics interface, no external telemetry).
+- **2026-12-14: Phase 16, 10,000-level campaign (D-070), in progress.**
+  - **Committed** (`2595556`): segmented architecture, lazy loading,
+    save compatibility (100→101), generator, validator, milestones, map
+    sector bar and world picker, the world-scoped lab, and segments 2–17.
+  - **Since then:**
+    - Shared place labels.
+    - Economy audit: `docs/LONG_TERM_ECONOMY_REPORT.md`, no economy change.
+    - Emblems.
+    - Booster tests on representative levels.
+    - `tool/measure_campaign.dart`.
+    - Progress-only rebuilds of the progress view and the celebration gate.
+    - Emulator test `integration_test/phase16_campaign_test.dart`, with
+      101 and 2101 passing.
+    - Docs: `CAMPAIGN_GENERATION_10000.md`,
+      `CAMPAIGN_WORLD_PROGRESSION.md`, D-070.
+  - **Resume here if interrupted:**
+    1. `dart run tool/generate_campaign_v2.dart --resume` (log in
+       `build/campaign_v2/generate.log`). It continues at the first
+       missing segment; finished segments are kept.
+    2. When `assets/levels/campaign_index.json` says `"segments": 100`:
+       - `dart run tool/validate_campaign_v2.dart --all --report docs`
+       - `flutter test` (includes
+         `test/game/levels/campaign_10000_assets_test.dart`, which
+         fails until all 100 segments exist)
+       - `--check` on sample late segments
+       - the emulator test above (levels 5001, 7501 and 10000), then
+         `flutter build apk --release` for the size comparison
+    3. Write `docs/PHASE16_CAMPAIGN_10000_REPORT.md`, update the status,
+       roadmap, GDD, architecture and test strategy, then commit
+       segments 18–100 with checkpoints. No AI trailers.

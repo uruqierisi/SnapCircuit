@@ -70,9 +70,20 @@ class SigCelebrationGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final player = ref.watch(playerControllerProvider).value?.player;
+    // Milestones depend on progress, events and what was presented, never
+    // on gameplay moves: rebuild only when those change (10,000 levels).
+    final watched = ref.watch(
+      playerControllerProvider.select((s) {
+        final p = s.value?.player;
+        return p == null
+            ? null
+            : (p.progress, p.events, p.celebrated, p.active == null);
+      }),
+    );
+    final player = ref.read(playerControllerProvider).value?.player;
     final campaign = ref.watch(campaignProvider).value;
-    if (player != null &&
+    if (watched != null &&
+        player != null &&
         campaign != null &&
         player.active == null &&
         player

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/game/progression/emblems.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
@@ -79,6 +80,12 @@ class SigProfile extends StatelessWidget {
                     '${progress.revealedDevices}/'
                         '${DeviceModel.collectable.length}',
                   ),
+                  if (Emblems.all(progress.levels).isNotEmpty)
+                    (
+                      'EMBLEMS',
+                      '${Emblems.earned(progress).length}/'
+                          '${Emblems.all(progress.levels).length}',
+                    ),
                 ],
               ),
               const SizedBox(height: 16),

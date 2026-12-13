@@ -1421,3 +1421,53 @@ and the required disclosures.
   new `AnalyticsSink` behind owner approval and the store data-safety
   disclosures.
 
+
+## D-070: 10,000-level campaign (Phase 16, 2026-12-14)
+
+**Context.** Owner expansion brief: grow the campaign from 100 to exactly
+10,000 levels without changing levels 1–100 or any existing save, and
+without loading all levels at once.
+
+**Decision.**
+
+- **Hybrid, segmented content.** Levels 1–100 stay the original
+  `campaign_v1.json` (segment 1, byte-identical). Levels 101–10,000 are
+  generated offline by a deterministic, versioned tool and shipped as 99
+  pre-validated 100-level segments behind `campaign_index.json`. They
+  are not generated on the device: shipped content is fixed, reviewable
+  and validated before release.
+- **Lazy loading.** `CampaignController.ensure` loads segments on
+  demand. The cache holds segment 1 plus at most four others, pinning
+  the active and unlocked segments.
+- **Structure.** 20 named worlds × 5 sectors × 100 levels, with
+  10-level checkpoints. Ids `c001` … `c10000` are stable.
+- **Difficulty.** Six tiers by level range, a 10-level wave (relaxed to
+  milestone) and board sizes 3×3–7×7 chosen by wave, never by level
+  number alone. Move budgets and stars use the shared `DifficultyRules`.
+- **Uniqueness.** A topology fingerprint canonical over the 8 board
+  symmetries, blind to channel labels and decoy tiles; no level repeats
+  another, the original 100 included.
+- **Validation.** Every candidate is checked at generation and again
+  by an independent validator. An exhausted solver budget is never
+  taken as proof; the stored witness is the upper bound and the
+  validator re-solves.
+- **Saves.** No schema change. Completing level *n* unlocks *n + 1*, so
+  a player who finished level 100 continues at 101. Loading caps the
+  unlocked level at the campaign length and advances it past completed
+  levels. The segments a save references load before decoding.
+- **Milestones.** New keys `zone:<n>`, `world:<n>`,
+  `landmark:<levels>` and `campaign:10000`. Original keys are unchanged.
+  Each is shown once, never retroactively, and pays no coins. A world
+  boundary shows one card, not two.
+- **Map.** One 100-level sector at a time, plus a sector bar and a lazy
+  world picker. Only reached sectors open.
+- **Cosmetics.** Emblems are derived from progress: 20 worlds plus 4
+  landmarks. Not stored, not purchasable, no gameplay effect.
+- **Economy unchanged.** The long-term simulation shows unlimited coin
+  accumulation for careful players. It is reported in
+  `LONG_TERM_ECONOMY_REPORT.md` as an owner decision, not applied.
+
+**Consequences.** APK grows by the compressed segment data, about
+2.5 MiB uncompressed. Generation takes hours and is resumable. Changing
+shipped segments is forbidden; future tuning versions the spec and
+applies only to unshipped segments.
