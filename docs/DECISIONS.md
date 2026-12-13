@@ -1008,3 +1008,73 @@ levels, boosters, rewards) is approved and unchanged.
     artwork.
   - Store icons are in `store_assets/icon/`.
   - The application id and the SNAP CIRCUIT wordmark are unchanged.
+
+### D-061 · 2026-12-13 · Accepted (autonomous, D-056) — Phase 9: daily rewards, daily challenge, Voltage Streak
+
+GDD §14 defines the reward cycle and the challenge. These are the details the
+GDD leaves open, chosen to stay forgiving (GDD §17: no punitive streaks, no
+fake countdowns).
+
+*Daily reward*
+- The 7-step cycle (30 · 40 · Hint · 60 · Free Turn · Hammer · 100) lives in
+  `EconomyConfig.dailyRewards`.
+- One claim per **local calendar day**. Progress advances only on a claim, so
+  a missed day never resets the cycle.
+- A clock moved back before the last claim cannot claim again.
+- A booster that would push the inventory past its cap of 99 is paid at its
+  coin price instead.
+
+*Voltage Streak* (name original to SNAP CIRCUIT)
+- Each day with a claim or a challenge win lights a bolt.
+- Only the last `voltageWindowDays` (7) days count. Absence makes old bolts
+  age out and never breaks or resets anything.
+- Seven lit bolts pay `voltageBonusCoins` (50), at most once per window.
+- **Rejected:** a classic consecutive-day streak that resets to zero. It is
+  punitive and pushes daily logins.
+
+*Daily challenge*
+- Each date has one puzzle: a seed from the date, `DailyChallenge.version` and
+  `LevelGenerator.version`.
+- Shapes vary by weekday, using parameters from campaign bands that generate
+  reliably:
+  - Monday–Tuesday: 5×5 medium;
+  - Wednesday–Thursday: 5×5 hard, with 2 channels;
+  - Friday–Saturday: 6×6 hard;
+  - Sunday: 6×6 advanced.
+- Generation is solver-verified, with a node budget of 60 000 per candidate
+  and up to 8 seeds.
+- Otherwise a validated campaign level from 21 to 80 is picked by date. Tests
+  show at least 12 of 14 consecutive days generate.
+- It is **free**: it needs no life and losing costs none. It is a daily
+  bonus, not a campaign gate, so the lives system adds no pressure to it.
+- The first win of the day pays `dailyChallengeCoins` (60). Replays pay
+  nothing. Campaign stars and progress are untouched.
+- Boosters follow the player's campaign unlocks. Prices and allowances are
+  the same as in the campaign.
+- The level id is `daily-yyyy-mm-dd`, with number 0. An attempt saved before
+  midnight resumes, because the save codec rebuilds the puzzle from the date.
+
+*Save v4*
+- New `daily` section; the v3 → v4 migration adds empty daily state.
+- Fixture: `test/fixtures/saves/v4_daily_mid_attempt.json`.
+
+*UI*
+- Home has two round entry points over the lab: DAILY and CHALLENGE, plus the
+  Voltage count. A dot marks what is waiting; nothing counts down.
+- The sheets reuse the outlined secondary button (D-060) and guard against a
+  double claim or a double start.
+
+*Economy re-audit* (`docs/ECONOMY_SIMULATION_REPORT.md`, new section). With a
+claim every play day and 60 % challenge wins, final balances rise:
+
+| Player | Without dailies | With dailies |
+|---|--:|--:|
+| Expert | 3897 | 4482 |
+| Average | 1761 | 2782 |
+| Booster lover | 145 | 470 |
+| Struggling | 197 | 1779 |
+
+- Strugglers gain most, which is intended: they play more days.
+- Coins accumulate for steady players with no sink beyond the store.
+- **Recommendation for Phase 11 (not applied):** revisit sinks, such as
+  cosmetic badges or event entries, before adding more coin sources.

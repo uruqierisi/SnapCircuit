@@ -240,6 +240,22 @@ Loading → Ready → Playing ⇄ BoosterSelection
 - Boosters are pure functions `(session, config) → BoosterResult`. Charging happens in
   the same transaction as the board change.
 - Daily features use the **local calendar date** (`yyyy-mm-dd`) from an injected clock.
+  Implemented in Phase 9 (D-061):
+  - The app converts the clock to a local day number (`LocalDay`). Rules only
+    compare day numbers.
+  - `DailyState` holds the claims count, the last claim day, recent active
+    days, the last Full Voltage bonus day, the last paid challenge day and the
+    challenge win count.
+  - `PlayerDaily` claims rewards, wins challenges and pays the Voltage bonus.
+    Each payment has a per-day transaction id, so a retry never pays twice.
+  - `DailyChallenge` (`lib/game/daily/`, pure) seeds the generator from the
+    date and the versioned generator. It verifies the puzzle with the solver,
+    tries up to 8 seeds, then falls back to a validated campaign level (21–80)
+    chosen by date.
+  - The challenge's level id is `daily-yyyy-mm-dd`, with number 0.
+    `Campaign.withExtra` makes it playable by id. The save codec rebuilds it
+    from the date, so an attempt saved before midnight still resumes.
+  - Challenges are built off the UI thread with `compute`.
 
 ## 7. Persistence (Phase 4, implemented, D-041)
 

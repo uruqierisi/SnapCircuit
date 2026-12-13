@@ -225,6 +225,15 @@ It is cosmetic progression only. No pay-to-win.
   versioned generator). It is solver-validated, offline, separate from campaign
   progress, and rewards 60 coins once. If generation fails, a deterministic
   pick comes from a validated fallback pool. No pressure countdowns.
+  - It is free to play: starting needs no life, and losing costs none.
+  - Boosters follow the player's campaign unlocks.
+  - Replays the same day are allowed and pay nothing (Phase 9, D-061).
+- **Voltage Streak** (Phase 9, D-061): a non-punitive streak.
+  - Each day with a daily claim or a challenge win lights a bolt.
+  - The bolts count only the last 7 days, so an absence never "breaks"
+    anything: lit bolts age out, and the next active day lights one again.
+  - Lighting all 7 pays a 50-coin Full Voltage bonus, at most once per 7 days.
+  - No reminders, no countdowns, no loss messaging.
 
 ## 15. Screens [§24]
 

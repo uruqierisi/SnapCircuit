@@ -11,7 +11,7 @@ Lives: 5, one regenerates every 3 min, so a full set from zero takes 15 min. A f
 | Booster lover | 145.1 · 40–390 | 3165.1 | 3220.0 | 109.3 | 3 % | 15.2 | 0.0 | 15.1 | 0.0 | 5.8 | 216.5 |
 | Struggling | 197.4 · 60–445 | 2772.5 | 2775.1 | 72.7 | 3 % | 31.5 | 0.0 | 18.7 | 0.0 | 8.8 | 177.3 |
 
-## Balance after every 10 levels (mean)
+### Balance after every 10 levels (mean)
 
 | Archetype | L10 | L20 | L30 | L40 | L50 | L60 | L70 | L80 | L90 | L100 |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -19,3 +19,23 @@ Lives: 5, one regenerates every 3 min, so a full set from zero takes 15 min. A f
 | Average | 513 | 744 | 946 | 1149 | 1304 | 1435 | 1581 | 1669 | 1754 | 1761 |
 | Booster lover | 448 | 507 | 542 | 590 | 539 | 482 | 432 | 321 | 229 | 145 |
 | Struggling | 424 | 524 | 589 | 661 | 609 | 571 | 549 | 429 | 323 | 197 |
+
+## With the daily systems (Phase 9)
+
+The same runs with a daily reward claimed on every play day (coin steps 30 · 40 · 0 · 60 · 0 · 0 · 150; the Hint, Free Turn and Hammer steps add boosters, not coins, and are not counted), the 7-day Full Voltage bonus folded into day 7, and the daily challenge won on 60 % of days for 60 coins.
+
+| Archetype | Final coins (mean · p10–p90) | Earned | Spent | Boosters used | Wanted but unaffordable | Lives lost | Refills | +5 moves | Waiting h | Playing h | Stars |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Expert, no boosters | 4482.1 · 4360–4610 | 4282.1 | 0.0 | 0.0 | 0 % | 24.9 | 0.0 | 0.0 | 0.0 | 4.2 | 269.7 |
+| Average | 2781.7 · 2395–3215 | 4350.3 | 1768.5 | 42.3 | 0 % | 19.7 | 0.0 | 12.3 | 0.0 | 6.0 | 233.0 |
+| Booster lover | 470.0 · 70–980 | 3764.6 | 3494.6 | 108.6 | 1 % | 11.5 | 0.0 | 17.9 | 0.0 | 5.6 | 216.4 |
+| Struggling | 1779.1 · 1080–2345 | 4618.4 | 3039.3 | 72.0 | 0 % | 26.6 | 0.0 | 21.5 | 0.0 | 8.4 | 176.9 |
+
+### Balance after every 10 levels (mean)
+
+| Archetype | L10 | L20 | L30 | L40 | L50 | L60 | L70 | L80 | L90 | L100 |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Expert, no boosters | 590 | 1037 | 1493 | 1891 | 2302 | 2753 | 3154 | 3543 | 4060 | 4482 |
+| Average | 581 | 891 | 1149 | 1459 | 1678 | 2008 | 2251 | 2434 | 2598 | 2782 |
+| Booster lover | 448 | 574 | 687 | 770 | 738 | 743 | 711 | 608 | 617 | 470 |
+| Struggling | 567 | 800 | 954 | 1281 | 1398 | 1516 | 1727 | 1757 | 1843 | 1779 |
