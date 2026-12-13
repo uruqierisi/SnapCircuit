@@ -249,6 +249,7 @@ class _Node extends StatelessWidget {
       container: true,
       label: 'Level $level, $state',
       button: tap != null,
+      onTap: tap,
       excludeSemantics: true,
       child: SigPressable(
         onTap: tap,

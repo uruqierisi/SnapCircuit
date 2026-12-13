@@ -138,6 +138,8 @@ class _SigButtonState extends State<SigButton> {
       enabled: enabled,
       label: widget.label,
       excludeSemantics: true,
+      // Screen readers activate the button through this action.
+      onTap: widget.onPressed,
       child: GestureDetector(
         onTapDown: enabled ? (_) => setState(() => _down = true) : null,
         onTapCancel: () => setState(() => _down = false),
@@ -175,19 +177,31 @@ class _SigButtonState extends State<SigButton> {
                       colors: [Color.lerp(base, p.core, 0.18) ?? base, base],
                     ),
                   ),
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.icon != null) ...[
-                          widget.icon ?? const SizedBox(),
-                          const SizedBox(width: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.icon != null) ...[
+                            widget.icon ?? const SizedBox(),
+                            const SizedBox(width: 8),
+                          ],
+                          // Long labels and large text scale down, never clip.
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.label,
+                                maxLines: 1,
+                                style: SigType.button.copyWith(
+                                  color: p.onAccent,
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
-                        Text(
-                          widget.label,
-                          style: SigType.button.copyWith(color: p.onAccent),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

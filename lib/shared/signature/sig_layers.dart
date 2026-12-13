@@ -113,19 +113,28 @@ class SigCaption extends StatelessWidget {
 
 /// Marks a non-production preview (the booster tray in the lab).
 class SigPreviewTag extends StatelessWidget {
-  const SigPreviewTag({required this.palette, super.key});
+  const SigPreviewTag({
+    required this.palette,
+    this.text = 'CONCEPT D · DESIGN PREVIEW · BOOSTER RULES NOT ACTIVE',
+    this.colour,
+    super.key,
+  });
 
   final SignaturePalette palette;
+  final String text;
+
+  /// Tag fill; the warning colour by default.
+  final Color? colour;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: palette.warning,
+      color: colour ?? palette.warning,
       borderRadius: BorderRadius.circular(SigRadii.chip),
     ),
     child: Text(
-      'CONCEPT D · DESIGN PREVIEW · BOOSTER RULES NOT ACTIVE',
+      text,
       style: SigType.label.copyWith(color: palette.groove, fontSize: 9),
     ),
   );

@@ -49,14 +49,14 @@ Future<void> pumpSnapCircuitApp(
   required FakeSettingsStorage storage,
   FakeSaveStore? saves,
   Campaign? campaign,
+  List<Override> extra = const [],
 }) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: appOverrides(
-        storage: storage,
-        saves: saves,
-        campaign: campaign,
-      ),
+      overrides: [
+        ...appOverrides(storage: storage, saves: saves, campaign: campaign),
+        ...extra,
+      ],
       child: const SnapCircuitApp(),
     ),
   );

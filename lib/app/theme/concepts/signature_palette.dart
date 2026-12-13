@@ -130,6 +130,10 @@ class SignaturePalette {
 
   Color energyBodyOf(int channel) => energyBody[channel % energyBody.length];
 
+  /// The palette for a resolved theme brightness.
+  static SignaturePalette forBrightness(Brightness b) =>
+      b == Brightness.dark ? darkMode : light;
+
   static const SignaturePalette light = SignaturePalette(
     dark: false,
     backgroundTop: Color(0xFFF3F5F9),

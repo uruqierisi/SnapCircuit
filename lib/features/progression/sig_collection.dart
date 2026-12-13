@@ -122,6 +122,18 @@ class _Card extends StatelessWidget {
       container: true,
       button: open,
       label: '${device.label}, ${status.toLowerCase()}',
+      onTap: open
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SigDeviceDetail(
+                  palette: p,
+                  device: device,
+                  milestone: milestone,
+                  onBack: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            )
+          : null,
       excludeSemantics: true,
       child: SigPressable(
         onTap: open

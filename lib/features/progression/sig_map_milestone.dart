@@ -42,6 +42,7 @@ class SigMapMilestone extends StatelessWidget {
       label:
           'Level $level milestone, ${device.label}, '
           '${open ? 'completed' : (here ? 'play' : 'locked')}',
+      onTap: tap,
       excludeSemantics: true,
       child: SigPressable(
         onTap: tap,

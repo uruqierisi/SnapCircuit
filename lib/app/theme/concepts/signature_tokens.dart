@@ -101,6 +101,9 @@ abstract final class SigMotion {
   /// Whole victory sequence, from the final snap to NEXT LEVEL.
   static const Duration victory = Duration(milliseconds: 2400);
 
+  /// Minimum splash beat: the charge bar fills in 1.6 s.
+  static const Duration splash = Duration(milliseconds: 1800);
+
   /// Turn curve: fast out, gentle magnetic overshoot, exact rest.
   static const Curve turnCurve = Cubic(0.22, 1.0, 0.36, 1.06);
   static const Curve outCurve = Curves.easeOutCubic;

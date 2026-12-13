@@ -18,6 +18,7 @@ class SigFailure extends StatelessWidget {
     required this.goals,
     required this.lives,
     required this.time,
+    this.maxLives = 5,
     this.onRetry,
     super.key,
   });
@@ -26,6 +27,7 @@ class SigFailure extends StatelessWidget {
   final double t;
   final List<SigGoal> goals;
   final int lives;
+  final int maxLives;
   final double time;
   final VoidCallback? onRetry;
 
@@ -76,9 +78,18 @@ class SigFailure extends StatelessWidget {
                   },
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'OUT OF MOVES',
-                  style: SigType.headline.copyWith(color: p.text, fontSize: 34),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'OUT OF MOVES',
+                      maxLines: 1,
+                      style: SigType.headline.copyWith(
+                        color: p.text,
+                        fontSize: 34,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -122,7 +133,7 @@ class SigFailure extends StatelessWidget {
                 Flexible(
                   child: Text(
                     after >= 0
-                        ? 'Retry uses 1 life  ·  $after of 5 left'
+                        ? 'Retry uses 1 life  ·  $after of $maxLives left'
                         : 'No lives left',
                     style: SigType.body.copyWith(
                       color: p.text,

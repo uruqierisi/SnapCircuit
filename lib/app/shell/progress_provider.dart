@@ -1,0 +1,34 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
+
+/// The read-only campaign progress every menu screen shows; null until
+/// the save and the campaign are loaded.
+final progressViewProvider = Provider<ProgressView?>((ref) {
+  final player = ref.watch(playerControllerProvider).value?.player;
+  final campaign = ref.watch(campaignProvider).value;
+  if (player == null || campaign == null) return null;
+  return ProgressView.of(player.progress, campaign);
+});
+
+/// The level of the saved, unfinished attempt, if any.
+final attemptLevelProvider = Provider<int?>((ref) {
+  final player = ref.watch(playerControllerProvider).value?.player;
+  final campaign = ref.watch(campaignProvider).value;
+  final active = player?.active;
+  if (active == null || campaign == null) return null;
+  return campaign.byId(active.levelId)?.number;
+});
+
+/// The level PLAY opens: the saved attempt if there is one, otherwise the
+/// furthest unlocked level.
+final playLevelProvider = Provider<int?>((ref) {
+  final attempt = ref.watch(attemptLevelProvider);
+  if (attempt != null) return attempt;
+  final player = ref.watch(playerControllerProvider).value?.player;
+  final campaign = ref.watch(campaignProvider).value;
+  if (player == null || campaign == null) return null;
+  return player.progress.unlockedLevel.clamp(1, campaign.levels.length);
+});

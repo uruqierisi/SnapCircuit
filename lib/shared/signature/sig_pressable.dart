@@ -56,6 +56,7 @@ class SigBackButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Back',
+      onTap: onTap,
       excludeSemantics: true,
       child: SigPressable(
         onTap: onTap,

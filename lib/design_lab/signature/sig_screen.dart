@@ -9,18 +9,15 @@ import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_play_layout.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
-import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 export 'package:snap_circuit/design_lab/signature/sig_screen_state.dart'
     show SigOverlay;
 
-/// The Concept D gameplay composition (design lab only, D-053).
-///
-/// The column is fixed during play: HUD, board area, booster tray. Result
-/// panels are a separate layer; when one rises the board assembly glides
-/// above it ([SigResultLift]), so the panel never covers a tile or device. Lives and coins here are local preview values: nothing reads
-/// or writes the production save.
+/// The design-lab gameplay harness (D-053) over the shared
+/// [SigPlayLayout]. Lives and coins here are local preview values:
+/// nothing reads or writes the production save.
 class SigScreen extends StatefulWidget {
   const SigScreen({
     required this.palette,
@@ -59,11 +56,8 @@ class SigScreen extends StatefulWidget {
   final SigFeedback? feedback;
   final VoidCallback? onNext;
 
-  /// HUD and tray scale for an available height: 1 on compact phones,
-  /// up to 1.16 on tall ones, so spare height goes to larger controls
-  /// rather than empty bands.
-  static double chromeScale(double height) =>
-      (1 + (height - 720) / 140 * 0.16).clamp(1.0, 1.16);
+  /// HUD and tray scale for an available height (see [SigPlayLayout]).
+  static double chromeScale(double height) => SigPlayLayout.chromeScale(height);
 
   @override
   State<SigScreen> createState() => SigScreenState();
@@ -74,93 +68,27 @@ class SigScreenState extends State<SigScreen>
   @override
   Widget build(BuildContext context) {
     final p = widget.palette;
-    return Stack(
-      key: stackKey,
-      children: [
-        Positioned.fill(child: SigBackdrop(palette: p)),
-        SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final k = SigScreen.chromeScale(box.maxHeight);
-              return Column(
-                children: [
-                  SigScaled(
-                    scale: k,
-                    height: SigHud.height,
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: clock,
-                      builder: (_, t, _) => SigHud(
-                        palette: p,
-                        data: hudData(),
-                        time: t,
-                        coinKey: coinKey,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: _boardArea(
-                      p,
-                      top:
-                          MediaQuery.paddingOf(context).top + SigHud.height * k,
-                    ),
-                  ),
-                  if (widget.tools != null)
-                    SigScaled(
-                      scale: k,
-                      height: SigToolbar.height + 32,
-                      child: _tray(p),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-        _results(p),
-      ],
-    );
-  }
-
-  /// The board area. [top] is its distance from the screen top, so the
-  /// result lift knows where a rising panel will be.
-  Widget _boardArea(SignaturePalette p, {required double top}) {
-    final text = captionText();
-    final screen = MediaQuery.sizeOf(context).height;
-    final inset = MediaQuery.paddingOf(context).bottom;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: LayoutBuilder(
-            builder: (context, box) => AnimatedBuilder(
-              animation: lift,
-              builder: (context, child) => Transform(
-                key: liftKey,
-                transform: liftTransform(box.biggest, screen - top, inset),
-                child: child,
-              ),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: widget.interactive
-                    ? (d) => pressAt(d.localPosition)
-                    : null,
-                onTapCancel: widget.interactive ? releasePress : null,
-                onTapUp: widget.interactive
-                    ? (d) => tapAt(d.localPosition)
-                    : null,
-                child: GameWidget(game: game),
-              ),
-            ),
-          ),
-        ),
-        if (text != null)
-          Positioned(
-            left: 24,
-            right: 24,
-            top: 4,
-            child: Center(
-              child: SigCaption(palette: p, text: text),
-            ),
-          ),
-      ],
+    return SigPlayLayout(
+      palette: p,
+      stackKey: stackKey,
+      liftKey: liftKey,
+      lift: lift,
+      liftTransform: liftTransform,
+      caption: captionText(),
+      hud: ValueListenableBuilder<double>(
+        valueListenable: clock,
+        builder: (_, t, _) =>
+            SigHud(palette: p, data: hudData(), time: t, coinKey: coinKey),
+      ),
+      board: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: widget.interactive ? (d) => pressAt(d.localPosition) : null,
+        onTapCancel: widget.interactive ? releasePress : null,
+        onTapUp: widget.interactive ? (d) => tapAt(d.localPosition) : null,
+        child: GameWidget(game: game),
+      ),
+      tray: widget.tools == null ? null : _tray(p),
+      results: _results(p),
     );
   }
 

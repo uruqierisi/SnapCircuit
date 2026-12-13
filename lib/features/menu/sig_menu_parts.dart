@@ -102,6 +102,7 @@ class SigDestination extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: SigPressable(
         onTap: onTap,

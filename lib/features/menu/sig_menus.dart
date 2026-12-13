@@ -118,7 +118,13 @@ class _ChargeBar extends StatelessWidget {
 }
 
 /// Everything the main menu shows, from real player state.
-typedef SigMenuData = ({ProgressView progress, int lives, int coins});
+/// [level] is what PLAY opens: a saved attempt, else the current level.
+typedef SigMenuData = ({
+  ProgressView progress,
+  int lives,
+  int coins,
+  int level,
+});
 
 /// Main menu: logo, a live powered circuit as the hero (real engine and
 /// the real board renderer), a big Play action for the next level, the
@@ -192,7 +198,7 @@ class _SigMainMenuState extends State<SigMainMenu> {
                 const SizedBox(height: 12),
                 SigButton(
                   palette: p,
-                  label: 'PLAY  ·  LEVEL ${d.progress.current}',
+                  label: 'PLAY  ·  LEVEL ${d.level}',
                   onPressed: widget.onPlay,
                   height: 66,
                   colour: p.success,
@@ -273,6 +279,7 @@ class _TopBar extends StatelessWidget {
         Semantics(
           button: true,
           label: 'Settings',
+          onTap: onSettings,
           excludeSemantics: true,
           child: SigPressable(
             onTap: onSettings,

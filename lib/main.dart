@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snap_circuit/app/app.dart';
 import 'package:snap_circuit/app/licenses.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
 import 'package:snap_circuit/services/storage/save_store.dart';
 import 'package:snap_circuit/services/storage/settings_storage.dart';
@@ -39,6 +41,8 @@ Future<void> main() async {
           SharedPreferencesSettingsStorage(prefs),
         ),
         saveRepositoryProvider.overrideWithValue(saves),
+        // One player per sound for the app's lifetime (17 original SFX).
+        feedbackOutputProvider.overrideWithValue(SigFeedbackLive()),
       ],
       child: const SnapCircuitApp(),
     ),

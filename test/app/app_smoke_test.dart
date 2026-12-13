@@ -1,59 +1,70 @@
-import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snap_circuit/features/gameplay/gameplay_screen.dart';
-import 'package:snap_circuit/features/gameplay/widgets/gameplay_hud.dart';
+import 'package:snap_circuit/core/constants/app_constants.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
+import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/features/menu/sig_menus.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
-import 'package:snap_circuit/game/board/circuit_board_game.dart';
 
 import '../helpers/fake_settings_storage.dart';
 import '../helpers/pump_app.dart';
+import '../helpers/real_fonts.dart';
+import '../helpers/sig_app.dart';
 
 Brightness _brightness(WidgetTester tester) =>
-    Theme.of(tester.element(find.byType(GameplayScreen))).brightness;
+    Theme.of(tester.element(find.byType(SigHomeScreen))).brightness;
 
 void main() {
+  setUpAll(loadRealFonts);
+
   group('App smoke test', () {
-    testWidgets('boots into level 1 with the HUD and the Flame board', (
+    testWidgets('opens on the splash with the attribution, then the menu', (
       tester,
     ) async {
       await pumpSnapCircuitApp(tester, storage: FakeSettingsStorage());
+      expect(find.byType(SigSplash), findsOneWidget);
+      expect(find.text(AppConstants.attribution), findsOneWidget);
+      expect(find.byType(SigHomeScreen), findsNothing, reason: 'brand beat');
 
-      expect(find.text('LEVEL'), findsOneWidget);
-      expect(find.text('MOVES LEFT'), findsOneWidget);
-      expect(find.text('POWER DEVICES'), findsOneWidget);
-      expect(find.byType(GameWidget<CircuitBoardGame>), findsOneWidget);
-      expect(find.bySemanticsLabel('Level 1'), findsOneWidget);
+      await pumpFrames(tester, total: const Duration(milliseconds: 2600));
+      expect(find.byType(SigHomeScreen), findsOneWidget);
+      expect(find.byType(SigMainMenu), findsOneWidget);
+      expect(find.text(AppConstants.attribution), findsOneWidget);
+      expect(find.textContaining('PLAY  ·  LEVEL 1'), findsOneWidget);
+      expect(find.bySemanticsLabel('5 lives'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('theme toggle switches Light -> Dark -> Light and persists', (
+    testWidgets('the menu shows the saved coins and opens the saved level', (
       tester,
     ) async {
-      final storage = FakeSettingsStorage({
-        ThemeModeController.storageKey: 'light',
-      });
-      await pumpSnapCircuitApp(tester, storage: storage);
-      expect(_brightness(tester), Brightness.light);
-
-      await tester.tap(find.byKey(GameplayHud.themeKey));
-      await pumpFrames(tester);
-      expect(_brightness(tester), Brightness.dark);
-      expect(storage.values[ThemeModeController.storageKey], 'dark');
-
-      await tester.tap(find.byKey(GameplayHud.themeKey));
-      await pumpFrames(tester);
-      expect(_brightness(tester), Brightness.light);
-      expect(storage.values[ThemeModeController.storageKey], 'light');
+      await bootToMenu(tester, saves: seededSaves(7));
+      final coins = player(tester).wallet.balance;
+      expect(find.bySemanticsLabel('$coins coins'), findsOneWidget);
+      expect(find.textContaining('PLAY  ·  LEVEL 7'), findsOneWidget);
+      await tapPlay(tester);
+      expect(find.byType(SigGameplayScreen), findsOneWidget);
+      expect(active(tester).levelId, bundledCampaign().byNumber(7)!.id);
     });
 
     testWidgets('starts in Dark Mode when dark was saved', (tester) async {
-      await pumpSnapCircuitApp(
+      await bootToMenu(
         tester,
         storage: FakeSettingsStorage({ThemeModeController.storageKey: 'dark'}),
       );
-
       expect(_brightness(tester), Brightness.dark);
+    });
+
+    testWidgets('production never shows design-lab chrome', (tester) async {
+      await bootToGame(tester);
+      for (final text in ['DESIGN PREVIEW', 'CONCEPT', 'SAMPLE', 'PREVIEW']) {
+        expect(find.textContaining(text), findsNothing, reason: text);
+      }
+      expect(
+        find.text(AppConstants.attribution),
+        findsNothing,
+        reason: 'never over gameplay',
+      );
     });
   });
 }

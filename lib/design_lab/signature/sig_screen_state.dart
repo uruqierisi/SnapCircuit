@@ -12,11 +12,10 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
-import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
-import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_beats.dart';
 
 /// Which result state a preview starts in.
 enum SigOverlay { none, victory, failure, heartLoss }
@@ -168,14 +167,7 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
   SigHudData hudData() {
     final cracking = phase == SigPhase.heartLoss;
     final flown = phase == SigPhase.victory
-        ? SigCoinFlight.arrived(
-            SigVictoryTimeline.phase(
-              win.value,
-              SigVictoryTimeline.coinStart,
-              SigVictoryTimeline.coinEnd,
-            ),
-            7,
-          )
+        ? SigVictoryBeats.flown(win.value)
         : 0.0;
     return SigHudData(
       level: scene.level.number,
@@ -236,19 +228,15 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
   /// The board transform for the result state: the assembly moves above
   /// the panel. [area] is the board area's size, [below] the screen height
   /// under its top and [inset] the bottom safe-area inset.
-  Matrix4 liftTransform(Size area, double below, double inset) {
-    if (lift.value <= 0) return Matrix4.identity();
-    final assembly = SigBoardGame.layoutFor(
-      scene,
-      area.width,
-      area.height,
-    ).assembly;
-    final panel = _liftForFailure
-        ? SigFailure.panelHeight
-        : SigVictory.panelHeight + SigVictory.starOverhang;
-    final to = SigResultLift.target(assembly, below - panel - inset);
-    return SigResultLift.transform(assembly, to, lift.value);
-  }
+  Matrix4 liftTransform(Size area, double below, double inset) =>
+      SigResultLift.forBoard(
+        scene,
+        area,
+        below,
+        inset,
+        failure: _liftForFailure,
+        k: lift.value,
+      );
 
   /// Touch-down: the tile under the finger sinks at once.
   void pressAt(Offset point) {
@@ -314,32 +302,12 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
 
   void _winBeats() {
     final t = win.value;
-    bool crossed(double at) => _lastWin < at && t >= at;
-    if (crossed(0.01)) feedback?.play(SigSound.victory);
-    for (var i = 0; i < stars; i++) {
-      if (crossed(
-        SigVictoryTimeline.starStart(i) + SigVictoryTimeline.starLength * 0.6,
-      )) {
-        feedback?.play(SigSound.star);
-      }
-    }
-    final before = SigCoinFlight.arrived(
-      SigVictoryTimeline.phase(
-        _lastWin,
-        SigVictoryTimeline.coinStart,
-        SigVictoryTimeline.coinEnd,
-      ),
-      7,
-    );
-    final now = SigCoinFlight.arrived(
-      SigVictoryTimeline.phase(
-        t,
-        SigVictoryTimeline.coinStart,
-        SigVictoryTimeline.coinEnd,
-      ),
-      7,
-    );
-    if (now > before && reward > 0) feedback?.play(SigSound.coin);
+    SigVictoryBeats.between(
+      _lastWin,
+      t,
+      stars: stars,
+      reward: reward,
+    ).forEach((s) => feedback?.play(s));
     _lastWin = t;
   }
 

@@ -17,6 +17,9 @@ enum SigToolState {
   unavailable,
   empty,
   activating,
+
+  /// Production before boosters work: shown, never usable (D-055).
+  notYet,
 }
 
 /// One booster slot as the preview shows it.
@@ -144,22 +147,26 @@ class SigToolSlot extends StatelessWidget {
       SigToolState.pressed => 3.0,
       _ => 0.0,
     };
-    final dim = s == SigToolState.unavailable;
+    final dim = s == SigToolState.unavailable || s == SigToolState.notYet;
     final ring = switch (s) {
       SigToolState.selected || SigToolState.activating => p.hint,
       _ => p.surfaceEdge,
     };
     final semantic = switch (s) {
       SigToolState.unavailable => 'locked until level ${tool.unlockLevel}',
+      SigToolState.notYet => 'not available yet',
       SigToolState.empty => '${tool.cost} coins',
       SigToolState.selected => 'selected',
       _ => '${tool.count} left',
     };
     return Tooltip(
-      message: '${SigTool.describe(tool.booster)}\n(design preview: no effect)',
+      message: s == SigToolState.notYet
+          ? '${SigTool.describe(tool.booster)}\nArrives in a future update'
+          : '${SigTool.describe(tool.booster)}\n(design preview: no effect)',
       excludeFromSemantics: true,
       triggerMode: TooltipTriggerMode.longPress,
       child: Semantics(
+        container: true,
         label: '${tool.booster.label}, $semantic',
         hint: SigTool.describe(tool.booster),
         excludeSemantics: true,
@@ -281,6 +288,12 @@ class _Corner extends StatelessWidget {
       SigToolState.unavailable => (
         SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
         'LV ${tool.unlockLevel}',
+        p.lockedBody,
+        p.onAccent,
+      ),
+      SigToolState.notYet => (
+        SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
+        'SOON',
         p.lockedBody,
         p.onAccent,
       ),

@@ -48,10 +48,17 @@ enum SigSound {
 
 enum SigHaptic { none, selection, light, medium, heavy }
 
-/// Design-lab feedback sink (D-053). Isolated from the production audio and
-/// haptics services: nothing in `lib/services` or settings is touched.
+/// Where gameplay and navigation moments send their sound and haptic.
 abstract interface class SigFeedback {
   void play(SigSound sound);
+}
+
+/// No sound and no haptics (tests and tools without a platform).
+final class SigFeedbackSilent implements SigFeedback {
+  const SigFeedbackSilent();
+
+  @override
+  void play(SigSound sound) {}
 }
 
 /// Silent feedback for tests and evidence captures; it records what fired.
@@ -67,8 +74,9 @@ final class SigFeedbackLog implements SigFeedback {
 typedef SigAudioOut = Future<void> Function(SigSound sound);
 typedef SigHapticOut = Future<void> Function(SigHaptic haptic);
 
-/// Plays the lab SFX and fires platform haptics, honouring the [sound]
-/// and [haptics] switches, a per-sound retrigger gap and a voice cap.
+/// Plays the original SFX (`assets/audio/sfx/`) and fires platform
+/// haptics, honouring the [sound] and [haptics] switches, a per-sound
+/// retrigger gap and a voice cap. One player per sound is reused.
 final class SigFeedbackLive implements SigFeedback {
   SigFeedbackLive({
     this.sound = true,
@@ -133,16 +141,27 @@ final class SigFeedbackLive implements SigFeedback {
         mode: PlayerMode.lowLatency,
       );
     } on PlatformException catch (e) {
-      debugPrint('design lab audio unavailable: ${e.message}');
+      debugPrint('Audio unavailable: ${e.message}');
     } on MissingPluginException catch (e) {
-      debugPrint('design lab audio unavailable: ${e.message}');
+      debugPrint('Audio unavailable: ${e.message}');
     } on TimeoutException catch (e) {
       // A player that never prepares (seen on the emulator) skips one sound.
-      debugPrint('design lab audio timed out: ${s.file} (${e.duration})');
+      debugPrint('Audio timed out: ${s.file} (${e.duration})');
     }
   }
 
-  /// Releases every player (call when the lab closes).
+  /// Stops every sound now (the app went to the background).
+  Future<void> stopAll() async {
+    for (final player in List.of(_players.values)) {
+      try {
+        await player.stop();
+      } on PlatformException catch (e) {
+        debugPrint('Audio stop failed: ${e.message}');
+      }
+    }
+  }
+
+  /// Releases every player (call when the app or lab closes).
   Future<void> dispose() async {
     await Future.wait(List.of(_pending));
     final players = List.of(_players.values);
@@ -150,6 +169,7 @@ final class SigFeedbackLive implements SigFeedback {
     await Future.wait(players.map((p) => p.dispose()));
   }
 
+  /// Platform haptics; platforms without a vibrator ignore the call.
   static Future<void> _platformHaptic(SigHaptic h) => switch (h) {
     SigHaptic.none => Future.value(),
     SigHaptic.selection => HapticFeedback.selectionClick(),

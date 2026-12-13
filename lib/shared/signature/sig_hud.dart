@@ -5,6 +5,7 @@ import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_moves_emblem.dart';
+import 'package:snap_circuit/shared/signature/sig_pressable.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// One device of the level objective.
@@ -43,12 +44,16 @@ class SigHud extends StatelessWidget {
     required this.data,
     this.time = 0,
     this.coinKey,
+    this.onPause,
     super.key,
   });
 
   final SignaturePalette palette;
   final SigHudData data;
   final double time;
+
+  /// Opens the pause panel; null shows the button inert (previews).
+  final VoidCallback? onPause;
 
   /// Marks the coin counter so coin rewards can fly to it.
   final GlobalKey? coinKey;
@@ -68,7 +73,7 @@ class SigHud extends StatelessWidget {
               height: 46,
               child: Row(
                 children: [
-                  _RoundButton(palette: p, label: 'Pause'),
+                  _RoundButton(palette: p, label: 'Pause', onTap: onPause),
                   const SizedBox(width: 12),
                   _Level(palette: p, level: data.level),
                   const Spacer(),
@@ -111,30 +116,35 @@ class SigHud extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.palette, required this.label});
+  const _RoundButton({required this.palette, required this.label, this.onTap});
 
   final SignaturePalette palette;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: label,
+    onTap: onTap,
     excludeSemantics: true,
-    child: Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: palette.surface,
-        shape: BoxShape.circle,
-        border: Border.all(color: palette.surfaceEdge, width: 1.5),
-        boxShadow: [
-          BoxShadow(color: palette.shadow, offset: const Offset(0, 2)),
-        ],
-      ),
-      child: Center(
-        child: SigArt(size: 18, draw: (c) => SigIcons.pause(c, palette.text)),
-      ),
+    child: SigPressable(
+      onTap: onTap,
+      child: SizedBox.square(dimension: 48, child: Center(child: _face())),
+    ),
+  );
+
+  Widget _face() => Container(
+    width: 42,
+    height: 42,
+    decoration: BoxDecoration(
+      color: palette.surface,
+      shape: BoxShape.circle,
+      border: Border.all(color: palette.surfaceEdge, width: 1.5),
+      boxShadow: [BoxShadow(color: palette.shadow, offset: const Offset(0, 2))],
+    ),
+    child: Center(
+      child: SigArt(size: 18, draw: (c) => SigIcons.pause(c, palette.text)),
     ),
   );
 }

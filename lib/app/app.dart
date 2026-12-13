@@ -1,29 +1,53 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
-import 'package:snap_circuit/features/gameplay/gameplay_screen.dart';
+import 'package:snap_circuit/features/menu/sig_launch_screen.dart';
+import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
 
-/// Root widget. Owns theming; navigation is plain [Navigator] for now
-/// (see docs/DECISIONS.md, D-006).
-class SnapCircuitApp extends ConsumerWidget {
+/// Root widget. Owns theming and stops sound when the app is hidden;
+/// navigation is plain [Navigator] (D-006): splash, then the main menu.
+class SnapCircuitApp extends ConsumerStatefulWidget {
   const SnapCircuitApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeControllerProvider);
+  ConsumerState<SnapCircuitApp> createState() => _SnapCircuitAppState();
+}
 
+class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _silence, onPause: _silence);
+  }
+
+  void _silence() {
+    final live = ref.read(feedbackOutputProvider);
+    if (live != null) unawaited(live.stopAll());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeControllerProvider);
     return MaterialApp(
       title: AppConstants.displayName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      // Phase 5: the board opens directly. Menus and the level map arrive
-      // in Phase 6.
-      home: const GameplayScreen(),
+      home: const SigLaunchScreen(),
     );
   }
 }

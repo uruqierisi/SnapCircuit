@@ -27,6 +27,13 @@ class ThemeModeController extends Notifier<ThemeMode> {
     unawaited(_persist(next));
   }
 
+  /// Applies an explicit choice: Light, Dark or System.
+  void select(ThemeMode mode) {
+    if (mode == state) return;
+    state = mode;
+    unawaited(_persist(mode));
+  }
+
   Future<void> _persist(ThemeMode mode) async {
     try {
       await ref

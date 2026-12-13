@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:snap_circuit/game/board/board_scene.dart';
+import 'package:snap_circuit/game/board/sig_board_game.dart';
+import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_victory.dart';
 
 /// The result-state transition of Concept D (Phase 5.4): when a victory
 /// or failure panel rises, the board assembly (frame and devices) glides
@@ -23,6 +27,29 @@ abstract final class SigResultLift {
     // As low as possible (close to where it was), never above the area.
     final top = math.max(0, math.min(assembly.top, avail - h)).toDouble();
     return Rect.fromLTWH(assembly.center.dx - w / 2, top, w, h);
+  }
+
+  /// The board transform for [scene] while a result panel rises: [area]
+  /// is the board area, [below] the screen height under its top and
+  /// [inset] the bottom safe-area inset; [k] is the lift progress.
+  static Matrix4 forBoard(
+    BoardScene scene,
+    Size area,
+    double below,
+    double inset, {
+    required bool failure,
+    required double k,
+  }) {
+    if (k <= 0) return Matrix4.identity();
+    final assembly = SigBoardGame.layoutFor(
+      scene,
+      area.width,
+      area.height,
+    ).assembly;
+    final panel = failure
+        ? SigFailure.panelHeight
+        : SigVictory.panelHeight + SigVictory.starOverhang;
+    return transform(assembly, target(assembly, below - panel - inset), k);
   }
 
   /// The transform moving [from] towards [to] at progress [k] (0…1),
