@@ -2,6 +2,7 @@ import 'dart:ui' as ui show Image;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
@@ -35,23 +36,32 @@ class SigStartupIntro extends StatelessWidget {
   static const SignaturePalette palette = SignaturePalette.darkMode;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: '${AppConstants.developerName} presents ${AppConstants.displayName}',
-    child: Material(
-      color: palette.backgroundTop,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: IntroPainter(palette: palette, time: time, logo: logo),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    // System bars match the native launch window (navy, light icons).
+    value: SystemUiOverlayStyle.light.copyWith(
+      statusBarColor: palette.backgroundTop,
+      systemNavigationBarColor: palette.backgroundTop,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+    child: Semantics(
+      label:
+          '${AppConstants.developerName} presents ${AppConstants.displayName}',
+      child: Material(
+        color: palette.backgroundTop,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: IntroPainter(palette: palette, time: time, logo: logo),
+              ),
             ),
-          ),
-          ValueListenableBuilder<double>(
-            valueListenable: time,
-            builder: (context, t, _) => _Studio(t: t, still: still),
-          ),
-        ],
+            ValueListenableBuilder<double>(
+              valueListenable: time,
+              builder: (context, t, _) => _Studio(t: t, still: still),
+            ),
+          ],
+        ),
       ),
     ),
   );

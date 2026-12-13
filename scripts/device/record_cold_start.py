@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -32,8 +33,9 @@ from pathlib import Path
 PKG = "com.elevateurbox.snapcircuit.test"
 ACTIVITY = f"{PKG}/com.elevateurbox.snapcircuit.MainActivity"
 LABEL = "SNAP CIRCUIT TEST"
-RECORD_SECONDS = 7
+RECORD_SECONDS = 9
 ADB = "adb"
+SCRCPY: str | None = None
 
 assert PKG.endswith(".test"), "only the isolated test app may be used"
 
@@ -101,6 +103,18 @@ def classify(path: Path) -> str:
     return "other"
 
 
+def white_bar(path: Path) -> bool:
+    """True when the system navigation bar (bottom 3 % of the screen) is
+    mostly white: a light flash a full-screen check would miss."""
+    from PIL import Image
+
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    strip = im.crop((0, int(h * 0.97), w, h)).resize((60, 4))
+    px = list(strip.getdata())
+    return sum(1 for r, g, b in px if min(r, g, b) > 200) / len(px) > 0.5
+
+
 def analyse(video: Path, ffmpeg: str, fps: int = 30) -> dict:
     """Timeline of a recording, read from its frames. The recorder's frame
     rate only bounds timing precision (1/fps); it says nothing about the
@@ -113,7 +127,8 @@ def analyse(video: Path, ffmpeg: str, fps: int = 30) -> dict:
         )
         frames = sorted(Path(tmp).glob("f_*.png"))
         kinds = [classify(f) for f in frames]
-    # The tap happens about 0.8 s into the recording (see run_once).
+        bars = [white_bar(f) for f in frames]
+    # The tap happens 0.8 s (screenrecord) or ~2 s (scrcpy) into the video.
     first_navy = next((i for i, k in enumerate(kinds) if k == "navy"), None)
     first_home = next((i for i, k in enumerate(kinds) if k == "home"), None)
     after = kinds[first_navy:first_home] if first_navy is not None else []
@@ -126,6 +141,9 @@ def analyse(video: Path, ffmpeg: str, fps: int = 30) -> dict:
             else None
         ),
         "white_frames_during_startup": after.count("white"),
+        "white_nav_bar_frames_during_startup": sum(
+            bars[first_navy:first_home] if first_navy is not None else []
+        ),
         "sequence": "".join(
             {"navy": "N", "home": "H", "white": "W", "other": "o"}[k]
             for k in kinds
@@ -139,16 +157,44 @@ def run_once(device: str, out: Path, index: int) -> dict:
     adb(device, "shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(1.5)
     icon = find_icon(device)
+    if icon is None:
+        # Not on the first page: swipe through the next home pages. Only
+        # the exact TEST label is ever matched, never the player's app.
+        m = re.search(r"(\d+)x(\d+)", adb(device, "shell", "wm", "size"))
+        w, h = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+        for _ in range(4):
+            adb(device, "shell", "input", "swipe", str(w * 83 // 100),
+                str(h // 2), str(w * 14 // 100), str(h // 2), "200", check=False)
+            time.sleep(1.2)
+            icon = find_icon(device)
+            if icon:
+                break
     adb(device, "logcat", "-c", check=False)
-    remote = f"/sdcard/snap_cold_start_{index}.mp4"
-    recorder = subprocess.Popen(
-        [
-            ADB, "-s", device, "shell", "screenrecord",
-            "--time-limit", str(RECORD_SECONDS), "--bit-rate", "12000000",
-            remote,
-        ]
-    )
-    time.sleep(0.8)  # let the recorder show the launcher first
+    local = out / f"cold_start_{index}.mp4"
+    if SCRCPY:
+        # ColorOS blocks `screenrecord` for the shell user; scrcpy streams
+        # the real display to the PC and writes the file there.
+        recorder = subprocess.Popen(
+            [
+                SCRCPY, "-s", device, "--no-window", "--no-audio",
+                "--record", str(local), "--time-limit", str(RECORD_SECONDS),
+                "--max-fps", "60",
+            ],
+            env={**os.environ, "ADB": ADB},
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(2.0)  # scrcpy needs longer to start capturing
+    else:
+        remote = f"/sdcard/snap_cold_start_{index}.mp4"
+        recorder = subprocess.Popen(
+            [
+                ADB, "-s", device, "shell", "screenrecord",
+                "--time-limit", str(RECORD_SECONDS), "--bit-rate", "12000000",
+                remote,
+            ]
+        )
+        time.sleep(0.8)  # let the recorder show the launcher first
     tapped_at = time.time()
     if icon:
         adb(device, "shell", "input", "tap", str(icon[0]), str(icon[1]))
@@ -157,9 +203,9 @@ def run_once(device: str, out: Path, index: int) -> dict:
         adb(device, "shell", "am", "start", "-n", ACTIVITY)
         how = "launcher intent (icon not on the visible page)"
     recorder.wait()
-    local = out / f"cold_start_{index}.mp4"
-    adb(device, "pull", remote, str(local))
-    adb(device, "shell", "rm", "-f", remote, check=False)
+    if not SCRCPY:
+        adb(device, "pull", remote, str(local))
+        adb(device, "shell", "rm", "-f", remote, check=False)
     log = adb(device, "logcat", "-d", "-s", "ActivityTaskManager:I", check=False)
     return {
         "run": index,
@@ -180,9 +226,11 @@ def main() -> int:
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--aapt", default="aapt")
     parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--scrcpy", help="record with scrcpy (ColorOS)")
     args = parser.parse_args()
-    global ADB
+    global ADB, SCRCPY
     ADB = args.adb
+    SCRCPY = args.scrcpy
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
