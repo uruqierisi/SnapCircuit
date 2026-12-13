@@ -534,3 +534,107 @@ On tutorial levels the board highlights only the **first** step:
 The guide never blocks input. It disappears on the first move or on a tap on the
 highlighted tile, and is not shown on a resumed attempt that already has moves.
 No hint beyond the lesson's scope is revealed.
+
+### D-052 · 2026-12-12 · Accepted (independent, reversible) — Phase 5.2 design lab isolation
+Phase 5.1 was not approved as the final art direction. Three concepts (A Industrial
+Precision, B Electric Neon, C Premium Modern Casual) are built as a **design lab**,
+kept apart from production gameplay:
+- It lives on the branch `design/phase-5.2-concepts`. `main` stays at the Phase 5.1
+  commits.
+- The code is in `lib/design_lab/`, with its own entry point
+  (`flutter run -t lib/design_lab/main.dart`). The shipped `lib/main.dart` never
+  imports it.
+- Concept colours and chrome tokens are in `lib/app/theme/concepts/`, so hex values
+  stay inside the theme directory.
+- The lab reads real campaign levels through the real engine (`CircuitAnalyzer`,
+  `WitnessPlanner`, `BoardLayout`, `TutorialFocus`) and renders boards in Flame. It
+  never computes connectivity itself.
+- The booster toolbar appears only in the lab. It is tagged "DESIGN PREVIEW" and
+  wrapped in `IgnorePointer`. Production keeps its empty reserved region until
+  Phase 7.
+- No concept has been chosen. The owner selects one. After approval, the chosen
+  concept is ported into `lib/game/board/` with cached rasters, and the lab is
+  deleted.
+
+### D-053 · 2026-12-13 · Accepted (independent, reversible) — Phase 5.3 Concept D in the design lab
+None of Concepts A–C was approved. Concept D, "SNAP CIRCUIT Signature", is built
+under the same isolation as D-052:
+- It lives on the branch `design/phase-5.3-signature`, which branches from
+  `design/phase-5.2-concepts`. `main` is untouched.
+- The code is in `lib/design_lab/signature/` and the tokens are in
+  `lib/app/theme/concepts/signature_{palette,tokens}.dart`. A, B and C are
+  preserved. The lab gains a D option, a previews catalogue and a sound and
+  haptics page.
+- Concept D renders with cached tile, track and idle-device rasters, so each
+  frame is mostly image blits. Only energy, sparks and animated devices draw
+  live.
+- Lives, coins and booster selection in D are local preview state. The lab
+  imports no save, progression, storage or feature code (tested).
+- The lab-only assets are:
+  - byte-identical copies of two approved logo files, in
+    `assets/design_lab/branding/`, because Flutter can only bundle files under
+    the project and `design-references/` must not be touched;
+  - 13 original synthesised WAVs in `assets/audio/design_lab/`, from
+    `tool/design_lab/generate_sfx.py`.
+
+  No new package was added: audio uses the existing `flame_audio`.
+- Tests that check text overflow load the bundled fonts
+  (`test/helpers/real_fonts.dart`). Otherwise they would measure the square
+  test font.
+- Concept D is **not selected**. Approval, device art and audio sourcing are owner
+  decisions (`docs/PHASE5_3_SIGNATURE_ART_DIRECTION.md` §15).
+
+
+### D-054 · 2026-12-13 · Accepted (independent, reversible) — Phase 5.4 premium refinement of Concept D
+The owner chose Concept D as the base for refinement, but did **not** approve it
+as the final production design. Phase 5.4 refines D under the same isolation as
+D-052 and D-053:
+- It lives on the branch `design/phase-5.4-premium-refinement`, which branches
+  from `design/phase-5.3-signature`. `main`, production gameplay, the 100 levels,
+  the economy and the save are unchanged. Tests fingerprint the campaign and
+  snapshot the rewards and booster prices.
+- **Tile material model.** Every unpowered tile is one neutral module:
+  porcelain in light, slate in dark. Power turns the tile face into its
+  channel's colour, so a powered tile is a dramatic transformation. Colour on
+  a tile now means "powered by channel N" and nothing else; the Phase 5.3
+  decorative per-cell colours are gone. Locked tiles are steel with corner
+  bolts.
+- **Traces.** PCB-style traces with a constant width, 45° chamfered corners,
+  edge fingers flush with the tile edge and vias at junctions. A lit trace has
+  a soft halo, a dark casing, an energy band and a white core.
+- **Pulses.** Travelling pulses come only from engine data (flow depth plus
+  port connectivity), so power never shows through a disconnected port.
+- **Motion.**
+  - Press feedback on touch-down.
+  - A 190 ms turn with a magnetic overshoot and no anticipation; rapid taps
+    accumulate the remaining angle.
+  - On retry or replay, tiles turn back to their start orientation with a
+    staggered reset.
+  - Reduced motion removes all of it.
+- **Result lift.** Victory and failure panels never cover the board. The board
+  assembly (frame and devices) glides above the panel, and scales down only if
+  it must. The scrim is limited to the panel area.
+- **Layout.** Side devices shrink to 32 dp and the screen gutter to 2 dp, so
+  every level spans 85.1–89.0 % of the width on 393 and 411 dp phones. This is
+  tested. A 360 dp phone reaches 83.8 % with devices on both sides, which is a
+  physical limit, documented in the report.
+- **Devices.** All eleven were redrawn with distinct silhouettes: no shared
+  circular container, plus a contact block, activation animations and a
+  collection detail level. The art is procedural and original; a commercial
+  illustrator is still recommended (report §8).
+- **HUD.**
+  - Lives: one heart with a count.
+  - A larger coin.
+  - A borderless moves gauge whose count changes with a scale pop.
+- **Map and menu.**
+  - A 100-level power-network map with 10 sectors and device milestones.
+  - One constant preview progress shared by the menu, map and collection.
+  - A device detail view in the collection.
+- **Sound.**
+  - 17 original synthesised sounds; tap, invalid, failure and ui are new.
+    Loudness is balanced by RMS.
+  - Per-sound retrigger gaps and a six-voice cap.
+  - Injectable audio and haptic outputs, so the settings are tested without
+    the platform plugin.
+- No new package or permission was added, and no paid service or asset was used.
+- Concept D (5.4) is **awaiting owner approval**, and Phase 6 stays blocked.

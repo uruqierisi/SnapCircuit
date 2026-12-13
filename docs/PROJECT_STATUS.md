@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 ## Current phase
 
@@ -13,11 +13,83 @@ _Last updated: 2026-12-12_
 | Phase 3: Level format, solver, generator, 100-level campaign | **COMPLETED / VERIFIED** (independently reviewed, D-039) |
 | Phase 4: Game session state machine, persistence, resume | **COMPLETED / VERIFIED** |
 | Phase 5: Flame board and core gameplay | **Functionally accepted**; visuals superseded by Phase 5.1 |
-| Phase 5.1: Premium visual overhaul | **COMPLETED / VERIFIED on emulator — awaiting owner review** (`docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`) |
+| Phase 5.1: Premium visual overhaul | **Not approved as final art direction** (owner, Phase 5.2 brief) |
+| Phase 5.2: Art direction concepts | **3 concepts implemented in an isolated design lab (branch `design/phase-5.2-concepts`) — awaiting owner selection** (`docs/PHASE5_2_ART_DIRECTION_COMPARISON.md`) |
+| Phase 5.3: Concept D "SNAP CIRCUIT Signature" | **Implemented in the design lab (branch `design/phase-5.3-signature`) — awaiting owner review, not approved** (`docs/PHASE5_3_SIGNATURE_ART_DIRECTION.md`) |
+| Phase 5.4: Premium refinement of Concept D | **Implemented in the design lab (branch `design/phase-5.4-premium-refinement`) — awaiting owner approval** (`docs/PHASE5_4_PREMIUM_REFINEMENT_REPORT.md`) |
 | Phases 6–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 5.4 (2026-12-13)
+
+The owner chose Concept D as the base for refinement. Phase 5.4 refines it in the
+isolated design lab (D-054). `main`, gameplay, levels, economy and save are
+unchanged (tested).
+- [x] Tiles: one neutral idle module, channel colour only when powered, PCB
+  traces, steel locked plates. Radius 10 %, readable at 7×7.
+- [x] Layout: 85.1–89.0 % board width on 393 and 411 dp phones (tested), with
+  no layout shift.
+- [x] Devices: 11 distinct silhouettes with off, powered, activation and fault
+  states, and a collection detail view.
+- [x] Effects and motion: pulses only along engine-connected paths,
+  press-then-turn rotation, rapid-tap accumulation, and reduced motion.
+- [x] Results never cover the board (the board lifts). NEXT is never disabled.
+  Retry deducts exactly one life.
+- [x] Menu with progress and attribution, a 100-level power-network map with
+  sectors and milestones, and restyled secondary screens.
+- [x] 17 original synthesised sounds balanced by RMS, a voice cap, and tested
+  settings.
+- [x] Evidence in `build/evidence/phase5_4/` (local): 62 screenshots,
+  28 before/after sheets, 4 recordings, the width table, and profile timings
+  (emulator only).
+- [x] Gates: format, analyze, 631 tests, debug APKs (production and lab). iOS
+  pending (needs macOS).
+- [ ] Owner approves Concept D (refined), and decides on illustrator, audio
+  and a physical-device measurement. Phase 6 stays blocked.
+
+## Phase 5.3 (2026-12-13)
+
+None of Concepts A, B and C was approved. Concept D, "SNAP CIRCUIT Signature",
+is added to the isolated design lab (D-053). It combines A's saturated colour,
+B's activation effects and C's readability. Production gameplay on `main` is
+unchanged.
+- [x] Board and tiles: saturated bevelled tiles in a navy tray, with ivory
+  traces and pads. Energy runs in a dark casing and propagates by flow depth.
+  All tile states are covered. Channel badges identify channels without colour.
+- [x] Eleven original procedural devices that animate their function, and five
+  boosters with six slot states.
+- [x] HUD with a moves charge ring (MOVES / LOW / LAST MOVE / NO MOVES) and a
+  live objective.
+- [x] The board stays fixed under every overlay.
+- [x] A staged, skippable victory with the real reward.
+- [x] Failure, then retry, with a real heart-loss order.
+- [x] Splash, menu, map, collection, settings, pause and out of lives.
+- [x] Lab: switch A/B/C/D, light and dark, any level, a previews catalogue,
+  sound and haptics, and reduced motion. 13 original synthesised sound effects.
+- [x] Evidence in `build/evidence/phase5_3/` (local): 56 screenshots, 12 A/B/C/D
+  comparisons, 4 real gameplay recordings (emulator, silent) and a profile
+  timing run.
+- [x] Gates: format, analyze, 564 tests (414 existing + 150 new).
+- [ ] Owner reviews Concept D, and decides on device art and audio sourcing.
+  Phase 6 stays blocked.
+
+## Phase 5.2 (2026-12-12)
+
+Visual approval is now a mandatory gate. Three materially different art directions
+are implemented in an isolated, playable design lab (D-052) on the branch
+`design/phase-5.2-concepts`; production gameplay on `main` is unchanged.
+- [x] A Industrial Precision, B Electric Neon, C Premium Modern Casual. Each has
+  tiles, conductors, eleven devices, the HUD, a five-booster toolbar preview, and
+  victory, failure and heart-loss states, in light and dark.
+- [x] The lab uses real campaign levels, the real engine and Flame. It is playable
+  with `flutter run -t lib/design_lab/main.dart`.
+- [x] Evidence: 57 screenshots, 19 side-by-side comparisons and a rendering-cost
+  run in `build/evidence/phase5_2/` (local).
+- [x] Gates: format, analyze, 414 tests.
+- [ ] Owner selects a concept. Then the selected concept is iterated until approved,
+  then ported to production. Phase 6 stays blocked.
 
 ## Phase 5.1 (2026-12-12)
 
@@ -183,10 +255,11 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-**Stop for owner review.** Phase 5.1 evidence:
-- `docs/PHASE5_1_VISUAL_OVERHAUL_REPORT.md`
-- `build/evidence/phase5_1/` (local): screenshots, before/after pairs, treatment
-  comparison, a 62.9 s recording.
+**Stop for the owner's art-direction selection (Phase 5.2).** Review:
+- `docs/PHASE5_2_ART_DIRECTION_COMPARISON.md`;
+- `build/evidence/phase5_2/`, especially `comparison/`;
+- the playable lab: check out `design/phase-5.2-concepts`, then
+  `flutter run -t lib/design_lab/main.dart`.
 
-Phase 6 (splash, menu, level map, dialogs, settings, About/Credits) starts only
-after the owner approves Phase 5.1.
+No concept is merged. Phase 6 starts only after the final production design is
+explicitly approved.

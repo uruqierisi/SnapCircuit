@@ -168,6 +168,19 @@ integration. Music −16 LUFS integrated, SFX peak-normalised to −3 dBFS, no
 clicks at loop points. **The V5 video's audio is a creative reference only and
 must not be extracted or shipped** (D-027).
 
+## 8a. Phase 5.3 design-lab assets (branch `design/phase-5.3-signature`, D-053)
+
+Bundled for the design lab only. Production code never loads them.
+
+| Asset | Dimensions / format | Use | Theme | Origin / licence |
+|---|---|---|---|---|
+| `assets/design_lab/branding/01-primary-logo.png` | 2048×1536 PNG | Concept D splash and menu | light | Byte-identical copy of `design-references/branding/` primary logo (approved brand file, verified with `cmp`). Not modified. |
+| `assets/design_lab/branding/05-dark-background-logo.png` | 2048×1536 PNG | Concept D splash and menu | dark | Byte-identical copy of the approved dark-background logo. Not modified. |
+| `assets/audio/design_lab/{tap,rotate,snap,connect,junction,disconnect,device_on,wrong,invalid,booster,victory,failure,star,coin,heart_loss,retry,ui}.wav` | 17 files, 44.1 kHz mono 16-bit PCM WAV, 2–175 KB (about 0.03–2.0 s) | Concept D sound and haptics preview | both | **Original**. Synthesised by `tool/design_lab/generate_sfx.py` (numpy, fixed seed 54, reproducible). Phase 5.4 (D-054) added tap, invalid, failure and ui, balanced loudness by RMS, low-passed the buzzes and added a short synthetic room tail. No samples or third-party audio. Still placeholder quality, not final sound design. |
+
+Concept D tiles, devices, boosters, icons and effects are procedural Canvas
+drawing in `lib/design_lab/signature/`: original code with no image files.
+
 ## 9. Temporary assets in the app
 
 | Asset | Where | Replace with |

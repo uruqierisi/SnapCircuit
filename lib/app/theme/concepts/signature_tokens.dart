@@ -1,0 +1,172 @@
+import 'package:flutter/animation.dart';
+import 'package:flutter/painting.dart';
+import 'package:snap_circuit/app/theme/app_typography.dart';
+
+/// Geometry of Concept D (fractions of the tile width unless noted).
+abstract final class SigGeometry {
+  /// Corner radius, inside the 8–12 % band.
+  static const double tileRadius = 0.10;
+
+  /// Gap between neighbouring tiles.
+  static const double gap = 0.06;
+
+  /// Tray padding around the grid (thin: the board, not its frame, is the
+  /// hero).
+  static const double trayPad = 0.075;
+
+  /// Conductor recess and conductor widths (constant on every tile).
+  static const double groove = 0.20;
+  static const double trace = 0.075;
+
+  /// Lit conductor: casing, energy band and white-hot core.
+  static const double litCasing = 0.21;
+  static const double litBand = 0.135;
+  static const double litCore = 0.05;
+
+  /// Side-wall depth of a tile module (subtle).
+  static const double bevel = 0.035;
+
+  /// Chamfer of a corner trace (45° bend, as on a circuit board).
+  static const double chamfer = 0.19;
+
+  /// Edge connector finger: width along the edge, depth into the tile.
+  static const double finger = 0.24;
+  static const double fingerDepth = 0.075;
+
+  /// Board frame target as a fraction of usable width (brief: 85–90 %).
+  static const double boardWidth = 0.89;
+
+  /// Board frame share below which side devices shrink before the board.
+  static const double boardWidthFloor = 0.86;
+
+  /// Device box relative to the tile, and its limits in dp.
+  static const double device = 0.6;
+  static const double deviceMin = 32;
+  static const double deviceMax = 54;
+
+  /// Device centre beyond the frame edge, and its visual half-extent, as
+  /// fractions of the device box. The inner edge overlaps only the tray
+  /// padding, never a tile.
+  static const double deviceSeat = 0.34;
+  static const double deviceHalf = 0.5;
+
+  /// Screen margin around the assembly, in dp.
+  static const double margin = 2;
+
+  /// Vertical placement of the board in its area (0 top … 1 bottom):
+  /// slightly high, close to the HUD and objective it belongs with.
+  static const double boardAlign = 0.3;
+}
+
+/// Motion of Concept D.
+abstract final class SigMotion {
+  /// Quarter turn: immediate start, smooth deceleration, a small magnetic
+  /// overshoot (≈ 2 %) and an exact settle.
+  static const Duration rotate = Duration(milliseconds: 190);
+
+  /// Press feedback on touch-down.
+  static const Duration press = Duration(milliseconds: 90);
+
+  /// Energy front speed through the circuit.
+  static const Duration perTile = Duration(milliseconds: 55);
+
+  /// Travelling pulses along powered conductors: one tile per beat.
+  static const Duration pulse = Duration(milliseconds: 150);
+
+  /// Life of a junction or arrival spark.
+  static const Duration spark = Duration(milliseconds: 340);
+
+  /// Flash when a port connects or disconnects.
+  static const Duration connect = Duration(milliseconds: 280);
+
+  /// Refusal shake on a locked tile.
+  static const Duration shake = Duration(milliseconds: 260);
+
+  /// Victory sequence steps.
+  static const Duration celebrate = Duration(milliseconds: 480);
+  static const Duration starStep = Duration(milliseconds: 210);
+  static const Duration coinFlight = Duration(milliseconds: 760);
+  static const Duration panelIn = Duration(milliseconds: 320);
+
+  /// Board lift that reserves room for a result panel.
+  static const Duration resultLift = Duration(milliseconds: 420);
+
+  /// Heart crack.
+  static const Duration heartLoss = Duration(milliseconds: 900);
+
+  /// Tiles turning back to the start on retry, and their stagger.
+  static const Duration reset = Duration(milliseconds: 320);
+  static const Duration resetStagger = Duration(milliseconds: 14);
+
+  /// Whole victory sequence, from the final snap to NEXT LEVEL.
+  static const Duration victory = Duration(milliseconds: 2400);
+
+  /// Turn curve: fast out, gentle magnetic overshoot, exact rest.
+  static const Curve turnCurve = Cubic(0.22, 1.0, 0.36, 1.06);
+  static const Curve outCurve = Curves.easeOutCubic;
+  static const Curve popCurve = Curves.easeOutBack;
+}
+
+/// Type of Concept D. Barlow Condensed for numbers and headlines, Space
+/// Grotesk for everything read as text (the approved foundation).
+abstract final class SigType {
+  static const TextStyle movesNumber = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 38,
+    height: 1,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle levelNumber = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 56,
+    height: 0.95,
+    letterSpacing: 0.5,
+  );
+
+  static const TextStyle headline = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 40,
+    height: 1,
+    letterSpacing: 1.2,
+  );
+
+  static const TextStyle counter = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 22,
+    height: 1,
+    fontFeatures: [FontFeature.tabularFigures()],
+  );
+
+  static const TextStyle label = TextStyle(
+    fontFamily: FontFamilies.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 10.5,
+    letterSpacing: 1.1,
+  );
+
+  static const TextStyle body = TextStyle(
+    fontFamily: FontFamilies.body,
+    fontSize: 14,
+    height: 1.3,
+  );
+
+  static const TextStyle button = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 22,
+    letterSpacing: 1,
+  );
+}
+
+/// Radii of Concept D chrome, in dp.
+abstract final class SigRadii {
+  static const double panel = 18;
+  static const double button = 16;
+  static const double chip = 10;
+  static const double tool = 18;
+}

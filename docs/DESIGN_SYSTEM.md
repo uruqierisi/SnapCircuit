@@ -215,3 +215,25 @@ conveyed by motion alone.
 - Respect the system text scale, reduced motion, and the haptics toggle.
 - Semantics labels on all controls, including tiles: "Corner tile, row 2 column 3, unpowered".
 - Theme: Light / Dark / System. The choice persists in SharedPreferences (`ThemeModeController`, already implemented).
+
+## 11. Candidate direction: Concept D, refined (design lab only, not approved)
+
+Phase 5.4 (D-054) refines Concept D in `lib/design_lab/signature/`. The tokens
+are in `lib/app/theme/concepts/signature_{palette,tokens}.dart`. The production
+tokens above are unchanged until the owner approves a direction.
+
+- **Tile meaning.** An unpowered tile is one neutral module (`tileFace`). A
+  powered tile takes its channel's `energyBody` face, and its trace glows in
+  `energy` with a white `core` inside a dark `casing`. A locked tile is steel
+  (`lockedBody`) with bolts. No other colour on a tile carries meaning.
+- **Geometry (`SigGeometry`, fractions of a tile).** Corner radius 0.10, gap
+  0.06, trace 0.075, lit casing 0.21, band 0.135, core 0.05, chamfer 0.19, edge
+  finger 0.24.
+- **Board width.** 0.89 of the width; side devices from 54 dp down to 32 dp; a
+  2 dp gutter. The board sits at 0.3 of the free height (`boardAlign`).
+- **Motion (`SigMotion`).** Press 90 ms, turn 190 ms (`turnCurve`), reset
+  320 ms plus a 14 ms stagger, pulse 150 ms per tile, result lift 420 ms. Reduced
+  motion makes every state instant and removes pulses.
+- **Contrast (tested).** Idle conductor against face ≥ 3:1. Energy against
+  casing ≥ 3:1. Casing against every powered face ≥ 3:1. Powered face against
+  idle face ≥ 1.8:1. Text meets AA on every surface.
