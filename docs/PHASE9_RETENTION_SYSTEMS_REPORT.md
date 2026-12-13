@@ -70,8 +70,22 @@ clean; format clean.
 
 ## 5. Device evidence
 
-See §6 of `docs/OWNER_UPDATE_PHASE8_REVIEW_REPORT.md` for the run log.
-Captures are in `build/evidence/phase9/screens/` (gitignored).
+`integration_test/phase9_daily_test.dart` passed on the OPPO A72 in Light
+and Dark. It ran on the isolated test id with `--keep-app-running`, and the
+owner's app and save were untouched. The test:
+
+- seeds a mid-campaign player with two earlier claims;
+- claims the Hint step through the sheet (Voltage 4/7);
+- builds today's challenge off the UI thread, ready in 193 ms (Light) and
+  91 ms (Dark);
+- plays it through the real board;
+- checks the +60 reward, that the campaign stays at level 30, and that DONE
+  returns Home.
+
+Dark captures are in `build/evidence/phase9/screens/` (gitignored). The Light
+captures were lost to a report-data overwrite in the test, since fixed. They
+will be re-captured when the phone reconnects; see
+`docs/OWNER_UPDATE_PHASE8_REVIEW_REPORT.md` §3.
 
 ## 6. Limits and follow-ups
 

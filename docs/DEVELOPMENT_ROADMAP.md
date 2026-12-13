@@ -17,7 +17,7 @@ created after owner approval (D-036)._
 | 6 | Five boosters, rapid-tap audio optimisation, `lib/services` coverage | COMPLETED (hardware timing pending) |
 | 7 | Home Hub, bottom navigation, improved Level Map | COMPLETED (D-058) |
 | 8 | Economy audit and simulation, Energy Store (coins), Player Profile, Device Collection | COMPLETED (D-059) |
-| 9 | Daily Rewards, Daily Challenges, Voltage Streak | PENDING |
+| 9 | Daily Rewards, Daily Challenges, Voltage Streak | COMPLETED (D-061) |
 | 10 | Event framework, Power Reactor, Energy Crates | PENDING |
 | 11 | Ads abstraction (test ids and dev fake only), consent architecture | PENDING |
 | 12 | IAP infrastructure (sandbox/test only) | PENDING |
