@@ -2,6 +2,7 @@ import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
+import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_daily.dart';
@@ -27,6 +28,13 @@ enum PlayerRejection {
 
   /// There is no finished attempt to settle.
   nothingToSettle,
+
+  /// The event is not running (or its grace period is over), or the
+  /// milestone is not reached yet.
+  eventUnavailable,
+
+  /// This Energy Crate was already opened.
+  crateOpened,
 
   /// The booster is not unlocked on this level, or disabled by it.
   boosterLocked,
@@ -108,6 +116,7 @@ final class PlayerState {
     BoosterInventory? inventory,
     this.profile = PlayerProfile.empty,
     this.daily = DailyState.empty,
+    this.events = EventsState.empty,
   }) : inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -139,6 +148,9 @@ final class PlayerState {
 
   /// Daily rewards, Voltage Streak and daily challenge (Phase 9, D-061).
   final DailyState daily;
+
+  /// Power events and Energy Crates (Phase 10, D-063).
+  final EventsState events;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -214,6 +226,7 @@ final class PlayerState {
       inventory: inventory,
       profile: profile,
       daily: daily,
+      events: events,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
@@ -320,6 +333,7 @@ final class PlayerState {
     BoosterInventory? inventory,
     PlayerProfile? profile,
     DailyState? daily,
+    EventsState? events,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -328,5 +342,6 @@ final class PlayerState {
     inventory: inventory ?? this.inventory,
     profile: profile ?? this.profile,
     daily: daily ?? this.daily,
+    events: events ?? this.events,
   );
 }

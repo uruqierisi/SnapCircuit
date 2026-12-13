@@ -1,9 +1,9 @@
-import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/economy/daily_reward.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/player_rewards.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 
@@ -59,28 +59,13 @@ extension PlayerDaily on PlayerState {
     if (!status.canClaim) {
       return const PlayerRejected(PlayerRejection.dailyClaimed);
     }
-    var next = this;
-    switch (status.reward) {
-      case DailyCoins(:final amount):
-        next = next._credit(
-          'daily:$today',
-          amount,
-          CoinReason.dailyReward,
-          nowMs,
-        );
-      case DailyBooster(:final booster, :final count):
-        final owned = inventory.count(booster);
-        if (owned + count <= BoosterInventory.maxPerType) {
-          next = next.copyWith(inventory: inventory.add(booster, count));
-        } else {
-          next = next._credit(
-            'daily:$today',
-            config.boosterCost(booster) * count,
-            CoinReason.dailyReward,
-            nowMs,
-          );
-        }
-    }
+    var next = grant(
+      status.reward,
+      'daily:$today',
+      CoinReason.dailyReward,
+      config,
+      nowMs,
+    );
     next = next._active(config, today);
     next = next.copyWith(
       daily: next.daily.copyWith(claims: daily.claims + 1, lastClaimDay: today),
@@ -97,7 +82,7 @@ extension PlayerDaily on PlayerState {
     if (daily.challengeDay == day) {
       return const PlayerRejected(PlayerRejection.challengeDone);
     }
-    var next = _credit(
+    var next = credit(
       'challenge:$day',
       config.dailyChallengeCoins,
       CoinReason.dailyChallenge,
@@ -150,22 +135,11 @@ extension PlayerDaily on PlayerState {
     if (daily.voltage(today, window) < window) return this;
     final last = daily.voltageBonusDay;
     if (last != null && today - last < window) return this;
-    return _credit(
+    return credit(
       'voltage:$today',
       config.voltageBonusCoins,
       CoinReason.dailyReward,
       nowMs,
     ).copyWith(daily: daily.copyWith(voltageBonusDay: today));
-  }
-
-  PlayerState _credit(String id, int amount, CoinReason reason, int nowMs) {
-    final outcome = wallet.apply(
-      CoinTransaction(id: id, amount: amount, reason: reason, atMs: nowMs),
-    );
-    if (outcome is! WalletApplied) return this;
-    return copyWith(
-      wallet: outcome.wallet,
-      profile: profile.withStats(profile.stats.earned(amount)),
-    );
   }
 }

@@ -316,7 +316,9 @@ mixin SigGameplayFlow
           PlayerRejection.livesFull ||
           PlayerRejection.badgeLocked ||
           PlayerRejection.dailyClaimed ||
-          PlayerRejection.challengeDone:
+          PlayerRejection.challengeDone ||
+          PlayerRejection.eventUnavailable ||
+          PlayerRejection.crateOpened:
         break;
     }
   }

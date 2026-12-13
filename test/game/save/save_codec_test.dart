@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
@@ -23,6 +24,7 @@ void main() {
   const v2Path = 'test/fixtures/saves/v2_inventory_mid_attempt.json';
   const v3Path = 'test/fixtures/saves/v3_profile_mid_attempt.json';
   const v4Path = 'test/fixtures/saves/v4_daily_mid_attempt.json';
+  const v5Path = 'test/fixtures/saves/v5_events_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -99,14 +101,60 @@ void main() {
     );
   });
 
-  test('the committed v4 fixture decodes and re-encodes identically', () {
+  test('the committed v4 fixture decodes and re-encodes as migrated', () {
     final text = File(v4Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.daily.claims, 9);
     expect(loaded.state.daily.activeDays, [20431, 20433, 20435]);
     expect(loaded.state.daily.challengeWins, 2);
     expect(loaded.state.profile.badge, DeviceModel.lamp);
+    expect(loaded.state.events, EventsState.empty);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v5 fixture decodes and re-encodes identically', () {
+    final text = File(v5Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.events.of('reactor-20437').value, 21);
+    expect(loaded.state.events.of('reactor-20437').claimed, {0, 1});
+    expect(loaded.state.events.of('perfect-20435').value, 2);
+    expect(loaded.state.daily.claims, 9);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid events section is reported at its path', () {
+    final json =
+        jsonDecode(File(v5Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      [],
+      {
+        'reactor-1': {'value': -1, 'claimed': <Object?>[]},
+      },
+      {
+        'reactor-1': {
+          'value': 3,
+          'claimed': [0, 0],
+        },
+      },
+      {
+        'reactor-1': {'value': 3},
+      },
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'events': bad}, campaign),
+        throwsA(
+          isA<SaveFormatException>().having(
+            (e) => e.path,
+            'path',
+            'save.events',
+          ),
+        ),
+        reason: '$bad',
+      );
+    }
   });
 
   test('an invalid daily section is reported at its path', () {

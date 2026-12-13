@@ -6,6 +6,7 @@ enum CoinReason {
   levelReward,
   dailyReward,
   dailyChallenge,
+  eventReward,
   rewardedAd,
   boosterPurchase,
   extraMoves,

@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
+import 'package:snap_circuit/features/events/event_providers.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/progression/player_daily.dart';
+import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -174,10 +176,16 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     }
   }
 
-  /// Settles a finished attempt (reward, stars, or life) exactly once.
+  /// Settles a finished attempt (reward, stars, or life) exactly once,
+  /// with its power-event progress in the same save (Phase 10).
   Future<PlayerOutcome> settle() => _commit(
-    (player, campaign, config, now) =>
-        player.settle(campaign, config, nowMs: now),
+    (player, campaign, config, now) => player.settleWithEvents(
+      campaign,
+      config,
+      ref.read(eventConfigProvider),
+      localDayAt(now),
+      nowMs: now,
+    ),
   );
 
   /// Applies an out-of-level change (Energy Store purchase, lives refill,

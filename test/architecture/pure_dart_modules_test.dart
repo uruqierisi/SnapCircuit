@@ -14,6 +14,7 @@ const pureModules = [
   'circuit',
   'daily',
   'economy',
+  'events',
   'generation',
   'levels',
   'progression',

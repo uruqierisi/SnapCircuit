@@ -5,6 +5,7 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/daily/daily_challenge.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
+import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
@@ -33,6 +34,7 @@ abstract final class SaveCodec {
     'inventory': state.inventory.toJson(),
     'profile': state.profile.toJson(),
     'daily': state.daily.toJson(),
+    'events': state.events.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -62,6 +64,7 @@ abstract final class SaveCodec {
       'inventory',
       'profile',
       'daily',
+      'events',
       'active',
     });
     final p = r.object('progress', const {
@@ -111,6 +114,10 @@ abstract final class SaveCodec {
       'save.daily',
       () => DailyState.fromJson(r.map('daily')),
     );
+    final events = _guardFormat(
+      'save.events',
+      () => EventsState.fromJson(r.map('events')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -122,6 +129,7 @@ abstract final class SaveCodec {
         inventory: inventory,
         profile: profile,
         daily: daily,
+        events: events,
       ),
       discardedAttempt: active != null && session == null,
     );
