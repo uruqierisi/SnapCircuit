@@ -9,7 +9,9 @@ double _opacity(WidgetTester tester) =>
 
 Future<void> _pump(WidgetTester tester, double k, {bool still = false}) =>
     tester.pumpWidget(
-      MaterialApp(home: SigStudioIntro(progress: k, still: still)),
+      MaterialApp(
+        home: SigStudioIntro(progress: k, still: still),
+      ),
     );
 
 void main() {

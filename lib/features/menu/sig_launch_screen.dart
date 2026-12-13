@@ -100,8 +100,12 @@ class _SigLaunchScreenState extends ConsumerState<SigLaunchScreen>
     };
     return Scaffold(
       backgroundColor: SigStudioIntro.palette.backgroundTop,
+      // Sequential, not a cross-fade: the attribution is gone before the
+      // brand appears, so the two never overlap.
       body: AnimatedSwitcher(
         duration: still ? Duration.zero : SigMotion.panelIn,
+        switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
+        switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
         child: stage,
       ),
     );

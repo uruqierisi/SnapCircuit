@@ -90,7 +90,7 @@ void main() {
       await binding.convertFlutterSurfaceToImage();
       converted = true;
       await profile.launch(tester);
-      await run(tester, const Duration(milliseconds: 550));
+      await run(tester, const Duration(milliseconds: 300));
       await shot('00_studio_intro');
       await run(tester, const Duration(milliseconds: 900));
       await shot('01_splash');
