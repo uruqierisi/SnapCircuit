@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
+import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/menu/sig_launch_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
@@ -42,6 +42,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeControllerProvider);
     return MaterialApp(
+      navigatorKey: rootNavigatorKey,
       title: AppConstants.displayName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

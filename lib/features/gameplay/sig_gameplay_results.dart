@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:snap_circuit/features/ads/ad_flow.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
@@ -48,12 +49,30 @@ mixin SigGameplayResults on SigGameplayFlow {
     }
   }
 
-  /// NEXT: the following level, or the menu after the last one.
+  /// NEXT: the following level, or the menu after the last one. This
+  /// is the only natural break where an interstitial may show (GDD §16,
+  /// Phase 11): after a completed campaign level, before the next starts.
   void next() {
+    if (_breaking) return;
     feedback.play(SigSound.ui);
+    unawaited(_nextAfterBreak());
+  }
+
+  bool _breaking = false;
+
+  Future<void> _nextAfterBreak() async {
     final count = ref.read(campaignProvider).value?.levels.length ?? 0;
+    if (!isChallenge) {
+      _breaking = true;
+      try {
+        await interstitialAtBreak(ref, completedLevel: levelNumber);
+      } finally {
+        _breaking = false;
+      }
+      if (!mounted) return;
+    }
     if (!isChallenge && levelNumber < count) {
-      unawaited(start(levelNumber + 1));
+      await start(levelNumber + 1);
     } else {
       exit();
     }

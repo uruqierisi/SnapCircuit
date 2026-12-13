@@ -6,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,7 +85,11 @@ final class ProdProfile {
   }
 
   /// Launches the production app as `main.dart` does, on this profile.
-  Future<void> launch(WidgetTester tester, {SigFeedback? feedback}) async {
+  Future<void> launch(
+    WidgetTester tester, {
+    SigFeedback? feedback,
+    List<Override> extra = const [],
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         key: UniqueKey(),
@@ -97,6 +102,7 @@ final class ProdProfile {
             feedbackOutputProvider.overrideWithValue(_live())
           else
             feedbackProvider.overrideWithValue(feedback),
+          ...extra,
         ],
         child: const SnapCircuitApp(),
       ),

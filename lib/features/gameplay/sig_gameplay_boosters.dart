@@ -354,6 +354,12 @@ mixin SigGameplayBoosters on SigGameplayFlow {
     }
   }
 
+  /// A recovery took effect (also used by rewarded-ad recovery).
+  void recovered() => _applied();
+
+  /// Shows [text] in the booster note line for a moment.
+  void note(String? text) => _say(text);
+
   void _applied() {
     feedback.play(SigSound.booster);
     setState(() => _note = null);

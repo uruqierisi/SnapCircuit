@@ -139,6 +139,7 @@ class SigOutOfLives extends StatelessWidget {
     required this.regen,
     required this.onMenu,
     this.onPlay,
+    this.onWatchAd,
     super.key,
   });
 
@@ -154,6 +155,9 @@ class SigOutOfLives extends StatelessWidget {
   final Duration regen;
   final VoidCallback onMenu;
   final VoidCallback? onPlay;
+
+  /// A voluntary rewarded ad for one life; hidden when null.
+  final VoidCallback? onWatchAd;
 
   static String countdown(int? millis) {
     if (millis == null) return '--:--';
@@ -205,6 +209,15 @@ class SigOutOfLives extends StatelessWidget {
             label: 'PLAY',
             onPressed: play,
             colour: p.success,
+          ),
+          const SizedBox(height: 10),
+        ],
+        if (onWatchAd case final watch?) ...[
+          SigButton(
+            palette: p,
+            label: 'WATCH AD · +1 LIFE',
+            onPressed: watch,
+            colour: p.accent,
           ),
           const SizedBox(height: 10),
         ],

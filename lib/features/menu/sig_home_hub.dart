@@ -55,7 +55,8 @@ class SigHomeHub extends StatelessWidget {
   /// The daily entry points (Phase 9), on the left over the lab.
   final Widget? daily;
 
-  /// The power events entry (Phase 10), on the right over the lab.
+  /// The power events and Watch & Earn entries (Phases 10–11), on the
+  /// right over the lab.
   final Widget? events;
 
   /// Reduced motion: the laboratory holds still.

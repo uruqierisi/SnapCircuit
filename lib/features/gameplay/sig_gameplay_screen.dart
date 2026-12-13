@@ -4,17 +4,15 @@ import 'package:flame/game.dart' show GameWidget;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
-import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_ads.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
-import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
-import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
@@ -44,7 +42,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         SigGameplayFlow,
         SigGameplaySettle,
         SigGameplayResults,
-        SigGameplayBoosters {
+        SigGameplayBoosters,
+        SigGameplayAds {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||
@@ -230,40 +229,6 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     );
   }
 
-  /// Out of Moves recovery (GDD §8): undo, Free Turn, +5 moves for coins.
-  List<SigRecovery> _recovery(PlayerState player) {
-    final campaign = ref.read(playCampaignProvider);
-    final config = ref.read(economyConfigProvider);
-    final s = player.active;
-    if (campaign == null || s == null || stage != PlayStage.failure) {
-      return const [];
-    }
-    final undo = player.access(BoosterType.undo, campaign, config);
-    final free = player.access(BoosterType.freeTurn, campaign, config);
-    return [
-      if (undo is! BoosterLocked)
-        (
-          label: 'UNDO',
-          onPressed: undo.usable && s.canUndo
-              ? () => recoverWith(BoosterType.undo)
-              : null,
-        ),
-      if (free is! BoosterLocked)
-        (
-          label: 'FREE TURN',
-          onPressed: free.usable
-              ? () => recoverWith(BoosterType.freeTurn)
-              : null,
-        ),
-      (
-        label: '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}',
-        onPressed: player.wallet.balance >= config.extraMovesCost
-            ? () => recoverWith(null)
-            : null,
-      ),
-    ];
-  }
-
   Widget _results(SignaturePalette p, PlayerState player) => AnimatedBuilder(
     animation: Listenable.merge([win, fail, heart, clock]),
     builder: (context, _) {
@@ -334,7 +299,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     onRetry: stage == PlayStage.failure
                         ? () => unawaited(retry())
                         : null,
-                    recovery: _recovery(player),
+                    recovery: recoveryOptions(player),
                   ),
           ),
           if (showWin) Positioned.fill(child: _flight(p)),
@@ -385,6 +350,9 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
           regen: config.lifeRegen,
           onMenu: () => exit(),
           onPlay: lives.count > 0 ? () => unawaited(start(levelNumber)) : null,
+          onWatchAd: lives.count < config.maxLives && adLifeOffered
+              ? () => unawaited(lifeFromAd())
+              : null,
         );
       },
     );
