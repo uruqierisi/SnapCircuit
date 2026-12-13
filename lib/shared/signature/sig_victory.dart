@@ -98,7 +98,9 @@ class SigVictory extends StatelessWidget {
                   children: [
                     FittedBox(
                       child: Text(
-                        'LEVEL $level COMPLETE',
+                        level == 0
+                            ? 'DAILY CHALLENGE COMPLETE'
+                            : 'LEVEL $level COMPLETE',
                         style: SigType.headline.copyWith(
                           color: p.text,
                           fontSize: 32,
@@ -148,7 +150,7 @@ class SigVictory extends StatelessWidget {
                           Expanded(
                             child: SigButton(
                               palette: p,
-                              label: 'NEXT LEVEL',
+                              label: level == 0 ? 'DONE' : 'NEXT LEVEL',
                               onPressed: onNext ?? () {},
                               colour: p.success,
                             ),

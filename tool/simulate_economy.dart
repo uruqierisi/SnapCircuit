@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:snap_circuit/game/economy/daily_reward.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 
@@ -29,8 +30,26 @@ void main(List<String> args) {
   final campaign = Campaign.parse(
     File('assets/levels/campaign_v1.json').readAsStringSync(),
   );
-  final simulator = EconomySimulator(campaign, EconomyConfig.standard);
-  final text = EconomyReport.render(simulator, Archetype.standard, runs: runs);
+  const config = EconomyConfig.standard;
+  final simulator = EconomySimulator(campaign, config);
+  // Phase 9: coin value of each daily step (boosters count 0), with the
+  // Full Voltage bonus on day 7 for a player who plays every day.
+  final coinSteps = [
+    for (final (i, r) in config.dailyRewards.indexed)
+      (r is DailyCoins ? r.amount : 0) +
+          (i == config.dailyRewards.length - 1 ? config.voltageBonusCoins : 0),
+  ];
+  final text = EconomyReport.render(
+    simulator,
+    Archetype.standard,
+    runs: runs,
+    withDailies: EconomySimulator(
+      campaign,
+      config,
+      dailyRewards: coinSteps,
+      dailyChallengeWinRate: 0.6,
+    ),
+  );
   if (report case final path?) {
     File(path).writeAsStringSync(text);
     stdout.writeln('Wrote $path');

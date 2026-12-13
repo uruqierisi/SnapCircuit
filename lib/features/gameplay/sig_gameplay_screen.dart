@@ -4,6 +4,7 @@ import 'package:flame/game.dart' show GameWidget;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
@@ -16,7 +17,6 @@ import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
-import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -232,7 +232,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
 
   /// Out of Moves recovery (GDD §8): undo, Free Turn, +5 moves for coins.
   List<SigRecovery> _recovery(PlayerState player) {
-    final campaign = ref.read(campaignProvider).value;
+    final campaign = ref.read(playCampaignProvider);
     final config = ref.read(economyConfigProvider);
     final s = player.active;
     if (campaign == null || s == null || stage != PlayStage.failure) {

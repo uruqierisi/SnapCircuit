@@ -60,9 +60,8 @@ abstract final class EconomyReport {
     EconomySimulator simulator,
     List<Archetype> archetypes, {
     required int runs,
+    EconomySimulator? withDailies,
   }) {
-    final rows = summarise(simulator, archetypes, runs: runs);
-    String f(double v) => v.toStringAsFixed(1);
     final b = StringBuffer()
       ..writeln('# Economy simulation (generated)')
       ..writeln()
@@ -75,7 +74,31 @@ abstract final class EconomyReport {
       )
       ..writeln()
       ..writeln(_livesLine(simulator.config))
-      ..writeln()
+      ..writeln();
+    _tables(b, summarise(simulator, archetypes, runs: runs));
+    if (withDailies case final daily?) {
+      b
+        ..writeln()
+        ..writeln('## With the daily systems (Phase 9)')
+        ..writeln()
+        ..writeln(
+          'The same runs with a daily reward claimed on every play day '
+          '(coin steps ${daily.dailyRewards.join(' · ')}; the Hint, Free '
+          'Turn and Hammer steps add boosters, not coins, and are not '
+          'counted), the 7-day Full Voltage bonus folded into day 7, and '
+          'the daily challenge won on '
+          '${(daily.dailyChallengeWinRate * 100).toStringAsFixed(0)} % of '
+          'days for ${daily.config.dailyChallengeCoins} coins.',
+        )
+        ..writeln();
+      _tables(b, summarise(daily, archetypes, runs: runs));
+    }
+    return b.toString();
+  }
+
+  static void _tables(StringBuffer b, List<ArchetypeSummary> rows) {
+    String f(double v) => v.toStringAsFixed(1);
+    b
       ..writeln(
         '| Archetype | Final coins (mean · p10–p90) | Earned | Spent | '
         'Boosters used | Wanted but unaffordable | Lives lost | Refills | '
@@ -94,7 +117,7 @@ abstract final class EconomyReport {
     }
     b
       ..writeln()
-      ..writeln('## Balance after every 10 levels (mean)')
+      ..writeln('### Balance after every 10 levels (mean)')
       ..writeln()
       ..writeln(
         '| Archetype | ${[for (var i = 1; i <= 10; i++) 'L${i * 10}'].join(' | ')} |',
@@ -106,7 +129,6 @@ abstract final class EconomyReport {
         '${r.checkpoints.map((v) => v.toStringAsFixed(0)).join(' | ')} |',
       );
     }
-    return b.toString();
   }
 
   static String _livesLine(EconomyConfig c) {

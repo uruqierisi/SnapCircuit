@@ -156,21 +156,27 @@ class _Level extends StatelessWidget {
   final SignaturePalette palette;
   final int level;
 
+  /// Level 0 is the daily challenge (Phase 9).
+  bool get _daily => level == 0;
+
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Level $level',
+    label: _daily ? 'Daily challenge' : 'Level $level',
     excludeSemantics: true,
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'LEVEL',
+          _daily ? 'TODAY' : 'LEVEL',
           style: SigType.label.copyWith(color: palette.textMuted, height: 1),
         ),
         Text(
-          '$level',
-          style: SigType.counter.copyWith(color: palette.text, fontSize: 28),
+          _daily ? 'DAILY' : '$level',
+          style: SigType.counter.copyWith(
+            color: palette.text,
+            fontSize: _daily ? 22 : 28,
+          ),
         ),
       ],
     ),

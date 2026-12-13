@@ -7,6 +7,7 @@ import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/daily/sig_daily_entry.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
@@ -147,6 +148,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       onSettings: () => unawaited(SigNavigation.settings(context, ref)),
       onProfile: () => unawaited(SigNavigation.profile(context, ref)),
       badge: player.profile.badge,
+      daily: SigDailyEntry(palette: p),
     );
   }
 }

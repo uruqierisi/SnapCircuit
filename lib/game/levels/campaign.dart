@@ -10,7 +10,9 @@ final class Campaign {
     required this.id,
     required this.version,
     required List<LevelDefinition> levels,
-  }) : levels = List.unmodifiable(levels);
+    List<LevelDefinition> extras = const [],
+  }) : levels = List.unmodifiable(levels),
+       extras = List.unmodifiable(extras);
 
   /// Supported level file schema.
   static const int schemaVersion = 1;
@@ -21,12 +23,33 @@ final class Campaign {
   final int version;
   final List<LevelDefinition> levels;
 
+  /// Playable levels outside the numbered campaign (the daily
+  /// challenge, Phase 9). Found by [byId], never by [byNumber], and not
+  /// part of progress or the campaign file.
+  final List<LevelDefinition> extras;
+
   LevelDefinition? byId(String id) {
     for (final level in levels) {
       if (level.id == id) return level;
     }
+    for (final level in extras) {
+      if (level.id == id) return level;
+    }
     return null;
   }
+
+  /// This campaign with [extra] playable by id (replacing one with the
+  /// same id).
+  Campaign withExtra(LevelDefinition extra) => Campaign(
+    id: id,
+    version: version,
+    levels: levels,
+    extras: [
+      for (final e in extras)
+        if (e.id != extra.id) e,
+      extra,
+    ],
+  );
 
   /// The level with 1-based [number], or null.
   LevelDefinition? byNumber(int number) =>

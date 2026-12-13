@@ -124,7 +124,7 @@ final class LabLayout {
   /// The hover robot's resting point (high on the left, clear of the
   /// reactor) and the rover's floor line (in front of the batteries,
   /// above the hub's bottom cards).
-  Offset get drone => Offset(w * 0.25, h * 0.3);
+  Offset get drone => Offset(w * 0.7, h * 0.32);
   double get roverFloor => h * 0.805;
   double get roverLeft => w * 0.6;
   double get roverRight => w * 0.84;

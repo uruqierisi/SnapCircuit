@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -21,6 +22,7 @@ void main() {
   const fixturePath = 'test/fixtures/saves/v1_mid_attempt.json';
   const v2Path = 'test/fixtures/saves/v2_inventory_mid_attempt.json';
   const v3Path = 'test/fixtures/saves/v3_profile_mid_attempt.json';
+  const v4Path = 'test/fixtures/saves/v4_daily_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -84,13 +86,42 @@ void main() {
     );
   });
 
-  test('the committed v3 fixture decodes and re-encodes identically', () {
+  test('the committed v3 fixture decodes and re-encodes as migrated', () {
     final text = File(v3Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.profile.badge, DeviceModel.lamp);
     expect(loaded.state.profile.stats.wins, 12);
     expect(loaded.state.profile.stats.purchases, 2);
+    expect(loaded.state.daily, DailyState.empty);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v4 fixture decodes and re-encodes identically', () {
+    final text = File(v4Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.daily.claims, 9);
+    expect(loaded.state.daily.activeDays, [20431, 20433, 20435]);
+    expect(loaded.state.daily.challengeWins, 2);
+    expect(loaded.state.profile.badge, DeviceModel.lamp);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid daily section is reported at its path', () {
+    final text = File(v4Path).readAsStringSync();
+    final json = jsonDecode(text) as Map<String, Object?>;
+    final daily = json['daily']! as Map<String, Object?>;
+    expect(
+      () => SaveCodec.decode({
+        ...json,
+        'daily': {...daily, 'claims': -2},
+      }, campaign),
+      throwsA(
+        isA<SaveFormatException>().having((e) => e.path, 'path', 'save.daily'),
+      ),
+    );
   });
 
   test('an invalid profile is reported at its path', () {

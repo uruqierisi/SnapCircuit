@@ -21,8 +21,11 @@ mixin SigGameplayResults on SigGameplayFlow {
     setState(() => stage = PlayStage.heartLoss);
     controller.play((s) => s.finalizeFailure());
     if (!await settleAttempt(session)) return;
-    feedback.play(SigSound.heartLoss);
-    await heart.forward(from: 0);
+    // A daily challenge costs no life, so no heart breaks.
+    if (!isChallenge) {
+      feedback.play(SigSound.heartLoss);
+      await heart.forward(from: 0);
+    }
     if (mounted) await start(levelNumber);
   }
 
@@ -35,7 +38,7 @@ mixin SigGameplayResults on SigGameplayFlow {
       final cost = session.meaningfulAction;
       controller.play((s) => s.leave());
       if (!await settleAttempt(session)) return;
-      if (cost) feedback.play(SigSound.heartLoss);
+      if (cost && !isChallenge) feedback.play(SigSound.heartLoss);
     }
     if (!mounted) return;
     if (restart) {
@@ -49,7 +52,7 @@ mixin SigGameplayResults on SigGameplayFlow {
   void next() {
     feedback.play(SigSound.ui);
     final count = ref.read(campaignProvider).value?.levels.length ?? 0;
-    if (levelNumber < count) {
+    if (!isChallenge && levelNumber < count) {
       unawaited(start(levelNumber + 1));
     } else {
       exit();

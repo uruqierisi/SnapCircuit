@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/levels/level_definition.dart';
+import 'package:snap_circuit/game/progression/player_daily.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -56,6 +59,10 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
         player.startLevel(campaign, number, config, nowMs: now),
   );
 
+  /// Starts (or replays) a daily challenge [level] (Phase 9).
+  Future<PlayerOutcome> startChallenge(LevelDefinition level) =>
+      _commit((player, _, _, _) => player.startChallenge(level));
+
   /// Runs a gameplay [command] (rotate, undo, pause …) on the active
   /// attempt **synchronously**: the new state is published in the same
   /// frame, so rapid taps always build on each other and never race.
@@ -102,7 +109,14 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     change,
   ) {
     final current = state.value;
-    final campaign = ref.read(campaignProvider).value;
+    final base = ref.read(campaignProvider).value;
+    final campaign = base == null || current == null
+        ? null
+        : withActiveChallenge(
+            base,
+            current.player.active?.levelId,
+            ref.read(dailyBuiltProvider),
+          );
     if (current == null ||
         campaign == null ||
         current.player.active == null ||
@@ -191,7 +205,11 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     PlayerOutcome Function(PlayerState, Campaign, EconomyConfig, int) change,
   ) async {
     final current = await future;
-    final campaign = await ref.read(campaignProvider.future);
+    final campaign = withActiveChallenge(
+      await ref.read(campaignProvider.future),
+      current.player.active?.levelId,
+      ref.read(dailyBuiltProvider),
+    );
     final outcome = change(
       current.player,
       campaign,

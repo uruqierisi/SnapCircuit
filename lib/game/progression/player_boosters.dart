@@ -60,7 +60,11 @@ extension PlayerBoosters on PlayerState {
     final unlock = config.boosterUnlockLevels[type] ?? 1;
     if (session == null ||
         level == null ||
-        !config.isBoosterUnlocked(type, level.number) ||
+        // A daily challenge (number 0) offers what the campaign unlocked.
+        !config.isBoosterUnlocked(
+          type,
+          level.number == 0 ? progress.unlockedLevel : level.number,
+        ) ||
         level.disabledBoosters.contains(type)) {
       return BoosterLocked(unlock);
     }

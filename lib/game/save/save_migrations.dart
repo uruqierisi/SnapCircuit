@@ -1,14 +1,18 @@
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 3;
+const int currentSaveVersion = 4;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
 
 /// Registered upgrades, keyed by the version they upgrade from. Add one per
 /// format change together with a fixture test of the old version.
-const Map<int, SaveMigration> saveMigrations = {1: _v1ToV2, 2: _v2ToV3};
+const Map<int, SaveMigration> saveMigrations = {
+  1: _v1ToV2,
+  2: _v2ToV3,
+  3: _v3ToV4,
+};
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
 /// booster counters. A v1 player owns none and has used none.
@@ -37,6 +41,20 @@ Map<String, Object?> _v2ToV3(Map<String, Object?> json) => {
       'boostersUsed': 0,
       'purchases': 0,
     },
+  },
+};
+
+/// v4 (Phase 9, D-061): daily rewards, Voltage Streak and daily challenge.
+/// Earlier players start at the first reward with nothing claimed.
+Map<String, Object?> _v3ToV4(Map<String, Object?> json) => {
+  ...json,
+  'daily': const <String, Object?>{
+    'claims': 0,
+    'lastClaimDay': null,
+    'activeDays': <Object?>[],
+    'voltageBonusDay': null,
+    'challengeDay': null,
+    'challengeWins': 0,
   },
 };
 

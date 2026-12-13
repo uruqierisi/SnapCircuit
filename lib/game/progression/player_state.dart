@@ -3,6 +3,8 @@ import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/player_daily.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
@@ -40,6 +42,13 @@ enum PlayerRejection {
 
   /// The badge device has not been collected yet.
   badgeLocked,
+
+  /// Today's daily reward is already claimed (or the clock moved back
+  /// before the last claim).
+  dailyClaimed,
+
+  /// Today's daily challenge reward was already paid.
+  challengeDone,
 
   /// The booster has nothing useful to do now (nothing is charged).
   boosterNotApplicable,
@@ -98,6 +107,7 @@ final class PlayerState {
     this.active,
     BoosterInventory? inventory,
     this.profile = PlayerProfile.empty,
+    this.daily = DailyState.empty,
   }) : inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -126,6 +136,9 @@ final class PlayerState {
 
   /// Badge and lifetime counters (Phase 8, D-059).
   final PlayerProfile profile;
+
+  /// Daily rewards, Voltage Streak and daily challenge (Phase 9, D-061).
+  final DailyState daily;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -200,10 +213,20 @@ final class PlayerState {
       lives: lives,
       inventory: inventory,
       profile: profile,
+      daily: daily,
     );
+    final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
+      case Won(:final stars) when challengeDay != null:
+        return _settleChallengeWin(config, challengeDay, stars, nowMs, cleared);
       case Won(:final stars):
         return _settleWin(campaign, config, session, stars, nowMs, cleared);
+      case Failed() when challengeDay != null:
+        // The daily challenge is a free bonus: losing it costs no life.
+        return PlayerUpdated(
+          cleared.copyWith(profile: profile.withStats(profile.stats.failed())),
+          const SettledFailure(),
+        );
       case Failed():
         final spent = lives
             .refresh(
@@ -269,6 +292,24 @@ final class PlayerState {
     );
   }
 
+  /// A daily challenge win: its reward once per day (Phase 9, D-061), no
+  /// campaign stars or progress.
+  PlayerOutcome _settleChallengeWin(
+    EconomyConfig config,
+    int day,
+    int stars,
+    int nowMs,
+    PlayerState cleared,
+  ) {
+    final paid = cleared.winChallenge(config, day, nowMs: nowMs);
+    final next = paid is PlayerUpdated ? paid.state : cleared;
+    final coins = next.wallet.balance - cleared.wallet.balance;
+    return PlayerUpdated(
+      next.copyWith(profile: next.profile.withStats(next.profile.stats.won(0))),
+      SettledWin(stars: stars, previousBest: 0, coins: coins),
+    );
+  }
+
   /// A copy with the given parts replaced. The active attempt can only be
   /// replaced here, never cleared (settling clears it).
   PlayerState copyWith({
@@ -278,6 +319,7 @@ final class PlayerState {
     GameSession? active,
     BoosterInventory? inventory,
     PlayerProfile? profile,
+    DailyState? daily,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -285,5 +327,6 @@ final class PlayerState {
     active: active ?? this.active,
     inventory: inventory ?? this.inventory,
     profile: profile ?? this.profile,
+    daily: daily ?? this.daily,
   );
 }

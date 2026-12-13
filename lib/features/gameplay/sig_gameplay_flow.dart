@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
@@ -20,7 +21,6 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
-import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 
 /// Where the screen is. Every rule lives in [PlayerController]; stages
@@ -197,7 +197,7 @@ mixin SigGameplayFlow
   void onNewAttempt() {}
 
   void _present(GameSession session) {
-    final def = ref.read(campaignProvider).value?.byId(session.levelId);
+    final def = ref.read(playCampaignProvider)?.byId(session.levelId);
     final next = PuzzleScene(session.puzzle);
     final fresh = shown?.attemptId != session.attemptId;
     final sameLevel = shown?.levelId == session.levelId;
@@ -259,12 +259,23 @@ mixin SigGameplayFlow
     if (replay) feedback.play(SigSound.retry);
   }
 
-  /// Starts (or restarts) campaign level [number].
+  /// Whether this screen plays the daily challenge (level 0, Phase 9).
+  bool get isChallenge => levelNumber == 0;
+
+  /// Starts (or restarts) campaign level [number], or the daily challenge
+  /// being played for 0.
   Future<void> start(int number) async {
     if (_busy || !mounted) return;
+    final challenge = level;
+    if (number == 0 && challenge == null) {
+      exit();
+      return;
+    }
     _busy = true;
     try {
-      final outcome = await controller.startLevel(number);
+      final outcome = number == 0 && challenge != null
+          ? await controller.startChallenge(challenge)
+          : await controller.startLevel(number);
       if (!mounted) return;
       if (outcome case PlayerRejected(:final reason)) {
         _refused(reason, number);
@@ -303,7 +314,9 @@ mixin SigGameplayFlow
           PlayerRejection.moveRefused ||
           PlayerRejection.inventoryFull ||
           PlayerRejection.livesFull ||
-          PlayerRejection.badgeLocked:
+          PlayerRejection.badgeLocked ||
+          PlayerRejection.dailyClaimed ||
+          PlayerRejection.challengeDone:
         break;
     }
   }

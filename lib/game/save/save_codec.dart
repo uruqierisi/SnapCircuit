@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/daily/daily_challenge.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
+import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
@@ -30,6 +32,7 @@ abstract final class SaveCodec {
     'lives': state.lives.toJson(),
     'inventory': state.inventory.toJson(),
     'profile': state.profile.toJson(),
+    'daily': state.daily.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -58,6 +61,7 @@ abstract final class SaveCodec {
       'lives',
       'inventory',
       'profile',
+      'daily',
       'active',
     });
     final p = r.object('progress', const {
@@ -103,6 +107,10 @@ abstract final class SaveCodec {
       'save.profile',
       () => PlayerProfile.fromJson(r.map('profile')),
     );
+    final daily = _guardFormat(
+      'save.daily',
+      () => DailyState.fromJson(r.map('daily')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -113,6 +121,7 @@ abstract final class SaveCodec {
         active: session,
         inventory: inventory,
         profile: profile,
+        daily: daily,
       ),
       discardedAttempt: active != null && session == null,
     );
@@ -167,7 +176,13 @@ abstract final class SaveCodec {
       'boostersUsed',
       'history',
     });
-    final level = campaign.byId(r.text('levelId'));
+    final levelId = r.text('levelId');
+    // A daily challenge is rebuilt from its date (deterministic), so an
+    // attempt saved before midnight still resumes.
+    final day = DailyIds.dayOf(levelId);
+    final level =
+        campaign.byId(levelId) ??
+        (day == null ? null : DailyChallenge.build(day, campaign).level);
     if (level == null) return null;
     final Board board;
     try {

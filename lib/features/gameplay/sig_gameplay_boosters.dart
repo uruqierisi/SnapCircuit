@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/booster_solver.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
@@ -11,7 +12,6 @@ import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
-import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 
@@ -40,7 +40,7 @@ mixin SigGameplayBoosters on SigGameplayFlow {
   /// The tray as the engine sees it now.
   List<SigTool> tools() {
     final player = _player;
-    final campaign = ref.read(campaignProvider).value;
+    final campaign = ref.read(playCampaignProvider);
     final config = ref.read(economyConfigProvider);
     return [
       for (final b in BoosterType.values)
@@ -313,7 +313,7 @@ mixin SigGameplayBoosters on SigGameplayFlow {
   /// Explains a locked booster; true when [b] is locked here.
   bool _lockedNote(BoosterType b) {
     final player = _player;
-    final campaign = ref.read(campaignProvider).value;
+    final campaign = ref.read(playCampaignProvider);
     if (player == null || campaign == null) return true;
     final access = player.access(b, campaign, ref.read(economyConfigProvider));
     if (access case BoosterLocked(:final unlockLevel)) {
@@ -326,7 +326,7 @@ mixin SigGameplayBoosters on SigGameplayFlow {
 
   bool _usable(BoosterType b) {
     final player = _player;
-    final campaign = ref.read(campaignProvider).value;
+    final campaign = ref.read(playCampaignProvider);
     if (player == null || campaign == null) return false;
     switch (player.access(b, campaign, ref.read(economyConfigProvider))) {
       case BoosterLocked(:final unlockLevel):

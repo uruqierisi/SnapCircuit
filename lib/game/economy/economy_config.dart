@@ -1,4 +1,5 @@
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/economy/daily_reward.dart';
 
 /// A coin-priced pack of [count] boosters of one type.
 final class StorePack {
@@ -48,6 +49,17 @@ final class EconomyConfig {
     },
     this.rewardedAdCoins = 30,
     this.dailyChallengeCoins = 60,
+    this.dailyRewards = const [
+      DailyCoins(30),
+      DailyCoins(40),
+      DailyBooster(BoosterType.hint),
+      DailyCoins(60),
+      DailyBooster(BoosterType.freeTurn),
+      DailyBooster(BoosterType.hammer),
+      DailyCoins(100),
+    ],
+    this.voltageWindowDays = 7,
+    this.voltageBonusCoins = 50,
     this.storePacks = const [
       StorePack(id: 'undo3', booster: BoosterType.undo, count: 3, price: 40),
       StorePack(id: 'hint3', booster: BoosterType.hint, count: 3, price: 105),
@@ -96,6 +108,17 @@ final class EconomyConfig {
   final Map<BoosterType, int> boosterUnlockLevels;
   final int rewardedAdCoins;
   final int dailyChallengeCoins;
+
+  /// The 7-step daily reward cycle (GDD §14). Progress advances only on a
+  /// claim, so a missed day never resets it.
+  final List<DailyReward> dailyRewards;
+
+  /// Voltage Streak (Phase 9, D-061): the days with a daily claim or a
+  /// daily challenge win inside this rolling window light its bolts.
+  final int voltageWindowDays;
+
+  /// Paid when every day of the window is lit, at most once per window.
+  final int voltageBonusCoins;
 
   /// Energy Store booster packs, coins only (Phase 8, D-059). Provisional:
   /// about 10 % below buying each use in a level.

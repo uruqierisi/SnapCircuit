@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 
@@ -13,12 +14,14 @@ final progressViewProvider = Provider<ProgressView?>((ref) {
   return ProgressView.of(player.progress, campaign);
 });
 
-/// The level of the saved, unfinished attempt, if any.
+/// The level of the saved, unfinished attempt, if any: its campaign
+/// number, or 0 for a daily challenge (Phase 9).
 final attemptLevelProvider = Provider<int?>((ref) {
   final player = ref.watch(playerControllerProvider).value?.player;
   final campaign = ref.watch(campaignProvider).value;
   final active = player?.active;
   if (active == null || campaign == null) return null;
+  if (DailyIds.dayOf(active.levelId) != null) return 0;
   return campaign.byId(active.levelId)?.number;
 });
 
@@ -26,7 +29,7 @@ final attemptLevelProvider = Provider<int?>((ref) {
 /// furthest unlocked level.
 final playLevelProvider = Provider<int?>((ref) {
   final attempt = ref.watch(attemptLevelProvider);
-  if (attempt != null) return attempt;
+  if (attempt != null && attempt > 0) return attempt;
   final player = ref.watch(playerControllerProvider).value?.player;
   final campaign = ref.watch(campaignProvider).value;
   if (player == null || campaign == null) return null;
