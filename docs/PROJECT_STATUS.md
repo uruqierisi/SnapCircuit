@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 8)_
+_Last updated: 2026-12-13 (owner update D-060, Phase 9)_
 
 ## Current phase
 
@@ -22,7 +22,9 @@ _Last updated: 2026-12-13 (Phase 8)_
 | Phase 6: Boosters and audio performance | **COMPLETED** on `feature/post-5.5-commercial-development` (hardware timing pending) (`docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`) |
 | Phase 7: Home Hub, navigation, Level Map | **COMPLETED** (`docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md`) |
 | Phase 8: Economy, Energy Store, Profile, Collection | **COMPLETED** (`docs/PHASE8_ECONOMY_AND_COLLECTION_REPORT.md`) |
-| Phases 9–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Owner update after the Phase 8 review | **COMPLETED** (D-060). The changes are 3-minute lives, a visible Cancel, the studio intro, the power-lab Home and the Concept A icon. Verified on the OPPO A72 (`docs/OWNER_UPDATE_PHASE8_REVIEW_REPORT.md`); booster and perf timing are pending reconnection. |
+| Phase 9: Daily rewards, daily challenge, Voltage Streak | **COMPLETED** (D-061, `docs/PHASE9_RETENTION_SYSTEMS_REPORT.md`) |
+| Phases 10–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
@@ -332,8 +334,16 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 | Debug APKs | ✅ production and `-t lib/design_lab/main.dart` |
 | iOS / physical device | ⏳ PENDING (owner decision: until hardware or macOS is available) |
 
+## Latest validation (2026-12-13, Phase 9)
+
+| Check | Result |
+|---|---|
+| Format / analyze | ✅ 0 changed / No issues found |
+| `flutter test` | ✅ 770 passed |
+| OPPO A72 (test id, `--keep-app-running`) | ✅ `phase5_5_screens_test` (40 captures), ✅ `phase9_daily_test`; ⏳ boosters, perf and memory (the phone disconnected) |
+
 ## Next step
 
-Continue autonomously with Phase 9 (daily rewards, daily challenge, Voltage Streak), per
+Continue autonomously with Phase 10 (events, Power Reactor, Energy Crates), per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).
