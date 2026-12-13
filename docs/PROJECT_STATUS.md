@@ -30,6 +30,8 @@ _Last updated: 2026-12-13 (Phase 12)_
 | Phase 11.5: Milestone celebrations (owner request) | **COMPLETED** (D-065, `docs/PHASE11_5_CELEBRATIONS_REPORT.md`) |
 | Internet required to play (owner decision) | **COMPLETED** (D-067); live advertising **DEFERRED** (D-068) |
 | Phase 12: IAP infrastructure | **COMPLETED** (D-066, `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md`); no live store |
+| Phase 13: Analytics | **COMPLETED** (D-069, `docs/PHASE13_ANALYTICS_REPORT.md`); local only |
+| Phase 16: 10,000-level campaign (owner expansion) | **IN PROGRESS** |
 | Phases 12–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
@@ -350,6 +352,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 13 (analytics interface, no external telemetry), per
+Continue autonomously with Phase 16 (10,000-level campaign, owner expansion), then Phases 14–15, per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

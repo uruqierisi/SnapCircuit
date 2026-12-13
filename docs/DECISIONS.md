@@ -1392,3 +1392,32 @@ elapsed-time life regeneration stays local.
 - **Live advertising integration: DEFERRED** pending the owner's provider
   choice and publisher eligibility and payout verification. Never use
   false country, identity or payment details.
+
+## D-069: Local-only analytics (Phase 13, 2026-12-13)
+
+**Context.** Phase 13 asks for measurement of quality, difficulty and
+retention without external telemetry until the owner approves a provider
+and the required disclosures.
+
+**Decision.**
+
+- `AnalyticsEvent` (pure Dart) accepts only snake_case names and
+  int, bool or short-token values. Free text, emails, names and device
+  details are rejected at construction.
+- `AnalyticsTracker` derives gameplay events from saved-state
+  transitions, so gameplay code carries no tracking calls:
+  `level_start` (with retry), `level_complete`, `level_fail`,
+  `level_quit`, `booster_used`, `reward_claim`,
+  `daily_challenge_complete`, `event_crate_open`, `purchase_delivered`
+  and `purchase_restored`. Daily challenge ids are reduced to `daily`.
+- Explicit events: `app_launch`, `session_end` (seconds),
+  `connection_lost` and `connection_restored` (offline seconds),
+  `purchase_state`, `ad_offer_accepted` and `ad_result`, and
+  `app_error` (kind only, no message or stack).
+- **Sinks.** `NoAnalytics` in release, so nothing is recorded.
+  `LocalDiagnostics` in debug builds: bounded in memory (200 events plus
+  per-name counts), never persisted and never sent.
+- **No identifier** of any kind exists. A provider adapter would be a
+  new `AnalyticsSink` behind owner approval and the store data-safety
+  disclosures.
+

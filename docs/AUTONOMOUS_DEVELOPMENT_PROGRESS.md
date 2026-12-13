@@ -25,7 +25,8 @@ Another session can resume from here._
 | 11.5 Milestone celebrations (owner request) | **Done** | `docs/PHASE11_5_CELEBRATIONS_REPORT.md` | 860 tests; save v7; emulator verified with recording |
 | 11.6 Internet required (owner) | **Done** | D-067 | Real-network emulator test; ads deferred (D-068) |
 | 12 IAP infrastructure | **Done** | `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md` | Save v8; no live store, no billing permission |
-| 13 Analytics interface | Not started | — | |
+| 13 Analytics interface | **Done** | `docs/PHASE13_ANALYTICS_REPORT.md` | Local only, release records nothing |
+| 16 10,000-level campaign (owner) | In progress | — | Prioritised ahead of 14–15 by the owner |
 | 14 Production QA | Not started | — | |
 | 15 Release readiness | Not started | — | |
 

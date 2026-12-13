@@ -23,7 +23,8 @@ created after owner approval (D-036)._
 | 11.5 | Milestone celebrations: device and sector unlocks, events, campaign (owner request 2026-12-13) | COMPLETED |
 | 11.6 | Internet required to play (owner decision D-067); advertising deferred (D-068) | COMPLETED |
 | 12 | IAP infrastructure (sandbox/test only) | COMPLETED |
-| 13 | Privacy-conscious analytics interface (external telemetry off) | PENDING |
+| 13 | Privacy-conscious analytics interface (external telemetry off) | COMPLETED |
+| 16 | 10,000-level campaign (owner expansion, 2026-12-13); runs before 14–15 | IN PROGRESS |
 | 14 | Production QA and performance | PENDING |
 | 15 | Release preparation (no publishing) | PENDING |
 
