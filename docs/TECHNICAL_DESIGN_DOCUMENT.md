@@ -219,6 +219,12 @@ Loading → Ready → Playing ⇄ BoosterSelection
   (synchronous, write-behind save, D-045) → `present(session)`. A new attempt id
   rebuilds the board with an opening power sweep; the same attempt animates only
   what changed. Power fades start once rotations settle, staggered by flow depth.
+- **Phase 5.5 (D-055) replaced that renderer.** `SigBoardGame` draws a
+  `BoardScene`. Production uses `PuzzleScene`, which wraps the live
+  `GameSession` and its cached `CircuitAnalysis`. Taps go from
+  `SigGameplayScreen.tapAt` to `PlayerController.play`, which still saves
+  write-behind. A win is settled immediately and the animation follows; the
+  pulses read flow depth only along engine-connected paths.
 - Stored solutions are revalidated by `WitnessPlanner` before any use (D-047).
 
 ## 6. Progression, economy, boosters (Phases 4, 7, 8)

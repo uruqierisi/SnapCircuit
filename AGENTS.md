@@ -24,11 +24,16 @@ Current status is in `docs/PROJECT_STATUS.md`.
   business-model, core-gameplay or branding changes, legal/privacy, or
   irreversible actions (GDD §48). Decide minor reversible details yourself and
   record them in `docs/DECISIONS.md`.
-- The app opens straight into `GameplayScreen` (Phase 5, D-045; visuals Phase 5.1,
-  D-048 to D-051); splash, menu
-  and level map arrive in Phase 6. On-device evidence: `flutter drive
-  --driver=test_driver/integration_test.dart --target=integration_test/<test>.dart`
-  writes to `build/evidence/` (gitignored).
+- The app opens on the Signature splash, then the main menu (Phase 5.5, D-055):
+  map, devices, settings and `SigGameplayScreen`, all bound to the real save.
+  `lib/design_lab/` is an internal dev tool (`flutter run -t
+  lib/design_lab/main.dart`); never expose lab or preview UI in production.
+  Device tests (`integration_test/phase5_5_*`) use an isolated profile
+  (`integration_test/support/prod_support.dart`) and never touch the real
+  save. On-device evidence: `flutter drive
+  --driver=test_driver/integration_test.dart
+  --target=integration_test/<test>.dart` writes to `build/evidence/`
+  (gitignored).
 - Visual references: `docs/DESIGN_REFERENCES.md` (inventory of
   `design-references/`). They were captured from a **Unity** prototype and are
   **visual references only**. Do not port Unity code or assets. Never modify,

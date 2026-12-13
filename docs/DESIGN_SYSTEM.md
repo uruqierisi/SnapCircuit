@@ -216,11 +216,15 @@ conveyed by motion alone.
 - Semantics labels on all controls, including tiles: "Corner tile, row 2 column 3, unpowered".
 - Theme: Light / Dark / System. The choice persists in SharedPreferences (`ThemeModeController`, already implemented).
 
-## 11. Candidate direction: Concept D, refined (design lab only, not approved)
+## 11. Production direction: SNAP CIRCUIT Signature (Concept D, refined)
 
-Phase 5.4 (D-054) refines Concept D in `lib/design_lab/signature/`. The tokens
-are in `lib/app/theme/concepts/signature_{palette,tokens}.dart`. The production
-tokens above are unchanged until the owner approves a direction.
+Approved by the owner and integrated in Phase 5.5 (D-055); designed in Phase 5.4
+(D-054). The game screens use the Signature tokens in
+`lib/app/theme/concepts/signature_{palette,tokens}.dart` (`SigPalette.forBrightness`,
+`SigGeometry`, `SigMotion`, including `SigMotion.splash` 1800 ms). The components
+live in `lib/game/board/` and `lib/shared/signature/`. The general tokens above
+still serve Material defaults (licence page, snackbars). Booster tools use the
+`notYet` state (dimmed, "SOON" lock badge) until their rules exist.
 
 - **Tile meaning.** An unpowered tile is one neutral module (`tileFace`). A
   powered tile takes its channel's `energyBody` face, and its trace glows in

@@ -168,18 +168,20 @@ integration. Music −16 LUFS integrated, SFX peak-normalised to −3 dBFS, no
 clicks at loop points. **The V5 video's audio is a creative reference only and
 must not be extracted or shipped** (D-027).
 
-## 8a. Phase 5.3 design-lab assets (branch `design/phase-5.3-signature`, D-053)
+## 8a. Signature assets (production since Phase 5.5, D-055; created in Phases 5.3–5.4)
 
-Bundled for the design lab only. Production code never loads them.
+Moved by `git mv` from `assets/design_lab/branding/` and `assets/audio/design_lab/`
+in Phase 5.5, byte-identical. The production app and the design lab both load them.
 
 | Asset | Dimensions / format | Use | Theme | Origin / licence |
 |---|---|---|---|---|
-| `assets/design_lab/branding/01-primary-logo.png` | 2048×1536 PNG | Concept D splash and menu | light | Byte-identical copy of `design-references/branding/` primary logo (approved brand file, verified with `cmp`). Not modified. |
-| `assets/design_lab/branding/05-dark-background-logo.png` | 2048×1536 PNG | Concept D splash and menu | dark | Byte-identical copy of the approved dark-background logo. Not modified. |
-| `assets/audio/design_lab/{tap,rotate,snap,connect,junction,disconnect,device_on,wrong,invalid,booster,victory,failure,star,coin,heart_loss,retry,ui}.wav` | 17 files, 44.1 kHz mono 16-bit PCM WAV, 2–175 KB (about 0.03–2.0 s) | Concept D sound and haptics preview | both | **Original**. Synthesised by `tool/design_lab/generate_sfx.py` (numpy, fixed seed 54, reproducible). Phase 5.4 (D-054) added tap, invalid, failure and ui, balanced loudness by RMS, low-passed the buzzes and added a short synthetic room tail. No samples or third-party audio. Still placeholder quality, not final sound design. |
+| `assets/branding/logo/01-primary-logo.png` | 2048×1536 PNG | Splash and main menu | light | Byte-identical copy of `design-references/branding/` primary logo (approved brand file, verified with `cmp`). Not modified. |
+| `assets/branding/logo/05-dark-background-logo.png` | 2048×1536 PNG | Splash and main menu | dark | Byte-identical copy of the approved dark-background logo. Not modified. |
+| `assets/audio/sfx/{tap,rotate,snap,connect,junction,disconnect,device_on,wrong,invalid,booster,victory,failure,star,coin,heart_loss,retry,ui}.wav` | 17 files, 44.1 kHz mono 16-bit PCM WAV, 2–175 KB (about 0.03–2.0 s) | Game sound effects | both | **Original**. Synthesised by `tool/audio/generate_sfx.py` (numpy, fixed seed 54, reproducible). Phase 5.4 (D-054) added tap, invalid, failure and ui, balanced loudness by RMS, low-passed the buzzes and added a short synthetic room tail. No samples or third-party audio. Kept as the shipping sounds by owner decision (D-055: no sound designer). |
 
-Concept D tiles, devices, boosters, icons and effects are procedural Canvas
-drawing in `lib/design_lab/signature/`: original code with no image files.
+Signature tiles, devices, map, boosters, icons and effects are procedural Canvas
+drawing in `lib/game/board/` and `lib/shared/signature/`: original code with no
+image files, kept as the shipping art by owner decision (D-055).
 
 ## 9. Temporary assets in the app
 
@@ -188,10 +190,10 @@ drawing in `lib/design_lab/signature/`: original code with no image files.
 None. The Phase 0 smoke screen and probe square were deleted in Phase 5 (D-045).
 
 Board, tiles, terminals, devices (lamp, fan, robot, battery), the power source and
-HUD icons are original procedural Canvas drawings from design tokens
-(`lib/game/board/`, `lib/features/gameplay/widgets/`).
+HUD icons are original procedural Canvas drawings from design tokens.
 
-Phase 5.1 replaced them with the production direction:
+Phase 5.5 retired the Phase 5.1 drawings below in favour of the Signature
+art (§8a). Phase 5.1 had introduced:
 - Precision Plate tiles (D-048);
 - `DevicePainter` and `DeviceParts`, with integrated channel plates and
   active/wrong/celebrate states;

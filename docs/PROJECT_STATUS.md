@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-13 (Phase 5.5)_
 
 ## Current phase
 
@@ -16,11 +16,31 @@ _Last updated: 2026-12-13_
 | Phase 5.1: Premium visual overhaul | **Not approved as final art direction** (owner, Phase 5.2 brief) |
 | Phase 5.2: Art direction concepts | **3 concepts implemented in an isolated design lab (branch `design/phase-5.2-concepts`) — awaiting owner selection** (`docs/PHASE5_2_ART_DIRECTION_COMPARISON.md`) |
 | Phase 5.3: Concept D "SNAP CIRCUIT Signature" | **Implemented in the design lab (branch `design/phase-5.3-signature`) — awaiting owner review, not approved** (`docs/PHASE5_3_SIGNATURE_ART_DIRECTION.md`) |
-| Phase 5.4: Premium refinement of Concept D | **Implemented in the design lab (branch `design/phase-5.4-premium-refinement`) — awaiting owner approval** (`docs/PHASE5_4_PREMIUM_REFINEMENT_REPORT.md`) |
+| Phase 5.4: Premium refinement of Concept D | **APPROVED by the owner as the production direction** (D-055) |
+| Phase 5.5: Production design integration | **Implemented on `feature/phase-5.5-production-design`, not merged — awaiting owner review** (`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`) |
 | Phases 6–12 | PENDING (`docs/DEVELOPMENT_ROADMAP.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 5.5 (2026-12-13)
+
+The owner approved Concept D (refined). Phase 5.5 makes it the real app (D-055).
+- [x] `flutter run` opens the Signature splash and menu; map, devices,
+  settings and gameplay are bound to the real save. No lab or preview UI in
+  production.
+- [x] One copy of the design in production modules; the lab renders them.
+  Phase 5.1 renderer retired. Save, engine, economy and the 100 levels unchanged.
+- [x] Victory settled exactly once, NEXT at once, skippable. Retry −1 life once.
+  Pause costs shown. Map cannot bypass unlocks. Boosters visible, inactive.
+- [x] Settings persisted (sound, haptics, reduced motion, theme). 17 sounds,
+  stopped on leave and app pause.
+- [x] Gates: format, analyze, **645 tests**, 96.0 % line coverage, debug APKs
+  (production and lab), `flutter run` launch check.
+- [x] Emulator: 18-step journey, 28 screens (light and dark), 66.6 s showcase,
+  100.5 s persistence recording, profile timings for 9 scenarios (emulator only).
+- [ ] Physical Android and iOS (owner hardware/macOS). Booster rules (next
+  phase, after owner approval). Merge into `main` (owner).
 
 ## Phase 5.4 (2026-12-13)
 
@@ -253,13 +273,20 @@ defaults). Persistence is decided (D-041). Still open: in-app logo rendering
 (D-029, Phase 6) and the remote repository (D-017). Production
 ad configuration, store accounts and trademark clearance remain owner release gates.
 
+## Latest validation (2026-12-13, Phase 5.5 branch)
+
+| Check | Result |
+|---|---|
+| Format / analyze | ✅ 0 changed / No issues found |
+| `flutter test --coverage` | ✅ 645 passed; 96.0 % lines (`lib/services` 73 %, backlog B-9) |
+| Integration (emulator-5554) | ✅ `phase5_5_journey_test`, `phase5_5_screens_test`, `phase5_5_showcase_test`, `phase5_5_perf_test` (profile), `save_persistence_test` |
+| Debug APKs | ✅ production and `-t lib/design_lab/main.dart` |
+| iOS / physical device | ⏳ PENDING (owner decision: until hardware or macOS is available) |
+
 ## Next step
 
-**Stop for the owner's art-direction selection (Phase 5.2).** Review:
-- `docs/PHASE5_2_ART_DIRECTION_COMPARISON.md`;
-- `build/evidence/phase5_2/`, especially `comparison/`;
-- the playable lab: check out `design/phase-5.2-concepts`, then
-  `flutter run -t lib/design_lab/main.dart`.
-
-No concept is merged. Phase 6 starts only after the final production design is
-explicitly approved.
+**Stop for the owner's review of Phase 5.5.** Review
+`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md` and `build/evidence/phase5_5/`,
+then `git checkout feature/phase-5.5-production-design` and `flutter run`.
+The branch is not merged or pushed. The next phase (booster rules) starts only
+after the owner's approval.

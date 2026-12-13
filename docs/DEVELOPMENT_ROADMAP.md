@@ -12,7 +12,8 @@ created after owner approval (D-036)._
 | 3 | Level format, solver, generator, 100-level campaign | COMPLETED / VERIFIED |
 | 4 | Game session state machine, persistence, resume | COMPLETED / VERIFIED |
 | 5 | Flame board and core gameplay (resolves U-4) | COMPLETED / VERIFIED on emulator; awaiting owner visual review |
-| 6 | Splash, menu, map, HUD, dialogs, settings, About/Credits (resolves U-3, U-5 investigation, U-6/D-029) | PENDING |
+| 5.5 | Production integration of the approved Signature design: splash, menu, map, collection, HUD, dialogs, settings, About (D-055) | IMPLEMENTED on `feature/phase-5.5-production-design`; awaiting owner review and merge |
+| 6 | Booster rules first (owner direction), then remaining Phase 6 items: Credits screen, U-3/U-5 follow-ups | PENDING (requires approval) |
 | 7 | Lives, coins, stars, rewards, five boosters | PENDING |
 | 8 | Collection, daily rewards, daily challenge | PENDING |
 | 9 | Final art, effects, audio, haptics, reduced motion | PENDING |

@@ -10,9 +10,10 @@ to every receiver device.
 
 **Created by elevateurbox.com**
 
-> **Status: in development.** Phase 0 and pre-development are approved. Phases 1–2
-> (GDD, technical plan, pure Dart circuit engine) are complete. See
-> [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md). Gameplay has not been implemented yet. See
+> **Status: in development.** The 100-level game runs in the approved
+> "SNAP CIRCUIT Signature" design (Phase 5.5, branch
+> `feature/phase-5.5-production-design`). Boosters are visible but not yet
+> active. Physical-device and iOS testing are pending. See
 > [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md).
 
 ## Quick start
@@ -20,7 +21,8 @@ to every receiver device.
 ```bash
 flutter pub get --enforce-lockfile
 flutter emulators --launch <your-avd-id>
-flutter run
+flutter run                              # the game
+flutter run -t lib/design_lab/main.dart  # internal design lab (dev tool)
 ```
 
 Full instructions: [`docs/SETUP.md`](docs/SETUP.md)
@@ -53,6 +55,7 @@ flutter build apk --debug
 | [`docs/DESIGN_REFERENCES.md`](docs/DESIGN_REFERENCES.md) | Inventory of V5 visual references (Unity-captured, visual-only) |
 | [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) | Current phase, open issues, pending decisions |
 | [`docs/PHASE_0_REPORT.md`](docs/PHASE_0_REPORT.md) | Phase 0 verification report |
+| [`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`](docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md) | Phase 5.5: production design, evidence, timings, backlog |
 
 ---
 

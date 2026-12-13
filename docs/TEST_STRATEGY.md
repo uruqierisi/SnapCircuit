@@ -50,11 +50,15 @@ from tiles") was enabled in Phase 5 with its assertion unchanged (D-044).
   symbols, Flame board integration (tap → rotation, rapid taps, logic/visual sync,
   locked refusal, reduced motion, propagation, rebuild vs animate) and full-frame
   rendering in both themes.
-- `test/features/gameplay/gameplay_screen_test.dart`: boot, move cost, win on the
-  final move, out of moves → retry, restart confirmation, no lives, resume after
-  relaunch, dark mode.
-- `test/app/theme/board_style_test.dart`: 3:1 for every conduit band on every tile
-  surface, idle and powered, per channel.
-- `integration_test/`: smoke, visual evidence, performance (profile) and the
-  scripted gameplay recording, run with `flutter drive` (AGENTS.md). Never use
+- Phase 5.5 (D-055) replaced the Phase 5.1 screen tests with:
+  - `test/features/gameplay/sig_gameplay_screen_test.dart` and
+    `sig_production_test.dart`: win settled once, NEXT, skip, retry −1 life,
+    pause costs, back, boosters inert, audio stop, reduced motion, sizes and
+    a11y actions.
+  - `test/game/board/sig_board_render_test.dart`: render coverage.
+  - `test/design_lab/signature_theme_test.dart`: Signature contrast.
+- `integration_test/phase5_5_*`: the 18-step journey, screens in light and
+  dark, the showcase and profile timings. They use an isolated profile
+  (`support/prod_support.dart`), plus `save_persistence_test`, all run with
+  `flutter drive` (AGENTS.md). Never use
   `pumpAndSettle` while Flame is mounted.

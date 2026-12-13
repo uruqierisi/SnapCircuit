@@ -638,3 +638,75 @@ D-052 and D-053:
     the platform plugin.
 - No new package or permission was added, and no paid service or asset was used.
 - Concept D (5.4) is **awaiting owner approval**, and Phase 6 stays blocked.
+
+### D-055 · 2026-12-13 · Accepted (owner approval of the design; integration details independent, reversible) — Phase 5.5 production design integration
+The owner approved the refined Concept D, "SNAP CIRCUIT Signature", as the
+production visual direction.
+
+**Owner decisions:**
+- Keep the code-drawn device and map art.
+- Keep the 17 synthesised sounds.
+- No illustrator or sound designer; no purchases.
+- Physical Android and iOS testing are pending until hardware or macOS is
+  available.
+- Minor polish is allowed later; no further major art iterations.
+
+**Integration (branch `feature/phase-5.5-production-design`, from `main`).**
+
+*Code structure*
+- **One copy of the design.** The Phase 5.4 presentation moved out of the lab
+  into production modules:
+  - `lib/game/board` (the Signature renderer behind `BoardScene`);
+  - `lib/shared/signature`;
+  - `lib/features/{menu,progression,settings,gameplay}`;
+  - `lib/services/audio`.
+  The lab renders those modules with `LabScene` and `SigProgressPreview`.
+  Production uses `PuzzleScene` over the real `GameSession`, and pure-Dart
+  `ProgressView`, `DeviceRoster` and `CampaignSectors`.
+- **Retired.** The Phase 5.1 renderer, `GameplayScreen`, `board_style`, their
+  tests and five integration tests. `BoardLayout` and `channel_symbol` stay.
+- **Lab isolation test, restructured.** The lab may now import production
+  presentation, but never player data, controllers or storage. The 400-line
+  rule covers the production presentation too.
+
+*Gameplay rules*
+- **Settlement.** A win is settled the moment the board is solved, before the
+  animation, so it is exactly once even if the app is killed. NEXT is
+  available at once, and a tap skips the sequence.
+- **Retry.** RETRY settles the failure (−1 life) before restarting.
+- **Pause.** Restart or menu costs a life only after a meaningful move, and
+  the panel says so. Android back opens pause.
+- **Map with an attempt.** While an attempt exists, the map opens that attempt
+  (with a snackbar) instead of another level. Locked levels never open.
+
+*Screens*
+- **Collection.** A device unlocks when its milestone level is completed.
+- **Menu.**
+  - The hero is Level 5's solved board once Level 5 is completed, otherwise
+    Level 1's.
+  - PLAY opens the saved attempt, otherwise the highest unlocked level.
+  - The DAILY tile was removed: no daily feature exists yet.
+- **Boosters.** All five are visible with `SigToolState.notYet` ("SOON",
+  "not available yet") and consume nothing. Their rules are the owner's next
+  phase.
+
+*Settings, audio and accessibility*
+- **Settings.** Sound, haptics, reduced motion and theme are persisted. The
+  attribution copies `https://elevateurbox.com` to the clipboard (no new
+  package).
+- **Audio.** The audio players drop `positionUpdater`, and everything stops on
+  app hide or pause.
+- **Accessibility.** Every button's `Semantics` is its own container with a
+  tap action (Back had merged with the screen title on device). Each booster
+  has its own node.
+
+*Scope boundaries*
+- **Roadmap.** Phase 6's menu, map, settings and About scope is delivered here
+  in the Signature design. Booster rules move first in the next phase, at the
+  owner's direction. Daily features stay later.
+- **Unchanged.** Save format, `PlayerController`, `GameSession`, economy and
+  the 100 levels. No new package, permission or asset source: the logo and
+  sounds are moved copies (see ASSET_INVENTORY).
+
+Evidence, profile timings (emulator only) and the backlog are in
+`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`.
