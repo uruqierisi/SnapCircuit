@@ -1,0 +1,909 @@
+{
+ "segment": 54,
+ "version": 2,
+ "generatorVersion": 1,
+ "solverVersion": 1,
+ "seconds": 54,
+ "levels": [
+  {
+   "n": 5301,
+   "seed": 530100000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5302,
+   "seed": 530200001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5303,
+   "seed": 530300001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5304,
+   "seed": 530400001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 428
+  },
+  {
+   "n": 5305,
+   "seed": 530500012,
+   "variant": 0,
+   "attempts": 13,
+   "rejectedNull": 12,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5306,
+   "seed": 530600006,
+   "variant": 0,
+   "attempts": 7,
+   "rejectedNull": 6,
+   "rejectedDuplicate": 0,
+   "ms": 15
+  },
+  {
+   "n": 5307,
+   "seed": 530700000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5308,
+   "seed": 530800017,
+   "variant": 0,
+   "attempts": 18,
+   "rejectedNull": 17,
+   "rejectedDuplicate": 0,
+   "ms": 2
+  },
+  {
+   "n": 5309,
+   "seed": 530900665,
+   "variant": 0,
+   "attempts": 666,
+   "rejectedNull": 665,
+   "rejectedDuplicate": 0,
+   "ms": 2812
+  },
+  {
+   "n": 5310,
+   "seed": 531000033,
+   "variant": 0,
+   "attempts": 118,
+   "rejectedNull": 115,
+   "rejectedDuplicate": 0,
+   "ms": 162
+  },
+  {
+   "n": 5311,
+   "seed": 531100000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5312,
+   "seed": 531200000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5313,
+   "seed": 531300011,
+   "variant": 0,
+   "attempts": 12,
+   "rejectedNull": 11,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5314,
+   "seed": 531400006,
+   "variant": 0,
+   "attempts": 7,
+   "rejectedNull": 6,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5315,
+   "seed": 531500001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5316,
+   "seed": 531600023,
+   "variant": 0,
+   "attempts": 24,
+   "rejectedNull": 23,
+   "rejectedDuplicate": 0,
+   "ms": 8
+  },
+  {
+   "n": 5317,
+   "seed": 531700001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5318,
+   "seed": 531800025,
+   "variant": 0,
+   "attempts": 26,
+   "rejectedNull": 25,
+   "rejectedDuplicate": 0,
+   "ms": 7
+  },
+  {
+   "n": 5319,
+   "seed": 531900030,
+   "variant": 0,
+   "attempts": 31,
+   "rejectedNull": 30,
+   "rejectedDuplicate": 0,
+   "ms": 325
+  },
+  {
+   "n": 5320,
+   "seed": 532000004,
+   "variant": 0,
+   "attempts": 45,
+   "rejectedNull": 42,
+   "rejectedDuplicate": 0,
+   "ms": 336
+  },
+  {
+   "n": 5321,
+   "seed": 532100003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5322,
+   "seed": 532200003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5323,
+   "seed": 532300007,
+   "variant": 0,
+   "attempts": 8,
+   "rejectedNull": 7,
+   "rejectedDuplicate": 0,
+   "ms": 27
+  },
+  {
+   "n": 5324,
+   "seed": 532400000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5325,
+   "seed": 532500005,
+   "variant": 0,
+   "attempts": 6,
+   "rejectedNull": 5,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5326,
+   "seed": 532600052,
+   "variant": 0,
+   "attempts": 53,
+   "rejectedNull": 52,
+   "rejectedDuplicate": 0,
+   "ms": 220
+  },
+  {
+   "n": 5327,
+   "seed": 532700002,
+   "variant": 0,
+   "attempts": 3,
+   "rejectedNull": 2,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5328,
+   "seed": 532800007,
+   "variant": 0,
+   "attempts": 8,
+   "rejectedNull": 7,
+   "rejectedDuplicate": 0,
+   "ms": 2
+  },
+  {
+   "n": 5329,
+   "seed": 532900015,
+   "variant": 0,
+   "attempts": 16,
+   "rejectedNull": 15,
+   "rejectedDuplicate": 0,
+   "ms": 107
+  },
+  {
+   "n": 5330,
+   "seed": 533000163,
+   "variant": 0,
+   "attempts": 202,
+   "rejectedNull": 199,
+   "rejectedDuplicate": 0,
+   "ms": 3438
+  },
+  {
+   "n": 5331,
+   "seed": 533100009,
+   "variant": 0,
+   "attempts": 10,
+   "rejectedNull": 9,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5332,
+   "seed": 533200000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5333,
+   "seed": 533300009,
+   "variant": 0,
+   "attempts": 10,
+   "rejectedNull": 9,
+   "rejectedDuplicate": 0,
+   "ms": 90
+  },
+  {
+   "n": 5334,
+   "seed": 533400008,
+   "variant": 0,
+   "attempts": 9,
+   "rejectedNull": 8,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5335,
+   "seed": 533500006,
+   "variant": 0,
+   "attempts": 7,
+   "rejectedNull": 6,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5336,
+   "seed": 533600050,
+   "variant": 0,
+   "attempts": 51,
+   "rejectedNull": 50,
+   "rejectedDuplicate": 0,
+   "ms": 781
+  },
+  {
+   "n": 5337,
+   "seed": 533700008,
+   "variant": 0,
+   "attempts": 9,
+   "rejectedNull": 8,
+   "rejectedDuplicate": 0,
+   "ms": 508
+  },
+  {
+   "n": 5338,
+   "seed": 533800009,
+   "variant": 0,
+   "attempts": 10,
+   "rejectedNull": 9,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5339,
+   "seed": 533900078,
+   "variant": 0,
+   "attempts": 79,
+   "rejectedNull": 78,
+   "rejectedDuplicate": 0,
+   "ms": 3399
+  },
+  {
+   "n": 5340,
+   "seed": 534000054,
+   "variant": 0,
+   "attempts": 143,
+   "rejectedNull": 140,
+   "rejectedDuplicate": 0,
+   "ms": 1047
+  },
+  {
+   "n": 5341,
+   "seed": 534100012,
+   "variant": 0,
+   "attempts": 13,
+   "rejectedNull": 12,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5342,
+   "seed": 534200003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5343,
+   "seed": 534300016,
+   "variant": 0,
+   "attempts": 17,
+   "rejectedNull": 16,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5344,
+   "seed": 534400002,
+   "variant": 0,
+   "attempts": 3,
+   "rejectedNull": 2,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5345,
+   "seed": 534500006,
+   "variant": 0,
+   "attempts": 7,
+   "rejectedNull": 6,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5346,
+   "seed": 534600022,
+   "variant": 0,
+   "attempts": 23,
+   "rejectedNull": 22,
+   "rejectedDuplicate": 0,
+   "ms": 279
+  },
+  {
+   "n": 5347,
+   "seed": 534700003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5348,
+   "seed": 534800150,
+   "variant": 0,
+   "attempts": 151,
+   "rejectedNull": 150,
+   "rejectedDuplicate": 0,
+   "ms": 717
+  },
+  {
+   "n": 5349,
+   "seed": 534900361,
+   "variant": 0,
+   "attempts": 362,
+   "rejectedNull": 361,
+   "rejectedDuplicate": 0,
+   "ms": 659
+  },
+  {
+   "n": 5350,
+   "seed": 535000110,
+   "variant": 0,
+   "attempts": 111,
+   "rejectedNull": 108,
+   "rejectedDuplicate": 0,
+   "ms": 5319
+  },
+  {
+   "n": 5351,
+   "seed": 535100004,
+   "variant": 0,
+   "attempts": 5,
+   "rejectedNull": 4,
+   "rejectedDuplicate": 0,
+   "ms": 8
+  },
+  {
+   "n": 5352,
+   "seed": 535200000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5353,
+   "seed": 535300001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5354,
+   "seed": 535400004,
+   "variant": 0,
+   "attempts": 5,
+   "rejectedNull": 4,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5355,
+   "seed": 535500001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5356,
+   "seed": 535600047,
+   "variant": 0,
+   "attempts": 48,
+   "rejectedNull": 47,
+   "rejectedDuplicate": 0,
+   "ms": 4487
+  },
+  {
+   "n": 5357,
+   "seed": 535700050,
+   "variant": 0,
+   "attempts": 51,
+   "rejectedNull": 50,
+   "rejectedDuplicate": 0,
+   "ms": 2195
+  },
+  {
+   "n": 5358,
+   "seed": 535800046,
+   "variant": 0,
+   "attempts": 47,
+   "rejectedNull": 46,
+   "rejectedDuplicate": 0,
+   "ms": 19
+  },
+  {
+   "n": 5359,
+   "seed": 535900142,
+   "variant": 0,
+   "attempts": 143,
+   "rejectedNull": 142,
+   "rejectedDuplicate": 0,
+   "ms": 3875
+  },
+  {
+   "n": 5360,
+   "seed": 536000086,
+   "variant": 0,
+   "attempts": 87,
+   "rejectedNull": 84,
+   "rejectedDuplicate": 0,
+   "ms": 13
+  },
+  {
+   "n": 5361,
+   "seed": 536100000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5362,
+   "seed": 536200001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5363,
+   "seed": 536300000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5364,
+   "seed": 536400003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5365,
+   "seed": 536500003,
+   "variant": 0,
+   "attempts": 4,
+   "rejectedNull": 3,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5366,
+   "seed": 536600000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5367,
+   "seed": 536700014,
+   "variant": 0,
+   "attempts": 15,
+   "rejectedNull": 14,
+   "rejectedDuplicate": 0,
+   "ms": 54
+  },
+  {
+   "n": 5368,
+   "seed": 536800055,
+   "variant": 0,
+   "attempts": 56,
+   "rejectedNull": 55,
+   "rejectedDuplicate": 0,
+   "ms": 1527
+  },
+  {
+   "n": 5369,
+   "seed": 536900017,
+   "variant": 0,
+   "attempts": 18,
+   "rejectedNull": 17,
+   "rejectedDuplicate": 0,
+   "ms": 3995
+  },
+  {
+   "n": 5370,
+   "seed": 537000308,
+   "variant": 0,
+   "attempts": 309,
+   "rejectedNull": 306,
+   "rejectedDuplicate": 0,
+   "ms": 4306
+  },
+  {
+   "n": 5371,
+   "seed": 537100010,
+   "variant": 0,
+   "attempts": 11,
+   "rejectedNull": 10,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5372,
+   "seed": 537200002,
+   "variant": 0,
+   "attempts": 3,
+   "rejectedNull": 2,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5373,
+   "seed": 537300002,
+   "variant": 0,
+   "attempts": 3,
+   "rejectedNull": 2,
+   "rejectedDuplicate": 0,
+   "ms": 527
+  },
+  {
+   "n": 5374,
+   "seed": 537400001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5375,
+   "seed": 537500001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5376,
+   "seed": 537600000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5377,
+   "seed": 537700061,
+   "variant": 0,
+   "attempts": 62,
+   "rejectedNull": 61,
+   "rejectedDuplicate": 0,
+   "ms": 108
+  },
+  {
+   "n": 5378,
+   "seed": 537800016,
+   "variant": 0,
+   "attempts": 17,
+   "rejectedNull": 16,
+   "rejectedDuplicate": 0,
+   "ms": 2
+  },
+  {
+   "n": 5379,
+   "seed": 537900077,
+   "variant": 0,
+   "attempts": 78,
+   "rejectedNull": 77,
+   "rejectedDuplicate": 0,
+   "ms": 198
+  },
+  {
+   "n": 5380,
+   "seed": 538000021,
+   "variant": 0,
+   "attempts": 40,
+   "rejectedNull": 37,
+   "rejectedDuplicate": 0,
+   "ms": 632
+  },
+  {
+   "n": 5381,
+   "seed": 538100001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5382,
+   "seed": 538200002,
+   "variant": 0,
+   "attempts": 3,
+   "rejectedNull": 2,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5383,
+   "seed": 538300000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5384,
+   "seed": 538400018,
+   "variant": 0,
+   "attempts": 19,
+   "rejectedNull": 18,
+   "rejectedDuplicate": 0,
+   "ms": 3
+  },
+  {
+   "n": 5385,
+   "seed": 538500024,
+   "variant": 0,
+   "attempts": 25,
+   "rejectedNull": 24,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5386,
+   "seed": 538600151,
+   "variant": 0,
+   "attempts": 152,
+   "rejectedNull": 151,
+   "rejectedDuplicate": 0,
+   "ms": 2319
+  },
+  {
+   "n": 5387,
+   "seed": 538700015,
+   "variant": 0,
+   "attempts": 16,
+   "rejectedNull": 15,
+   "rejectedDuplicate": 0,
+   "ms": 1292
+  },
+  {
+   "n": 5388,
+   "seed": 538800019,
+   "variant": 0,
+   "attempts": 20,
+   "rejectedNull": 19,
+   "rejectedDuplicate": 0,
+   "ms": 5
+  },
+  {
+   "n": 5389,
+   "seed": 538900056,
+   "variant": 0,
+   "attempts": 57,
+   "rejectedNull": 56,
+   "rejectedDuplicate": 0,
+   "ms": 3243
+  },
+  {
+   "n": 5390,
+   "seed": 539000230,
+   "variant": 0,
+   "attempts": 303,
+   "rejectedNull": 300,
+   "rejectedDuplicate": 0,
+   "ms": 72
+  },
+  {
+   "n": 5391,
+   "seed": 539100005,
+   "variant": 0,
+   "attempts": 6,
+   "rejectedNull": 5,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5392,
+   "seed": 539200000,
+   "variant": 0,
+   "attempts": 1,
+   "rejectedNull": 0,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5393,
+   "seed": 539300001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5394,
+   "seed": 539400001,
+   "variant": 0,
+   "attempts": 2,
+   "rejectedNull": 1,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5395,
+   "seed": 539500009,
+   "variant": 0,
+   "attempts": 10,
+   "rejectedNull": 9,
+   "rejectedDuplicate": 0,
+   "ms": 1
+  },
+  {
+   "n": 5396,
+   "seed": 539600040,
+   "variant": 0,
+   "attempts": 41,
+   "rejectedNull": 40,
+   "rejectedDuplicate": 0,
+   "ms": 1488
+  },
+  {
+   "n": 5397,
+   "seed": 539700010,
+   "variant": 0,
+   "attempts": 11,
+   "rejectedNull": 10,
+   "rejectedDuplicate": 0,
+   "ms": 40
+  },
+  {
+   "n": 5398,
+   "seed": 539800005,
+   "variant": 0,
+   "attempts": 6,
+   "rejectedNull": 5,
+   "rejectedDuplicate": 0,
+   "ms": 0
+  },
+  {
+   "n": 5399,
+   "seed": 539900011,
+   "variant": 0,
+   "attempts": 12,
+   "rejectedNull": 11,
+   "rejectedDuplicate": 0,
+   "ms": 2
+  },
+  {
+   "n": 5400,
+   "seed": 540000272,
+   "variant": 0,
+   "attempts": 760,
+   "rejectedNull": 754,
+   "rejectedDuplicate": 0,
+   "ms": 3488
+  }
+ ]
+}
