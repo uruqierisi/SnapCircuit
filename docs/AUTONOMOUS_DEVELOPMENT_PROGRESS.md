@@ -42,8 +42,21 @@ every 15 s. Settings cannot be changed from adb.
 4. **Pending.** `phase5_5_perf_test` in `--profile`. Compare rapid taps
    against `rapid_taps_…_no_audio` (OPPO baseline: raster p95 44.4 ms with
    sound, 21.1 ms without). Also take `dumpsys meminfo` for the test id.
-5. **Pending.** `phase5_5_journey_test`, to capture the fixed studio intro
-   (`50c11ab`).
+5. **Pending.** `phase5_5_journey_test` and `phase5_5_screens_test` for the
+   new cinematic intro (D-062).
+6. **Pending.** Re-record cold starts after the system-bar fix:
+   `python scripts/device/record_cold_start.py --device 97dc1f89 --scrcpy
+   <scrcpy.exe> …` (see `docs/STARTUP_EXPERIENCE_REPORT.md` §4).
+   Expected: 0 white navigation-bar frames. Then check that the production
+   app's `lastUpdateTime` is still 2026-12-13 13:37:31.
+7. **Done 2026-12-13.** Three OPPO cold-start recordings of the D-062
+   intro (`build/evidence/startup/before_bar_fix/`). They found the white
+   navigation bar, now fixed.
+
+The phone was disconnected by the owner (laptop battery). Phases 10 and on
+continue on the emulator (Pixel 10 API 37; launch it with `-memory 2048
+-no-snapshot-load` on this low-memory host). The queue above runs when the
+OPPO returns.
 
 ## Log
 
@@ -86,3 +99,13 @@ every 15 s. Settings cannot be changed from adb.
   - **Next.** Phase 10 (events, Power Reactor, Energy Crates, Events tab).
   - **Phone.** It disconnected after the Phase 9 run; device items 3–5 are
     queued.
+- **2026-12-13: Startup redesign (D-062).**
+  - **Owner review.** The studio intro was rejected.
+  - **Replacement.** A 1.8 s cinematic intro on navy, with the official
+    logo revealed.
+  - **Recordings.** Three OPPO cold-start recordings: 1.06–1.17 s to the
+    first window frame on warm runs, and Home at about 2.8 s.
+  - **Device defect.** The white navigation bar during the native launch
+    window was found on the device and fixed.
+  - **Still queued.** Re-recording on the OPPO.
+  - **Next.** Phase 10 on the emulator.

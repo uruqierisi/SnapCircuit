@@ -51,7 +51,60 @@ The launch screen is `lib/features/menu/sig_launch_screen.dart`.
 | `flutter test` | **779 passed** (+9). The new tests cover the timeline and layout at 3 screen sizes, all 51 frames painting without error, a cold start reaching Home after intro plus fade, a slow save, reduced motion and no replay after gameplay. The smoke test was updated. |
 | Rendered frames (test renderer, 393 × 873) | Reviewed. No stray lines, the logo ground is invisible, and no trace crosses the wordmark. |
 | Release APK, isolated id `com.elevateurbox.snapcircuit.test` | Built: `build/evidence/startup/snapcircuit-test-release.apk` (51.6 MB) |
-| **OPPO A72 cold-start recording and timings** | **PENDING. The phone is not connected** (`adb devices` is empty since the Phase 9 run). No recording exists yet, and none has been simulated. |
+| OPPO A72 cold-start recordings (release, isolated `.test` id) | **3 recorded**, see §4 |
+| Emulator (Pixel 10, API 37) after the system-bar fix | 14 screenshots during a cold start: navy, then intro, then Home; **no white bar in any frame** |
+
+## 4. OPPO A72 results (2026-12-13)
+
+Recorded with scrcpy 5.0.1, because ColorOS blocks `screenrecord` for the
+adb shell. Each run was launched through the launcher intent, because the
+TEST icon sits on the second home page. The recording frame rate (30 fps)
+only limits the timing precision to about 33 ms; it is not a measure of
+rendering speed.
+
+| Run | System "Displayed" (process start to first window frame) | First navy frame to Home | White full-screen frames | White navigation-bar frames |
+|---|--:|--:|--:|--:|
+| 1 (first launch after install) | 2609 ms | 4200 ms | 0 | 68 |
+| 2 | 1059 ms | 2800 ms | 0 | 22 |
+| 3 | 1172 ms | 2867 ms | 0 | 24 |
+
+Frame review of run 2 (`before_bar_fix/cold_start_2_sheet.png`):
+
+| Time | What shows |
+|---|---|
+| 0–0.73 s | Plain navy native window while the engine starts. Not an added wait. |
+| 1.0 s | "ElevateUrBox · PRESENTS" with the sweep, and the website at the bottom |
+| 1.5–1.9 s | Traces and sparks race in |
+| 2.0 s | Flash ring and sparks at the terminals; the logo scales in |
+| 2.2–2.3 s | Logo hold |
+| 2.5–2.9 s | Fade into Home; Home is fully shown at 2.87 s |
+
+So the Flutter sequence takes about 2.1 s (1.8 s of animation and a 0.33 s
+fade). The remaining time is the native start.
+
+**Defect found on the device and fixed.** On Android 11 the launch window
+drew a **white system navigation bar** for about 0.75 s (22–24 frames)
+before Flutter's first frame. It is a light flash at the bottom of the
+screen, which a full-screen check misses, so the script now also checks the
+bar strip.
+
+Fix (commit after `c9c1bae`):
+- `statusBarColor` and `navigationBarColor` are navy in the launch and
+  normal themes, in all four style variants.
+- During the intro, Flutter sets the same colours through an
+  `AnnotatedRegion`.
+
+The emulator check passes. **Re-recording on the OPPO is queued**, because
+the phone was disconnected (laptop battery) before the fixed build could be
+recorded.
+
+Your production app was recorded before the runs:
+- `versionName` 0.1.0;
+- `lastUpdateTime` 2026-12-13 13:37:31.
+
+The only install was `install -r` of the `.test` package, and nothing was
+uninstalled or cleared. A re-check of `lastUpdateTime` is queued with the
+re-recording.
 
 ### Recording procedure (ready)
 
