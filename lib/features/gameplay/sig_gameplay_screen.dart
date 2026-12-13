@@ -5,14 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -35,7 +39,12 @@ class SigGameplayScreen extends ConsumerStatefulWidget {
 }
 
 class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
-    with TickerProviderStateMixin, SigGameplayFlow, SigGameplayResults {
+    with
+        TickerProviderStateMixin,
+        SigGameplayFlow,
+        SigGameplaySettle,
+        SigGameplayResults,
+        SigGameplayBoosters {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||
@@ -178,31 +187,82 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     );
   }
 
-  /// Boosters are shown but not usable until their rules ship (D-055):
-  /// nothing here spends coins, stock or moves.
-  Widget _tray(SignaturePalette p) => Semantics(
-    container: true,
-    label: 'Boosters',
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SigPreviewTag(palette: p, text: 'BOOSTERS · COMING IN A FUTURE UPDATE'),
-        const SizedBox(height: 6),
-        ValueListenableBuilder<double>(
-          valueListenable: clock,
-          builder: (_, t, _) => SigToolbar(
-            palette: p,
-            time: t,
-            tools: [
-              for (final b in BoosterType.values)
-                SigTool(b, state: SigToolState.notYet),
-            ],
+  /// The five boosters (GDD §12). The tag above them carries the armed
+  /// booster's instruction, notes and the unlock tutorial; its space is
+  /// always reserved so the board never shifts.
+  Widget _tray(SignaturePalette p) {
+    final tag = trayTag();
+    return Semantics(
+      container: true,
+      label: 'Boosters',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Opacity(
+              opacity: tag == null ? 0 : 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SigPreviewTag(
+                  palette: p,
+                  text: tag ?? ' ',
+                  colour: hammerArmed || (shown?.freeTurnArmed ?? false)
+                      ? p.hint
+                      : p.warning,
+                ),
+              ),
+            ),
           ),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<double>(
+            valueListenable: clock,
+            builder: (_, t, _) => SigToolbar(
+              palette: p,
+              time: t,
+              tools: tools(),
+              onTap: stage == PlayStage.play && !paused ? onBooster : null,
+            ),
+          ),
+          const SizedBox(height: 4),
+        ],
+      ),
+    );
+  }
+
+  /// Out of Moves recovery (GDD §8): undo, Free Turn, +5 moves for coins.
+  List<SigRecovery> _recovery(PlayerState player) {
+    final campaign = ref.read(campaignProvider).value;
+    final config = ref.read(economyConfigProvider);
+    final s = player.active;
+    if (campaign == null || s == null || stage != PlayStage.failure) {
+      return const [];
+    }
+    final undo = player.access(BoosterType.undo, campaign, config);
+    final free = player.access(BoosterType.freeTurn, campaign, config);
+    return [
+      if (undo is! BoosterLocked)
+        (
+          label: 'UNDO',
+          onPressed: undo.usable && s.canUndo
+              ? () => recoverWith(BoosterType.undo)
+              : null,
         ),
-        const SizedBox(height: 4),
-      ],
-    ),
-  );
+      if (free is! BoosterLocked)
+        (
+          label: 'FREE TURN',
+          onPressed: free.usable
+              ? () => recoverWith(BoosterType.freeTurn)
+              : null,
+        ),
+      (
+        label: '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}',
+        onPressed: player.wallet.balance >= config.extraMovesCost
+            ? () => recoverWith(null)
+            : null,
+      ),
+    ];
+  }
 
   Widget _results(SignaturePalette p, PlayerState player) => AnimatedBuilder(
     animation: Listenable.merge([win, fail, heart, clock]),
@@ -274,6 +334,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     onRetry: stage == PlayStage.failure
                         ? () => unawaited(retry())
                         : null,
+                    recovery: _recovery(player),
                   ),
           ),
           if (showWin) Positioned.fill(child: _flight(p)),

@@ -5,7 +5,6 @@ import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
-import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -19,24 +18,6 @@ import '../../helpers/sig_app.dart';
 
 void main() {
   setUpAll(loadRealFonts);
-
-  testWidgets('boosters are visibly unavailable and never consume anything', (
-    tester,
-  ) async {
-    await bootToGame(tester);
-    final before = player(tester);
-    final tools = find.bySemanticsLabel(RegExp(', not available yet\$'));
-    expect(tools, findsNWidgets(BoosterType.values.length));
-    expect(find.text('BOOSTERS · COMING IN A FUTURE UPDATE'), findsOneWidget);
-    for (final t in tools.evaluate().toList()) {
-      await tester.tap(find.byWidget(t.widget), warnIfMissed: false);
-    }
-    await pumpFrames(tester);
-    final after = player(tester);
-    expect(after.wallet.balance, before.wallet.balance);
-    expect(after.active?.movesUsed, before.active?.movesUsed);
-    expect(after.active?.history, before.active?.history);
-  });
 
   testWidgets('sounds follow real events and stop with the screen', (
     tester,

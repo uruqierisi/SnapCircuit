@@ -64,6 +64,9 @@ abstract final class SigMotion {
   /// overshoot (≈ 2 %) and an exact settle.
   static const Duration rotate = Duration(milliseconds: 190);
 
+  /// How long a booster note stays above the tray.
+  static const Duration note = Duration(milliseconds: 2600);
+
   /// Press feedback on touch-down.
   static const Duration press = Duration(milliseconds: 90);
 

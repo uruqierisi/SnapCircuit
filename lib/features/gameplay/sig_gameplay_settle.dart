@@ -1,0 +1,88 @@
+import 'dart:async';
+
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/state/game_session.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
+
+/// Settling a finished attempt exactly once, then presenting it: the win
+/// is saved at once and shown when the energy has arrived; Out of Moves
+/// waits for the last rotation (GDD §8).
+mixin SigGameplaySettle on SigGameplayFlow {
+  String? _settling;
+
+  void _afterSettle(double extra, void Function() run) {
+    final g = game;
+    final wait = calm || g == null
+        ? 0.0
+        : g.settleIn + SigMotion.rotate.inMicroseconds / 1e6 + extra;
+    later(Duration(microseconds: (wait * 1e6).round()), run);
+  }
+
+  @override
+  void settleWin(GameSession session) {
+    if (_settling == session.attemptId) return;
+    _settling = session.attemptId;
+    stage = PlayStage.settling;
+    // Saved at once; shown when the energy has arrived.
+    final saved = controller.settle();
+    _afterSettle(0.15, () {
+      game?.celebrate();
+      later(calm ? Duration.zero : SigMotion.celebrate, () async {
+        try {
+          final outcome = await saved;
+          if (!mounted) return;
+          if (outcome case PlayerUpdated(settlement: final SettledWin w)) {
+            setState(() {
+              victory = w;
+              stage = PlayStage.victory;
+              liftForFailure = false;
+            });
+            unawaited(lift.forward());
+            unawaited(win.forward(from: 0));
+          }
+        } on Exception catch (e) {
+          _settling = null;
+          report('Could not save your win', e);
+        }
+      });
+    });
+  }
+
+  @override
+  void showFailure(GameSession session) {
+    if (stage != PlayStage.play) return;
+    stage = PlayStage.settling;
+    _afterSettle(0.35, () {
+      setState(() {
+        stage = PlayStage.failure;
+        liftForFailure = true;
+      });
+      feedback.play(SigSound.failure);
+      unawaited(lift.forward());
+      unawaited(fail.forward(from: 0));
+    });
+  }
+
+  @override
+  Future<void> settleThen(GameSession session, {required bool restart}) async {
+    if (await settleAttempt(session) && restart && mounted) {
+      await start(levelNumber);
+    }
+  }
+
+  @override
+  Future<bool> settleAttempt(GameSession session) async {
+    if (_settling == session.attemptId) return false;
+    _settling = session.attemptId;
+    try {
+      await controller.settle();
+      return mounted;
+    } on Exception catch (e) {
+      _settling = null;
+      report('Could not save progress', e);
+      return false;
+    }
+  }
+}

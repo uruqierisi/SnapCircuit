@@ -7,6 +7,10 @@ import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
+/// One way to continue the same attempt from Out of Moves (GDD §8):
+/// undo, a booster, or more moves. [onPressed] null = shown, unavailable.
+typedef SigRecovery = ({String label, VoidCallback? onPressed});
+
 /// Out of Moves: what is still unpowered, the exact life cost of retrying
 /// (GDD §8: a life is deducted only when the failed attempt is finalised,
 /// and Retry finalises it), and a prominent Retry. It rises from the
@@ -20,6 +24,7 @@ class SigFailure extends StatelessWidget {
     required this.time,
     this.maxLives = 5,
     this.onRetry,
+    this.recovery = const [],
     super.key,
   });
 
@@ -30,6 +35,9 @@ class SigFailure extends StatelessWidget {
   final int maxLives;
   final double time;
   final VoidCallback? onRetry;
+
+  /// Ways to continue; when present they replace the device row.
+  final List<SigRecovery> recovery;
 
   static const double panelHeight = 262;
 
@@ -99,31 +107,52 @@ class SigFailure extends StatelessWidget {
               style: SigType.body.copyWith(color: p.textMuted),
             ),
             const SizedBox(height: 6),
-            SizedBox(
-              height: 52,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+            if (recovery.isNotEmpty)
+              SizedBox(
+                height: 52,
                 child: Row(
                   children: [
-                    for (final g in goals.take(8))
-                      Opacity(
-                        opacity: g.powered ? 1 : 0.75,
-                        child: SigDeviceView(
+                    for (final (i, r) in recovery.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: SigButton(
                           palette: p,
-                          size: 38,
-                          state: SigDeviceState(
-                            device: g.device,
-                            channel: g.channel,
-                            lit: g.powered ? 1 : 0,
-                            time: time,
-                            badge: false,
-                          ),
+                          label: r.label,
+                          height: 44,
+                          onPressed: r.onPressed,
+                          colour: p.success,
                         ),
                       ),
+                    ],
                   ],
                 ),
+              )
+            else
+              SizedBox(
+                height: 52,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final g in goals.take(8))
+                        Opacity(
+                          opacity: g.powered ? 1 : 0.75,
+                          child: SigDeviceView(
+                            palette: p,
+                            size: 38,
+                            state: SigDeviceState(
+                              device: g.device,
+                              channel: g.channel,
+                              lit: g.powered ? 1 : 0,
+                              time: time,
+                              badge: false,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
-            ),
             const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

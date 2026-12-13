@@ -15,6 +15,7 @@ import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
+import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
@@ -59,8 +60,12 @@ mixin SigGameplayFlow
   bool liftForFailure = false;
 
   bool _busy = false;
-  String? _settling;
-  GridPosition? _turning;
+
+  /// The tile whose rotation the next presented state animates.
+  GridPosition? turning;
+
+  /// The next presented state is a Shuffle: tiles reset with a stagger.
+  bool reshuffled = false;
   double lastWin = 0;
 
   PlayerController get controller =>
@@ -159,16 +164,37 @@ mixin SigGameplayFlow
       case Paused():
         scheduleMicrotask(() => controller.play((s) => s.resume()));
       case Won():
-        _settleWin(session);
+        settleWin(session);
       case OutOfMoves():
-        _showFailure(session);
+        showFailure(session);
       case Failed() || Abandoned():
         // A finished attempt restored from the save: settle, then replay.
-        scheduleMicrotask(() => _settleThen(session, restart: true));
+        scheduleMicrotask(() => settleThen(session, restart: true));
       case Playing():
-        break;
+        // A recovery (undo, free turn, extra moves) continues the attempt.
+        if (stage == PlayStage.failure) _recover();
     }
   }
+
+  void _recover() {
+    setState(() {
+      stage = PlayStage.play;
+      fail.value = 0;
+    });
+    unawaited(lift.reverse());
+  }
+
+  /// A tile the board should highlight for a booster (Hint), if any.
+  GridPosition? boosterFocus(GameSession session) => null;
+
+  /// Lets an armed booster (Hammer) take a board tap. True = handled.
+  bool interceptTap(GridPosition position) => false;
+
+  /// A tap the engine refused, with its reason.
+  void onTapRefused(PlayerRejection reason) {}
+
+  /// A new attempt started (booster selections end with the old one).
+  void onNewAttempt() {}
 
   void _present(GameSession session) {
     final def = ref.read(campaignProvider).value?.byId(session.levelId);
@@ -178,20 +204,23 @@ mixin SigGameplayFlow
     final g = game;
     if (g == null || (fresh && !sameLevel)) {
       _createGame(next);
-    } else if (fresh) {
+    } else if (fresh || reshuffled) {
       g.resetTo(next);
     } else if (!identical(shown, session)) {
-      g.show(next, turned: _turning);
+      g.show(next, turned: turning);
     }
-    _turning = null;
+    turning = null;
+    reshuffled = false;
     if (fresh) _resetResults(replay: shown != null && sameLevel);
-    game?.guide = def == null || session.movesUsed > 0
-        ? null
-        : TutorialFocus.cellFor(
-            def,
-            session.puzzle,
-            movesLeft: session.movesLeft,
-          );
+    game?.guide =
+        boosterFocus(session) ??
+        (def == null || session.movesUsed > 0
+            ? null
+            : TutorialFocus.cellFor(
+                def,
+                session.puzzle,
+                movesLeft: session.movesLeft,
+              ));
     setState(() {
       shown = session;
       scene = next;
@@ -226,6 +255,7 @@ mixin SigGameplayFlow
     victory = null;
     paused = false;
     stage = PlayStage.play;
+    onNewAttempt();
     if (replay) feedback.play(SigSound.retry);
   }
 
@@ -266,7 +296,11 @@ mixin SigGameplayFlow
         }
       case PlayerRejection.attemptInProgress ||
           PlayerRejection.staleAttempt ||
-          PlayerRejection.nothingToSettle:
+          PlayerRejection.nothingToSettle ||
+          PlayerRejection.boosterLocked ||
+          PlayerRejection.boosterUnaffordable ||
+          PlayerRejection.boosterNotApplicable ||
+          PlayerRejection.moveRefused:
         break;
     }
   }
@@ -287,93 +321,33 @@ mixin SigGameplayFlow
     final g = game;
     if (g == null || stage != PlayStage.play || paused) return;
     final p = g.tileAt(point);
-    if (p == null) return;
-    _turning = p;
-    final result = controller.play((s) => s.rotate(p));
-    _turning = null;
+    if (p == null || interceptTap(p)) return;
+    turning = p;
+    final result = controller.act(
+      (player, campaign, config, now) =>
+          player.rotateTile(p, campaign, config, nowMs: now),
+    );
+    turning = null;
     switch (result) {
-      case SessionAccepted():
+      case PlayerUpdated():
         feedback.play(SigSound.rotate);
         later(SigMotion.rotate * 0.8, () => feedback.play(SigSound.snap));
-      case SessionRejected():
+      case PlayerRejected(:final reason):
         g
           ..release()
           ..refuse(p);
         feedback.play(SigSound.invalid);
+        onTapRefused(reason);
       case null:
         g.release();
     }
   }
 
-  void _afterSettle(double extra, void Function() run) {
-    final g = game;
-    final wait = calm || g == null
-        ? 0.0
-        : g.settleIn + SigMotion.rotate.inMicroseconds / 1e6 + extra;
-    later(Duration(microseconds: (wait * 1e6).round()), run);
-  }
-
-  void _settleWin(GameSession session) {
-    if (_settling == session.attemptId) return;
-    _settling = session.attemptId;
-    stage = PlayStage.settling;
-    // Saved at once; shown when the energy has arrived.
-    final saved = controller.settle();
-    _afterSettle(0.15, () {
-      game?.celebrate();
-      later(calm ? Duration.zero : SigMotion.celebrate, () async {
-        try {
-          final outcome = await saved;
-          if (!mounted) return;
-          if (outcome case PlayerUpdated(settlement: final SettledWin w)) {
-            setState(() {
-              victory = w;
-              stage = PlayStage.victory;
-              liftForFailure = false;
-            });
-            unawaited(lift.forward());
-            unawaited(win.forward(from: 0));
-          }
-        } on Exception catch (e) {
-          _settling = null;
-          report('Could not save your win', e);
-        }
-      });
-    });
-  }
-
-  void _showFailure(GameSession session) {
-    if (stage != PlayStage.play) return;
-    stage = PlayStage.settling;
-    _afterSettle(0.35, () {
-      setState(() {
-        stage = PlayStage.failure;
-        liftForFailure = true;
-      });
-      feedback.play(SigSound.failure);
-      unawaited(lift.forward());
-      unawaited(fail.forward(from: 0));
-    });
-  }
-
-  Future<void> _settleThen(GameSession session, {required bool restart}) async {
-    if (await settleAttempt(session) && restart && mounted) {
-      await start(levelNumber);
-    }
-  }
-
-  Future<bool> settleAttempt(GameSession session) async {
-    if (_settling == session.attemptId) return false;
-    _settling = session.attemptId;
-    try {
-      await controller.settle();
-      return mounted;
-    } on Exception catch (e) {
-      _settling = null;
-      report('Could not save progress', e);
-      return false;
-    }
-  }
+  /// Settling and its presentation (SigGameplaySettle).
+  void settleWin(GameSession session);
+  void showFailure(GameSession session);
+  Future<void> settleThen(GameSession session, {required bool restart});
+  Future<bool> settleAttempt(GameSession session);
 
   void report(String message, Exception error) {
     debugPrint('$message: $error');

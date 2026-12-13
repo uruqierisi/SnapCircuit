@@ -86,6 +86,46 @@ class PlayerController extends AsyncNotifier<PlayerSnapshot> {
     return result;
   }
 
+  /// Runs a player-level gameplay [change] (a rotation that may pay for a
+  /// Free Turn, a booster, extra moves) synchronously, like [play]. The
+  /// board change and its payment are one state and one save document,
+  /// so a crash before the background write loses both together and never
+  /// one without the other (D-056). Returns null when nothing is loaded,
+  /// no attempt is active, or a settle or start is being saved.
+  PlayerOutcome? act(
+    PlayerOutcome Function(
+      PlayerState player,
+      Campaign campaign,
+      EconomyConfig config,
+      int nowMs,
+    )
+    change,
+  ) {
+    final current = state.value;
+    final campaign = ref.read(campaignProvider).value;
+    if (current == null ||
+        campaign == null ||
+        current.player.active == null ||
+        _committing) {
+      return null;
+    }
+    final outcome = change(
+      current.player,
+      campaign,
+      ref.read(economyConfigProvider),
+      ref.read(clockProvider)(),
+    );
+    if (outcome case PlayerUpdated(state: final player)) {
+      state = AsyncData((
+        player: player,
+        loadedFrom: current.loadedFrom,
+        discardedAttempt: current.discardedAttempt,
+      ));
+      _scheduleSave();
+    }
+    return outcome;
+  }
+
   /// Completes once every queued save and command has finished (call when
   /// the app is backgrounded).
   Future<void> flush() => _queue;

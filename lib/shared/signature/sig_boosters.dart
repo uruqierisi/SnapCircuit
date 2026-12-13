@@ -8,8 +8,8 @@ import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
-/// Visual state of one booster slot (presentation only; booster rules
-/// arrive in Phase 7 and are not implemented here).
+/// Visual state of one booster slot. Rules live in the engine
+/// (`PlayerBoosters`); the slot only shows what it decided.
 enum SigToolState {
   available,
   selected,
@@ -38,11 +38,25 @@ final class SigTool {
     this.booster, {
     this.state = SigToolState.available,
     this.count = 0,
+    this.free = false,
+    this.price,
+    this.affordable = true,
+    this.unlockAt,
   });
 
   final BoosterType booster;
   final SigToolState state;
+
+  /// Uses left: owned boosters, or free uses when [free].
   final int count;
+  final bool free;
+
+  /// Coin price when [state] is [SigToolState.empty] (from the config).
+  final int? price;
+  final bool affordable;
+
+  /// Unlock level when [state] is [SigToolState.unavailable].
+  final int? unlockAt;
 
   BoosterType get type => switch (booster) {
     BoosterType.hammer => BoosterType.hammer,
@@ -53,8 +67,9 @@ final class SigTool {
   };
 
   /// Price and unlock level come from the real [EconomyConfig] (read only).
-  int get cost => EconomyConfig.standard.boosterCost(type);
-  int get unlockLevel => EconomyConfig.standard.boosterUnlockLevels[type] ?? 1;
+  int get cost => price ?? EconomyConfig.standard.boosterCost(type);
+  int get unlockLevel =>
+      unlockAt ?? EconomyConfig.standard.boosterUnlockLevels[type] ?? 1;
 
   /// The documented state of this tool at [level] with [count] in stock.
   static SigTool at(
@@ -94,7 +109,7 @@ class SigToolbar extends StatelessWidget {
   final List<SigTool> tools;
   final double time;
 
-  /// Visual selection only (lab); null makes the tray inert.
+  /// Called with the tapped booster; null makes the tray inert (lab).
   final void Function(BoosterType booster)? onTap;
 
   static const double height = 98;
@@ -155,14 +170,16 @@ class SigToolSlot extends StatelessWidget {
     final semantic = switch (s) {
       SigToolState.unavailable => 'locked until level ${tool.unlockLevel}',
       SigToolState.notYet => 'not available yet',
-      SigToolState.empty => '${tool.cost} coins',
-      SigToolState.selected => 'selected',
-      _ => '${tool.count} left',
+      SigToolState.empty =>
+        '${tool.cost} coins${tool.affordable ? '' : ', not enough coins'}',
+      SigToolState.selected => 'selected, tap to cancel',
+      SigToolState.activating => 'working',
+      _ => tool.free ? '${tool.count} free' : '${tool.count} left',
     };
     return Tooltip(
       message: s == SigToolState.notYet
           ? '${SigTool.describe(tool.booster)}\nArrives in a future update'
-          : '${SigTool.describe(tool.booster)}\n(design preview: no effect)',
+          : SigTool.describe(tool.booster),
       excludeFromSemantics: true,
       triggerMode: TooltipTriggerMode.longPress,
       child: Semantics(
@@ -300,9 +317,10 @@ class _Corner extends StatelessWidget {
       SigToolState.empty => (
         SigArt(size: 12, draw: (c) => SigIcons.coin(c, p)),
         '${tool.cost}',
-        p.tray,
-        p.textOnTray,
+        tool.affordable ? p.tray : p.danger,
+        tool.affordable ? p.textOnTray : p.onAccent,
       ),
+      _ when tool.free => (null, 'FREE ${tool.count}', p.success, p.onAccent),
       _ => (null, '${tool.count}', p.accent, p.onAccent),
     };
     return Container(
