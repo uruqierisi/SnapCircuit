@@ -1078,3 +1078,50 @@ claim every play day and 60 % challenge wins, final balances rise:
 - Coins accumulate for steady players with no sink beyond the store.
 - **Recommendation for Phase 11 (not applied):** revisit sinks, such as
   cosmetic badges or event entries, before adding more coin sources.
+
+## D-062: Cinematic startup replaces the studio intro (2026-12-13)
+
+**Context.** On the OPPO A72, the owner rejected the D-060 studio intro as
+unfinished, empty, slow and unprofessional. Specific faults: blank screens,
+an unexplained vertical line, a dark-to-white jump, and a loading bar with
+artificial waiting. The sequence reference is
+`design-references/branding/intro-v2/startup-reference.png`. It is used for
+order and timing only, never for its graphics.
+
+**Decision.** One 1.8 s timeline, drawn natively in Flutter, all on Midnight
+Navy (`lib/features/menu/intro/`):
+
+| Time | Beat |
+|---|---|
+| 0–0.8 s | "ElevateUrBox" with PRESENTS rises in and a light sweep crosses it. "Created by elevateurbox.com" shows discreetly at the bottom. |
+| 0.7–1.3 s | Circuit traces race in from the edges with spark heads. Two of them feed the two terminal rings of the official symbol. |
+| 1.3–1.55 s | Flash ring, controlled sparks at the terminals. The **official logo PNG, unaltered**, scales in over a halo. |
+| 1.55–1.8 s | Hold while the traces dim. Then Home fades in (0.42 s). |
+
+- **Logo.** It is drawn with a lighten blend. The artwork's own Midnight Navy
+  ground equals the scene colour, so only the ground disappears. Nothing is
+  redrawn or recoloured.
+- **No artificial waiting.** The save loads during the animation. Home waits
+  only if the save is slower than the intro. The loading bar and
+  `SigStudioIntro` are deleted. `SigSplash` stays for the design lab only.
+- **Reduced motion.** Two still frames (studio, then logo), 0.65 s each, then
+  a cut to Home.
+- **Shown once per launch.** It is not replayed when returning from
+  gameplay, which is tested.
+- **Native coordination.**
+  - Android `LaunchTheme` was already navy. `NormalTheme` (the window behind
+    Flutter) was `?android:colorBackground`, which is white in the light
+    theme. It is now navy in all four style variants.
+  - On Android 12+, the system splash shows the approved launcher icon on
+    navy.
+  - iOS `LaunchScreen` was already navy.
+- **Device evidence.** `scripts/device/record_cold_start.py` measures real
+  cold starts on the phone. For each run it records the screen and taps the
+  launcher icon, then reads the system "Displayed" time and classifies every
+  video frame (navy, white, Home). It touches only the `.test` app id and
+  never uninstalls or clears data.
+
+**Alternatives rejected.**
+- Video or Lottie: needs an asset pipeline and a new dependency, and cannot
+  adapt to screen sizes.
+- Redrawing the logo as vector paths, to animate it: violates the brand rule.
