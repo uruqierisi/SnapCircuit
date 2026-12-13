@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:flame/game.dart';
@@ -77,6 +79,7 @@ final class ProdProfile {
   SigFeedbackLive _live() {
     final live = SigFeedbackLive();
     _outputs.add(live);
+    unawaited(live.warmUp());
     return live;
   }
 

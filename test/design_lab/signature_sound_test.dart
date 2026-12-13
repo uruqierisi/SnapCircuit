@@ -56,12 +56,14 @@ void main() {
     expect(t.sounds, [SigSound.connect]);
   });
 
-  test('rapid repeats of one sound are limited by its retrigger gap', () {
+  test('rapid repeats of one sound are limited by its retrigger gap', () async {
     var now = Duration.zero;
     final t = _sink(clock: () => now);
     for (var i = 0; i < 10; i++) {
       t.sink.play(SigSound.tap);
       now += const Duration(milliseconds: 10);
+      // Each start reaches the platform before the next tap (real pace).
+      await Future<void>.delayed(Duration.zero);
     }
     // 100 ms of taps at a 45 ms gap: at most three ticks start.
     expect(t.sounds.length, inInclusiveRange(2, 3));

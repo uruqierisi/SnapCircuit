@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +36,10 @@ Future<void> main() async {
     () => DateTime.now().toUtc().millisecondsSinceEpoch,
   );
 
+  final feedback = SigFeedbackLive();
+  // Loads the 17 original SFX in the background while the splash shows.
+  unawaited(feedback.warmUp());
+
   runApp(
     ProviderScope(
       overrides: [
@@ -41,8 +47,8 @@ Future<void> main() async {
           SharedPreferencesSettingsStorage(prefs),
         ),
         saveRepositoryProvider.overrideWithValue(saves),
-        // One player per sound for the app's lifetime (17 original SFX).
-        feedbackOutputProvider.overrideWithValue(SigFeedbackLive()),
+        // One preloaded voice per sound for the app's lifetime (D-056).
+        feedbackOutputProvider.overrideWithValue(feedback),
       ],
       child: const SnapCircuitApp(),
     ),

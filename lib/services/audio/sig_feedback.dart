@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:snap_circuit/services/audio/sig_voice.dart';
 
 /// Every moment of Concept D that has sound and haptics.
 enum SigSound {
@@ -76,15 +76,22 @@ typedef SigHapticOut = Future<void> Function(SigHaptic haptic);
 
 /// Plays the original SFX (`assets/audio/sfx/`) and fires platform
 /// haptics, honouring the [sound] and [haptics] switches, a per-sound
-/// retrigger gap and a voice cap. One player per sound is reused.
+/// retrigger gap and a voice cap.
+///
+/// Each sound is one preloaded [SigVoice] (see [warmUp]); a play only
+/// restarts it. A sound whose previous start is still on its way to the
+/// platform is coalesced (skipped), so rapid taps never queue platform
+/// work behind the frames (Phase 6, D-056).
 final class SigFeedbackLive implements SigFeedback {
   SigFeedbackLive({
     this.sound = true,
     this.haptics = true,
     SigAudioOut? audio,
+    SigVoiceLoader? voices,
     SigHapticOut? haptic,
     Duration Function()? clock,
   }) : _audioOut = audio,
+       _loader = voices ?? AudioplayersVoice.load,
        _hapticOut = haptic ?? _platformHaptic,
        _clock = clock ?? _monotonic;
 
@@ -95,10 +102,13 @@ final class SigFeedbackLive implements SigFeedback {
   static const int maxVoices = 6;
 
   final SigAudioOut? _audioOut;
+  final SigVoiceLoader _loader;
   final SigHapticOut _hapticOut;
   final Duration Function() _clock;
   final Map<SigSound, Duration> _lastStart = {};
   final Set<Future<void>> _pending = {};
+  final Set<SigSound> _starting = {};
+  final Map<SigSound, Future<SigVoice?>> _voices = {};
 
   static final Stopwatch _watch = Stopwatch()..start();
   static Duration _monotonic() => _watch.elapsed;
@@ -106,12 +116,21 @@ final class SigFeedbackLive implements SigFeedback {
   /// Sounds currently starting or playing through this sink.
   int get voices => _pending.length;
 
+  /// Plays skipped because the same sound was still starting.
+  int coalesced = 0;
+
   @override
   void play(SigSound s) {
     if (sound && _mayStart(s)) {
+      _starting.add(s);
       final f = (_audioOut ?? _audio)(s);
       _pending.add(f);
-      unawaited(f.whenComplete(() => _pending.remove(f)));
+      unawaited(
+        f.whenComplete(() {
+          _pending.remove(f);
+          _starting.remove(s);
+        }),
+      );
     }
     if (haptics && s.haptic != SigHaptic.none) {
       unawaited(_hapticOut(s.haptic));
@@ -119,6 +138,10 @@ final class SigFeedbackLive implements SigFeedback {
   }
 
   bool _mayStart(SigSound s) {
+    if (_starting.contains(s)) {
+      coalesced++;
+      return false;
+    }
     final now = _clock();
     final last = _lastStart[s];
     if (last != null && now - last < s.retrigger) return false;
@@ -127,49 +150,63 @@ final class SigFeedbackLive implements SigFeedback {
     return true;
   }
 
-  /// One reusable player per sound, so rapid taps never pile up players.
-  final Map<SigSound, AudioPlayer> _players = {};
+  /// Loads every sound ahead of play, one after another, so the first
+  /// tap of a level does not pay for loading.
+  Future<void> warmUp() async {
+    for (final s in SigSound.values) {
+      await _voice(s);
+    }
+  }
+
+  Future<SigVoice?> _voice(SigSound s) async {
+    final voice = await (_voices[s] ??= _load(s));
+    // A failed load is retried on the next play: a slow first load (seen
+    // on the emulator) must not silence the sound for the whole session.
+    if (voice == null) unawaited(_voices.remove(s));
+    return voice;
+  }
+
+  Future<SigVoice?> _load(SigSound s) async {
+    try {
+      return await _loader(s.file);
+    } on Exception catch (e) {
+      debugPrint('Audio unavailable: ${s.file} ($e)');
+      return null;
+    }
+  }
 
   Future<void> _audio(SigSound s) async {
+    final voice = await _voice(s);
+    if (voice == null || !sound) return;
     try {
-      final player = _players[s] ??= AudioPlayer()
-        ..audioCache = FlameAudio.audioCache
-        // Short effects never read their position: no per-frame updates.
-        ..positionUpdater = null;
-      await player.stop();
-      await player.play(
-        AssetSource('sfx/${s.file}.wav'),
-        volume: 0.8,
-        mode: PlayerMode.lowLatency,
-      );
-    } on PlatformException catch (e) {
-      debugPrint('Audio unavailable: ${e.message}');
-    } on MissingPluginException catch (e) {
-      debugPrint('Audio unavailable: ${e.message}');
-    } on TimeoutException catch (e) {
-      // A player that never prepares (seen on the emulator) skips one sound.
-      debugPrint('Audio timed out: ${s.file} (${e.duration})');
+      await voice.start();
+    } on Exception catch (e) {
+      debugPrint('Audio failed: ${s.file} ($e)');
     }
   }
 
   /// Stops every sound now (the app went to the background).
   Future<void> stopAll() async {
-    for (final player in List.of(_players.values)) {
+    for (final voice in await _loaded()) {
       try {
-        await player.stop();
+        await voice.stop();
       } on PlatformException catch (e) {
         debugPrint('Audio stop failed: ${e.message}');
       }
     }
   }
 
-  /// Releases every player (call when the app or lab closes).
+  /// Releases every voice (call when the app or lab closes).
   Future<void> dispose() async {
     await Future.wait(List.of(_pending));
-    final players = List.of(_players.values);
-    _players.clear();
-    await Future.wait(players.map((p) => p.dispose()));
+    final voices = await _loaded();
+    _voices.clear();
+    await Future.wait(voices.map((v) => v.dispose()));
   }
+
+  Future<List<SigVoice>> _loaded() async => [
+    for (final v in await Future.wait(List.of(_voices.values))) ?v,
+  ];
 
   /// Platform haptics; platforms without a vibrator ignore the call.
   static Future<void> _platformHaptic(SigHaptic h) => switch (h) {
