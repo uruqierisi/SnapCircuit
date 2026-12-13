@@ -9,12 +9,14 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/ads/sig_watch_earn.dart';
 import 'package:snap_circuit/features/celebrations/celebrations.dart';
+import 'package:snap_circuit/features/connectivity/require_online.dart';
 import 'package:snap_circuit/features/daily/sig_daily_entry.dart';
 import 'package:snap_circuit/features/events/sig_events_entry.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
 import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
+import 'package:snap_circuit/features/purchases/sig_unfinished_purchases.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
@@ -55,17 +57,21 @@ class SigHomeScreen extends ConsumerWidget {
       },
       child: Scaffold(
         backgroundColor: p.backgroundTop,
-        body: SigCelebrationGate(
-          child: AnimatedSwitcher(
-            duration: SigMotion.tab,
-            child: KeyedSubtree(
-              key: ValueKey(tab),
-              child: switch (tab) {
-                SigHubTab.store => const SigStoreScreen(),
-                SigHubTab.home => const SigHomePage(),
-                SigHubTab.levels => const SigMapScreen(),
-                SigHubTab.devices => const SigCollectionScreen(),
-              },
+        body: SigConnectionStartupCheck(
+          child: SigUnfinishedPurchases(
+            child: SigCelebrationGate(
+              child: AnimatedSwitcher(
+                duration: SigMotion.tab,
+                child: KeyedSubtree(
+                  key: ValueKey(tab),
+                  child: switch (tab) {
+                    SigHubTab.store => const SigStoreScreen(),
+                    SigHubTab.home => const SigHomePage(),
+                    SigHubTab.levels => const SigMapScreen(),
+                    SigHubTab.devices => const SigCollectionScreen(),
+                  },
+                ),
+              ),
             ),
           ),
         ),

@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/purchases/purchase_flow.dart';
+import 'package:snap_circuit/features/purchases/purchase_providers.dart';
+import 'package:snap_circuit/features/purchases/sig_store_offers.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/store/sig_confirm_sheet.dart';
 import 'package:snap_circuit/features/store/sig_store.dart';
@@ -55,6 +58,60 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Paid purchases left unfinished (pending, or a crash mid-delivery)
+    // are delivered whenever the store opens (Phase 12, D-066).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_settle(() async => null, deliverAll: true));
+    });
+  }
+
+  /// Runs one real-money step with the busy guard, then tells the player.
+  Future<void> _settle(
+    Future<PurchaseFlowResult?> Function() step, {
+    bool deliverAll = false,
+  }) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final result = deliverAll
+          ? (await deliverUnfinished(ref) > 0
+                ? PurchaseFlowResult.delivered
+                : null)
+          : await step();
+      if (!mounted || result == null) return;
+      final good =
+          result == PurchaseFlowResult.delivered ||
+          result == PurchaseFlowResult.restored;
+      ref.read(feedbackProvider).play(good ? SigSound.coin : SigSound.ui);
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(purchaseFlowMessage(result))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget? _offers(SignaturePalette p, PlayerState player) {
+    final listed = ref.watch(storeProductsProvider).value ?? const [];
+    if (listed.isEmpty) return null;
+    final catalog = ref.read(purchaseCatalogProvider);
+    return SigStoreOffers(
+      palette: p,
+      offers: [
+        for (final store in listed)
+          if (catalog.byId(store.id) case final product?)
+            (product: product, store: store),
+      ],
+      owned: player.purchases.entitlements,
+      enabled: !_busy,
+      onBuy: (product) => unawaited(_settle(() => buyProduct(ref, product.id))),
+      onRestore: () => unawaited(_settle(() => restoreOwned(ref))),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = SigNavigation.paletteOf(context);
     final player = ref.watch(playerControllerProvider).value?.player;
@@ -86,6 +143,7 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
     return SigStore(
       palette: p,
       data: data,
+      realMoney: _offers(p, player),
       onBuy: (pack) => unawaited(
         confirm(
           '${pack.count} × ${pack.booster.label}',

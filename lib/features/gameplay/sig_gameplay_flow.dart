@@ -199,6 +199,9 @@ mixin SigGameplayFlow
   /// Runs before NEXT leaves a won level (celebrations, then ads).
   Future<void> beforeBreak() async {}
 
+  /// Gate before every start, retry, next and replay: true to proceed.
+  Future<bool> ensureOnline() async => true;
+
   /// A new attempt started (booster selections end with the old one).
   void onNewAttempt() {}
 
@@ -279,6 +282,12 @@ mixin SigGameplayFlow
     }
     _busy = true;
     try {
+      // Internet is required to play (D-067); leaving costs nothing.
+      if (!await ensureOnline()) {
+        if (mounted) exit();
+        return;
+      }
+      if (!mounted) return;
       final outcome = number == 0 && challenge != null
           ? await controller.startChallenge(challenge)
           : await controller.startLevel(number);

@@ -13,6 +13,7 @@ import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/services/ads/ad_service.dart';
@@ -27,13 +28,18 @@ import '../../helpers/sig_app.dart';
 import '../../services/fake_ad_service.dart';
 import '../../services/fake_save_store.dart';
 
-FakeSaveStore _saves({int unlocked = 20, AdState ads = AdState.empty}) {
+FakeSaveStore _saves({
+  int unlocked = 20,
+  AdState ads = AdState.empty,
+  PurchaseLedger? purchases,
+}) {
   final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
   final state = PlayerState(
     progress: ProgressState(unlockedLevel: unlocked),
     wallet: fresh.wallet,
     lives: fresh.lives,
     ads: ads,
+    purchases: purchases,
   );
   return FakeSaveStore()..primary = SaveCodec.encodeText(state);
 }
@@ -199,46 +205,66 @@ void main() {
     expect(ads.shown, [AdKind.rewarded]);
   });
 
-  testWidgets('an interstitial shows only at the break after a win', (
-    tester,
-  ) async {
-    final ads = ScriptedAdService(results: [const AdCompleted('i1')]);
-    // Level 15: no milestone, so no celebration precedes the break.
-    final saves = _saves(unlocked: 15, ads: const AdState(completions: 2));
-    await bootToGame(
-      tester,
-      saves: saves,
-      extra: [
-        adServiceProvider.overrideWithValue(ads),
-        adConfigProvider.overrideWithValue(
-          const AdConfig(interstitialFirstLevel: 1, quietAfterLaunchMs: 0),
-        ),
-      ],
-    );
-    final c = container(tester);
-    final campaign = c.read(campaignProvider).value!;
-    final session = active(tester);
-    final witness = campaign.byId(session.levelId)!.solution.board;
-    bool playing() => player(tester).active?.phase is Playing;
-    for (final pos in witness.positions) {
-      while (playing() &&
-          active(tester).puzzle.board.tileAt(pos).ports !=
-              witness.tileAt(pos).ports) {
-        c.read(playerControllerProvider.notifier).play((s) => s.rotate(pos));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-    }
-    await pumpFrames(tester, total: const Duration(seconds: 4));
-    expect(ads.shown, isEmpty, reason: 'never during play or the victory');
-    expect(player(tester).ads.completions, 3);
+  for (final removed in [false, true]) {
+    testWidgets(
+      removed
+          ? 'Remove Ads owners never get an interstitial at the break'
+          : 'an interstitial shows only at the break after a win',
+      (tester) async {
+        final ads = ScriptedAdService(results: [const AdCompleted('i1')]);
+        // Level 15: no milestone, so no celebration precedes the break.
+        final saves = _saves(
+          unlocked: 15,
+          ads: const AdState(completions: 2),
+          purchases: removed
+              ? PurchaseLedger(
+                  transactions: const ['GPA.1'],
+                  entitlements: const ['remove_ads'],
+                )
+              : null,
+        );
+        await bootToGame(
+          tester,
+          saves: saves,
+          extra: [
+            adServiceProvider.overrideWithValue(ads),
+            adConfigProvider.overrideWithValue(
+              const AdConfig(interstitialFirstLevel: 1, quietAfterLaunchMs: 0),
+            ),
+          ],
+        );
+        final c = container(tester);
+        final campaign = c.read(campaignProvider).value!;
+        final session = active(tester);
+        final witness = campaign.byId(session.levelId)!.solution.board;
+        bool playing() => player(tester).active?.phase is Playing;
+        for (final pos in witness.positions) {
+          while (playing() &&
+              active(tester).puzzle.board.tileAt(pos).ports !=
+                  witness.tileAt(pos).ports) {
+            c
+                .read(playerControllerProvider.notifier)
+                .play((s) => s.rotate(pos));
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+        await pumpFrames(tester, total: const Duration(seconds: 4));
+        expect(ads.shown, isEmpty, reason: 'never during play or the victory');
+        expect(player(tester).ads.completions, 3);
 
-    await _tap(tester, find.text('NEXT LEVEL'));
-    await pumpFrames(tester, total: const Duration(seconds: 1));
-    expect(ads.shown, [AdKind.interstitial]);
-    expect(player(tester).ads.completions, 0);
-    expect(_savedAds(saves)['lastInterstitialMs'], isNotNull);
-    expect(player(tester).active, isNotNull, reason: 'next level started');
-  });
+        await _tap(tester, find.text('NEXT LEVEL'));
+        await pumpFrames(tester, total: const Duration(seconds: 1));
+        if (removed) {
+          expect(ads.shown, isEmpty);
+        } else {
+          expect(ads.shown, [AdKind.interstitial]);
+          expect(player(tester).ads.completions, 0);
+          expect(_savedAds(saves)['lastInterstitialMs'], isNotNull);
+        }
+        expect(player(tester).active, isNotNull, reason: 'next level started');
+      },
+    );
+  }
 
   for (final dark in [false, true]) {
     final theme = dark ? 'dark' : 'light';

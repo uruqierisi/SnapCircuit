@@ -36,6 +36,7 @@ class SigStore extends StatelessWidget {
     required this.data,
     required this.onBuy,
     required this.onRefill,
+    this.realMoney,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class SigStore extends StatelessWidget {
   final SigStoreData data;
   final ValueChanged<StorePack> onBuy;
   final VoidCallback onRefill;
+
+  /// The real-money offers (Phase 12), only when a store is available.
+  final Widget? realMoney;
 
   @override
   Widget build(BuildContext context) {
@@ -109,17 +113,24 @@ class SigStore extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
+              if (realMoney case final offers?) ...[
+                const SizedBox(height: 8),
+                offers,
+              ],
               const SizedBox(height: 8),
               Text(
-                'Everything here is bought with coins earned in play. '
+                'Booster packs and refills are bought with coins earned in '
+                'play. '
                 'Owned boosters are used before coins in a level.',
                 style: SigType.body.copyWith(color: p.textMuted),
               ),
-              const SizedBox(height: 6),
-              Text(
-                'No real-money purchases in this version.',
-                style: SigType.label.copyWith(color: p.textMuted),
-              ),
+              if (realMoney == null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'No real-money purchases in this version.',
+                  style: SigType.label.copyWith(color: p.textMuted),
+                ),
+              ],
             ],
           ),
         ),

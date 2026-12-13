@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/connectivity/require_online.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/daily/sig_rail_button.dart';
 import 'package:snap_circuit/features/events/event_providers.dart';
@@ -150,6 +151,8 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
   }
 
   Future<bool> _payCrate(String id, int index) async {
+    // Events need the internet like the rest of play (D-067).
+    if (!await requireOnline(context, ref, leaveLabel: 'CLOSE')) return false;
     final outcome = await ref
         .read(playerControllerProvider.notifier)
         .command(

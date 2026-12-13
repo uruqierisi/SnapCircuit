@@ -8,6 +8,7 @@ import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_ads.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_connection.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
@@ -45,7 +46,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         SigGameplayResults,
         SigGameplayBoosters,
         SigGameplayAds,
-        SigGameplayCelebrations {
+        SigGameplayCelebrations,
+        SigGameplayConnection {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||

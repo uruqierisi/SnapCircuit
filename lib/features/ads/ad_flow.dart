@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/game/ads/interstitial_policy.dart';
 import 'package:snap_circuit/game/progression/player_ads.dart';
+import 'package:snap_circuit/game/progression/player_purchases.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/ads/ad_service.dart';
 
@@ -67,7 +69,11 @@ Future<bool> interstitialAtBreak(
 }) async {
   final service = ref.read(adServiceProvider);
   final player = ref.read(playerControllerProvider).value?.player;
-  if (player == null || !service.isLive) return false;
+  if (player == null ||
+      !service.isLive ||
+      player.adsRemoved(ref.read(purchaseCatalogProvider))) {
+    return false;
+  }
   final session = ref.read(adSessionProvider);
   final verdict = InterstitialPolicy.decide(
     ref.read(adConfigProvider),
