@@ -20,4 +20,8 @@ enum SessionRejection {
 
   /// A non-positive move grant.
   invalidAmount,
+
+  /// A replacement board that changes tile types or locks, is unchanged,
+  /// or is already solved (Shuffle).
+  invalidBoard,
 }

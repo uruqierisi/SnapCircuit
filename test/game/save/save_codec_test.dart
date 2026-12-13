@@ -2,10 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
+import 'package:snap_circuit/game/save/save_migrations.dart';
 import 'package:snap_circuit/game/state/history_entry.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 
@@ -15,6 +17,7 @@ import 'save_fixtures.dart';
 void main() {
   final campaign = smallCampaign();
   const fixturePath = 'test/fixtures/saves/v1_mid_attempt.json';
+  const v2Path = 'test/fixtures/saves/v2_inventory_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -38,6 +41,9 @@ void main() {
     expect(sa?.undosUsed, sb?.undosUsed);
     expect(sa?.freeTurnArmed, sb?.freeTurnArmed);
     expect(sa?.meaningfulAction, sb?.meaningfulAction);
+    expect(sa?.shufflesUsed, sb?.shufflesUsed);
+    expect(sa?.boostersUsed, sb?.boostersUsed);
+    expect(a.inventory, b.inventory);
   }
 
   test('a mid-attempt player round-trips', () {
@@ -54,7 +60,28 @@ void main() {
     final text = file.readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expectSameState(loaded.state, midAttemptPlayer());
+    // It is written back as v2: the v1 document plus the v2 defaults.
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v2 fixture decodes and re-encodes identically', () {
+    final text = File(v2Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.inventory.count(BoosterType.hint), 2);
+    expect(loaded.state.inventory.count(BoosterType.hammer), 1);
+    expect(loaded.state.active!.shufflesUsed, 1);
+    expect(loaded.state.active!.boostersUsed, 3);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid inventory is reported at its path', () {
+    final j = json()..['inventory'] = {'laser': 1};
+    expect(() => SaveCodec.decode(j, campaign), failsAt('save.inventory'));
+    final k = json()..['inventory'] = {'hint': -1};
+    expect(() => SaveCodec.decode(k, campaign), failsAt('save.inventory'));
   });
 
   test('won and barrier entries round-trip', () {

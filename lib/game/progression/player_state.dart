@@ -1,3 +1,4 @@
+import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
@@ -23,6 +24,18 @@ enum PlayerRejection {
 
   /// There is no finished attempt to settle.
   nothingToSettle,
+
+  /// The booster is not unlocked on this level, or disabled by it.
+  boosterLocked,
+
+  /// No free use, owned booster or enough coins to pay for it.
+  boosterUnaffordable,
+
+  /// The booster has nothing useful to do now (nothing is charged).
+  boosterNotApplicable,
+
+  /// The tile tap was refused (locked, fixed, no moves, wrong phase).
+  moveRefused,
 }
 
 /// What [PlayerState.settle] did, for UI and analytics.
@@ -68,12 +81,13 @@ final class PlayerRejected extends PlayerOutcome {
 /// active attempt. Saved as one document, so an attempt's result, its
 /// reward and its life cost always land together (GDD §8, §11, TDD §7).
 final class PlayerState {
-  const PlayerState({
+  PlayerState({
     required this.progress,
     required this.wallet,
     required this.lives,
     this.active,
-  });
+    BoosterInventory? inventory,
+  }) : inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
   factory PlayerState.initial(EconomyConfig config, {required int nowMs}) {
@@ -96,17 +110,21 @@ final class PlayerState {
   final Wallet wallet;
   final LivesState lives;
 
+  /// Owned boosters (used before coins, GDD §12).
+  final BoosterInventory inventory;
+
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
 
   /// Lives credited up to [nowMs].
-  PlayerState refreshLives(EconomyConfig config, {required int nowMs}) => _copy(
-    lives: lives.refresh(
-      nowMs: nowMs,
-      max: config.maxLives,
-      regen: config.lifeRegen,
-    ),
-  );
+  PlayerState refreshLives(EconomyConfig config, {required int nowMs}) =>
+      copyWith(
+        lives: lives.refresh(
+          nowMs: nowMs,
+          max: config.maxLives,
+          regen: config.lifeRegen,
+        ),
+      );
 
   /// Starts a fresh attempt at level [levelNumber] (also used for retry).
   /// Starting costs nothing but needs a life (GDD §8).
@@ -137,7 +155,7 @@ final class PlayerState {
       stars: level.stars,
     );
     return PlayerUpdated(
-      refreshed._copy(progress: progressed, active: session),
+      refreshed.copyWith(progress: progressed, active: session),
     );
   }
 
@@ -147,7 +165,7 @@ final class PlayerState {
     if (current == null || current.attemptId != session.attemptId) {
       return const PlayerRejected(PlayerRejection.staleAttempt);
     }
-    return PlayerUpdated(_copy(active: session));
+    return PlayerUpdated(copyWith(active: session));
   }
 
   /// Applies a finished attempt exactly once: a win records stars and pays
@@ -166,6 +184,7 @@ final class PlayerState {
       progress: progress,
       wallet: wallet,
       lives: lives,
+      inventory: inventory,
     );
     switch (session.phase) {
       case Won(:final stars):
@@ -179,7 +198,7 @@ final class PlayerState {
             )
             .spend(nowMs: nowMs, max: config.maxLives);
         return PlayerUpdated(
-          cleared._copy(lives: spent ?? lives),
+          cleared.copyWith(lives: spent ?? lives),
           const SettledFailure(),
         );
       case Abandoned():
@@ -216,7 +235,7 @@ final class PlayerState {
       if (outcome is WalletApplied) nextWallet = outcome.wallet;
     }
     return PlayerUpdated(
-      cleared._copy(
+      cleared.copyWith(
         wallet: nextWallet,
         progress: progress.recordWin(
           levelId: level.id,
@@ -229,15 +248,19 @@ final class PlayerState {
     );
   }
 
-  PlayerState _copy({
+  /// A copy with the given parts replaced. The active attempt can only be
+  /// replaced here, never cleared (settling clears it).
+  PlayerState copyWith({
     ProgressState? progress,
     Wallet? wallet,
     LivesState? lives,
     GameSession? active,
+    BoosterInventory? inventory,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
     lives: lives ?? this.lives,
     active: active ?? this.active,
+    inventory: inventory ?? this.inventory,
   );
 }

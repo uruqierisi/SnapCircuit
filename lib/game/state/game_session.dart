@@ -34,6 +34,8 @@ final class GameSession {
     required this.meaningfulAction,
     required this.freeTurnArmed,
     required this.undosUsed,
+    required this.shufflesUsed,
+    required this.boostersUsed,
     required List<HistoryEntry> history,
   }) : history = List.unmodifiable(history);
 
@@ -57,6 +59,8 @@ final class GameSession {
       meaningfulAction: false,
       freeTurnArmed: false,
       undosUsed: 0,
+      shufflesUsed: 0,
+      boostersUsed: 0,
       history: const [],
     );
   }
@@ -75,11 +79,16 @@ final class GameSession {
     required bool freeTurnArmed,
     required int undosUsed,
     required List<HistoryEntry> history,
+    int shufflesUsed = 0,
+    int boostersUsed = 0,
   }) {
     if (moveBudget < 1 || movesUsed < 0 || movesUsed > moveBudget) {
       throw ArgumentError('moves $movesUsed of $moveBudget');
     }
     if (undosUsed < 0) throw ArgumentError.value(undosUsed, 'undosUsed');
+    if (shufflesUsed < 0 || boostersUsed < 0) {
+      throw ArgumentError('booster counters $shufflesUsed/$boostersUsed');
+    }
     for (final entry in history) {
       if (entry is ManualRotation && !puzzle.board.contains(entry.position)) {
         throw ArgumentError('history outside the board');
@@ -96,6 +105,8 @@ final class GameSession {
       meaningfulAction: meaningfulAction,
       freeTurnArmed: freeTurnArmed,
       undosUsed: undosUsed,
+      shufflesUsed: shufflesUsed,
+      boostersUsed: boostersUsed,
       history: history,
     );
   }
@@ -125,6 +136,13 @@ final class GameSession {
 
   /// Undos performed this attempt (free allowance is an economy rule).
   final int undosUsed;
+
+  /// Shuffles performed this attempt (free allowance is an economy rule).
+  final int shufflesUsed;
+
+  /// Booster applications this attempt (any type). Gives every booster
+  /// payment a unique, deterministic transaction id.
+  final int boostersUsed;
 
   /// Undo history, oldest first.
   final List<HistoryEntry> history;
@@ -250,6 +268,77 @@ final class GameSession {
     );
   }
 
+  /// Hammer (GDD §12): snaps the unlocked tile at [position] to [target]
+  /// (same type, different ports). No move cost; a history barrier. The
+  /// caller proves [target] belongs to a solution of the current board.
+  SessionResult hammer(GridPosition position, Tile target) {
+    if (phase is! Playing) {
+      return const SessionRejected(SessionRejection.wrongPhase);
+    }
+    if (!puzzle.board.contains(position)) {
+      return const SessionRejected(SessionRejection.outsideBoard);
+    }
+    final now = puzzle.board.tileAt(position);
+    if (now.locked) return const SessionRejected(SessionRejection.tileLocked);
+    if (!now.rotatesMeaningfully ||
+        target.type != now.type ||
+        target.locked ||
+        target.ports == now.ports) {
+      return const SessionRejected(SessionRejection.tileFixed);
+    }
+    final next = puzzle.withBoard(puzzle.board.withTile(position, target));
+    final solved = CircuitAnalyzer.analyze(next).isSolved;
+    return SessionAccepted(
+      _copy(
+        puzzle: next,
+        meaningfulAction: true,
+        boostersUsed: boostersUsed + 1,
+        history: [...history, const HistoryBarrier()],
+        phase: solved ? Won(stars.starsFor(movesUsed)) : phase,
+      ),
+    );
+  }
+
+  /// Shuffle (GDD §12): replaces the board with [board], which must keep
+  /// every tile type and lock, differ from the current board and not be
+  /// solved. Moves are unchanged; history is cleared behind a barrier.
+  SessionResult shuffle(Board board) {
+    if (phase is! Playing) {
+      return const SessionRejected(SessionRejection.wrongPhase);
+    }
+    final current = puzzle.board;
+    if (board.rows != current.rows || board.cols != current.cols) {
+      return const SessionRejected(SessionRejection.invalidBoard);
+    }
+    for (final p in current.positions) {
+      final a = current.tileAt(p);
+      final b = board.tileAt(p);
+      if (a.type != b.type || a.locked != b.locked) {
+        return const SessionRejected(SessionRejection.invalidBoard);
+      }
+      if (a.locked && a.ports != b.ports) {
+        return const SessionRejected(SessionRejection.invalidBoard);
+      }
+    }
+    final next = puzzle.withBoard(board);
+    if (board == current || CircuitAnalyzer.analyze(next).isSolved) {
+      return const SessionRejected(SessionRejection.invalidBoard);
+    }
+    return SessionAccepted(
+      _copy(
+        puzzle: next,
+        meaningfulAction: true,
+        shufflesUsed: shufflesUsed + 1,
+        boostersUsed: boostersUsed + 1,
+        history: const [HistoryBarrier()],
+      ),
+    );
+  }
+
+  /// Counts a booster use that did not change the board through [hammer]
+  /// or [shuffle] (Hint, a consumed Free Turn), for unique payment ids.
+  GameSession countBoosterUse() => _copy(boostersUsed: boostersUsed + 1);
+
   /// The player gives up on an out-of-moves attempt: it fails.
   SessionResult finalizeFailure() => phase is OutOfMoves
       ? SessionAccepted(_copy(phase: const Failed()))
@@ -282,6 +371,8 @@ final class GameSession {
     bool? meaningfulAction,
     bool? freeTurnArmed,
     int? undosUsed,
+    int? shufflesUsed,
+    int? boostersUsed,
     List<HistoryEntry>? history,
   }) => GameSession._(
     levelId: levelId,
@@ -294,6 +385,8 @@ final class GameSession {
     meaningfulAction: meaningfulAction ?? this.meaningfulAction,
     freeTurnArmed: freeTurnArmed ?? this.freeTurnArmed,
     undosUsed: undosUsed ?? this.undosUsed,
+    shufflesUsed: shufflesUsed ?? this.shufflesUsed,
+    boostersUsed: boostersUsed ?? this.boostersUsed,
     history: history ?? this.history,
   );
 }

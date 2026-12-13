@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
@@ -26,6 +27,7 @@ abstract final class SaveCodec {
     'progress': state.progress.toJson(),
     'wallet': state.wallet.toJson(),
     'lives': state.lives.toJson(),
+    'inventory': state.inventory.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -52,6 +54,7 @@ abstract final class SaveCodec {
       'progress',
       'wallet',
       'lives',
+      'inventory',
       'active',
     });
     final p = r.object('progress', const {
@@ -89,6 +92,10 @@ abstract final class SaveCodec {
       count: l.integer('count', min: 0, max: 99),
       regenAnchorMs: l.nullableInteger('regenAnchorMs'),
     );
+    final inventory = _guardFormat(
+      'save.inventory',
+      () => BoosterInventory.fromJson(r.map('inventory')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -97,6 +104,7 @@ abstract final class SaveCodec {
         wallet: wallet,
         lives: lives,
         active: session,
+        inventory: inventory,
       ),
       discardedAttempt: active != null && session == null,
     );
@@ -116,6 +124,8 @@ abstract final class SaveCodec {
     'meaningfulAction': s.meaningfulAction,
     'freeTurnArmed': s.freeTurnArmed,
     'undosUsed': s.undosUsed,
+    'shufflesUsed': s.shufflesUsed,
+    'boostersUsed': s.boostersUsed,
     'history': [
       for (final entry in s.history)
         switch (entry) {
@@ -145,6 +155,8 @@ abstract final class SaveCodec {
       'meaningfulAction',
       'freeTurnArmed',
       'undosUsed',
+      'shufflesUsed',
+      'boostersUsed',
       'history',
     });
     final level = campaign.byId(r.text('levelId'));
@@ -177,6 +189,8 @@ abstract final class SaveCodec {
         meaningfulAction: r.boolean('meaningfulAction'),
         freeTurnArmed: r.boolean('freeTurnArmed'),
         undosUsed: r.integer('undosUsed', min: 0),
+        shufflesUsed: r.integer('shufflesUsed', min: 0),
+        boostersUsed: r.integer('boostersUsed', min: 0),
         history: history,
       );
     } on ArgumentError catch (e) {
@@ -224,6 +238,16 @@ abstract final class SaveCodec {
       previous: previous,
       charged: r.boolean('charged'),
     );
+  }
+
+  static T _guardFormat<T>(String path, T Function() build) {
+    try {
+      return build();
+    } on FormatException catch (e) {
+      throw SaveFormatException(path, e.message);
+    } on ArgumentError catch (e) {
+      throw SaveFormatException(path, '${e.message}');
+    }
   }
 
   static T _guard<T>(String path, T Function() build) {

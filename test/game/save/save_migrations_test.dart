@@ -6,7 +6,25 @@ void main() {
   test('the current version passes through unchanged', () {
     final json = <String, Object?>{'saveVersion': currentSaveVersion, 'a': 1};
     expect(migrateSave(json), json);
-    expect(saveMigrations, isEmpty, reason: 'v1 has no predecessors yet');
+  });
+
+  test('v1 → v2 adds an empty inventory and zero booster counters', () {
+    expect(saveMigrations.keys, [1]);
+    final idle = migrateSave({'saveVersion': 1, 'active': null});
+    expect(idle, {
+      'saveVersion': 2,
+      'active': null,
+      'inventory': <String, Object?>{},
+    });
+    final playing = migrateSave({
+      'saveVersion': 1,
+      'active': {'undosUsed': 2},
+    });
+    expect(playing['active'], {
+      'undosUsed': 2,
+      'shufflesUsed': 0,
+      'boostersUsed': 0,
+    });
   });
 
   test('migrations run in order and stamp each version', () {
@@ -36,7 +54,7 @@ void main() {
       throwsA(isA<SaveFormatException>()),
     );
     expect(
-      () => migrateSave({'saveVersion': 2}),
+      () => migrateSave({'saveVersion': currentSaveVersion + 1}),
       throwsA(isA<SaveFormatException>()),
     );
     expect(
