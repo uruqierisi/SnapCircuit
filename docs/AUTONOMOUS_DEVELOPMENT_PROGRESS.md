@@ -17,7 +17,7 @@ Another session can resume from here._
 | Phase | Status | Report | Notes |
 |---|---|---|---|
 | 6 Boosters and audio | **Done** (hardware timing pending) | `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md` | 688 tests; `lib/services` 95.1 % |
-| 7 Home Hub, navigation, map | Not started | — | |
+| 7 Home Hub, navigation, map | **Done** (hardware review pending) | `docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md` | 698 tests; Shop and Events tabs arrive with Phases 8 and 10 |
 | 8 Economy, store, profile, collection | Not started | — | |
 | 9 Dailies and streak | Not started | — | |
 | 10 Events, Reactor, Crates | Not started | — | |
@@ -42,3 +42,10 @@ Another session can resume from here._
   - **Emulator.** Too noisy to show the audio effect on frame times (report §3).
   - **Uninstall hazard.** `flutter drive` uninstalls the base id after a run;
     mitigated with `--keep-app-running`.
+- **2026-12-13: Phase 7.**
+  - **Hub shell.** Home, Levels and Devices.
+  - **Home.** The power-field environment, with the live lives countdown.
+  - **Map.** The level preview sheet, locked explanation and back-to-level
+    chip.
+  - **Evidence.** In `build/evidence/phase7/`; the Phase 5.5 captures are
+    kept intact.

@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 6)_
+_Last updated: 2026-12-13 (Phase 7)_
 
 ## Current phase
 
@@ -20,10 +20,21 @@ _Last updated: 2026-12-13 (Phase 6)_
 | Phase 5.5: Production design integration | **Implemented on `feature/phase-5.5-production-design`, not merged — awaiting owner review** (`docs/PHASE5_5_PRODUCTION_INTEGRATION_REPORT.md`) |
 | Phase 5.5 review | **APPROVED by the owner** (OPPO A72); Phases 6–15 authorised for autonomous delivery (D-056) |
 | Phase 6: Boosters and audio performance | **COMPLETED** on `feature/post-5.5-commercial-development` (hardware timing pending) (`docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`) |
-| Phases 7–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Phase 7: Home Hub, navigation, Level Map | **COMPLETED** (`docs/PHASE7_COMMERCIAL_GAME_HUB_REPORT.md`) |
+| Phases 8–15 | IN PROGRESS / PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
+
+## Phase 7 (2026-12-13)
+
+- [x] Hub shell with bottom navigation (Home · Levels · Devices; Shop and
+  Events arrive with their features, D-058).
+- [x] Home Hub: original animated power field, live next-life countdown,
+  next device, PLAY, attribution.
+- [x] Level Map: preview sheet, locked-level explanation, back to my level.
+- [x] Gates: format, analyze, **698 tests**, 95.7 % lines; emulator screens
+  (light and dark) and journey pass.
 
 ## Phase 6 (2026-12-13)
 
@@ -309,6 +320,6 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 
 ## Next step
 
-Continue autonomously with Phase 7 (Home Hub, navigation, Level Map), per
+Continue autonomously with Phase 8 (economy audit, Energy Store, Player Profile, collection), per
 `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
 no merge into `main`).

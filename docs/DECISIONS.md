@@ -812,3 +812,57 @@ Progress is tracked in `docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`.
   On the owner's phone, every drive therefore also passes `--keep-app-running`.
 
 Details: `docs/PHASE6_BOOSTERS_AND_PERFORMANCE_REPORT.md`.
+
+### D-058 · 2026-12-13 · Accepted (independent, reversible; owner brief D-056) — Phase 7 Home Hub, navigation and Level Map
+
+*Hub and navigation*
+- **Bottom navigation.** It carries only real features: **Home · Levels ·
+  Devices**.
+  - Shop joins with the Energy Store (Phase 8) and Events with the event
+    framework (Phase 10). The owner's order is then Shop · Events · Home ·
+    Levels · Devices, which puts Home in the centre.
+  - Showing tabs for features that do not exist would misrepresent the game.
+- **Shell.** `SigHomeScreen` is the hub shell. The selected tab is a Riverpod
+  `hubTabProvider`, so it survives a level: leaving play returns to Levels if
+  the level was opened from there.
+- **Rendering.** Only the selected destination is built (no `IndexedStack`), so
+  hidden screens never animate or run a Flame loop.
+- **Back.** System back on Levels or Devices returns Home; on Home it leaves the
+  app.
+
+*Home Hub*
+- **Environment.** An original animated power field (`SigPowerField`).
+  Conduits run in from the screen edges, turn at right angles and tuck under
+  the hero board's rim. Charge pulses travel inward and junctions brighten as
+  they pass.
+  - The layout is deterministic and cached per size.
+  - Reduced motion holds it still.
+  - No asset: it is drawn from palette tokens.
+- **Content.**
+  - A lives pill with the real next-life countdown (FULL when full), and
+    coins.
+  - Sector progress.
+  - The next device the current sector's milestone reveals (n/10).
+  - One loud PLAY and the attribution footer.
+- **Countdown refresh.** The countdown ticks once a second, and only while a
+  life regenerates.
+
+*Level Map*
+- **Preview sheet.** An unlocked level opens a sheet first: sector, best stars,
+  move budget, three-star target, board size and, for milestones, the device it
+  powers.
+  - With a saved attempt elsewhere, the action reads "CONTINUE LEVEL k FIRST"
+    (one attempt at a time).
+- **Locked levels.** A locked level explains itself ("Complete level n to go
+  on") with the invalid sound, and never opens.
+- **Back to my level.** A "LEVEL n" chip appears once the current level is
+  scrolled out of view and scrolls back. It is instant under reduced motion.
+
+*Retired*
+- **Old menu.** `SigMainMenu` and the MAP/DEVICES tiles, replaced by the hub.
+  The design lab shows the Home Hub.
+
+*Originality*
+- **No copied UI.** No layout, artwork, iconography or event illustration is
+  taken from any existing game. The bar is a "busbar" with energised contacts
+  drawn in the board's own visual language.

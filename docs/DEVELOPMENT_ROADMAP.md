@@ -15,7 +15,7 @@ created after owner approval (D-036)._
 | 5.5 | Production integration of the approved Signature design: splash, menu, map, collection, HUD, dialogs, settings, About (D-055) | IMPLEMENTED on `feature/phase-5.5-production-design`; awaiting owner review and merge |
 | 5.5 review | Approved by the owner on an OPPO A72 | APPROVED (D-056) |
 | 6 | Five boosters, rapid-tap audio optimisation, `lib/services` coverage | COMPLETED (hardware timing pending) |
-| 7 | Home Hub, bottom navigation, improved Level Map | PENDING |
+| 7 | Home Hub, bottom navigation, improved Level Map | COMPLETED (D-058) |
 | 8 | Economy audit and simulation, Energy Store (coins), Player Profile, Device Collection | PENDING |
 | 9 | Daily Rewards, Daily Challenges, Voltage Streak | PENDING |
 | 10 | Event framework, Power Reactor, Energy Crates | PENDING |
