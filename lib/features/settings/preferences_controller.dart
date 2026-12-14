@@ -11,6 +11,7 @@ export 'package:snap_circuit/features/settings/game_preferences.dart';
 /// Holds [GamePreferences] and persists each change. A failed write keeps
 /// the choice for the session (non-fatal, like the theme preference).
 class PreferencesController extends Notifier<GamePreferences> {
+  static const String musicKey = 'settings.music';
   static const String soundKey = 'settings.sound';
   static const String hapticsKey = 'settings.haptics';
   static const String reducedMotionKey = 'settings.reduced_motion';
@@ -24,10 +25,16 @@ class PreferencesController extends Notifier<GamePreferences> {
       _ => fallback,
     };
     return GamePreferences(
+      music: read(musicKey, true),
       sound: read(soundKey, true),
       haptics: read(hapticsKey, true),
       reducedMotion: read(reducedMotionKey, false),
     );
+  }
+
+  void setMusic(bool on) {
+    state = state.copyWith(music: on);
+    unawaited(_persist(musicKey, on));
   }
 
   void setSound(bool on) {

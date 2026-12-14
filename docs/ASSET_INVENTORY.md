@@ -270,3 +270,9 @@ shipped as lossy WebP (quality 88, alpha).
 Concept studies (`mascot_wave_concept`, `study_a_ceramic_lab`,
 `study_b_midnight_workshop`, `study_c_diorama_island`) are not shipped;
 they are kept as evidence in `build/evidence/phase18/art_direction/`.
+
+### Phase 18.8 music (D-075)
+
+| File | Format | Use | Provenance |
+|---|---|---|---|
+| `assets/audio/music/lab_loop.ogg` | Ogg Vorbis q4, stereo 44.1 kHz, 45.7 s seamless loop, 345 KB, peak −6 dBFS, about −20 dBFS RMS | Optional background music (Settings → Music) | **Original.** Synthesised from sine primitives by `tool/audio/generate_music.py` (deterministic; no samples, no third-party audio, no AI audio). 84 BPM, D major with Lydian colour: pads, sub bass, plucked arpeggio, glass bell, synthetic ping-pong echo. |

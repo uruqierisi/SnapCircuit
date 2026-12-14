@@ -21,6 +21,7 @@ import 'package:snap_circuit/game/analytics/analytics_event.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/analytics/analytics_sink.dart';
+import 'package:snap_circuit/services/audio/music_player.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/connectivity/http_reachability.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
@@ -92,6 +93,8 @@ Future<void> main() async {
         saveRepositoryProvider.overrideWithValue(saves),
         // One preloaded voice per sound for the app's lifetime (D-056).
         feedbackOutputProvider.overrideWithValue(feedback),
+        // Optional original music (Phase 18.8), loaded on first play.
+        musicPlayerProvider.overrideWithValue(LoopMusic()),
         adServiceProvider.overrideWithValue(ads),
         // Internet is required to play (owner decision, D-067).
         reachabilityProvider.overrideWithValue(HttpReachability()),

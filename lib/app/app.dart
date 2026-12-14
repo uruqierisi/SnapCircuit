@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
@@ -8,9 +9,12 @@ import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/menu/sig_launch_screen.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
+import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
+import 'package:snap_circuit/services/audio/music_player.dart';
 
-/// Root widget. Owns theming and stops sound when the app is hidden;
+/// Root widget. Owns theming, stops sound when the app is hidden and
+/// plays the optional music only while the app is visible and Music is on;
 /// navigation is plain [Navigator] (D-006): splash, then the main menu.
 class SnapCircuitApp extends ConsumerStatefulWidget {
   const SnapCircuitApp({super.key});
@@ -25,7 +29,17 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onHide: _silence, onPause: _silence);
+    _lifecycle = AppLifecycleListener(
+      onHide: _silence,
+      onPause: _silence,
+      onShow: _syncMusic,
+      onResume: _syncMusic,
+    );
+    ref.listenManual(
+      preferencesControllerProvider.select((p) => p.music),
+      (_, _) => _syncMusic(),
+    );
+    _syncMusic();
     // Local measurements (Phase 13); nothing leaves the device.
     ref.read(analyticsObserverProvider);
   }
@@ -33,6 +47,20 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   void _silence() {
     final live = ref.read(feedbackOutputProvider);
     if (live != null) unawaited(live.stopAll());
+    final music = ref.read(musicPlayerProvider);
+    if (music != null) unawaited(music.pause());
+  }
+
+  /// Music plays while the app is visible and the player wants it.
+  void _syncMusic() {
+    final music = ref.read(musicPlayerProvider);
+    if (music == null) return;
+    final visible = switch (SchedulerBinding.instance.lifecycleState) {
+      AppLifecycleState.resumed || AppLifecycleState.inactive || null => true,
+      _ => false,
+    };
+    final on = ref.read(preferencesControllerProvider).music && visible;
+    unawaited(on ? music.play() : music.pause());
   }
 
   @override

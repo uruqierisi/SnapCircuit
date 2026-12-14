@@ -1639,3 +1639,19 @@ only; no paid artist.
 - **The Phase 5.5–17 lab scene** (`lib/features/menu/lab/`) stays in the
   code base as the documented alternative until the owner accepts the
   island; it is no longer on Home.
+
+## D-075: Optional original music (Phase 18.8, 2026-12-14)
+
+- One original loop, `assets/audio/music/lab_loop.ogg`, synthesised by
+  `tool/audio/generate_music.py` like the effects (D-053/D-054). No
+  samples, no licensed or AI-generated audio.
+- **Music, sound effects and haptics are independent switches**
+  (D-027). Music is a new preference, `settings.music`, **on by default**
+  (reversible; the owner may prefer off by default). It plays only while
+  the app is visible, pauses when hidden and resumes when shown.
+- Like the effects, music mixes with the player's own audio and never
+  takes audio focus (D-057), so it never pauses a podcast or playlist.
+  It is mixed at 0.32 volume under the effects (0.8).
+- It loads lazily on first play from the composition root; a load or
+  playback failure is logged and leaves the game silent, never blocked.
+  Tests and tools have no music (null provider).

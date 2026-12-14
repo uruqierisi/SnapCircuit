@@ -25,6 +25,10 @@ class SigSettingsScreen extends ConsumerWidget {
       body: SigSettings(
         palette: p,
         data: (prefs: prefs, theme: theme),
+        onMusic: (on) {
+          controller.setMusic(on);
+          click();
+        },
         onSound: (on) {
           controller.setSound(on);
           // Confirms the change audibly only when sound is now on.

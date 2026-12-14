@@ -67,6 +67,22 @@ void main() {
       });
     });
 
+    test('music is on by default and independent of sound effects', () async {
+      final storage = FakeSettingsStorage({
+        PreferencesController.soundKey: 'false',
+      });
+      final c = _container(storage);
+      expect(c.read(preferencesControllerProvider).music, isTrue);
+      c.read(preferencesControllerProvider.notifier).setMusic(false);
+      await Future<void>.delayed(Duration.zero);
+      final prefs = c.read(preferencesControllerProvider);
+      expect((prefs.music, prefs.sound, prefs.haptics), (false, false, true));
+      expect(storage.values[PreferencesController.musicKey], 'false');
+      // A fresh session restores it.
+      final again = _container(storage);
+      expect(again.read(preferencesControllerProvider).music, isFalse);
+    });
+
     test('a failed write keeps the choice for the session', () async {
       final storage = FakeSettingsStorage()..failWrites = true;
       final c = _container(storage);

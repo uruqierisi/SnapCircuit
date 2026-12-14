@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/features/settings/preferences_controller.dart';
+import 'package:snap_circuit/services/audio/music_player.dart';
+
+import '../helpers/fake_settings_storage.dart';
+import '../helpers/pump_app.dart';
+import '../helpers/real_fonts.dart';
+import '../helpers/sig_app.dart';
+
+/// Records what the app asks of the music.
+final class _FakeMusic implements MusicPlayer {
+  final List<String> calls = [];
+
+  bool get playing => calls.isNotEmpty && calls.last == 'play';
+
+  @override
+  Future<void> play() async => calls.add('play');
+
+  @override
+  Future<void> pause() async => calls.add('pause');
+}
+
+void main() {
+  setUpAll(loadRealFonts);
+
+  testWidgets('music plays with Music on and pauses when turned off', (
+    tester,
+  ) async {
+    final music = _FakeMusic();
+    await bootToMenu(
+      tester,
+      extra: [musicPlayerProvider.overrideWithValue(music)],
+    );
+    expect(music.playing, isTrue);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    container.read(preferencesControllerProvider.notifier).setMusic(false);
+    await pumpFrames(tester);
+    expect(music.playing, isFalse);
+    container.read(preferencesControllerProvider.notifier).setMusic(true);
+    await pumpFrames(tester);
+    expect(music.playing, isTrue);
+  });
+
+  testWidgets('music stays off when the player turned it off', (tester) async {
+    final music = _FakeMusic();
+    await bootToMenu(
+      tester,
+      storage: FakeSettingsStorage({PreferencesController.musicKey: 'false'}),
+      extra: [musicPlayerProvider.overrideWithValue(music)],
+    );
+    expect(music.calls, isNot(contains('play')));
+  });
+
+  testWidgets('hiding the app pauses the music; showing it resumes', (
+    tester,
+  ) async {
+    final music = _FakeMusic();
+    await bootToMenu(
+      tester,
+      extra: [musicPlayerProvider.overrideWithValue(music)],
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await pumpFrames(tester);
+    expect(music.playing, isFalse);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpFrames(tester);
+    expect(music.playing, isTrue);
+  });
+
+  testWidgets('Settings shows a Music switch that changes only music', (
+    tester,
+  ) async {
+    await bootToMenu(tester);
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await pumpFrames(tester, total: const Duration(seconds: 1));
+    expect(find.text('Music'), findsOneWidget);
+    await tester.tap(find.text('Music'));
+    await pumpFrames(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    final prefs = container.read(preferencesControllerProvider);
+    expect((prefs.music, prefs.sound), (false, true));
+  });
+}

@@ -50,6 +50,8 @@ flutter:
     # Original synthesised sound effects (tool/design_lab/generate_sfx.py,
     # D-054, D-055).
     - assets/audio/sfx/
+    # Optional original music loop (Phase 18.8, tool/audio/generate_music.py).
+    - assets/audio/music/
     # Phase 18 illustrated art (AI-assisted via Figma, owner approved
     # 2026-12-14, D-074; provenance tool/art/phase18_manifest.json).
     - assets/art/home/

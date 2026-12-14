@@ -20,6 +20,7 @@ class SigSettings extends StatelessWidget {
     required this.data,
     required this.onSound,
     required this.onHaptics,
+    this.onMusic,
     required this.onReducedMotion,
     required this.onTheme,
     this.onLicences,
@@ -30,6 +31,9 @@ class SigSettings extends StatelessWidget {
   final SignaturePalette palette;
   final SigSettingsData data;
   final ValueChanged<bool> onSound;
+
+  /// Null hides the Music row (no music in this build).
+  final ValueChanged<bool>? onMusic;
   final ValueChanged<bool> onHaptics;
   final ValueChanged<bool> onReducedMotion;
   final ValueChanged<ThemeMode> onTheme;
@@ -69,6 +73,13 @@ class SigSettings extends StatelessWidget {
               _Group(
                 palette: p,
                 children: [
+                  if (onMusic case final music?)
+                    _Toggle(
+                      palette: p,
+                      label: 'Music',
+                      on: prefs.music,
+                      onChanged: music,
+                    ),
                   _Toggle(
                     palette: p,
                     label: 'Sound effects',
