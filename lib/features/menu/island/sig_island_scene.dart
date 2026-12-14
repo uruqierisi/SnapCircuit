@@ -8,7 +8,7 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
-import 'package:snap_circuit/features/menu/island/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
 /// The living Home environment (Phase 18.2, D-074): a floating power
 /// island in the sky. Day sky in Light mode, night sky and lamp-lit island
@@ -168,7 +168,7 @@ class _SigIslandSceneState extends State<SigIslandScene>
         Positioned.fill(
           child: Image.asset(
             ArtAssets.island,
-            cacheWidth: (size * 2).round().clamp(256, 1024),
+            // Source size (1024 px), the provider precached at launch.
             gaplessPlayback: true,
           ),
         ),

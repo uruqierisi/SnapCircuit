@@ -7,7 +7,6 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/sig_island_scene.dart';
-import 'package:snap_circuit/features/menu/island/sig_mascot.dart';
 import 'package:snap_circuit/features/menu/lab/lab_backdrop.dart';
 import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
 import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
@@ -18,6 +17,7 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';

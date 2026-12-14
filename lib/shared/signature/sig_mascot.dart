@@ -149,18 +149,21 @@ class _SigMascotState extends State<SigMascot>
       child: SizedBox(
         width: h,
         height: h,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              ArtAssets.mascot(pose),
-              fit: BoxFit.contain,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
-              cacheWidth: (h * 2).round(),
-            ),
-            CustomPaint(painter: _EyePainter(_eyes, pose)),
-          ],
+        // The eyes appear with the body, never before it has decoded.
+        child: Image(
+          image: ArtAssets.mascotImage(pose),
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
+          frameBuilder: (context, image, frame, sync) => frame == null && !sync
+              ? const SizedBox.shrink()
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    CustomPaint(painter: _EyePainter(_eyes, pose)),
+                  ],
+                ),
         ),
       ),
     );

@@ -38,16 +38,23 @@ abstract final class ArtAssets {
   /// The Home layers, decoded ahead of time so the first Home frame
   /// never pops in.
   static Future<void> precacheHome(BuildContext context, {required bool dark}) {
-    final names = [
-      if (dark) skyNight else skyDay,
-      island,
-      mascot(MascotPose.idle),
-      mascot(MascotPose.cheer),
+    // Same providers (and decode sizes) as the widgets use, so the
+    // decoded images are the ones Home and the panels show.
+    final images = <ImageProvider>[
+      AssetImage(dark ? skyNight : skyDay),
+      const AssetImage(island),
+      for (final pose in MascotPose.values) mascotImage(pose),
     ];
-    return Future.wait([
-      for (final n in names) precacheImage(AssetImage(n), context),
-    ]);
+    return Future.wait([for (final i in images) precacheImage(i, context)]);
   }
+
+  /// Decoded width of every mascot pose: sharp up to about 150 dp tall on
+  /// a 2.6× screen, and one shared cache entry per pose at any size.
+  static const int mascotDecode = 384;
+
+  /// The decoded mascot pose, shared by Home and the celebration panels.
+  static ImageProvider mascotImage(MascotPose pose) =>
+      ResizeImage(AssetImage(mascot(pose)), width: mascotDecode);
 }
 
 /// The mascot's illustrated poses. Every pose has a blank visor; the eyes

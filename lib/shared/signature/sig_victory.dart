@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Timeline of the victory panel, as fractions of [SigVictory.total].
@@ -41,11 +43,18 @@ class SigVictory extends StatelessWidget {
     this.onNext,
     this.onReplay,
     this.isLast = false,
+    this.still = false,
     super.key,
   });
 
   final SignaturePalette palette;
   final bool isLast;
+
+  /// Reduced motion: Ohmi holds still.
+  final bool still;
+
+  /// Height of Ohmi cheering behind the panel's top-left edge.
+  static const double mascotHeight = 124;
 
   /// Sequence progress 0…1.
   final double t;
@@ -82,6 +91,18 @@ class SigVictory extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
+            // Ohmi cheers from behind the panel (decorative).
+            Positioned(
+              left: 0,
+              top: starOverhang - mascotHeight * 0.74,
+              child: ExcludeSemantics(
+                child: SigMascot(
+                  height: mascotHeight,
+                  pose: MascotPose.cheer,
+                  still: still,
+                ),
+              ),
+            ),
             Positioned.fill(
               top: starOverhang,
               child: _Panel(palette: p),

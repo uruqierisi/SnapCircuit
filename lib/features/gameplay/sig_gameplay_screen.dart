@@ -303,6 +303,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     time: clock.value,
                     onNext: next,
                     onReplay: replay,
+                    still: calm,
                     isLast:
                         levelNumber > 0 &&
                         levelNumber >=
@@ -310,6 +311,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                   )
                 : SigFailure(
                     palette: p,
+                    still: calm,
                     t: fail.value,
                     goals: goals(),
                     // The life is spent on retry; show the count before it.
