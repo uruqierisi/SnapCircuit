@@ -4,6 +4,8 @@ import 'dart:ui' as ui show Image;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/art/device_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/menu/intro/sig_startup_intro.dart';
@@ -47,6 +49,7 @@ class _SigLaunchScreenState extends ConsumerState<SigLaunchScreen>
       SigLogo.dark,
     ).resolve(createLocalImageConfiguration(context))..addListener(_onLogo);
     if (_reduced != null) return;
+    unawaited(_preloadArt());
     final reduced = _reduced =
         ref.read(preferencesControllerProvider).reducedMotion ||
         MediaQuery.disableAnimationsOf(context);
@@ -57,6 +60,22 @@ class _SigLaunchScreenState extends ConsumerState<SigLaunchScreen>
       });
     } else {
       unawaited(_time.forward().whenComplete(_finish));
+    }
+  }
+
+  /// Device art and the Home layers decode while the intro plays (it is
+  /// far longer than the decode), so Home does not pop in. The intro never
+  /// waits for them: a slow or failed decode only means a late image or the
+  /// code-drawn fallback.
+  Future<void> _preloadArt() async {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    try {
+      await Future.wait([
+        DeviceRasters.load(),
+        ArtAssets.precacheHome(context, dark: dark),
+      ]);
+    } on Exception catch (e) {
+      debugPrint('art preload failed: $e');
     }
   }
 

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:snap_circuit/app/art/device_rasters.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/channel_symbol.dart';
 import 'package:snap_circuit/game/board/sig_device_expansion_a.dart';
@@ -171,7 +173,106 @@ final class SigDeviceArt {
       );
   }
 
-  static void _object(DeviceInk x) => switch (x.s.device) {
+  static void _object(DeviceInk x) {
+    final image = DeviceRasters.of(x.s.device);
+    if (image != null) {
+      _illustrated(x, image);
+    } else {
+      _drawn(x);
+    }
+  }
+
+  /// The illustrated device (Phase 18.3, D-074). Off: dimmed and
+  /// desaturated. Switching on: it blends to full colour with a short pop.
+  /// Running: robots hover, fans hum, cells breathe. A fault flashes red.
+  static void _illustrated(DeviceInk x, Image image) {
+    final s = x.s;
+    final c = x.c;
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    final since = s.since;
+    var scale = 1.0;
+    if (since != null && since < 0.45) {
+      scale += 0.14 * math.sin(math.pi * since / 0.45);
+    }
+    var dy = 0.0;
+    var turn = 0.0;
+    if (s.on && !s.wrong) {
+      final run = s.running;
+      switch (s.device.family ?? _familyOf(s.device)) {
+        case DeviceKind.robot:
+          dy = math.sin(run * 3.2) * 0.035;
+        case DeviceKind.fan:
+          turn = math.sin(run * 46) * 0.012;
+        case DeviceKind.battery:
+          scale *= 1 + 0.018 * math.sin(run * 4);
+        case DeviceKind.lamp || null:
+          break;
+      }
+    }
+    c
+      ..save()
+      ..translate(0, dy)
+      ..rotate(turn)
+      ..scale(scale * 1.06);
+    const dst = Rect.fromLTRB(-1, -1, 1, 1);
+    const quality = FilterQuality.medium;
+    final lit = x.lit.clamp(0.0, 1.0);
+    if (lit < 1) {
+      c.drawImageRect(
+        image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = quality
+          ..colorFilter = const ColorFilter.matrix(ArtTones.unpowered),
+      );
+    }
+    if (lit > 0) {
+      c.drawImageRect(
+        image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = quality
+          ..color = Color.fromRGBO(0, 0, 0, lit),
+      );
+    }
+    if (s.wrong) {
+      final flash = 0.3 + 0.25 * math.sin(x.t * 12);
+      c.drawImageRect(
+        image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = quality
+          ..colorFilter = ColorFilter.mode(
+            x.p.danger.withValues(alpha: flash),
+            BlendMode.srcATop,
+          ),
+      );
+    }
+    c.restore();
+  }
+
+  /// The receiver kind an original model belongs to (null: the source).
+  static DeviceKind? _familyOf(DeviceModel model) => switch (model) {
+    DeviceModel.lamp ||
+    DeviceModel.neonLamp ||
+    DeviceModel.circuitCore => DeviceKind.lamp,
+    DeviceModel.robot || DeviceModel.advancedRobot => DeviceKind.robot,
+    DeviceModel.fan ||
+    DeviceModel.industrialFan ||
+    DeviceModel.generator => DeviceKind.fan,
+    DeviceModel.battery || DeviceModel.powerCell => DeviceKind.battery,
+    _ => null,
+  };
+
+  static void _drawn(DeviceInk x) => switch (x.s.device) {
     DeviceModel.source => SigDeviceKinds.source(x),
     DeviceModel.lamp => SigDeviceKinds.lamp(x),
     DeviceModel.robot => SigDeviceKinds.robot(x),
