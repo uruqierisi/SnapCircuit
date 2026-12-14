@@ -120,18 +120,15 @@ void main() {
       EconomyConfig.standard,
       nowMs: DateTime.now().toUtc().millisecondsSinceEpoch,
     );
-    await profile.seed(
-      PlayerState(
-        progress: ProgressState(
-          unlockedLevel: 100,
-          bestStars: {
-            for (var n = 1; n < 100; n++) campaign.byNumber(n)!.id: 1,
-          },
-        ),
-        wallet: fresh.wallet,
-        lives: fresh.lives,
+    final seeded = PlayerState(
+      progress: ProgressState(
+        unlockedLevel: 100,
+        bestStars: {for (var n = 1; n < 100; n++) campaign.byNumber(n)!.id: 1},
       ),
+      wallet: fresh.wallet,
+      lives: fresh.lives,
     );
+    await profile.seedSeen(seeded);
     report['build_mode'] = kProfileMode ? 'profile' : 'debug';
     final mc = multichannelLevel(campaign);
     report['multichannel_level'] = mc;

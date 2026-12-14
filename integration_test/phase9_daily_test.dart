@@ -34,7 +34,7 @@ void main() {
       final now = DateTime.now().toUtc().millisecondsSinceEpoch;
       final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: now);
       final today = localDayAt(now);
-      await profile.seed(
+      await profile.seedSeen(
         PlayerState(
           progress: ProgressState(
             unlockedLevel: 30,

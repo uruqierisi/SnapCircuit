@@ -71,7 +71,7 @@ void main() {
       config,
       nowMs: DateTime.now().toUtc().millisecondsSinceEpoch,
     );
-    await profile.seed(
+    await profile.seedSeen(
       PlayerState(
         progress: ProgressState(
           unlockedLevel: level,

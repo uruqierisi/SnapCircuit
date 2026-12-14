@@ -49,7 +49,8 @@ abstract final class Milestones {
         if (view.unlockedLevel > s * CampaignSectors.size)
           SectorMilestone(
             sector: s,
-            sectors: view.sectors,
+            // The original ten sectors (the card reads "SECTOR 2 OF 10").
+            sectors: legacy,
             firstLevel: s * CampaignSectors.size + 1,
             lastLevel: ((s + 1) * CampaignSectors.size).clamp(1, view.levels),
             featured: CampaignSectors.milestoneDevice(s),

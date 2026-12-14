@@ -79,7 +79,7 @@ void main() {
       );
       final campaign = profile.campaign;
       // Three lives, the next one 2 minutes 30 seconds away.
-      await profile.seed(
+      await profile.seedSeen(
         midCampaign(
           campaign,
           lives: 3,
@@ -158,7 +158,7 @@ void main() {
 
       // Out of lives: a profile with none left.
       await tester.pumpWidget(const SizedBox.shrink());
-      await profile.seed(midCampaign(campaign, lives: 0));
+      await profile.seedSeen(midCampaign(campaign, lives: 0));
       await profile.launch(tester);
       await until(tester, find.byType(SigHomeScreen));
       await run(tester, beat);
@@ -171,7 +171,7 @@ void main() {
       for (final n in [100, 64]) {
         await tester.pumpWidget(const SizedBox.shrink());
         final state = midCampaign(campaign);
-        await profile.seed(
+        await profile.seedSeen(
           PlayerState(
             progress: ProgressState(
               unlockedLevel: n,

@@ -3,9 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
-import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
-import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -39,13 +37,7 @@ void main() {
             },
           ),
         );
-    // Everything already reached was celebrated before (no backlog).
-    final full = profile.campaign;
-    await profile.seed(
-      seeded.markCelebrated(
-        seeded.pendingCelebrations(full, EventConfig.standard),
-      ),
-    );
+    await profile.seedSeen(seeded);
     await binding.convertFlutterSurfaceToImage();
     final boot = Stopwatch()..start();
     await profile.launch(tester);

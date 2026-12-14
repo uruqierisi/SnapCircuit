@@ -34,7 +34,7 @@ void main() {
       await profile.prefs.setString('settings.theme_mode', theme);
       final now = DateTime.now().toUtc().millisecondsSinceEpoch;
       final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: now);
-      await profile.seed(
+      await profile.seedSeen(
         PlayerState(
           progress: ProgressState(
             unlockedLevel: 30,
@@ -89,7 +89,7 @@ void main() {
     addTearDown(profile.dispose);
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
     final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: now);
-    await profile.seed(
+    await profile.seedSeen(
       PlayerState(
         progress: ProgressState(
           unlockedLevel: 30,

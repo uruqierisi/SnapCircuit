@@ -216,7 +216,11 @@ void main() {
       expect(PlayerRank.forStars(30), PlayerRank.technician);
       expect(PlayerRank.forStars(299), PlayerRank.masterElectrician);
       expect(PlayerRank.forStars(300), PlayerRank.gridArchitect);
-      expect(PlayerRank.gridArchitect.next, isNull);
+      expect(PlayerRank.gridArchitect.next, PlayerRank.powerDirector);
+      expect(PlayerRank.forStars(24000), PlayerRank.circuitSovereign);
+      expect(PlayerRank.circuitSovereign.next, isNull);
+      // Every rank is reachable within the 10,000-level campaign.
+      expect(PlayerRank.values.last.stars, lessThanOrEqualTo(30000));
       expect(PlayerRank.apprentice.next, PlayerRank.technician);
     });
   });

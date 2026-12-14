@@ -31,6 +31,7 @@ List<Override> appOverrides({
   required FakeSettingsStorage storage,
   FakeSaveStore? saves,
   Campaign? campaign,
+  int Function()? clock,
 }) => [
   settingsStorageProvider.overrideWithValue(storage),
   campaignBaseProvider.overrideWith(
@@ -43,7 +44,7 @@ List<Override> appOverrides({
       () => testNowMs,
     ),
   ),
-  clockProvider.overrideWithValue(() => testNowMs),
+  clockProvider.overrideWithValue(clock ?? () => testNowMs),
 ];
 
 /// Pumps the full app with in-memory settings and save and lets the

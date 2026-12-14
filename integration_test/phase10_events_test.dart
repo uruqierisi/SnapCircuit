@@ -36,7 +36,7 @@ void main() {
       final scheduled = EventConfig.standard.scheduledOn(today);
       final reactor = scheduled.first.id;
       final challenge = scheduled[1];
-      await profile.seed(
+      await profile.seedSeen(
         PlayerState(
           progress: ProgressState(
             unlockedLevel: 30,

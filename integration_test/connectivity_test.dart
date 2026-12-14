@@ -56,7 +56,7 @@ void main() {
   Future<ProdProfile> seeded() async {
     final profile = await ProdProfile.fresh('connectivity');
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    await profile.seed(
+    await profile.seedSeen(
       PlayerState.initial(EconomyConfig.standard, nowMs: now).copyWith(
         progress: ProgressState(
           unlockedLevel: 3,

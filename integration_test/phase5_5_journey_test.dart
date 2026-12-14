@@ -50,8 +50,14 @@ void main() {
 
     // 01 Splash, 02 main menu.
     await profile.launch(tester);
-    await run(tester, const Duration(milliseconds: 420));
     // The intro carries the attribution; Home never does (D-060, D-062).
+    // It shows for only part of the 1.8 s intro, and debug frames on an
+    // emulator are slow, so wait for it rather than assume the timing.
+    await until(
+      tester,
+      find.text(AppConstants.attribution),
+      limit: const Duration(milliseconds: 1500),
+    );
     expect(find.text(AppConstants.attribution), findsOneWidget);
     await shot(tester, '00_studio_intro');
     await run(tester, const Duration(milliseconds: 1100));

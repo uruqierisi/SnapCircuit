@@ -27,7 +27,7 @@ Another session can resume from here._
 | 12 IAP infrastructure | **Done** | `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md` | Save v8; no live store, no billing permission |
 | 13 Analytics interface | **Done** | `docs/PHASE13_ANALYTICS_REPORT.md` | Local only, release records nothing |
 | 16 10,000-level campaign (owner) | **Done** | `docs/PHASE16_CAMPAIGN_10000_REPORT.md` | 950 tests; 10,000 levels validated; emulator verified to level 10,000 |
-| 14 Production QA | Not started | — | |
+| 14 Production QA | **Done** (OPPO timing pending) | `docs/PHASE14_PRODUCTION_QA_REPORT.md` | 956 tests; 12/12 device suites; 3 defects fixed |
 | 15 Release readiness | Not started | — | |
 
 ## Hardware queue (run when the OPPO is connected)
@@ -189,3 +189,9 @@ OPPO returns.
   Last-level victory button now reads DONE.
   - **Next.** Phase 14 (production QA, profile-mode performance), then
     Phase 15 (release readiness).
+- **2026-12-14: Phase 14 (D-071).** 956 tests, 96.0 % coverage, all 12
+  device suites on the emulator, and profile frame timings (no 60 FPS
+  claim; the emulator raster path dominates). Fixed the sector card
+  overflow (a Phase 16 regression), the final-level DONE label and the
+  frozen rank ladder. Added `ProdProfile.seedSeen` to the device tests.
+  - **Next.** Phase 15 (release readiness, no publishing).

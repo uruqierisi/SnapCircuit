@@ -25,7 +25,7 @@ void main() {
       EconomyConfig.standard,
       nowMs: DateTime.now().toUtc().millisecondsSinceEpoch,
     );
-    await profile.seed(
+    await profile.seedSeen(
       PlayerState(
         progress: ProgressState(
           unlockedLevel: 36,
@@ -53,6 +53,10 @@ void main() {
     }
 
     Future<void> solve({int pace = 380}) async {
+      // A level starts after the internet check (D-067): wait for it.
+      for (var i = 0; i < 600 && playerOf(tester).active == null; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
       final s = playerOf(tester).active!;
       for (final p in solutionTaps(campaign, s)) {
         await tapCell(tester, p);

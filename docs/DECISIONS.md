@@ -1471,3 +1471,17 @@ without loading all levels at once.
 2.5 MiB uncompressed. Generation takes hours and is resumable. Changing
 shipped segments is forbidden; future tuning versions the spec and
 applies only to unshipped segments.
+
+## D-071: Phase 14 QA decisions (2026-12-14)
+
+- **Ranks extended.** Five cosmetic ranks above Grid Architect (300
+  stars): Power Director 1,200, Network Commander 3,000, Grid Legend
+  7,500, Voltage Master 15,000, Circuit Sovereign 24,000. Rank is derived
+  from stars and never stored, so existing players keep their rank. No
+  gameplay or economy effect.
+- **Legacy sector milestones** count the original ten sectors ("SECTOR 2
+  OF 10"), fixing an overflow introduced by Phase 16.
+- **The final level's** victory action reads DONE.
+- **Device test seeding.** `ProdProfile.seedSeen` stands for a returning
+  player who has seen the milestones they reached. Only the celebrations
+  suite seeds a backlog.

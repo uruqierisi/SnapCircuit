@@ -42,6 +42,16 @@ void main() {
     expect(old.where((k) => k.startsWith('sector:')), hasLength(9));
   });
 
+  test('original sector milestones count the original ten sectors', () {
+    // Regression: with 10,000 levels the card drew 1,000 progress segments.
+    final sectors = cleared(99)
+        .pendingCelebrations(campaign, events)
+        .whereType<SectorMilestone>()
+        .toList();
+    expect(sectors, hasLength(9));
+    expect(sectors.map((m) => m.sectors).toSet(), {10});
+  });
+
   test('an updated save that finished the original campaign sees only '
       'what is new: sector 2 of world 1', () {
     // Everything presented before the update, as saved by v1.

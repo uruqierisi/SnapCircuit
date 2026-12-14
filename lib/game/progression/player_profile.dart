@@ -182,14 +182,21 @@ final class PlayerProfile {
   int get hashCode => Object.hash(badge, stats);
 }
 
-/// A title earned from total stars (cosmetic, original names).
+/// A title earned from total stars (cosmetic, original names). The first
+/// six span the original 100 levels (300 stars); the rest span the
+/// 10,000-level campaign (Phase 16, D-070), so the title keeps advancing.
 enum PlayerRank {
   apprentice('Apprentice', 0),
   technician('Technician', 30),
   engineer('Engineer', 90),
   seniorEngineer('Senior Engineer', 160),
   masterElectrician('Master Electrician', 240),
-  gridArchitect('Grid Architect', 300);
+  gridArchitect('Grid Architect', 300),
+  powerDirector('Power Director', 1200),
+  networkCommander('Network Commander', 3000),
+  gridLegend('Grid Legend', 7500),
+  voltageMaster('Voltage Master', 15000),
+  circuitSovereign('Circuit Sovereign', 24000);
 
   const PlayerRank(this.title, this.stars);
 

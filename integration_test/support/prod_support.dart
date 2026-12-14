@@ -17,7 +17,9 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
+import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -75,6 +77,15 @@ final class ProdProfile {
 
   /// Writes [state] as the profile's save (a seeded starting point).
   Future<void> seed(PlayerState state) => saves.save(state);
+
+  /// Seeds [state] as a player who already saw every milestone it has
+  /// reached (Phase 11.5): no celebration backlog covers the screen.
+  /// Tests of the celebrations themselves use [seed].
+  Future<void> seedSeen(PlayerState state) => seed(
+    state.markCelebrated(
+      state.pendingCelebrations(campaign, EventConfig.standard),
+    ),
+  );
 
   /// One live output per launch, as `main.dart` creates per process.
   SigFeedbackLive _live() {

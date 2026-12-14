@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-14 (Phase 16)_
+_Last updated: 2026-12-14 (Phase 14)_
 
 ## Current phase
 
@@ -32,7 +32,8 @@ _Last updated: 2026-12-14 (Phase 16)_
 | Phase 12: IAP infrastructure | **COMPLETED** (D-066, `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md`); no live store |
 | Phase 13: Analytics | **COMPLETED** (D-069, `docs/PHASE13_ANALYTICS_REPORT.md`); local only |
 | Phase 16: 10,000-level campaign (owner expansion) | **COMPLETED** (D-070, `docs/PHASE16_CAMPAIGN_10000_REPORT.md`); 10,000 levels validated, emulator verified |
-| Phases 14–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Phase 14: Production QA | **COMPLETED** (D-071, `docs/PHASE14_PRODUCTION_QA_REPORT.md`); 956 tests, 12/12 device suites on the emulator; OPPO timing pending |
+| Phase 15: Release readiness | PENDING |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
