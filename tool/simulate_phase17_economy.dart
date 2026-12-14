@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/economy/daily_reward.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/journey_rewards.dart';
@@ -103,9 +104,14 @@ void main(List<String> args) {
       '| Earned after | Change in earnings |',
     )
     ..writeln('|---|---|---|---|---|---|---|');
+  final afterBalances = <String, Map<int, int>>{};
   for (final a in Archetype.standard) {
     final before = [for (var i = 0; i < runs; i++) base.run(a, i)];
     final after = [for (var i = 0; i < runs; i++) next.run(a, i)];
+    afterBalances[a.name] = {
+      for (final c in checkpoints)
+        c: _q([for (final r in after) r.snapshots[c]!.coins]),
+    };
     for (final c in checkpoints) {
       int med(List<SimulationRun> rs, int Function(Snapshot) f) =>
           _q([for (final r in rs) f(r.snapshots[c]!)]);
@@ -118,6 +124,7 @@ void main(List<String> args) {
       );
     }
   }
+  _cosmetics(b, checkpoints, afterBalances);
   b
     ..writeln()
     ..writeln('## Reading')
@@ -140,16 +147,69 @@ void main(List<String> args) {
     )
     ..writeln(
       '- Late-game accumulation was already large (Phase 16) and grows '
-      'further. The cosmetic proposal (docs/PHASE17_COSMETICS_PROPOSAL.md) '
-      'is the planned optional sink and awaits owner approval. If the '
-      'owner prefers a smaller change, the levers are the spin coin '
-      'section and the Journey checkpoint coins (both versioned config).',
+      'further. The Looks shop (D-073, ${CosmeticCatalog.all.length} '
+      'coin-only items, ${_n(CosmeticCatalog.totalPrice)} coins) is the '
+      'optional sink: the table above shows when each archetype could own '
+      'everything unlocked so far. Buying looks never changes difficulty '
+      'or rewards, so a player who skips them loses nothing. If the owner '
+      'prefers a smaller change, the levers are the spin coin section and '
+      'the Journey checkpoint coins (both versioned config).',
     );
   if (report case final path?) {
     File(path).writeAsStringSync(b.toString());
     stdout.writeln('Wrote $path');
   } else {
     stdout.write(b);
+  }
+}
+
+/// The Looks shop as a coin sink: at each checkpoint, the cost of every
+/// look unlocked by then against an archetype's median balance (with
+/// Journey and Spin). "Left" is the balance after buying all of them; a
+/// negative value means the full unlocked set is not yet affordable. An
+/// approximation from medians, not a purchase simulation.
+void _cosmetics(
+  StringBuffer b,
+  List<int> checkpoints,
+  Map<String, Map<int, int>> balances,
+) {
+  int unlockedCost(int level) => CosmeticCatalog.all
+      .where((i) => i.unlockLevel <= level)
+      .fold(0, (s, i) => s + i.price);
+  b
+    ..writeln()
+    ..writeln('## Looks shop as a coin sink (D-073)')
+    ..writeln()
+    ..writeln(
+      '${CosmeticCatalog.all.length} coin-only looks, '
+      '${_n(CosmeticCatalog.totalPrice)} coins in all. World skins unlock '
+      'on reaching their world, so the unlocked set grows with progress.',
+    )
+    ..writeln()
+    ..writeln(
+      '| Level | Looks unlocked | Their cost | '
+      '${balances.keys.map((k) => '$k: left').join(' | ')} |',
+    )
+    ..writeln('|---|---|---|${'---|' * balances.length}');
+  for (final c in checkpoints) {
+    final count = CosmeticCatalog.all.where((i) => i.unlockLevel <= c).length;
+    final cost = unlockedCost(c);
+    b.writeln(
+      '| ${_n(c)} | $count | ${_n(cost)} | '
+      '${balances.values.map((m) => _n((m[c] ?? 0) - cost)).join(' | ')} |',
+    );
+  }
+  b.writeln();
+  for (final MapEntry(key: name, value: m) in balances.entries) {
+    final first = checkpoints.where((c) => (m[c] ?? 0) >= unlockedCost(c));
+    final end = (m[checkpoints.last] ?? 0) - CosmeticCatalog.totalPrice;
+    b.writeln(
+      '- $name: ${first.isEmpty ? 'never owns the whole unlocked set at a '
+                'checkpoint (boosters come first)' : 'could own every unlocked '
+                'look from level ${_n(first.first)}'}; at level '
+      '${_n(checkpoints.last)} the full catalogue would '
+      '${end >= 0 ? 'leave ${_n(end)} coins' : 'need ${_n(-end)} more'}.',
+    );
   }
 }
 

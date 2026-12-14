@@ -37,9 +37,27 @@
 | Struggling | 5,000 | 56,440 | 126,829 | 237,790 | 308,242 | +29.6 % |
 | Struggling | 10,000 | 107,015 | 248,637 | 477,300 | 619,695 | +29.8 % |
 
+## Looks shop as a coin sink (D-073)
+
+48 coin-only looks, 130,400 coins in all. World skins unlock on reaching their world, so the unlocked set grows with progress.
+
+| Level | Looks unlocked | Their cost | Expert, no boosters: left | Average: left | Booster lover: left | Struggling: left |
+|---|---|---|---|---|---|---|
+| 100 | 25 | 25,400 | -20,381 | -21,735 | -24,431 | -22,392 |
+| 500 | 29 | 35,400 | -10,565 | -17,745 | -31,282 | -21,307 |
+| 1,000 | 30 | 40,400 | 9,239 | -5,289 | -33,043 | -12,314 |
+| 2,500 | 33 | 55,400 | 68,521 | 28,964 | -43,039 | 11,829 |
+| 5,000 | 38 | 80,400 | 166,278 | 83,312 | -63,529 | 46,429 |
+| 10,000 | 48 | 130,400 | 362,476 | 194,104 | -105,330 | 118,237 |
+
+- Expert, no boosters: could own every unlocked look from level 1,000; at level 10,000 the full catalogue would leave 362,476 coins.
+- Average: could own every unlocked look from level 2,500; at level 10,000 the full catalogue would leave 194,104 coins.
+- Booster lover: never owns the whole unlocked set at a checkpoint (boosters come first); at level 10,000 the full catalogue would need 105,330 more.
+- Struggling: could own every unlocked look from level 2,500; at level 10,000 the full catalogue would leave 118,237 coins.
+
 ## Reading
 
 - Journey Rewards add 16,800 coins and 220 boosters over 10,000 levels; early players get 150 coins and 2 boosters by level 100.
 - The Power Spin adds about 43 coins of value per active day. Neither system is sold, needs an ad, or affects difficulty.
 - Together they raise lifetime earnings by roughly 13–30 % (see the last column). Most of it is the Power Spin, valued here with boosters at their full shop price, so this is an upper bound. Players who need more days per level (Struggling) gain most, which helps the players most at risk of running dry.
-- Late-game accumulation was already large (Phase 16) and grows further. The cosmetic proposal (docs/PHASE17_COSMETICS_PROPOSAL.md) is the planned optional sink and awaits owner approval. If the owner prefers a smaller change, the levers are the spin coin section and the Journey checkpoint coins (both versioned config).
+- Late-game accumulation was already large (Phase 16) and grows further. The Looks shop (D-073, 48 coin-only items, 130,400 coins) is the optional sink: the table above shows when each archetype could own everything unlocked so far. Buying looks never changes difficulty or rewards, so a player who skips them loses nothing. If the owner prefers a smaller change, the levers are the spin coin section and the Journey checkpoint coins (both versioned config).
