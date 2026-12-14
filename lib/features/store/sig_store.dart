@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/cosmetics/sig_looks_banner.dart';
@@ -86,7 +87,13 @@ class SigStore extends StatelessWidget {
               const SizedBox(height: 8),
               _Row(
                 palette: p,
-                art: SigArt(size: 44, draw: (c) => SigIcons.heart(c, p)),
+                art: SigArt(
+                  size: 44,
+                  draw: (c) {
+                    final art = iconRasters.of(IconArt.livesRefill);
+                    if (!paintUnitImage(c, art)) SigIcons.heart(c, p);
+                  },
+                ),
                 title: 'Refill lives',
                 detail: full
                     ? 'Lives are full (${d.lives}/${d.maxLives})'

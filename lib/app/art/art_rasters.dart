@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
@@ -105,6 +106,36 @@ final RasterSet<TrophyArt> trophyRasters = RasterSet(
   decodeSize: 256,
 );
 
+/// Illustrated icons for store rows and rail buttons.
+enum IconArt {
+  livesRefill('lives_refill'),
+  dailyGift('daily_gift');
+
+  const IconArt(this.file);
+
+  final String file;
+}
+
+final RasterSet<IconArt> iconRasters = RasterSet(
+  (a) => ArtAssets.reward(a.file),
+  IconArt.values,
+  decodeSize: 192,
+);
+
+/// Paints [image] filling the unit box (−1…1) of a canvas painter, a
+/// little larger by [scale]. Returns false, painting nothing, when the
+/// image is not loaded, so callers draw their code art instead.
+bool paintUnitImage(Canvas canvas, ui.Image? image, {double scale = 1.1}) {
+  if (image == null) return false;
+  canvas.drawImageRect(
+    image,
+    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+    Rect.fromLTRB(-scale, -scale, scale, scale),
+    Paint()..filterQuality = FilterQuality.medium,
+  );
+  return true;
+}
+
 /// Loads every canvas illustration set.
 Future<void> loadArtRasters() => Future.wait([
   deviceRasters.load(),
@@ -112,4 +143,5 @@ Future<void> loadArtRasters() => Future.wait([
   crateRasters.load(),
   worldRasters.load(),
   trophyRasters.load(),
+  iconRasters.load(),
 ]);

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/cosmetics/sig_looks_screen.dart';
@@ -198,7 +199,13 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
         confirm(
           'Refill lives',
           'Restores all ${config.maxLives} lives now.',
-          SigArt(size: 52, draw: (c) => SigIcons.heart(c, p)),
+          SigArt(
+            size: 52,
+            draw: (c) {
+              final art = iconRasters.of(IconArt.livesRefill);
+              if (!paintUnitImage(c, art)) SigIcons.heart(c, p);
+            },
+          ),
           config.refillLivesCost,
           (player, config, now) => player.refillLives(config, nowMs: now),
           'Lives refilled.',

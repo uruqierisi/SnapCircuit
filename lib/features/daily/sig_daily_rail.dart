@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/daily/sig_daily_icons.dart';
@@ -46,7 +47,11 @@ class SigDailyRail extends StatelessWidget {
               ? 'Daily reward, ready to claim'
               : 'Daily reward, claimed today',
           dot: d.rewardReady,
-          draw: (c) => SigDailyIcons.gift(c, p),
+          draw: (c) {
+            if (!paintUnitImage(c, iconRasters.of(IconArt.dailyGift))) {
+              SigDailyIcons.gift(c, p);
+            }
+          },
           onTap: onReward,
         ),
         const SizedBox(height: 10),
