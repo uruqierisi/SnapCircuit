@@ -62,20 +62,16 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
       final before = _balance();
       final fromKey = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
       final from = fromKey == null ? null : SigRewardFlight.centreOf(fromKey);
-      var paid = 0;
-      for (final level in levels) {
-        final outcome = await ref
-            .read(playerControllerProvider.notifier)
-            .command(
-              (player, _, config, now) =>
-                  player.claimJourney(level, track, config, nowMs: now),
-            );
-        if (outcome is PlayerUpdated) paid++;
-      }
+      // One command, one save, however many nodes are claimed.
+      final outcome = await ref
+          .read(playerControllerProvider.notifier)
+          .command(
+            (player, _, config, now) =>
+                player.claimJourneyAll(levels, track, config, nowMs: now),
+          );
+      final paid = outcome is PlayerUpdated;
       if (!mounted) return;
-      ref
-          .read(feedbackProvider)
-          .play(paid > 0 ? SigSound.coin : SigSound.invalid);
+      ref.read(feedbackProvider).play(paid ? SigSound.coin : SigSound.invalid);
       if (from != null && _balance() > before) {
         SigRewardFlight.coins(
           context,

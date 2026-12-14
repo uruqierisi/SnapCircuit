@@ -129,6 +129,44 @@ void main() {
       expect(p.claimableJourney(track), [40]);
       expect(p.wallet.balance, 30);
     });
+
+    test('claim all pays what one-by-one claims pay, in one state', () {
+      final start = player(40);
+      var oneByOne = start;
+      for (final l in start.claimableJourney(track)) {
+        oneByOne = updated(oneByOne.claimJourney(l, track, config, nowMs: 1));
+      }
+      final all = updated(
+        start.claimJourneyAll(
+          start.claimableJourney(track),
+          track,
+          config,
+          nowMs: 1,
+        ),
+      );
+      expect(all.wallet.balance, oneByOne.wallet.balance);
+      expect(all.inventory, oneByOne.inventory);
+      expect(all.rewards.journey.through, oneByOne.rewards.journey.through);
+      expect(all.claimableJourney(track), isEmpty);
+      // Replaying the same claim pays nothing more.
+      expect(
+        (all.claimJourneyAll(
+          [10, 20],
+          track,
+          config,
+          nowMs: 1,
+        ) as PlayerRejected).reason,
+        PlayerRejection.journeyClaimed,
+      );
+    });
+
+    test('claim all skips nodes that are not claimable', () {
+      final p = updated(
+        player(20).claimJourneyAll([10, 20, 30], track, config, nowMs: 1),
+      );
+      expect(p.rewards.journey.through, 20);
+      expect(p.wallet.balance, 20);
+    });
   });
 
   group('json', () {

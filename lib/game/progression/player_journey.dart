@@ -88,4 +88,33 @@ extension PlayerJourney on PlayerState {
       ),
     );
   }
+
+  /// Claims every node in [levels] as one state change (CLAIM ALL), so one
+  /// save covers them all. Nodes that are not claimable are skipped; if
+  /// none could be claimed, the first rejection is returned. Each node
+  /// keeps its own transaction ids, so this pays exactly what claiming
+  /// them one by one would.
+  PlayerOutcome claimJourneyAll(
+    Iterable<int> levels,
+    JourneyRewards track,
+    EconomyConfig config, {
+    required int nowMs,
+  }) {
+    var next = this;
+    PlayerRejected? first;
+    var paid = 0;
+    for (final level in levels) {
+      switch (next.claimJourney(level, track, config, nowMs: nowMs)) {
+        case PlayerUpdated(:final state):
+          next = state;
+          paid++;
+        case final PlayerRejected rejected:
+          first ??= rejected;
+      }
+    }
+    if (paid == 0) {
+      return first ?? const PlayerRejected(PlayerRejection.journeyLocked);
+    }
+    return PlayerUpdated(next);
+  }
 }
