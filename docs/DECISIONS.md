@@ -1534,3 +1534,16 @@ autonomously (reversible, recorded here):
   HARD LEVEL (red, extra arcs); others are normal. No new rewards.
 - **Album rewards.** No extra album coin rewards: each expansion device
   arrives on a Journey Rewards booster node, which already pays.
+- **Power Deals (§14).** Coin bundles (`deal_spark_bundle` 2,000,
+  `deal_surge_bundle` 5,000; provisional) marked `isPowerDeal` in the
+  catalog, rotating on fixed 3-day local-day windows that are the same for
+  everyone (`PowerDealSchedule.v1`). Shown in a featured card with the
+  store's own price and the real time left; never in the regular pack list,
+  never with a crossed-out price or percentage. Delivered through the
+  existing verified flow. Release builds have no store, so deals appear
+  only in the debug test store, labelled TEST STORE.
+- **Cosmetics** are a proposal only (`docs/PHASE17_COSMETICS_PROPOSAL.md`):
+  coin-only, no randomness, no advantage; prices await the owner.
+- **Device voices.** The 20 expansion devices each have an original
+  synthesised voice, played on collection and album open, loaded lazily;
+  board activations keep the shared ping so busy boards stay clean.

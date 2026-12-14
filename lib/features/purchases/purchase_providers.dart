@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snap_circuit/game/purchases/power_deals.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/purchases/dev_purchase_service.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
@@ -45,6 +46,11 @@ PurchaseWiring purchasesFor({
 
 final purchaseCatalogProvider = Provider<PurchaseCatalog>(
   (_) => PurchaseCatalog.standard,
+);
+
+/// Power Deal windows (Phase 17, D-072).
+final powerDealsProvider = Provider<PowerDealSchedule>(
+  (_) => PowerDealSchedule.v1,
 );
 
 final purchaseServiceProvider = Provider<PurchaseService>(

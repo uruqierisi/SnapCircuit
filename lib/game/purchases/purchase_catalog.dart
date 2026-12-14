@@ -12,6 +12,7 @@ final class PurchaseProduct {
     required this.kind,
     this.coins = 0,
     this.removesAds = false,
+    this.isPowerDeal = false,
   }) : assert(coins >= 0, 'coins must not be negative');
 
   /// The store product identifier.
@@ -23,6 +24,10 @@ final class PurchaseProduct {
 
   /// Owning this product switches interstitial ads off.
   final bool removesAds;
+
+  /// Offered only as a Power Deal while its window is on (Phase 17),
+  /// never in the regular pack list.
+  final bool isPowerDeal;
 }
 
 /// The products offered, kept in versioned config like the economy.
@@ -48,6 +53,20 @@ final class PurchaseCatalog {
       id: 'coins_large',
       kind: ProductKind.consumable,
       coins: 3000,
+    ),
+    // Power Deal bundles (Phase 17, D-072): offered only while their
+    // window is on (PowerDealSchedule); provisional contents.
+    PurchaseProduct(
+      id: 'deal_spark_bundle',
+      kind: ProductKind.consumable,
+      coins: 2000,
+      isPowerDeal: true,
+    ),
+    PurchaseProduct(
+      id: 'deal_surge_bundle',
+      kind: ProductKind.consumable,
+      coins: 5000,
+      isPowerDeal: true,
     ),
     PurchaseProduct(
       id: 'remove_ads',

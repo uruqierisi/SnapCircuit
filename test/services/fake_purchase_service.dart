@@ -17,6 +17,8 @@ final class ScriptedPurchaseService implements PurchaseService {
     'coins_medium': '€1.99',
     'coins_large': '€3.99',
     'remove_ads': '€2.99',
+    'deal_spark_bundle': '€4.99',
+    'deal_surge_bundle': '€9.99',
   };
 
   @override

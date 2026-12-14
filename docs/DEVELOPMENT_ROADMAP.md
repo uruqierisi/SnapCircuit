@@ -42,8 +42,8 @@ created after owner approval (D-036)._
 | 17.6 | Daily Power Spin | DONE (domain, wheel, published odds, tests) |
 | 17.7 | Events, profile and achievements | PENDING |
 | 17.8 | Device Collection Albums (+ §26 Expanded Device Universe) | DONE (Original and World series, NEW markers and tab badge, 20 devices, board variants) |
-| 17.9 | Cosmetics, Shop and Power Deals | PENDING (cosmetic prices need owner approval) |
-| 17.10 | Audio, haptics and performance | PENDING |
+| 17.9 | Cosmetics, Shop and Power Deals | DONE for this phase: Power Deals in the isolated test store; cosmetics proposal awaiting owner approval |
+| 17.10 | Audio, haptics and performance | IN PROGRESS (20 device voices; measurements pending) |
 | 17.11 | Regression testing and commercial review | PENDING |
 | §19 | Difficulty progression review | DONE (analysis only, `docs/PHASE17_DIFFICULTY_AUDIT.md`) |
 

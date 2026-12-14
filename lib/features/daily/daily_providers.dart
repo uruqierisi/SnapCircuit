@@ -13,6 +13,12 @@ int localDayAt(int ms) {
   return LocalDay.of(d.year, d.month, d.day);
 }
 
+/// UTC epoch ms of the local midnight that starts local [day].
+int startOfLocalDay(int day) {
+  final d = DateTime.fromMillisecondsSinceEpoch(day * 86400000, isUtc: true);
+  return DateTime(d.year, d.month, d.day).millisecondsSinceEpoch;
+}
+
 /// Builds a day's challenge. Off the UI thread by default (generation and
 /// solving take a moment on a phone); tests substitute a direct call.
 final dailyBuilderProvider =

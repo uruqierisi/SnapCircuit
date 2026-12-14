@@ -7,6 +7,7 @@ import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/features/purchases/purchase_flow.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
+import 'package:snap_circuit/game/purchases/power_deals.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
 import 'package:snap_circuit/services/purchases/purchase_verifier.dart';
 
@@ -78,6 +79,37 @@ void main() {
     final outcome = await deliverReceipt(_ref(tester), receipt);
     expect(outcome, PurchaseFlowResult.alreadyDelivered);
     expect(player(tester).wallet.balance, before + 500);
+  });
+
+  testWidgets('the Power Deal shows with a store, labelled as test store, '
+      'and delivers its coins; packs never list it twice', (tester) async {
+    final receipt = storeReceipt('deal_spark_bundle', 'GPA.D');
+    final store = ScriptedPurchaseService(results: [PurchasePaid(receipt)]);
+    await bootToMenu(
+      tester,
+      saves: seededSaves(3),
+      extra: [
+        ..._store(store),
+        acceptSandboxProvider.overrideWithValue(true),
+        powerDealsProvider.overrideWithValue(
+          const PowerDealSchedule(
+            windowDays: 3,
+            deals: [
+              PowerDeal(productId: 'deal_spark_bundle', title: 'Spark Bundle'),
+            ],
+          ),
+        ),
+      ],
+    );
+    await _openStore(tester);
+    expect(find.text('POWER DEAL'), findsOneWidget);
+    expect(find.text('TEST STORE'), findsOneWidget);
+    expect(find.textContaining('ENDS IN'), findsOneWidget);
+    expect(find.text('€9.99'), findsNothing, reason: 'other deal not listed');
+    final before = player(tester).wallet.balance;
+    await _tap(tester, '€4.99');
+    expect(player(tester).wallet.balance, before + 2000);
+    expect(find.text('€4.99'), findsOneWidget, reason: 'listed once');
   });
 
   testWidgets('a pending payment delivers nothing until it clears, then '

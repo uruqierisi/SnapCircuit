@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/purchases/sig_power_deal_card.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
@@ -9,6 +10,9 @@ import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// One real-money offer: what the game delivers, and the store's price.
 typedef SigMoneyOffer = ({PurchaseProduct product, StoreProduct store});
+
+/// The Power Deal on now (Phase 17, D-072) and the real time left.
+typedef SigPowerDeal = ({SigMoneyOffer offer, String title, Duration endsIn});
 
 /// The real-money part of the Energy Store (Phase 12, D-066). Shown only
 /// when a store is available; prices are the store's localized text.
@@ -20,8 +24,16 @@ class SigStoreOffers extends StatelessWidget {
     required this.enabled,
     required this.onBuy,
     required this.onRestore,
+    this.deal,
+    this.testStore = false,
     super.key,
   });
+
+  /// The featured limited-time bundle, if its window is on.
+  final SigPowerDeal? deal;
+
+  /// The debug test store: labelled so it is never mistaken for a sale.
+  final bool testStore;
 
   final SignaturePalette palette;
   final List<SigMoneyOffer> offers;
@@ -38,6 +50,16 @@ class SigStoreOffers extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (deal case final d?) ...[
+          SigPowerDealCard(
+            palette: p,
+            deal: d,
+            testStore: testStore,
+            enabled: enabled,
+            onTap: () => onBuy(d.offer.product),
+          ),
+          const SizedBox(height: 14),
+        ],
         SigHeading(palette: p, text: 'ENERGY PACKS'),
         const SizedBox(height: 8),
         for (final o in offers) ...[

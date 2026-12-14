@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/purchases/purchase_flow.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
@@ -97,11 +98,38 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
     final listed = ref.watch(storeProductsProvider).value ?? const [];
     if (listed.isEmpty) return null;
     final catalog = ref.read(purchaseCatalogProvider);
+    final deals = ref.read(powerDealsProvider);
+    final now = ref.read(clockProvider)();
+    final active = deals.activeOn(localDayAt(now));
+    SigMoneyOffer? offer(String id) {
+      for (final store in listed) {
+        if (store.id != id) continue;
+        if (catalog.byId(id) case final product?) {
+          return (product: product, store: store);
+        }
+      }
+      return null;
+    }
+
+    final deal = switch (active) {
+      final a? => offer(a.deal.productId),
+      null => null,
+    };
     return SigStoreOffers(
       palette: p,
+      deal: switch ((active, deal)) {
+        (final a?, final o?) => (
+          offer: o,
+          title: a.deal.title,
+          endsIn: Duration(milliseconds: startOfLocalDay(a.endDay) - now),
+        ),
+        _ => null,
+      },
+      testStore: ref.read(acceptSandboxProvider),
       offers: [
         for (final store in listed)
-          if (catalog.byId(store.id) case final product?)
+          if (catalog.byId(store.id) case final product?
+              when !product.isPowerDeal)
             (product: product, store: store),
       ],
       owned: player.purchases.entitlements,
