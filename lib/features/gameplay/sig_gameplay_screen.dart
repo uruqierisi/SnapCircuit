@@ -17,6 +17,7 @@ import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -289,6 +290,10 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     time: clock.value,
                     onNext: next,
                     onReplay: replay,
+                    isLast:
+                        levelNumber > 0 &&
+                        levelNumber >=
+                            (ref.watch(campaignProvider).value?.length ?? 0),
                   )
                 : SigFailure(
                     palette: p,

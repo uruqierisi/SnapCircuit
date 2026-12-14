@@ -23,10 +23,10 @@ abstract final class SigVictoryTimeline {
       ((t - from) / (to - from)).clamp(0.0, 1.0);
 }
 
-/// The Level Complete experience: a panel that rises over the lower board
-/// (the board itself never moves), three stars that land one by one above
-/// its edge, the activated devices, move statistics, the coin reward that
-/// counts up while coins fly to the HUD, then Next Level.
+/// Level Complete: a panel rises over the lower board (which never moves),
+/// three stars land above its edge, then devices, move stats and a coin
+/// reward counting up as coins fly to the HUD; then Next Level, or DONE
+/// on the campaign's last level ([isLast]).
 class SigVictory extends StatelessWidget {
   const SigVictory({
     required this.palette,
@@ -40,10 +40,12 @@ class SigVictory extends StatelessWidget {
     required this.time,
     this.onNext,
     this.onReplay,
+    this.isLast = false,
     super.key,
   });
 
   final SignaturePalette palette;
+  final bool isLast;
 
   /// Sequence progress 0…1.
   final double t;
@@ -150,7 +152,9 @@ class SigVictory extends StatelessWidget {
                           Expanded(
                             child: SigButton(
                               palette: p,
-                              label: level == 0 ? 'DONE' : 'NEXT LEVEL',
+                              label: level == 0 || isLast
+                                  ? 'DONE'
+                                  : 'NEXT LEVEL',
                               onPressed: onNext ?? () {},
                               colour: p.success,
                             ),

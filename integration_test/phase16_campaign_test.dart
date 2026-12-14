@@ -71,7 +71,11 @@ void main() {
     await run(tester, const Duration(milliseconds: 2400));
     await binding.takeScreenshot('phase5_5/screens/p16_${name}_03_won');
     final after = playerOf(tester);
-    expect(after.progress.unlockedLevel, level + 1);
+    // The last level unlocks nothing further: the cap is the campaign.
+    expect(
+      after.progress.unlockedLevel,
+      level < campaign.length ? level + 1 : level,
+    );
     expect(
       after.progress.bestStars[CampaignStructure.levelId(level)],
       greaterThan(0),

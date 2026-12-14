@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-13 (Phase 12)_
+_Last updated: 2026-12-14 (Phase 16)_
 
 ## Current phase
 
@@ -31,8 +31,8 @@ _Last updated: 2026-12-13 (Phase 12)_
 | Internet required to play (owner decision) | **COMPLETED** (D-067); live advertising **DEFERRED** (D-068) |
 | Phase 12: IAP infrastructure | **COMPLETED** (D-066, `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md`); no live store |
 | Phase 13: Analytics | **COMPLETED** (D-069, `docs/PHASE13_ANALYTICS_REPORT.md`); local only |
-| Phase 16: 10,000-level campaign (owner expansion) | **IN PROGRESS** |
-| Phases 12–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
+| Phase 16: 10,000-level campaign (owner expansion) | **COMPLETED** (D-070, `docs/PHASE16_CAMPAIGN_10000_REPORT.md`); 10,000 levels validated, emulator verified |
+| Phases 14–15 | PENDING (`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.

@@ -26,7 +26,7 @@ Another session can resume from here._
 | 11.6 Internet required (owner) | **Done** | D-067 | Real-network emulator test; ads deferred (D-068) |
 | 12 IAP infrastructure | **Done** | `docs/PHASE12_PURCHASE_INFRASTRUCTURE_REPORT.md` | Save v8; no live store, no billing permission |
 | 13 Analytics interface | **Done** | `docs/PHASE13_ANALYTICS_REPORT.md` | Local only, release records nothing |
-| 16 10,000-level campaign (owner) | In progress | — | Prioritised ahead of 14–15 by the owner |
+| 16 10,000-level campaign (owner) | **Done** | `docs/PHASE16_CAMPAIGN_10000_REPORT.md` | 950 tests; 10,000 levels validated; emulator verified to level 10,000 |
 | 14 Production QA | Not started | — | |
 | 15 Release readiness | Not started | — | |
 
@@ -182,18 +182,10 @@ OPPO returns.
       101 and 2101 passing.
     - Docs: `CAMPAIGN_GENERATION_10000.md`,
       `CAMPAIGN_WORLD_PROGRESSION.md`, D-070.
-  - **Resume here if interrupted:**
-    1. `dart run tool/generate_campaign_v2.dart --resume` (log in
-       `build/campaign_v2/generate.log`). It continues at the first
-       missing segment; finished segments are kept.
-    2. When `assets/levels/campaign_index.json` says `"segments": 100`:
-       - `dart run tool/validate_campaign_v2.dart --all --report docs`
-       - `flutter test` (includes
-         `test/game/levels/campaign_10000_assets_test.dart`, which
-         fails until all 100 segments exist)
-       - `--check` on sample late segments
-       - the emulator test above (levels 5001, 7501 and 10000), then
-         `flutter build apk --release` for the size comparison
-    3. Write `docs/PHASE16_CAMPAIGN_10000_REPORT.md`, update the status,
-       roadmap, GDD, architecture and test strategy, then commit
-       segments 18–100 with checkpoints. No AI trailers.
+- **2026-12-14: Phase 16 complete.** All 100 segments generated (one
+  reaped shell, no loss); `validate_campaign_v2 --all` PASS with 10,000
+  unique fingerprints; determinism checks clean; 950 tests; emulator wins
+  at 101, 2101, 5001, 7501 and 10000; release APK 57.1 MB (+2.68 MB).
+  Last-level victory button now reads DONE.
+  - **Next.** Phase 14 (production QA, profile-mode performance), then
+    Phase 15 (release readiness).

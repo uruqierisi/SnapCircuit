@@ -24,8 +24,8 @@ created after owner approval (D-036)._
 | 11.6 | Internet required to play (owner decision D-067); advertising deferred (D-068) | COMPLETED |
 | 12 | IAP infrastructure (sandbox/test only) | COMPLETED |
 | 13 | Privacy-conscious analytics interface (external telemetry off) | COMPLETED |
-| 16 | 10,000-level campaign (owner expansion, 2026-12-13); runs before 14–15 | IN PROGRESS |
-| 14 | Production QA and performance | PENDING |
+| 16 | 10,000-level campaign (owner expansion, 2026-12-13); runs before 14–15 | COMPLETED |
+| 14 | Production QA and performance | IN PROGRESS |
 | 15 | Release preparation (no publishing) | PENDING |
 
 Phases 6–15 follow the owner's Master Autonomous Development Prompt (D-056),

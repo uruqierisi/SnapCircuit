@@ -170,6 +170,31 @@ void main() {
     expect(log.played.where((s) => s == SigSound.star), hasLength(stars));
   });
 
+  testWidgets('the last campaign level offers DONE, not NEXT LEVEL', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      SigVictory(
+        palette: SignaturePalette.light,
+        t: 1,
+        level: 10000,
+        stars: 3,
+        movesUsed: 6,
+        moveBudget: 10,
+        goals: const [],
+        reward: 30,
+        time: 0,
+        onNext: () {},
+        isLast: true,
+      ),
+      standard,
+    );
+    expect(find.text('LEVEL 10000 COMPLETE'), findsOneWidget);
+    expect(find.widgetWithText(SigButton, 'DONE'), findsOneWidget);
+    expect(find.text('NEXT LEVEL'), findsNothing);
+  });
+
   for (final t in const [0.15, 0.4, 0.7, 1.0]) {
     testWidgets('NEXT LEVEL never looks disabled (t = $t)', (tester) async {
       var nexts = 0;
