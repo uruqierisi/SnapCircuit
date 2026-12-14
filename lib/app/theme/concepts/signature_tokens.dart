@@ -123,6 +123,17 @@ abstract final class SigMotion {
   /// Reduced motion: how long each still frame (studio, logo) shows.
   static const Duration introStill = Duration(milliseconds: 650);
 
+  /// Ohmi the mascot (Phase 18): one blink, the first blink, glance and
+  /// pointing gesture after appearing, how long a pose is held after a
+  /// gesture or a tap, and one hover cycle.
+  static const Duration mascotBlink = Duration(milliseconds: 150);
+  static const Duration mascotFirstBlink = Duration(milliseconds: 2200);
+  static const Duration mascotFirstGlance = Duration(milliseconds: 3400);
+  static const Duration mascotFirstPoint = Duration(seconds: 11);
+  static const Duration mascotPoint = Duration(milliseconds: 2200);
+  static const Duration mascotCheer = Duration(milliseconds: 1600);
+  static const Duration mascotHover = Duration(milliseconds: 2400);
+
   /// Charge-bar fill of the design lab's legacy splash (not in production).
   static const Duration splash = Duration(milliseconds: 900);
 

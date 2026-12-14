@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 
 /// Ohmi, the lab-assistant robot (Phase 18.2, D-074). The body is
 /// illustrated (four poses with a blank visor); the eyes are drawn here
@@ -46,15 +47,13 @@ class _SigMascotState extends State<SigMascot>
   final ValueNotifier<_Eyes> _eyes = ValueNotifier(const _Eyes());
   MascotPose _idlePose = MascotPose.idle;
   Duration _now = Duration.zero;
-  Duration _nextBlink = const Duration(milliseconds: 2200);
-  Duration _nextGlance = const Duration(milliseconds: 3400);
-  Duration _nextPoint = const Duration(seconds: 11);
+  Duration _nextBlink = SigMotion.mascotFirstBlink;
+  Duration _nextGlance = SigMotion.mascotFirstGlance;
+  Duration _nextPoint = SigMotion.mascotFirstPoint;
   Duration? _blinkAt;
   Duration? _poseUntil;
   Offset _look = Offset.zero;
   Offset _lookTarget = Offset.zero;
-
-  static const Duration _blink = Duration(milliseconds: 150);
 
   @override
   void initState() {
@@ -96,7 +95,7 @@ class _SigMascotState extends State<SigMascot>
       _nextGlance = _after(1800, 4200);
     }
     if (widget.pose == null && _now >= _nextPoint && _poseUntil == null) {
-      _setPose(MascotPose.point, const Duration(milliseconds: 2200));
+      _setPose(MascotPose.point, SigMotion.mascotPoint);
       _lookTarget = const Offset(1, -0.6);
       _nextPoint = _after(14000, 22000);
     }
@@ -108,7 +107,9 @@ class _SigMascotState extends State<SigMascot>
     var lid = 0.0;
     final blinkAt = _blinkAt;
     if (blinkAt != null) {
-      final t = (_now - blinkAt).inMicroseconds / _blink.inMicroseconds;
+      final t =
+          (_now - blinkAt).inMicroseconds /
+          SigMotion.mascotBlink.inMicroseconds;
       if (t >= 1) {
         _blinkAt = null;
       } else {
@@ -118,7 +119,12 @@ class _SigMascotState extends State<SigMascot>
     _eyes.value = _Eyes(
       look: _look,
       lid: lid,
-      hover: math.sin(_now.inMilliseconds / 2400 * 2 * math.pi),
+      hover: math.sin(
+        _now.inMilliseconds /
+            SigMotion.mascotHover.inMilliseconds *
+            2 *
+            math.pi,
+      ),
     );
   }
 
@@ -130,7 +136,7 @@ class _SigMascotState extends State<SigMascot>
 
   void _tap() {
     if (!widget.still) {
-      _setPose(MascotPose.cheer, const Duration(milliseconds: 1600));
+      _setPose(MascotPose.cheer, SigMotion.mascotCheer);
       _lookTarget = const Offset(0, -0.4);
     }
     widget.onTap?.call();
