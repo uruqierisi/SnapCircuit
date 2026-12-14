@@ -389,6 +389,29 @@ star replay. **No** dark patterns, punitive streaks, fake countdowns, gambling
 mechanics or push notifications in v1. Analytics is an abstraction with a no-op
 default. The events are listed in GDD §35. A production provider needs a privacy review.
 
+### 17.1 Phase 17 retention systems (D-072)
+
+All values are provisional versioned config. Every reward is saved before
+it is shown and paid exactly once.
+
+- **Journey Rewards.** A node every 10 levels (10 coins); every 50 a
+  booster (+10 coins); every 100 60 coins + Hint; every 500 150 coins +
+  Hammer + Free Turn. Claimed from the Journey screen or the Home card. An
+  upgraded save gets no rewards for levels already passed.
+- **Daily Power Spin.** One free spin per local day on eight published
+  sections (odds shown in the sheet). No stake, purchase or ad. The result
+  is drawn and saved before the wheel turns; a clock moved back grants
+  nothing.
+- **Expanded Device Universe.** Twenty devices, one per world, collected at
+  level `500·w + 250`; visual variants of the four receiver kinds, so rules,
+  levels and budgets do not change. Album shows NEW until a card is opened.
+- **Victory prestige.** Advanced-class levels show HARD LEVEL, expert-class
+  SUPER HARD LEVEL. Presentation only.
+- **Power Deals.** Limited-time coin bundles on fixed three-day windows,
+  store price only, no invented discounts; real-money, so test store only
+  until production IAP is approved.
+- **Cosmetics.** Proposed, not approved: `docs/PHASE17_COSMETICS_PROPOSAL.md`.
+
 ## 18. Accessibility, performance, platforms [§38–40]
 
 60 fps target, measured not assumed. Solver work off the UI thread. Adaptive

@@ -214,3 +214,12 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   devices, unlocks from level 250, board variants), Journey Rewards, Daily
   Power Spin, save v9, Home Journey card and Spin entry, difficulty audit
   (analysis only), Phase 17 economy report. 1,041 tests.
+- **2026-12-14: checkpoints 2–5.** Album NEW markers and CIRCUIT COMPLETE
+  victory (`189b5ba`), device voices (`b89f50c`), Power Deals in the test
+  store and the cosmetics proposal (`fa9bb59`), device-review fixes and the
+  Phase 17 device evidence run (`9d4b03e`). Emulator: showcase 4/4, perf
+  compared with the baseline (no measurable regression), release APK built.
+- **Resume point:** 17.3 gameplay feel and 17.7 events/profile/achievements
+  are not started; cosmetics, difficulty P9/P2 and the economy change wait
+  for the owner. OPPO hardware queue: Phase 17 showcase, profile-mode perf,
+  device voices on the speaker.

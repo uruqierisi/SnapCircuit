@@ -150,6 +150,22 @@ supply them per flavor via `--dart-define-from-file` with files excluded from
 Git. User consent (GDPR/UMP, ATT on iOS) must happen before ads or analytics
 initialise.
 
+## 7.1 Phase 17 modules (D-072)
+
+| Concern | Pure Dart (rules) | Flutter (UI) |
+|---|---|---|
+| Device roster, unlocks, board variants | `game/progression/device_roster.dart`, `device_unlocks.dart`; `BoardScene.modelOf` | `game/board/sig_device_expansion_*.dart` painters, `features/progression/sig_collection.dart` |
+| Journey Rewards | `game/economy/journey_rewards.dart`, `game/progression/journey_state.dart`, `player_journey.dart` | `features/journey/` |
+| Power Spin | `game/economy/power_spin.dart`, `game/progression/spin_state.dart`, `player_spin.dart` (injected RNG and day) | `features/spin/` |
+| Album NEW markers | `game/progression/player_album.dart`, `rewards_state.dart` | collection screen, hub badge |
+| Victory prestige | `game/levels/level_prestige.dart` | `shared/signature/sig_circuit_complete.dart` |
+| Power Deals | `game/purchases/power_deals.dart`, `PurchaseProduct.isPowerDeal` | `features/purchases/sig_power_deal_card.dart` |
+| Device voices | — | `SigSound.voiceOf`, lazily loaded |
+
+Save v9 adds `rewards` (`journey`, `spin`, `seenDevices`) with a migration
+from v8 (`game/save/save_migrations.dart`). `PlayerRejection` lives in its
+own file and is re-exported by `player_state.dart`.
+
 ## 8. Testing strategy
 
 | Layer | Tooling | Location |

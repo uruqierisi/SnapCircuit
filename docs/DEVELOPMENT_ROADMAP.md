@@ -27,24 +27,24 @@ created after owner approval (D-036)._
 | 16 | 10,000-level campaign (owner expansion, 2026-12-13); runs before 14–15 | COMPLETED |
 | 14 | Production QA and performance | COMPLETED |
 | 15 | Release preparation (no publishing) | COMPLETED |
-| 17 | Premium commercial experience (owner brief, D-072) | IN PROGRESS — see checkpoints below |
+| 17 | Premium commercial experience (owner brief, D-072) | PARTIAL — see checkpoints below |
 
 ### Phase 17 checkpoints (owner brief §23, plus §26)
 
 | Checkpoint | Scope | Status |
 |---|---|---|
 | 17.0 | Current-state audit and physical-device baseline | Audit done (baseline 956 tests green at `0b68a62`); OPPO not connected, hardware checks pending |
-| 17.1 | Art direction and original asset system | IN PROGRESS (20 expansion devices drawn; illustration needs listed in the report) |
-| 17.2 | Startup and living Home environment | IN PROGRESS (Journey card, Spin entry) |
-| 17.3 | Gameplay animation and game feel | PENDING |
-| 17.4 | Victory, reward and transition overhaul | IN PROGRESS (CIRCUIT COMPLETE burst, Hard/Super Hard treatment, event progress; skippable) |
+| 17.1 | Art direction and original asset system | PARTIAL (20 devices, Journey/Spin/victory art; illustration needs listed in the report) |
+| 17.2 | Startup and living Home environment | PARTIAL (Journey card, Spin entry; startup unchanged) |
+| 17.3 | Gameplay animation and game feel | NOT STARTED |
+| 17.4 | Victory, reward and transition overhaul | PARTIAL (CIRCUIT COMPLETE burst, Hard/Super Hard treatment, event progress beat; reward flight and crate unchanged) |
 | 17.5 | Journey Rewards and progression | DONE (domain, save v9, screen, Home card, tests) |
 | 17.6 | Daily Power Spin | DONE (domain, wheel, published odds, tests) |
-| 17.7 | Events, profile and achievements | PENDING |
+| 17.7 | Events, profile and achievements | NOT STARTED |
 | 17.8 | Device Collection Albums (+ §26 Expanded Device Universe) | DONE (Original and World series, NEW markers and tab badge, 20 devices, board variants) |
 | 17.9 | Cosmetics, Shop and Power Deals | DONE for this phase: Power Deals in the isolated test store; cosmetics proposal awaiting owner approval |
-| 17.10 | Audio, haptics and performance | IN PROGRESS (20 device voices; measurements pending) |
-| 17.11 | Regression testing and commercial review | PENDING |
+| 17.10 | Audio, haptics and performance | PARTIAL (20 device voices; emulator perf compared with baseline; OPPO pending; haptics unchanged) |
+| 17.11 | Regression testing and commercial review | DONE on the emulator (`docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`); OPPO pending |
 | §19 | Difficulty progression review | DONE (analysis only, `docs/PHASE17_DIFFICULTY_AUDIT.md`) |
 
 Final verification (§24) also covers §26: devices render in every state,

@@ -79,3 +79,18 @@ from tiles") was enabled in Phase 5 with its assertion unchanged (D-044).
 | Determinism | `dart run tool/generate_campaign_v2.dart --check a-b` |
 | On device: 100→101 and advanced levels won by real taps | `integration_test/phase16_campaign_test.dart` |
 
+## 8. Phase 17 (D-072)
+
+| Concern | Test |
+|---|---|
+| Device unlock levels, board variant pool, levels ≤ 250 unchanged | `test/game/phase17/device_unlocks_test.dart` |
+| 20 devices draw every state | `test/game/board/sig_device_expansion_test.dart` |
+| Journey nodes, totals, claim once, no retroactive rewards | `test/game/phase17/journey_rewards_test.dart` |
+| Spin odds, one spin a day, clock rollback, lives-full fallback, crate | `test/game/phase17/power_spin_test.dart` |
+| Save v9 migration and fixture round trip | `test/game/phase17/save_v9_test.dart`, `test/game/save/*` |
+| Prestige rule; victory overlay timing | `test/game/phase17/level_prestige_test.dart` |
+| Power Deal schedule; card, TEST STORE label, delivery, no double listing | `test/game/phase17/power_deals_test.dart`, `test/features/purchases/purchase_flow_test.dart` |
+| Device voices exist for every expansion device | `test/game/phase17/device_voices_test.dart` |
+| Journey claim all, spin saved before animation, skip, album NEW | `test/features/phase17/*` |
+| Difficulty audit tool | `test/tool/difficulty_audit_test.dart` |
+| On device (isolated profile) | `integration_test/phase17_showcase_test.dart` |

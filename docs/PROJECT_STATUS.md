@@ -1,6 +1,6 @@
 # SNAP CIRCUIT — Project Status
 
-_Last updated: 2026-12-14 (Phase 15)_
+_Last updated: 2026-12-14 (Phase 17)_
 
 ## Current phase
 
@@ -34,6 +34,7 @@ _Last updated: 2026-12-14 (Phase 15)_
 | Phase 16: 10,000-level campaign (owner expansion) | **COMPLETED** (D-070, `docs/PHASE16_CAMPAIGN_10000_REPORT.md`); 10,000 levels validated, emulator verified |
 | Phase 14: Production QA | **COMPLETED** (D-071, `docs/PHASE14_PRODUCTION_QA_REPORT.md`); 956 tests, 12/12 device suites on the emulator; OPPO timing pending |
 | Phase 15: Release readiness | **COMPLETED** (`docs/PHASE15_RELEASE_READINESS_REPORT.md`); not published; uploadable build needs the owner's upload key |
+| Phase 17: Premium commercial experience (owner brief) | **PARTIAL** (D-072, `docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`): 20 devices, Journey Rewards, Power Spin, album, CIRCUIT COMPLETE, Power Deals (test store) done; 17.3 and 17.7 not started; cosmetics and difficulty await owner decisions; OPPO checks pending |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.
@@ -351,8 +352,20 @@ ad configuration, store accounts and trademark clearance remain owner release ga
 | `flutter test` | ✅ 770 passed |
 | OPPO A72 (test id, `--keep-app-running`) | ✅ `phase5_5_screens_test` (40 captures), ✅ `phase9_daily_test`; ⏳ boosters, perf and memory (the phone disconnected) |
 
+## Latest validation (2026-12-14, Phase 17)
+
+| Check | Result |
+|---|---|
+| Format / analyze | ✅ 0 changed / No issues found |
+| `flutter test` | ✅ 1,051 passed |
+| Campaign | ✅ `assets/levels` unchanged; `generate_campaign.dart --check` reproducible |
+| Emulator (Pixel 10 API 37) | ✅ `phase17_showcase_test` 4/4, `phase5_5_perf_test` (compared with baseline) |
+| Android release APK | ✅ 56.1 MB, no new permissions |
+| OPPO A72 | ⏳ not connected |
+
 ## Next step
 
-Continue autonomously with Phase 16 (10,000-level campaign, owner expansion), then Phases 14–15, per
-`docs/AUTONOMOUS_DEVELOPMENT_PROGRESS.md`. The branch is local only (no push,
+Owner review of Phase 17 and the decisions in its report §10; then
+17.3 (gameplay feel) and 17.7 (events, profile, achievements), per
+`docs/DEVELOPMENT_ROADMAP.md`. The branch is local only (no push,
 no merge into `main`).
