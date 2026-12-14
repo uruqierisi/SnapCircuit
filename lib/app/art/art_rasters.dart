@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
 /// Decoded illustrations for canvas painters (Phase 18, D-074): the Flame
@@ -12,7 +13,7 @@ import 'package:snap_circuit/game/progression/device_roster.dart';
 /// Each set loads once, in parallel with the launch intro; until then (and
 /// in unit tests, which never load them) painters fall back to their
 /// code-drawn artwork.
-final class RasterSet<K extends Enum> {
+final class RasterSet<K extends Object> {
   RasterSet(this._path, this._keys, {required this.decodeSize});
 
   final String Function(K key) _path;
@@ -47,9 +48,9 @@ final class RasterSet<K extends Enum> {
       codec.dispose();
       _images[key] = frame.image;
     } on FlutterError catch (e) {
-      debugPrint('art ${key.name} unavailable: ${e.message}');
+      debugPrint('art ${_path(key)} unavailable: ${e.message}');
     } on Exception catch (e) {
-      debugPrint('art ${key.name} failed to decode: $e');
+      debugPrint('art ${_path(key)} failed to decode: $e');
     }
   }
 
@@ -88,9 +89,27 @@ final RasterSet<CrateArt> crateRasters = RasterSet(
   decodeSize: 256,
 );
 
+/// The twenty world islands (world celebrations), by 0-based world.
+final RasterSet<int> worldRasters = RasterSet(
+  ArtAssets.world,
+  List.generate(CampaignStructure.worlds, (w) => w),
+  decodeSize: 224,
+);
+
+/// Trophies and medals of the milestone celebrations.
+enum TrophyArt { trophy, star }
+
+final RasterSet<TrophyArt> trophyRasters = RasterSet(
+  (a) => ArtAssets.reward(a.name),
+  TrophyArt.values,
+  decodeSize: 256,
+);
+
 /// Loads every canvas illustration set.
 Future<void> loadArtRasters() => Future.wait([
   deviceRasters.load(),
   boosterRasters.load(),
   crateRasters.load(),
+  worldRasters.load(),
+  trophyRasters.load(),
 ]);

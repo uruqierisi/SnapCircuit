@@ -41,6 +41,8 @@ void main() {
       addTearDown(deviceRasters.reset);
       addTearDown(boosterRasters.reset);
       addTearDown(crateRasters.reset);
+      addTearDown(worldRasters.reset);
+      addTearDown(trophyRasters.reset);
       await tester.runAsync(loadArtRasters);
       expect(deviceRasters.isLoaded, isTrue);
       for (final d in DeviceModel.values) {
@@ -50,6 +52,8 @@ void main() {
       }
       expect(boosterRasters.isLoaded, isTrue);
       expect(crateRasters.isLoaded, isTrue);
+      expect(worldRasters.isLoaded, isTrue);
+      expect(trophyRasters.isLoaded, isTrue);
       // Off, powering on, faulted: the illustrated path paints cleanly.
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);

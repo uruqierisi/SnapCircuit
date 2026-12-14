@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
@@ -200,19 +201,21 @@ CustomPainter celebrationPainter(
     sectors: CampaignStructure.sectorsPerWorld,
     featured: featured,
   ),
-  WorldMilestone(:final world, :final worlds) => SectorNetworkPainter(
+  // A new world shows its own island switching on (Phase 18.5).
+  WorldMilestone(:final world) => CelebrationRevealPainter(
     palette: p,
     t: t,
     time: time,
-    sector: world,
-    sectors: worlds,
-    featured: DeviceModel.generator,
+    art: imageArt(worldRasters.of(world), deviceArt(DeviceModel.generator, p)),
   ),
   LandmarkMilestone() => CelebrationRevealPainter(
     palette: p,
     t: t,
     time: time,
-    art: deviceArt(DeviceModel.powerCell, p),
+    art: imageArt(
+      trophyRasters.of(TrophyArt.star),
+      deviceArt(DeviceModel.powerCell, p),
+    ),
   ),
   DeviceMilestone(:final device) => CelebrationRevealPainter(
     palette: p,
@@ -224,12 +227,15 @@ CustomPainter celebrationPainter(
     palette: p,
     t: t,
     time: time,
-    art: eventArt,
+    art: imageArt(crateRasters.of(CrateArt.open), eventArt),
   ),
   CampaignMilestone() => CelebrationRevealPainter(
     palette: p,
     t: t,
     time: time,
-    art: deviceArt(DeviceModel.circuitCore, p),
+    art: imageArt(
+      trophyRasters.of(TrophyArt.trophy),
+      deviceArt(DeviceModel.circuitCore, p),
+    ),
   ),
 };

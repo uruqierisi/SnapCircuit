@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
@@ -33,6 +36,47 @@ CelebrationArt deviceArt(DeviceModel device, SignaturePalette p) =>
       ),
       p,
     );
+
+/// An illustration as celebration art (Phase 18.5): it switches on from
+/// the unpowered grade to full colour with [lit] and breathes once lit.
+/// Falls back to [fallback] until the illustration has loaded.
+CelebrationArt imageArt(ui.Image? image, CelebrationArt fallback) {
+  if (image == null) return fallback;
+  return (c, extent, lit, time) {
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    final breathe = lit >= 1 ? 1 + 0.025 * math.sin(time * 2.4) : 1.0;
+    final dst = Rect.fromCircle(
+      center: Offset.zero,
+      radius: extent * 1.35 * breathe,
+    );
+    final k = lit.clamp(0.0, 1.0);
+    if (k < 1) {
+      c.drawImageRect(
+        image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..colorFilter = const ColorFilter.matrix(ArtTones.unpowered),
+      );
+    }
+    if (k > 0) {
+      c.drawImageRect(
+        image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = Color.fromRGBO(0, 0, 0, k),
+      );
+    }
+  };
+}
 
 /// The reveal stage (Phase 11.5): rings, a charge of energy arcs running
 /// in, an ignition flash, a spark burst and slow rays around the art.

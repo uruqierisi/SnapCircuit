@@ -196,9 +196,7 @@ class SigCelebrationCard extends StatelessWidget {
                 ),
                 AspectRatio(
                   aspectRatio:
-                      milestone is SectorMilestone ||
-                          milestone is ZoneMilestone ||
-                          milestone is WorldMilestone
+                      milestone is SectorMilestone || milestone is ZoneMilestone
                       ? 1.5
                       : 1.15,
                   child: CustomPaint(
