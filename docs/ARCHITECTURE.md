@@ -173,6 +173,20 @@ from v8 (`game/save/save_migrations.dart`). Save v10 adds `cosmetics`
 untouched; `encodeSession` moved to `game/save/save_session_codec.dart`. `PlayerRejection` lives in its
 own file and is re-exported by `player_state.dart`.
 
+## 7.2 Phase 18 illustrated art and music (D-074, D-075)
+
+| Concern | Where | Notes |
+|---|---|---|
+| Asset paths | `app/art/art_assets.dart` (`ArtAssets`) | WebP under `assets/art/`; `mascotImage` decodes at a fixed width so precache and widget share one cache entry |
+| Canvas rasters | `app/art/art_rasters.dart` (`RasterSet<K>`) | device, booster, crate, world, trophy and icon sets, decoded lazily at a fixed size by `loadArtRasters()` from the launch screen (never awaited). Painters fall back to the code-drawn art while a set is not loaded, so unit tests need no images |
+| Power-state grading | `app/theme/art_tones.dart` | colour filters for unpowered/fault; the powered look, halo, pop and fault flash stay in code |
+| Living Home | `features/menu/island/` | island scene, buildings tied to progression, day/night; reduced motion paints one still frame |
+| Mascot Ohmi | `shared/signature/sig_mascot.dart` | blank-visor raster; eyes, blinks, glances and poses in code (`SigMotion.mascot*`) |
+| Music | `services/audio/music_player.dart` (`MusicPlayer`, `LoopMusic`) | optional, own preference (`settings.music`), follows app lifecycle, never blocks; `null` provider in tests |
+
+Rules, rewards and economy are untouched by Phase 18: the art only reads
+existing state.
+
 ## 8. Testing strategy
 
 | Layer | Tooling | Location |

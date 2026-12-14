@@ -28,6 +28,7 @@ created after owner approval (D-036)._
 | 14 | Production QA and performance | COMPLETED |
 | 15 | Release preparation (no publishing) | COMPLETED |
 | 17 | Premium commercial experience (owner brief, D-072) | PARTIAL — see checkpoints below |
+| 18 | Final premium commercial quality overhaul (owner prompt, D-074, D-075) | IMPLEMENTED on the emulator, awaiting owner visual acceptance — see checkpoints below |
 
 ### Phase 17 checkpoints (owner brief §23, plus §26)
 
@@ -46,6 +47,21 @@ created after owner approval (D-036)._
 | 17.10 | Audio, haptics and performance | DONE on the emulator: device voices, crate chime and haptic on the burst, profile-mode perf against the baseline; OPPO pending (not connected) |
 | 17.11 | Regression testing and commercial review | DONE on the emulator (`docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`, `docs/PHASE17_CONTINUATION_REPORT.md`); OPPO pending |
 | §19 | Difficulty progression review | DONE (analysis only, `docs/PHASE17_DIFFICULTY_AUDIT.md`) |
+
+### Phase 18 checkpoints (owner master prompt, AI-assisted art approved)
+
+| Checkpoint | Scope | Status |
+|---|---|---|
+| 18.1 | Visual audit, baseline, art direction | DONE: Phase 17 baseline captures, three studies, Study C chosen (`docs/PHASE18_ART_DIRECTION.md`) |
+| 18.2 | Living Home | DONE: floating island, Ohmi with code-drawn eyes, progression buildings, day/night, reduced motion still |
+| 18.3 | Device redesign | DONE: 31 illustrated devices with code-driven off/powered/activation/fault states; readable on 7×7 |
+| 18.4 | Gameplay feel | DONE within Phase 17 feel: illustrated devices pop on, hover, hum, breathe and flash on faults; edge ports kept clear |
+| 18.5 | Victory and celebrations | DONE: Ohmi cheers and worries; illustrated art per milestone kind; queue and save-before-show unchanged |
+| 18.6 | Store and rewards | DONE: illustrated boosters, crates, lives refill, daily gift; prices, odds and rewards unchanged |
+| 18.7 | Worlds, map, campaign audit | DONE: world islands on map and picker; recommendations only (`docs/PHASE18_CAMPAIGN_RECOMMENDATIONS.md`) |
+| 18.8 | Sound | DONE: optional original music with its own switch (D-075) |
+| 18.9 | OPPO A72 QA | PENDING: phone not connected |
+| 18.10 | Final quality review | `docs/PHASE18_FINAL_QUALITY_REVIEW.md`; owner decides acceptance |
 
 Final verification (§24) also covers §26: devices render in every state,
 levels 1–100 keep their looks, campaign integrity and save compatibility.
