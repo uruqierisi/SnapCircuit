@@ -15,18 +15,20 @@ import 'package:snap_circuit/shared/signature/sig_layers.dart';
 abstract final class SigRewardFlight {
   /// Flies [count] coins from the centre of [from] to the centre of
   /// [to] over the whole screen, then removes itself.
+  /// [from] is a global position taken before the reward was claimed
+  /// (see [centreOf]), since the claimed widget may be gone by now.
   static void coins(
     BuildContext context, {
-    required GlobalKey from,
+    required Offset from,
     required GlobalKey to,
     required SignaturePalette palette,
     int count = 7,
   }) {
     if (MediaQuery.disableAnimationsOf(context)) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
-    final a = _centre(from);
-    final b = _centre(to);
-    if (overlay == null || a == null || b == null) return;
+    final a = from;
+    final b = centreOf(to);
+    if (overlay == null || b == null) return;
     final box = overlay.context.findRenderObject();
     if (box is! RenderBox) return;
     final start = box.globalToLocal(a);
@@ -44,7 +46,8 @@ abstract final class SigRewardFlight {
     overlay.insert(entry);
   }
 
-  static Offset? _centre(GlobalKey key) {
+  /// The global centre of [key]'s widget, or null when it is not laid out.
+  static Offset? centreOf(GlobalKey key) {
     final box = key.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize || !box.attached) return null;
     return box.localToGlobal(box.size.center(Offset.zero));

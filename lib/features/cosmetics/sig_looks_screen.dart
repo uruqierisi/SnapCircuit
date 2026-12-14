@@ -145,10 +145,13 @@ class _SigLooksScreenState extends ConsumerState<SigLooksScreen> {
       context: context,
       barrierColor: Colors.transparent,
       barrierDismissible: false,
-      pageBuilder: (dialog, _, _) => SigLookUnlocked(
-        palette: p,
-        item: item,
-        onDone: () => Navigator.of(dialog).pop(),
+      pageBuilder: (dialog, _, _) => Material(
+        type: MaterialType.transparency,
+        child: SigLookUnlocked(
+          palette: p,
+          item: item,
+          onDone: () => Navigator.of(dialog).pop(),
+        ),
       ),
     );
   }

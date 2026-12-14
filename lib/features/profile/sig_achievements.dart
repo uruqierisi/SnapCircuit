@@ -106,6 +106,10 @@ class _Medal extends StatelessWidget {
     AchievementTier tier,
   ) {
     final ink = tier == AchievementTier.none ? p.textMuted : p.casing;
+    if (tier == AchievementTier.none && metric == AchievementMetric.spins) {
+      c.drawPath(SigIcons.bolt(0.85), Paint()..color = ink);
+      return;
+    }
     switch (metric) {
       case AchievementMetric.stars || AchievementMetric.perfect:
         SigIcons.star(c, p, fill: tier == AchievementTier.none ? 0 : 1);

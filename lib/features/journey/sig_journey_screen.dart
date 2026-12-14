@@ -60,7 +60,8 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
     try {
       final track = ref.read(journeyRewardsProvider);
       final before = _balance();
-      final from = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
+      final fromKey = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
+      final from = fromKey == null ? null : SigRewardFlight.centreOf(fromKey);
       var paid = 0;
       for (final level in levels) {
         final outcome = await ref
@@ -133,12 +134,16 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'JOURNEY REWARDS',
-                  style: SigType.headline.copyWith(color: p.text),
-                  overflow: TextOverflow.ellipsis,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'JOURNEY REWARDS',
+                    style: SigType.headline.copyWith(color: p.text),
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               KeyedSubtree(
                 key: _coinKey,
                 child: SigRollingCoins(
