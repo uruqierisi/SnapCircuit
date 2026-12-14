@@ -19,6 +19,7 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
+import 'package:snap_circuit/shared/signature/sig_circuit_complete.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
@@ -273,6 +274,15 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
               ),
             ),
           ),
+          if (showWin)
+            Positioned.fill(
+              child: SigCircuitComplete(
+                palette: p,
+                t: win.value,
+                prestige: prestige,
+                event: victoryEvent(),
+              ),
+            ),
           Positioned(
             left: 0,
             right: 0,

@@ -37,11 +37,11 @@ created after owner approval (D-036)._
 | 17.1 | Art direction and original asset system | IN PROGRESS (20 expansion devices drawn; illustration needs listed in the report) |
 | 17.2 | Startup and living Home environment | IN PROGRESS (Journey card, Spin entry) |
 | 17.3 | Gameplay animation and game feel | PENDING |
-| 17.4 | Victory, reward and transition overhaul | PENDING |
+| 17.4 | Victory, reward and transition overhaul | IN PROGRESS (CIRCUIT COMPLETE burst, Hard/Super Hard treatment, event progress; skippable) |
 | 17.5 | Journey Rewards and progression | DONE (domain, save v9, screen, Home card, tests) |
 | 17.6 | Daily Power Spin | DONE (domain, wheel, published odds, tests) |
 | 17.7 | Events, profile and achievements | PENDING |
-| 17.8 | Device Collection Albums (+ §26 Expanded Device Universe) | IN PROGRESS (20 devices, unlocks, board variants, NEW markers in the domain) |
+| 17.8 | Device Collection Albums (+ §26 Expanded Device Universe) | DONE (Original and World series, NEW markers and tab badge, 20 devices, board variants) |
 | 17.9 | Cosmetics, Shop and Power Deals | PENDING (cosmetic prices need owner approval) |
 | 17.10 | Audio, haptics and performance | PENDING |
 | 17.11 | Regression testing and commercial review | PENDING |

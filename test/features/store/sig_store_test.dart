@@ -85,7 +85,7 @@ void main() {
       tester,
       saves: seededSaves(11, bestStars: {level(10).id: 1}),
     );
-    await _tap(tester, 'DEVICES tab');
+    await _tap(tester, 'DEVICES tab, 1 NEW');
     await _tap(tester, RegExp('^Mini Robot, unlocks at lv'));
     expect(find.byType(SigDeviceDetail), findsOneWidget);
     expect(find.textContaining('TO COLLECT'), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Back'));
     await pumpFrames(tester, total: const Duration(seconds: 1));
 
-    await _tap(tester, 'Basic Lamp, unlocked');
+    await _tap(tester, 'Basic Lamp, unlocked, new');
     await tester.tap(find.text('USE AS BADGE'));
     await pumpFrames(tester, total: const Duration(seconds: 1));
     expect(player(tester).profile.badge, DeviceModel.lamp);

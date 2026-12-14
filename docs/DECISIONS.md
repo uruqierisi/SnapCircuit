@@ -1529,3 +1529,8 @@ autonomously (reversible, recorded here):
   stored solution (proposal P9).
 - `PlayerRejection` moved to its own file (re-exported) to keep
   `player_state.dart` under 400 lines.
+- **Victory prestige (§9).** From the shipped difficulty class only:
+  advanced levels show a HARD LEVEL ribbon (amber), expert levels SUPER
+  HARD LEVEL (red, extra arcs); others are normal. No new rewards.
+- **Album rewards.** No extra album coin rewards: each expansion device
+  arrives on a Journey Rewards booster node, which already pays.

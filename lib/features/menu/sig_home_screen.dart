@@ -22,6 +22,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
+import 'package:snap_circuit/game/progression/player_album.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
@@ -32,12 +33,16 @@ import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 class SigHomeScreen extends ConsumerWidget {
   const SigHomeScreen({super.key});
 
-  static List<SigHubItem> items(SignaturePalette p) => [
+  /// The bar's items; [newDevices] badges DEVICES with uncollected-view
+  /// devices (Phase 17 album NEW markers).
+  static List<SigHubItem> items(SignaturePalette p, {int newDevices = 0}) => [
     for (final tab in SigHubTab.values)
       (
         label: tab.label,
         icon: (on) => SigHubIcons.of(tab, p, selected: on),
-        badge: null,
+        badge: tab == SigHubTab.devices && newDevices > 0
+            ? '$newDevices NEW'
+            : null,
       ),
   ];
 
@@ -45,6 +50,11 @@ class SigHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = SigNavigation.paletteOf(context);
     final tab = ref.watch(hubTabProvider);
+    final progress = ref.watch(progressViewProvider);
+    final player = ref.watch(playerControllerProvider).value?.player;
+    final newDevices = progress == null || player == null
+        ? 0
+        : player.newDevices(progress);
     void select(int i) {
       final next = SigHubTab.values[i];
       if (next == tab) return;
@@ -79,7 +89,7 @@ class SigHomeScreen extends ConsumerWidget {
         ),
         bottomNavigationBar: SigHubBar(
           palette: p,
-          items: items(p),
+          items: items(p, newDevices: newDevices),
           selected: tab.index,
           onSelect: select,
         ),

@@ -95,12 +95,13 @@ void main() {
         bestStars: {for (var n = 1; n <= 10; n++) level(n).id: 1},
       ),
     );
-    await _open(tester, 'DEVICES tab');
+    // The collected lamp is new to the album (Phase 17): the tab says so.
+    await _open(tester, 'DEVICES tab, 1 NEW');
     expect(find.byType(SigCollectionScreen), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r', unlocked$')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r', unlocked, new$')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'unlocks at lv \d+$')), findsWidgets);
     expect(
-      tester.getSemantics(find.bySemanticsLabel('DEVICES tab')),
+      tester.getSemantics(find.bySemanticsLabel('DEVICES tab, 1 NEW')),
       isSemantics(isSelected: true, isButton: true, hasTapAction: true),
     );
   });

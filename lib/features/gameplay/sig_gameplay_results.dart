@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:snap_circuit/features/ads/ad_flow.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
+import 'package:snap_circuit/features/events/event_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
+import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -104,6 +108,32 @@ mixin SigGameplayResults on SigGameplayFlow {
       feedback.play(s);
     }
     lastWin = t;
+  }
+
+  /// How this win is presented: from the level's shipped difficulty.
+  LevelPrestige get prestige => switch (level) {
+    final def? => LevelPrestige.of(def.difficulty),
+    null => LevelPrestige.normal,
+  };
+
+  /// The running power event's real progress for the victory sequence,
+  /// e.g. "POWER REACTOR · 18 / 20"; null when no event is running.
+  String? victoryEvent() {
+    final player = ref.read(playerControllerProvider).value?.player;
+    if (player == null) return null;
+    final now = ref.read(clockProvider)();
+    for (final v in player.eventViews(
+      ref.read(eventConfigProvider),
+      localDayAt(now),
+      levels: ref.read(campaignProvider).value?.length ?? 100,
+    )) {
+      if (v.ended || v.complete) continue;
+      final next = v.template.milestones
+          .map((m) => m.target)
+          .firstWhere((target) => target > v.value, orElse: () => v.value);
+      return '${v.template.title} · ${v.value} / $next';
+    }
+    return null;
   }
 
   List<SigGoal> goals() {
