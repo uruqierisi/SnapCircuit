@@ -225,7 +225,8 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   shine and frame (`0e4d570`); ambient backdrop (`07333a0`); device-review
   fixes and the looks device test (`cadd1e6`); economy re-run (`464ef05`);
   art direction (`4d15f28`); crate burst cue (`a9e6b43`); shine perf
-  (`8439ad1`); event card motion. Report:
+  (`8439ad1`); event card motion (`1c74af6`); single-save CLAIM ALL
+  (`176b7ce`); recording tour (`5b28d56`); release APK 56.7 MB. Report:
   `docs/PHASE17_CONTINUATION_REPORT.md`.
 - **Resume point:** Phase 17 is delivered on the emulator. Waiting for the
   owner: P2, funded illustration, OPPO reconnection. OPPO hardware queue

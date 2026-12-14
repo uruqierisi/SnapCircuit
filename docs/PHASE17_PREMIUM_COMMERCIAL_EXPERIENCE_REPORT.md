@@ -4,6 +4,11 @@ _Branch `feature/post-5.5-commercial-development`, local only (no push, no
 merge). Baseline `0b68a62`; Phase 17 commits `18375c1` → `9d4b03e` and this
 report's docs commit._
 
+> **Superseded in part.** The owner's continuation decisions (D-073) closed
+> the checkpoints this report left partial or not started (17.1, 17.2,
+> 17.3, 17.4, 17.7, 17.9, 17.10). Current status, evidence and open items:
+> `docs/PHASE17_CONTINUATION_REPORT.md`.
+
 ## 1. Summary
 
 Phase 17 adds the retention and collection layer the owner brief asked for:
