@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
+import 'package:snap_circuit/features/cosmetics/sig_looks_banner.dart';
 import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/journey/sig_journey_screen.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
@@ -18,12 +19,11 @@ import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'support/prod_support.dart';
 
 /// A live tour for screen recording (Phase 17 continuation): no
-/// screenshots, so the display updates every frame, and human-like pauses
+/// screenshots, a pumped frame every 16 ms, and human-like pauses
 /// between actions. Record with `adb shell screenrecord` while it runs on
 /// the isolated test id (D-057).
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
-      LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   PlayerState seeded() {
     final base = PlayerState.initial(
@@ -49,6 +49,8 @@ void main() {
     );
   }
 
+  void step(String name) => debugPrint('TOUR $name');
+
   Future<void> pause(WidgetTester tester, [int ms = 1200]) =>
       run(tester, Duration(milliseconds: ms));
 
@@ -63,6 +65,7 @@ void main() {
         .select(ThemeMode.light);
     await pause(tester, 4000);
 
+    step('journey');
     // Journey: claim everything, coins fly into the counter.
     await tester.tap(find.byType(SigJourneyEntry));
     await until(tester, find.byType(SigJourneyScreen));
@@ -82,7 +85,8 @@ void main() {
       await tapCell(tester, cell);
       await pause(tester, 520);
     }
-    await pause(tester, 6000);
+    step('victory');
+    await pause(tester, 3500);
 
     // The Looks shop: buy a frame, celebrate, see it on Home.
     // System back from the result to the hub, then the Store.
@@ -90,17 +94,22 @@ void main() {
     await pause(tester, 1500);
     containerOf(tester).read(hubTabProvider.notifier).select(SigHubTab.store);
     await pause(tester, 1500);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Looks shop')).first);
+    step('looks');
+    await tester.tap(find.byType(SigLooksBanner));
     await pause(tester, 2000);
-    await tester.tap(find.bySemanticsLabel(RegExp('^Profile frames')).first);
+    step('frames tab');
+    await tester.tap(find.textContaining('FRAMES').first);
     await pause(tester, 1200);
     final frame = CosmeticCatalog.frames[2];
-    await tester.tap(find.bySemanticsLabel('${frame.name}, 500 coins').first);
+    step('frame tile');
+    await tester.tap(find.text(frame.name).first);
     await pause(tester, 2000);
+    step('buy');
     await tester.tap(find.text('BUY · 500'));
     await pause(tester, 1200);
     await tester.tap(find.text('BUY FOR 500'));
     await pause(tester, 3000);
+    step('great');
     await tester.tap(find.text('GREAT'));
     await pause(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
