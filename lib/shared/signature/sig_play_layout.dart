@@ -3,6 +3,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/shared/signature/sig_boosters.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_play_backdrop.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// The Signature gameplay composition, shared by the game and the design
@@ -21,6 +22,7 @@ class SigPlayLayout extends StatelessWidget {
     this.liftKey,
     this.caption,
     this.tray,
+    this.still = true,
     super.key,
   });
 
@@ -42,6 +44,9 @@ class SigPlayLayout extends StatelessWidget {
   /// The booster tray; null hides it.
   final Widget? tray;
 
+  /// Reduced motion: the ambient backdrop holds still.
+  final bool still;
+
   /// Height of the tray band (toolbar plus its tag line).
   static const double trayHeight = SigToolbar.height + 32;
 
@@ -58,7 +63,9 @@ class SigPlayLayout extends StatelessWidget {
     return Stack(
       key: stackKey,
       children: [
-        Positioned.fill(child: SigBackdrop(palette: p)),
+        Positioned.fill(
+          child: SigPlayBackdrop(palette: p, still: still),
+        ),
         SafeArea(
           child: LayoutBuilder(
             builder: (context, box) {

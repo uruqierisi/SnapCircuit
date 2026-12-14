@@ -12,6 +12,24 @@ class SigBackdrop extends StatelessWidget {
 
   final SignaturePalette palette;
 
+  /// The decorative circuit traces of a backdrop of [size]: each a pad,
+  /// a bend and an end pad, kept below the top 42 % (headers stay calm).
+  static List<List<Offset>> traces(Size size) {
+    const step = 46.0;
+    final rows = (size.height / step).ceil();
+    return [
+      for (var i = 0; i < rows; i++)
+        if (i * step + 20 >= size.height * 0.42 && ((i * 7919) % 13).isEven)
+          _trace(i * step + 20, (i * 7919) % 13, size.width),
+    ];
+  }
+
+  static List<Offset> _trace(double y, int seed, double width) {
+    final x0 = (seed * 37.0) % (width * 0.6);
+    final x1 = x0 + 60 + (seed * 23.0) % 120;
+    return [Offset(x0, y), Offset(x1, y), Offset(x1 + 18, y + 18)];
+  }
+
   @override
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(painter: _BackdropPainter(palette), size: Size.infinite),
@@ -43,24 +61,17 @@ class _BackdropPainter extends CustomPainter {
         alpha: p.dark ? 0.3 : 0.5,
       );
     final pad = Paint()..color = trace.color;
-    const step = 46.0;
-    final rows = (size.height / step).ceil();
-    for (var i = 0; i < rows; i++) {
-      final y = i * step + 20;
-      // Keep the top clear: headers and the logo's ground stay calm.
-      if (y < size.height * 0.42) continue;
-      final seed = (i * 7919) % 13;
-      if (seed.isOdd) continue;
-      final x0 = (seed * 37.0) % (size.width * 0.6);
-      final x1 = x0 + 60 + (seed * 23.0) % 120;
-      final path = Path()
-        ..moveTo(x0, y)
-        ..lineTo(x1, y)
-        ..lineTo(x1 + 18, y + 18);
+    for (final [a, b, c] in SigBackdrop.traces(size)) {
       canvas
-        ..drawPath(path, trace)
-        ..drawCircle(Offset(x0, y), 4, pad)
-        ..drawCircle(Offset(x1 + 18, y + 18), 4, pad);
+        ..drawPath(
+          Path()
+            ..moveTo(a.dx, a.dy)
+            ..lineTo(b.dx, b.dy)
+            ..lineTo(c.dx, c.dy),
+          trace,
+        )
+        ..drawCircle(a, 4, pad)
+        ..drawCircle(c, 4, pad);
     }
   }
 

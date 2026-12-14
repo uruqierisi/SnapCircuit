@@ -130,6 +130,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
 
   Widget _play(SignaturePalette p, PlayerState player, SigBoardGame g) {
     return SigPlayLayout(
+      still: calm,
       palette: p,
       stackKey: stackKey,
       liftKey: liftKey,
