@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/progression/sig_map_sector.dart';
@@ -112,7 +113,7 @@ class _SigLevelMapState extends State<SigLevelMap> {
     final p = widget.palette;
     return Stack(
       children: [
-        Positioned.fill(child: SigBackdrop(palette: p)),
+        Positioned.fill(child: SigSkyBackdrop(palette: p)),
         SafeArea(
           child: Column(
             children: [
@@ -286,13 +287,26 @@ class _Header extends StatelessWidget {
             SigBackButton(palette: p, onTap: back),
             const SizedBox(width: 10),
           ],
+          ExcludeSemantics(
+            child: Image.asset(
+              ArtAssets.world(CampaignStructure.worldOf(progress.current)),
+              width: 58,
+              height: 58,
+              cacheWidth: (58 * MediaQuery.devicePixelRatioOf(context)).round(),
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'POWER NETWORK',
-                  style: SigType.headline.copyWith(color: p.text),
+                  CampaignStructure.worldName(
+                    CampaignStructure.worldOf(progress.current),
+                  ).toUpperCase(),
+                  style: SigType.title.copyWith(color: p.text),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 Text(
                   progress.current <= CampaignStructure.levelsPerSector

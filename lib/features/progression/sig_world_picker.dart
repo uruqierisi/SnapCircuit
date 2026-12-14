@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
@@ -117,7 +119,7 @@ class _WorldCard extends StatelessWidget {
   });
 
   /// Rough card height, to open the list near the shown world.
-  static const double estimate = 150;
+  static const double estimate = 196;
 
   final SignaturePalette palette;
   final ProgressView progress;
@@ -150,33 +152,54 @@ class _WorldCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                _WorldIsland(palette: p, world: world, open: open, size: 84),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    'WORLD ${world + 1} · '
-                    '${CampaignStructure.worldName(world).toUpperCase()}',
-                    style: SigType.label.copyWith(
-                      color: open ? p.text : p.textMuted,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'WORLD ${world + 1}',
+                        style: SigType.label.copyWith(color: p.textMuted),
+                      ),
+                      Text(
+                        CampaignStructure.worldName(world).toUpperCase(),
+                        style: SigType.title.copyWith(
+                          color: open ? p.text : p.textMuted,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                SigRadii.chip,
+                              ),
+                              child: LinearProgressIndicator(
+                                value: progress.worldCompletion(world),
+                                minHeight: 8,
+                                backgroundColor: p.slot,
+                                color: p.success,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          if (open)
+                            Text(
+                              '$percent%',
+                              style: SigType.label.copyWith(color: p.text),
+                            )
+                          else
+                            Icon(Icons.lock, size: 18, color: p.textMuted),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                if (open)
-                  Text(
-                    '$percent%',
-                    style: SigType.label.copyWith(color: p.textMuted),
-                  )
-                else
-                  Icon(Icons.lock, size: 18, color: p.textMuted),
               ],
-            ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(SigRadii.chip),
-              child: LinearProgressIndicator(
-                value: progress.worldCompletion(world),
-                minHeight: 6,
-                backgroundColor: p.slot,
-                color: p.success,
-              ),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -198,6 +221,60 @@ class _WorldCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A world's floating island (Phase 18.7): in colour once open; a dimmed
+/// preview with a lock before that.
+class _WorldIsland extends StatelessWidget {
+  const _WorldIsland({
+    required this.palette,
+    required this.world,
+    required this.open,
+    required this.size,
+  });
+
+  final SignaturePalette palette;
+  final int world;
+  final bool open;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    final art = Image.asset(
+      ArtAssets.world(world),
+      width: size,
+      height: size,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+    );
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: open
+            ? art
+            : Stack(
+                alignment: Alignment.center,
+                children: [
+                  ColorFiltered(
+                    colorFilter: const ColorFilter.matrix(ArtTones.unpowered),
+                    child: Opacity(opacity: 0.75, child: art),
+                  ),
+                  Container(
+                    width: size * 0.4,
+                    height: size * 0.4,
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: p.surfaceEdge, width: 2),
+                      boxShadow: [BoxShadow(color: p.shadow, blurRadius: 8)],
+                    ),
+                    child: Icon(Icons.lock, size: size * 0.2, color: p.text),
+                  ),
+                ],
+              ),
       ),
     );
   }

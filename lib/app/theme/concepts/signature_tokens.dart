@@ -171,6 +171,15 @@ abstract final class SigType {
     letterSpacing: 1.2,
   );
 
+  /// Card and section titles over illustrated art (Phase 18).
+  static const TextStyle title = TextStyle(
+    fontFamily: FontFamilies.display,
+    fontWeight: FontWeight.w700,
+    fontSize: 20,
+    height: 1.05,
+    letterSpacing: 0.8,
+  );
+
   static const TextStyle counter = TextStyle(
     fontFamily: FontFamilies.display,
     fontWeight: FontWeight.w700,

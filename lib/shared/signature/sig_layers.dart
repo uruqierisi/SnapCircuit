@@ -1,12 +1,53 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 
 /// Concept D background: a clean gradient with a faint printed-circuit
 /// trace pattern in the lower half. Static, painted once per size.
+/// The illustrated day or night sky of Home behind a screen (Phase 18.7),
+/// under a veil of the palette background so text and cards keep their
+/// contrast. Night follows the palette, not the clock.
+class SigSkyBackdrop extends StatelessWidget {
+  const SigSkyBackdrop({required this.palette, super.key});
+
+  final SignaturePalette palette;
+
+  /// Share of the background colour laid over the sky.
+  static const double veil = 0.55;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(color: palette.backgroundTop),
+        Image.asset(
+          palette.dark ? ArtAssets.skyNight : ArtAssets.skyDay,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                palette.backgroundTop.withValues(alpha: veil),
+                palette.backgroundBottom.withValues(alpha: veil + 0.15),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class SigBackdrop extends StatelessWidget {
   const SigBackdrop({required this.palette, super.key});
 
