@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
 import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
 import 'package:snap_circuit/features/menu/sig_home_top_bar.dart';
@@ -8,6 +9,7 @@ import 'package:snap_circuit/features/menu/sig_menu_parts.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/shared/signature/sig_shine.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Everything the Home Hub shows, from real player state. [level] is what
@@ -35,6 +37,7 @@ class SigHomeHub extends StatelessWidget {
     required this.onSettings,
     this.onProfile,
     this.badge,
+    this.frame,
     this.daily,
     this.events,
     this.journey,
@@ -52,6 +55,9 @@ class SigHomeHub extends StatelessWidget {
 
   /// The profile badge device (null: the power source).
   final DeviceModel? badge;
+
+  /// The equipped profile frame around the badge.
+  final FrameLook? frame;
 
   /// The daily entry points (Phase 9), on the left over the lab.
   final Widget? daily;
@@ -96,6 +102,7 @@ class SigHomeHub extends StatelessWidget {
                   onSettings: onSettings,
                   onProfile: onProfile,
                   badge: badge,
+                  frame: frame,
                 ),
                 const SizedBox(height: 10),
                 SigGlass(
@@ -114,12 +121,16 @@ class SigHomeHub extends StatelessWidget {
                       child: SigNextDevice(palette: p, progress: d.progress),
                     ),
                 const SizedBox(height: 10),
-                SigButton(
-                  palette: p,
-                  label: 'PLAY  ·  LEVEL ${d.level}',
-                  onPressed: onPlay,
-                  height: 64,
-                  colour: p.success,
+                SigShine(
+                  glint: p.core,
+                  enabled: !still && onPlay != null,
+                  child: SigButton(
+                    palette: p,
+                    label: 'PLAY  ·  LEVEL ${d.level}',
+                    onPressed: onPlay,
+                    height: 64,
+                    colour: p.success,
+                  ),
                 ),
                 const SizedBox(height: 14),
               ],

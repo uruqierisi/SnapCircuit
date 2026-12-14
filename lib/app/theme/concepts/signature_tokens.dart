@@ -97,6 +97,9 @@ abstract final class SigMotion {
   /// Energy Crate: shake, lid burst and contents rising.
   static const Duration crateOpen = Duration(milliseconds: 1100);
 
+  /// One loop of the shine that sweeps across the primary action.
+  static const Duration shine = Duration(milliseconds: 3600);
+
   /// Board lift that reserves room for a result panel.
   static const Duration resultLift = Duration(milliseconds: 420);
 

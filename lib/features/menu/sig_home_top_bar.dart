@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_frame_ring.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
@@ -20,6 +22,7 @@ class SigHubTopBar extends StatelessWidget {
     required this.onSettings,
     this.onProfile,
     this.badge,
+    this.frame,
     super.key,
   });
 
@@ -30,6 +33,9 @@ class SigHubTopBar extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback? onProfile;
   final DeviceModel? badge;
+
+  /// The equipped profile frame (Phase 17.9) around the badge.
+  final FrameLook? frame;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +56,7 @@ class SigHubTopBar extends StatelessWidget {
               child: _Disc(
                 palette: p,
                 accent: true,
+                frame: frame,
                 child: SigDeviceView(
                   palette: p,
                   size: 30,
@@ -126,6 +133,7 @@ class _Disc extends StatelessWidget {
     required this.palette,
     required this.child,
     this.accent = false,
+    this.frame,
   });
 
   final SignaturePalette palette;
@@ -133,9 +141,18 @@ class _Disc extends StatelessWidget {
 
   /// A current-coloured ring (the profile badge).
   final bool accent;
+  final FrameLook? frame;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => switch (frame) {
+    null => _disc(),
+    final look => CustomPaint(
+      foregroundPainter: _FramePainter(look),
+      child: _disc(),
+    ),
+  };
+
+  Widget _disc() => Container(
     width: 48,
     height: 48,
     alignment: Alignment.center,
@@ -207,4 +224,21 @@ class _Pill extends StatelessWidget {
       ),
     );
   }
+}
+
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.look);
+
+  final FrameLook look;
+
+  @override
+  void paint(Canvas canvas, Size size) => paintFrameRing(
+    canvas,
+    size.center(Offset.zero),
+    size.shortestSide / 2,
+    look,
+  );
+
+  @override
+  bool shouldRepaint(_FramePainter old) => old.look != look;
 }

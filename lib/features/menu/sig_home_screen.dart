@@ -7,6 +7,7 @@ import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/features/ads/sig_watch_earn.dart';
 import 'package:snap_circuit/features/celebrations/celebrations.dart';
 import 'package:snap_circuit/features/connectivity/require_online.dart';
@@ -22,6 +23,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/progression/player_album.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -171,6 +173,9 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       onSettings: () => unawaited(SigNavigation.settings(context, ref)),
       onProfile: () => unawaited(SigNavigation.profile(context, ref)),
       badge: player.profile.badge,
+      frame: CosmeticLooks.frame(
+        player.cosmetics.equippedIn(CosmeticCategory.frame),
+      ),
       daily: SigDailyEntry(palette: p),
       journey: SigJourneyEntry(palette: p),
       events: Column(
