@@ -52,6 +52,9 @@ every 15 s. Settings cannot be changed from adb.
    emulator).
 8. **Pending.** `phase10_events_test` on the OPPO (it passed on the
    emulator).
+11. **Pending.** `phase16_campaign_test` (100 → 101 and wins at 2101,
+   5001, 7501, 10000) and the map world picker on the OPPO; it passed on
+   the emulator.
 6. **Pending.** Re-record cold starts after the system-bar fix:
    `python scripts/device/record_cold_start.py --device 97dc1f89 --scrcpy
    <scrcpy.exe> …` (see `docs/STARTUP_EXPERIENCE_REPORT.md` §4).
