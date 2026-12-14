@@ -10,6 +10,7 @@ import 'package:snap_circuit/app/theme/tokens/palette.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_painter.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
+import 'package:snap_circuit/game/board/sig_feel.dart';
 import 'package:snap_circuit/game/board/sig_layout.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
@@ -48,6 +49,9 @@ class SigBoardGame extends FlameGame {
   final Map<GridPosition, ({double from, double elapsed, double length})>
   _turns = {};
   final Map<GridPosition, double> _shakes = {};
+
+  /// Tiles whose turn just landed: snap flash progress 0…1.
+  final Map<GridPosition, double> _landed = {};
 
   /// Tiles under a finger: press depth 0…1 and whether still held.
   final Map<GridPosition, ({double depth, bool held})> _pressed = {};
@@ -183,6 +187,7 @@ class SigBoardGame extends FlameGame {
       final elapsed = t.elapsed + dt;
       if (elapsed >= t.length) {
         _turns.remove(p);
+        if (!reducedMotion) _landed[p] = 0;
       } else {
         _turns[p] = (from: t.from, elapsed: elapsed, length: t.length);
       }
@@ -196,6 +201,14 @@ class SigBoardGame extends FlameGame {
         _pressed.remove(p);
       } else {
         _pressed[p] = (depth: depth, held: v.held);
+      }
+    }
+    for (final p in _landed.keys.toList()) {
+      final k = (_landed[p] ?? 1) + dt / SigFeel.landing;
+      if (k >= 1) {
+        _landed.remove(p);
+      } else {
+        _landed[p] = k;
       }
     }
     final shake = _seconds(SigMotion.shake);
@@ -238,6 +251,7 @@ class SigBoardGame extends FlameGame {
             p: Curves.easeOut.transform(v.depth),
         },
         pulses: !reducedMotion,
+        landings: Map.of(_landed),
         selected: selected,
         guide: guide,
         tapCue: tapCue,

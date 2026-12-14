@@ -4,9 +4,11 @@ import 'dart:ui';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
+import 'package:snap_circuit/game/board/sig_board_layers.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/board/sig_effects.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
+import 'package:snap_circuit/game/board/sig_feel.dart';
 import 'package:snap_circuit/game/board/sig_layout.dart';
 import 'package:snap_circuit/game/board/sig_pulses.dart';
 import 'package:snap_circuit/game/board/sig_tile_art.dart';
@@ -24,6 +26,7 @@ final class SigFrame {
     this.tapCue = false,
     this.celebrateAt,
     this.pulses = true,
+    this.landings = const {},
   });
 
   final double now;
@@ -43,8 +46,12 @@ final class SigFrame {
   /// When the victory surge started.
   final double? celebrateAt;
 
-  /// Travelling pulses (off under reduced motion).
+  /// Travelling pulses, crackles and breathing (off under reduced
+  /// motion).
   final bool pulses;
+
+  /// Progress 0…1 of the snap flash of tiles that just landed a turn.
+  final Map<GridPosition, double> landings;
 }
 
 /// Draws the Concept D board from cached rasters (see [SigTileArt]).
@@ -77,7 +84,8 @@ final class SigBoardPainter {
     }
     final tray = _tray;
     if (tray != null) canvas.drawPicture(tray);
-    _links(canvas, l, scene, energy, f);
+    SigBoardLayers.charge(canvas, p, l, scene, energy, f);
+    SigBoardLayers.links(canvas, p, l, scene, energy, f);
     for (final pos in scene.board.positions) {
       _tile(canvas, l, scene, energy, f, pos);
     }
@@ -91,9 +99,22 @@ final class SigBoardPainter {
       } else if (scene.multiChannel) {
         SigEffects.chip(canvas, r, p, flow.channel, lit);
       }
+      if (f.pulses && !flow.shorted && lit >= 1 && !f.turns.containsKey(pos)) {
+        SigFeel.crackle(
+          canvas,
+          r,
+          pos,
+          f.now,
+          p.energyOf(flow.channel),
+          p.core,
+        );
+      }
+    }
+    for (final MapEntry(key: pos, value: k) in f.landings.entries) {
+      SigFeel.snap(canvas, l.tileRect(pos), l.radius, k, p.core);
     }
     _devices(canvas, l, scene, energy, f);
-    _sparks(canvas, l, scene, energy, f);
+    SigBoardLayers.sparks(canvas, p, l, scene, energy, f);
     final guide = f.guide;
     if (guide != null) {
       final r = l.tileRect(guide);
@@ -141,6 +162,11 @@ final class SigBoardPainter {
     final turn = f.turns[pos];
     final remaining = turn?.$1 ?? 0;
     final k = turn?.$2 ?? 1;
+    if (turn != null) {
+      // The tile lifts off its socket while it turns, then settles.
+      SigFeel.shadow(canvas, r, l.radius, k, p.shadow);
+      r = r.shift(Offset(0, SigFeel.liftAt(r, k)));
+    }
     final down = f.pressed[pos] ?? 0;
     final scale =
         (turn == null ? 1.0 : 1 - 0.045 * math.sin(math.pi * k)) *
@@ -261,37 +287,6 @@ final class SigBoardPainter {
     }
   }
 
-  void _links(
-    Canvas canvas,
-    SigLayout l,
-    BoardScene scene,
-    SigEnergy energy,
-    SigFrame f,
-  ) {
-    for (final s in scene.puzzle.sources) {
-      SigEffects.link(
-        canvas,
-        p,
-        l.tileEdge(s.anchor),
-        l.deviceCenter(s.anchor),
-        l.tile,
-        p.energyOf(s.channel.value),
-        1,
-      );
-    }
-    for (final r in scene.puzzle.receivers) {
-      SigEffects.link(
-        canvas,
-        p,
-        l.tileEdge(r.anchor),
-        l.deviceCenter(r.anchor),
-        l.tile,
-        p.energyOf(r.channel.value),
-        energy.device(r.id, f.now),
-      );
-    }
-  }
-
   void _devices(
     Canvas canvas,
     SigLayout l,
@@ -337,39 +332,6 @@ final class SigBoardPainter {
           facing: r.anchor.side,
           badge: scene.multiChannel,
         ),
-      );
-    }
-  }
-
-  void _sparks(
-    Canvas canvas,
-    SigLayout l,
-    BoardScene scene,
-    SigEnergy energy,
-    SigFrame f,
-  ) {
-    final life = energy.sparkLife();
-    final anchors = {for (final r in scene.puzzle.receivers) r.id: r.anchor};
-    var seed = 0;
-    for (final s in energy.sparks) {
-      final k = (f.now - s.at) / life;
-      if (k < 0 || k > 1) continue;
-      final cell = s.cell;
-      final anchor = anchors[s.device];
-      final at = cell != null
-          ? l.tileRect(cell).center
-          : anchor != null
-          ? l.tileEdge(anchor)
-          : null;
-      if (at == null) continue;
-      SigEffects.spark(
-        canvas,
-        at,
-        l.tile * 0.62,
-        p.energyOf(s.channel),
-        p.core,
-        k,
-        seed++,
       );
     }
   }
