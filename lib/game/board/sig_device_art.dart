@@ -218,7 +218,7 @@ final class SigDeviceArt {
       ..save()
       ..translate(0, dy)
       ..rotate(turn)
-      ..scale(scale * 1.06);
+      ..scale(scale * _artScale);
     const dst = Rect.fromLTRB(-1, -1, 1, 1);
     const quality = FilterQuality.medium;
     final lit = x.lit.clamp(0.0, 1.0);
@@ -258,6 +258,10 @@ final class SigDeviceArt {
     }
     c.restore();
   }
+
+  /// Illustrations carry transparent margins, so they are drawn a little
+  /// larger than the unit box; larger would cover the edge tiles' ports.
+  static const double _artScale = 1.1;
 
   /// The receiver kind an original model belongs to (null: the source).
   static DeviceKind? _familyOf(DeviceModel model) => switch (model) {
