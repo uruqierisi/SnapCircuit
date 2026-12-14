@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
-import 'package:snap_circuit/app/art/device_rasters.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
@@ -40,6 +40,7 @@ void main() {
     ) async {
       addTearDown(deviceRasters.reset);
       addTearDown(boosterRasters.reset);
+      addTearDown(crateRasters.reset);
       await tester.runAsync(loadArtRasters);
       expect(deviceRasters.isLoaded, isTrue);
       for (final d in DeviceModel.values) {
@@ -48,6 +49,7 @@ void main() {
         expect(image!.width, deviceRasters.decodeSize);
       }
       expect(boosterRasters.isLoaded, isTrue);
+      expect(crateRasters.isLoaded, isTrue);
       // Off, powering on, faulted: the illustrated path paints cleanly.
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);

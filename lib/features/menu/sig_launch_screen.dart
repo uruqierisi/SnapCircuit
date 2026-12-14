@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:snap_circuit/app/art/art_assets.dart';
-import 'package:snap_circuit/app/art/device_rasters.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/menu/intro/sig_startup_intro.dart';

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:snap_circuit/app/art/device_rasters.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/channel_symbol.dart';

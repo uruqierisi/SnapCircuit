@@ -2,7 +2,7 @@
 // album size and at the 7×7 board cell size. See island_preview_test.dart.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:snap_circuit/app/art/device_rasters.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';

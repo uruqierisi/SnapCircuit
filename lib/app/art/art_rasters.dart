@@ -78,6 +78,19 @@ final RasterSet<BoosterType> boosterRasters = RasterSet(
   decodeSize: 192,
 );
 
+/// Energy crate illustrations: one closed crate per tier and the open one.
+enum CrateArt { spark, charge, surge, open }
+
+/// The crates (events, Journey, spin wheel, crate opening).
+final RasterSet<CrateArt> crateRasters = RasterSet(
+  (c) => ArtAssets.reward('crate_${c.name}'),
+  CrateArt.values,
+  decodeSize: 256,
+);
+
 /// Loads every canvas illustration set.
-Future<void> loadArtRasters() =>
-    Future.wait([deviceRasters.load(), boosterRasters.load()]);
+Future<void> loadArtRasters() => Future.wait([
+  deviceRasters.load(),
+  boosterRasters.load(),
+  crateRasters.load(),
+]);

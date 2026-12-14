@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/game/events/event_definition.dart';
@@ -65,6 +66,24 @@ abstract final class SigEventIcons {
     final body = tierColour(tier, p);
     if (ready || opened) {
       ink.glow(const Offset(0, -0.1), 1.1, body, opened ? 0.9 : 0.6);
+    }
+    final art = crateRasters.of(
+      opened
+          ? CrateArt.open
+          : switch (tier) {
+              CrateTier.spark => CrateArt.spark,
+              CrateTier.charge => CrateArt.charge,
+              CrateTier.surge => CrateArt.surge,
+            },
+    );
+    if (art != null) {
+      c.drawImageRect(
+        art,
+        Rect.fromLTWH(0, 0, art.width.toDouble(), art.height.toDouble()),
+        const Rect.fromLTRB(-1.1, -1.1, 1.1, 1.1),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      return;
     }
     ink.solid(SigInk.rr(-0.86, -0.2, 1.72, 1.06, 0.14), body, outline: 0.07);
     for (final x in const [-0.56, 0.56]) {
