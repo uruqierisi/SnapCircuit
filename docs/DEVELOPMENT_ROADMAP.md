@@ -26,7 +26,7 @@ created after owner approval (D-036)._
 | 13 | Privacy-conscious analytics interface (external telemetry off) | COMPLETED |
 | 16 | 10,000-level campaign (owner expansion, 2026-12-13); runs before 14–15 | COMPLETED |
 | 14 | Production QA and performance | COMPLETED |
-| 15 | Release preparation (no publishing) | IN PROGRESS |
+| 15 | Release preparation (no publishing) | COMPLETED |
 
 Phases 6–15 follow the owner's Master Autonomous Development Prompt (D-056),
 which supersedes the old Phase 6–12 list below the table. The old acceptance

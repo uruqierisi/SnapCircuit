@@ -28,7 +28,7 @@ Another session can resume from here._
 | 13 Analytics interface | **Done** | `docs/PHASE13_ANALYTICS_REPORT.md` | Local only, release records nothing |
 | 16 10,000-level campaign (owner) | **Done** | `docs/PHASE16_CAMPAIGN_10000_REPORT.md` | 950 tests; 10,000 levels validated; emulator verified to level 10,000 |
 | 14 Production QA | **Done** (OPPO timing pending) | `docs/PHASE14_PRODUCTION_QA_REPORT.md` | 956 tests; 12/12 device suites; 3 defects fixed |
-| 15 Release readiness | Not started | — | |
+| 15 Release readiness | **Done** (nothing published) | `docs/PHASE15_RELEASE_READINESS_REPORT.md` | Target API 36; signing via owner key; store drafts |
 
 ## Hardware queue (run when the OPPO is connected)
 
@@ -195,3 +195,8 @@ OPPO returns.
   overflow (a Phase 16 regression), the final-level DONE label and the
   frozen rank ladder. Added `ProdProfile.seedSeen` to the device tests.
   - **Next.** Phase 15 (release readiness, no publishing).
+- **2026-12-14: Phase 15.** Release signing now reads `android/key.properties`
+  (no key on this machine, so builds are debug-signed). Release AAB is
+  55.9 MB. Target API 36 meets Play's 2026 rule. Wrote store listing
+  drafts, the compliance review and the owner checklist. Nothing was
+  published.

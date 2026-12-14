@@ -15,7 +15,7 @@ dependencies:
 
   # Game engine.
   flame: ^1.38.2
-  # Audio (music + SFX). Declared in Phase 0 to validate native builds; no assets yet.
+  # Audio (music + SFX).
   flame_audio: ^2.12.2
 
   # App state management (no code generation).
