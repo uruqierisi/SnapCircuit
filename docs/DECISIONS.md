@@ -1547,3 +1547,53 @@ autonomously (reversible, recorded here):
 - **Device voices.** The 20 expansion devices each have an original
   synthesised voice, played on collection and album open, loaded lazily;
   board activations keep the shared ping so busy boards stay clean.
+
+## D-073: Phase 17 continuation, owner decisions (2026-12-14)
+
+Owner decisions in the Phase 17 continuation brief: P9 approved as budget
+and stored-solution corrections (not regeneration); Journey and Spin values
+kept; the 48 cosmetics approved as proposed; Power Deals stay test-store
+only; no paid artist.
+
+- **P9 budget corrections.** The 57 levels whose audit probe proved an
+  optimum below the stored witness keep their id, number, seed, start
+  board, terminals and difficulty class. Only the stored solution, its
+  cost, the move budget, the star thresholds, the metrics and the
+  validation record change, re-derived by `MoveBudgetPolicy` from the
+  proven optimum (`tool/campaign/budget_corrections.dart`, applied by
+  `tool/apply_budget_corrections.dart`). The 41 affected segments carry
+  content version 3; the other 58 stay at 2. Levels 1–100 untouched.
+- The generator applies the same correction after building a level and
+  records the level's *original* fingerprint for later duplicate checks
+  (rebuilt from its seed), so `generate_campaign_v2.dart --check` stays
+  byte-reproducible for every segment. The validator re-proves each
+  corrected optimum with the 1,000,000-node cap that established it and
+  waives only the size cost band for these levels (their proven cost is
+  below it; that is the finding being fixed). Difficulty classes and
+  ribbons are unchanged: 15 corrected levels (optimum ≤ 12) remain easier
+  than their slot; regenerating them is the remaining option (P5/P9 full).
+- **Saved attempts.** An attempt saved before the correction resumes
+  with the move budget it was started with (the save stores it); only
+  its star thresholds come from the corrected level. Best stars and
+  progress are never recomputed.
+- **P2 is not implemented** (explanation in
+  `docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`).
+- **Cosmetics (17.9).** `lib/game/cosmetics/` (pure): 48 items in five
+  one-slot categories at the approved prices (500 / 800 / 1,500 / 2,500 /
+  5,000; 130,400 total). Unlock levels 20 / 50 / 100 / 250; world skins
+  unlock on *reaching* their world (owner left reach-or-finish open;
+  reaching is the friendlier, reversible choice). Bought once under the
+  deterministic transaction id `cosmetic:<id>` together with ownership in
+  one state change, so repeats and retries never charge twice; buying
+  equips. Save v10 adds `cosmetics` (owned, equipped) with a migration
+  that leaves balances untouched.
+- **Looks never change play.** Board themes restyle tile and tray
+  materials, energy palettes reorder the same six accessible channel
+  colours (shapes unchanged) and tint the core, world skins recolour the
+  tray and tint the backdrop, frames ring the profile badge, victory
+  effects restyle the CIRCUIT COMPLETE particles. All colour values live
+  in `lib/app/theme/cosmetic_looks.dart`; every board × world × palette
+  combination is tested for contrast in both themes.
+- **Achievements (17.7)** are derived from the save like emblems: eight
+  achievements with bronze/silver/gold goals, no stored state, no
+  rewards, no fabricated history.

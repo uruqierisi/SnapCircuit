@@ -230,10 +230,13 @@ List<GeneratorParams> paramsChain(LevelProfile profile) {
 
 /// Whether [rows]x[cols] with [receivers] receivers and [cost] fits the
 /// profile of level [number] (validation, owner brief §7).
-bool fitsProfile(int number, int rows, int cols, int receivers, int cost) {
+/// A null [cost] skips the cost band (P9-corrected levels).
+bool fitsProfile(int number, int rows, int cols, int receivers, int? cost) {
   final profile = profileFor(number);
   if (rows != cols || !profile.sizes.contains(rows)) return false;
   final (rMin, rMax) = profile.receiversFor(rows);
   final (bLo, bHi) = _costBand[rows]!;
-  return receivers >= rMin && receivers <= rMax && cost >= bLo && cost <= bHi;
+  return receivers >= rMin &&
+      receivers <= rMax &&
+      (cost == null || (cost >= bLo && cost <= bHi));
 }

@@ -8,6 +8,7 @@ import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 import 'package:snap_circuit/game/solver/solver.dart';
 
+import 'budget_corrections.dart';
 import 'campaign_v2_spec.dart';
 
 /// Solver budget per candidate for v2. When it runs out, the generator's
@@ -168,8 +169,11 @@ LevelDefinition defineV2(int number, Difficulty difficulty, GeneratedPuzzle g) {
   final records = <LevelBuildRecord>[];
   final first = CampaignStructure.firstOfSegment(segment);
   for (var n = first; n < first + CampaignStructure.segmentSize; n++) {
-    final (level, record) = buildV2Level(n, taken);
-    taken.add(topologyFingerprint(level.puzzle, level.solution.board));
+    final (generated, record) = buildV2Level(n, taken);
+    // Later levels must not repeat the level as generated; a P9
+    // correction then replaces only its solution, budget and stars.
+    taken.add(topologyFingerprint(generated.puzzle, generated.solution.board));
+    final level = correctBudget(generated);
     levels.add(level);
     records.add(record);
     log?.call(
@@ -182,7 +186,7 @@ LevelDefinition defineV2(int number, Difficulty difficulty, GeneratedPuzzle g) {
   return (
     CampaignSegment(
       segment: segment,
-      version: campaignV2Version,
+      version: segmentVersionFor(segment),
       levels: levels,
     ),
     records,
@@ -199,7 +203,7 @@ Set<String> takenBefore(int segment) {
   }
   for (var s = 2; s < segment; s++) {
     for (final l in readSegment(s).levels) {
-      taken.add(topologyFingerprint(l.puzzle, l.solution.board));
+      taken.add(generationFingerprint(l));
     }
   }
   return taken;

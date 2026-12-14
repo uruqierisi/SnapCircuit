@@ -9,10 +9,10 @@
 | Unique topology fingerprints | 10000 |
 | Duplicates / near-duplicates | 0 |
 | Solver on start board | optimal 9863, feasible 75, unknown 62 |
-| Cost proven minimal | 9863 (98.6 %) |
-| Solver time, start board (ms) | median 0.3, p95 104.0, max 1859.0 |
-| Hint-budget solve of a played state (ms) | median 0.2, p95 76.9, max 337.5 |
-| Validation run | 341 s |
+| Cost proven minimal | 9920 (99.2 %) |
+| Solver time, start board (ms) | median 0.5, p95 185.8, max 3446.8 |
+| Hint-budget solve of a played state (ms) | median 0.4, p95 132.2, max 1089.0 |
+| Validation run | 799 s |
 
 ## Generation (levels 101–10,000)
 

@@ -4,6 +4,7 @@ import 'package:snap_circuit/game/generation/seeded_random.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 import 'package:snap_circuit/game/solver/solver.dart';
 
+import 'budget_corrections.dart';
 import 'campaign_v2_spec.dart';
 import 'segment_builder.dart' show v2Limits;
 
@@ -61,10 +62,22 @@ V2Check checkV2Level(LevelDefinition level) {
           result.cost! > level.solution.cost) {
         failures.add('optimal ${result.cost} exceeds the witness');
       }
-      if (level.solution.costIsProvenMinimum &&
-          result.cost != level.solution.cost) {
-        failures.add('proven ${level.solution.cost} but solver ${result.cost}');
+      final cost = result.cost!;
+      final contradicts = result.status == SolveStatus.optimal
+          ? cost != level.solution.cost
+          : cost < level.solution.cost;
+      if (level.solution.costIsProvenMinimum && contradicts) {
+        failures.add('proven ${level.solution.cost} but solver $cost');
       }
+  }
+  // P9: a corrected level's optimum is re-proven independently with the
+  // larger cap that established it (the 250k run may stop before proof).
+  if (provenOptima.containsKey(level.number)) {
+    final proof = CircuitSolver.solve(level.puzzle, limits: correctionLimits);
+    if (proof.status != SolveStatus.optimal ||
+        proof.cost != level.solution.cost) {
+      failures.add('P9 optimum not re-proven: $proof');
+    }
   }
 
   // A state real play produces, solved with the in-game hint budget.
@@ -86,12 +99,22 @@ V2Check checkV2Level(LevelDefinition level) {
 
   if (level.number >= firstV2Level) {
     final profile = profileFor(level.number);
+    // A P9-corrected level keeps its generated board and receivers; its
+    // proven cost may sit below the size's cost band (that is the very
+    // finding the correction fixes), so only the band check is waived and
+    // the corrected cost must be the listed, re-proven optimum.
+    final corrected = provenOptima[level.number];
+    if (corrected != null &&
+        (level.solution.cost != corrected ||
+            !level.solution.costIsProvenMinimum)) {
+      failures.add('P9 correction missing or not proven');
+    }
     if (!fitsProfile(
       level.number,
       level.rows,
       level.cols,
       level.metrics.receivers,
-      level.solution.cost,
+      corrected == null ? level.solution.cost : null,
     )) {
       failures.add('outside its difficulty profile');
     }
