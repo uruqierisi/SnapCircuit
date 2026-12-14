@@ -22,7 +22,7 @@ in widgets.
 | Platforms | Android + iOS, portrait-first, adaptive on large screens |
 | Business model | Free-to-play; optional rewarded ads and rate-limited interstitials; **no IAP** without separate approval |
 | Connectivity | Internet required to play (D-067); saves and lives regeneration stay local |
-| Launch content | 100-level campaign, daily challenge, daily rewards, device collection |
+| Launch content | 10,000-level campaign (the original 100 plus 9,900 generated, D-070), daily challenge, daily rewards, device collection |
 
 Emotional core: **understand → rotate → connect → watch electricity flow →
 activate devices → win → reward.** Difficulty comes from the puzzle itself,
@@ -158,6 +158,43 @@ persist the completion and rewards, play effects, show victory.
   difficulty, tutorial metadata, booster availability, star thresholds, optional
   objectives, solution witness, validation metadata. A developer command validates
   the whole campaign.
+
+
+### 9.1 Extended campaign: levels 101–10,000 (Phase 16, D-070)
+
+Levels 1–100 above are unchanged. The campaign continues to 10,000 levels
+in 20 named worlds of 500 levels, each with 5 sectors of 100 and 10-level
+checkpoints. Details are in `CAMPAIGN_GENERATION_10000.md` and
+`CAMPAIGN_WORLD_PROGRESSION.md`.
+
+| Levels | Tier | Character |
+|---|---|---|
+| 101–500 | Intermediate | 3×3 breathers to 7×7 in expert and milestone waves |
+| 501–1,000 | Advanced | Same sizes, higher pressure: more receivers, channels and cost |
+| 1,001–2,500 | Complex | 7×7 also in challenging and hard waves; crossings on 4×4; boards of 5×5 or smaller need 2+ receivers |
+| 2,501–5,000 | Expert | Pressure keeps rising per tier |
+| 5,001–7,500 | Master | Pressure keeps rising per tier |
+| 7,501–10,000 | Endgame | Highest pressure |
+
+Pressure = 0.45 × tier position + 0.55 × wave weight. It sets receivers,
+channels and where the solution cost sits in the board's band (3×3 3–9,
+4×4 5–14, 5×5 8–20, 6×6 12–28, 7×7 18–32 taps). Measured distributions:
+`CAMPAIGN_DIFFICULTY_DISTRIBUTION.md`.
+
+- **Wave** of 10 levels by the last digit: relaxed (1–2), standard
+  (3–5), challenging (6–7), hard (8), expert (9), milestone (0). Each
+  sector opens with a small-board breather.
+- Boards stay 3×3–7×7, chosen by wave, never enlarged by level number
+  alone. Difficulty comes from receivers, channels, crossings and
+  solution cost.
+- Every level can be won without boosters with stars reachable: the
+  stored solution fits the move budget, which comes from the same rules
+  as levels 1–100.
+- No level repeats another, up to rotation, reflection, channel
+  relabelling and decoy tiles.
+- Milestones: sector and world unlocks, landmarks at 1,000 / 2,500 /
+  5,000 / 7,500 completed, campaign complete at 10,000. Each is shown
+  once and pays no coins (§ milestones, D-065).
 
 ## 10. Moves and stars [§17]
 
@@ -303,7 +340,7 @@ Cinematic startup (D-062): the studio title with the website, circuit traces and
 the logo reveal on navy, then a fade into Home. There is no artificial delay
 and no white frame · Home hub (illustrated power laboratory that grows with progress, profile,
 Play with the real level, hearts with countdown, coins, sector progress, daily
-reward, daily challenge, events, settings; no attribution) · Level map (100 levels, lazy,
+reward, daily challenge, events, settings; no attribution) · Level map (one 100-level sector at a time with a world picker, lazy,
 auto-scroll to current, stars, milestones, replay) · Gameplay (level, moves,
 hearts, coins, pause, objectives, board, terminals, 5-booster bar) · Pause
 (resume, restart, settings, map, with a life-loss warning) · Out of Moves · Heart

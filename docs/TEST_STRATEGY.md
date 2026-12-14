@@ -62,3 +62,20 @@ from tiles") was enabled in Phase 5 with its assertion unchanged (D-044).
   (`support/prod_support.dart`), plus `save_persistence_test`, all run with
   `flutter drive` (AGENTS.md). Never use
   `pumpAndSettle` while Flame is mounted.
+
+## 7. 10,000-level campaign (Phase 16, D-070)
+
+| Concern | Test |
+|---|---|
+| Exactly 10,000 unique sequential ids; levels 1–100 byte-identical (FNV-1a fingerprint) | `test/game/levels/campaign_10000_assets_test.dart` |
+| Structure, ids, segments, fingerprint, generator profile | `test/game/levels/campaign_v2_test.dart` |
+| Lazy loading, LRU and pinning | `test/services/campaign_loader_test.dart` |
+| 100→101, no skipping, attempt past 100 survives restart | `test/services/campaign_10000_save_test.dart` |
+| Milestone keys, once only, no retroactive replay | `test/game/milestones/milestones_10000_test.dart` |
+| Map virtualization, sector bar, world picker, locks | `test/features/progression/map_10000_test.dart` |
+| All boosters on levels 100, 101, 150, 500, 501, 999, 1000, 2500, 5000, 7500, 9999, 10000 | `test/game/boosters/boosters_10000_test.dart` |
+| Emblems | `test/game/progression/emblems_test.dart` |
+| Every level re-validated independently; duplicates across all 10,000 | `dart run tool/validate_campaign_v2.dart --all` |
+| Determinism | `dart run tool/generate_campaign_v2.dart --check a-b` |
+| On device: 100→101 and advanced levels won by real taps | `integration_test/phase16_campaign_test.dart` |
+

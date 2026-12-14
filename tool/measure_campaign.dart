@@ -25,13 +25,23 @@ void main() {
   final v1Ms = w.elapsedMicroseconds / 1000;
   var bytes = v1Text.length;
   final parseMs = <double>[];
+  // Memory: RSS with the app's bounded cache (segment 1 + 4) versus every
+  // segment held at once (what lazy loading avoids). Host VM, indicative.
+  final rssV1 = ProcessInfo.currentRss;
+  final held = <CampaignSegment>[];
+  int? rssCache;
   for (var s = 2; s <= index.segments; s++) {
     final text = File(CampaignSegment.assetPath(s)).readAsStringSync();
     bytes += text.length;
     final t = Stopwatch()..start();
-    CampaignSegment.parse(text, segment: s);
+    held.add(CampaignSegment.parse(text, segment: s));
     parseMs.add(t.elapsedMicroseconds / 1000);
+    if (held.length == Campaign.maxLoadedSegments) {
+      rssCache = ProcessInfo.currentRss;
+    }
   }
+  final rssAll = ProcessInfo.currentRss;
+  final heldLevels = held.fold(0, (n, s) => n + s.levels.length);
   parseMs.sort();
   double q(double p) => parseMs[((parseMs.length - 1) * p).round()];
 
@@ -74,5 +84,14 @@ void main() {
     ..writeln(
       'progress view over 10,000 levels: '
       '${viewMs.toStringAsFixed(2)} ms',
+    )
+    ..writeln(
+      'RSS after segment 1: ${_mib(rssV1)} MiB; with the bounded cache '
+      '(+${Campaign.maxLoadedSegments} segments): '
+      '${rssCache == null ? 'n/a' : _mib(rssCache)} MiB; with all '
+      '${held.length + 1} segments held (${heldLevels + 100} levels): '
+      '${_mib(rssAll)} MiB (host VM, indicative)',
     );
 }
+
+String _mib(int bytes) => (bytes / 1024 / 1024).toStringAsFixed(1);

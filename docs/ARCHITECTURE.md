@@ -126,6 +126,7 @@ nothing inside the app.
 | Settings (theme, sound, music, haptics) | SharedPreferences via `SettingsStorage` | *exists* |
 | Player (progress, stars, coins, applied transaction ids, lives and regeneration anchor, active attempt) | One versioned JSON document (`save.json`) in the app-support directory, written atomically with a `.bak` of the previous save (D-041) | *exists* (Phase 4) |
 | Level definitions | Bundled `assets/levels/campaign_v1.json` (read-only, validated on load) | *exists* (Phase 3) |
+| Levels 101–10,000 | Bundled 100-level segments `assets/levels/campaign/seg_NNN.json` behind `campaign_index.json`; loaded lazily by `CampaignController.ensure` (segment 1 plus at most 4 cached, active and unlocked pinned); each validated on load (D-070) | *exists* (Phase 16) |
 
 All persisted documents carry a `schemaVersion` and a migration function. Saves
 are written atomically (whole document) to avoid partial-progress corruption.

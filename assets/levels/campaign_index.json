@@ -2,6 +2,6 @@
   "campaignId": "main",
   "version": 2,
   "segmentSize": 100,
-  "segments": 66,
-  "length": 6600
+  "segments": 100,
+  "length": 10000
 }
