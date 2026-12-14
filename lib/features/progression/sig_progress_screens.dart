@@ -116,14 +116,19 @@ class SigCollectionScreen extends ConsumerWidget {
                   for (final d in DeviceModel.collectable)
                     if (player.isNewDevice(d, progress)) d,
               },
-              onOpen: (device) => unawaited(
-                ref
-                    .read(playerControllerProvider.notifier)
-                    .command(
-                      (player, _, _, _) =>
-                          PlayerUpdated(player.markDeviceSeen(device)),
-                    ),
-              ),
+              onOpen: (device) {
+                if (SigSound.voiceOf(device) case final voice?) {
+                  ref.read(feedbackProvider).play(voice);
+                }
+                unawaited(
+                  ref
+                      .read(playerControllerProvider.notifier)
+                      .command(
+                        (player, _, _, _) =>
+                            PlayerUpdated(player.markDeviceSeen(device)),
+                      ),
+                );
+              },
               badge: ref
                   .watch(playerControllerProvider)
                   .value

@@ -70,7 +70,11 @@ void main() {
 
   test('warm-up loads every sound once; plays only restart it', () async {
     await sink.warmUp();
-    expect(loader.loads.length, SigSound.values.length);
+    // Device voices are rare and load on first play (Phase 17).
+    expect(
+      loader.loads.length,
+      SigSound.values.where((s) => s.device == null).length,
+    );
     expect(loader.loads.values, everyElement(1));
 
     for (var i = 0; i < 5; i++) {

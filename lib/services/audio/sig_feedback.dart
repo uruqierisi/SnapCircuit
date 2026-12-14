@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/services/audio/sig_voice.dart';
 
 /// Every moment of Concept D that has sound and haptics.
@@ -22,12 +23,46 @@ enum SigSound {
   coin('coin'),
   heartLoss('heart_loss'),
   retry('retry'),
-  ui('ui');
+  ui('ui'),
 
-  const SigSound(this.file);
+  // Expansion device voices (Phase 17, D-072): played when the device is
+  // collected and when its album card opens, never per board activation.
+  chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
+  electricMotorVoice('dev_electric_motor', DeviceModel.electricMotor),
+  helperDroneVoice('dev_helper_drone', DeviceModel.helperDrone),
+  capacitorBankVoice('dev_capacitor_bank', DeviceModel.capacitorBank),
+  holoSignVoice('dev_holo_sign', DeviceModel.holoSign),
+  teslaCoilVoice('dev_tesla_coil', DeviceModel.teslaCoil),
+  robotArmVoice('dev_robot_arm', DeviceModel.robotArm),
+  solarRoverVoice('dev_solar_rover', DeviceModel.solarRover),
+  plasmaGlobeVoice('dev_plasma_globe', DeviceModel.plasmaGlobe),
+  miningDrillVoice('dev_mining_drill', DeviceModel.miningDrill),
+  quantumComputerVoice('dev_quantum_computer', DeviceModel.quantumComputer),
+  windTurbineVoice('dev_wind_turbine', DeviceModel.windTurbine),
+  maglevGyroVoice('dev_maglev_gyro', DeviceModel.maglevGyro),
+  satelliteVoice('dev_satellite', DeviceModel.satellite),
+  fusionReactorVoice('dev_fusion_reactor', DeviceModel.fusionReactor),
+  laserEmitterVoice('dev_laser_emitter', DeviceModel.laserEmitter),
+  maintenanceMechVoice('dev_maintenance_mech', DeviceModel.maintenanceMech),
+  plasmaTurbineVoice('dev_plasma_turbine', DeviceModel.plasmaTurbine),
+  starShuttleVoice('dev_star_shuttle', DeviceModel.starShuttle),
+  infinityCoreVoice('dev_infinity_core', DeviceModel.infinityCore);
+
+  const SigSound(this.file, [this.device]);
 
   /// File in `assets/audio/sfx/` (original, synthesised; D-054).
   final String file;
+
+  /// The expansion device this voice belongs to, if any.
+  final DeviceModel? device;
+
+  /// The voice of [d], or null for devices that use [deviceOn].
+  static SigSound? voiceOf(DeviceModel d) {
+    for (final s in values) {
+      if (s.device == d) return s;
+    }
+    return null;
+  }
 
   /// The haptic that accompanies the sound, if any.
   SigHaptic get haptic => switch (this) {
@@ -36,6 +71,7 @@ enum SigSound {
     connect || deviceOn || booster || star || retry => SigHaptic.light,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
     victory || heartLoss => SigHaptic.heavy,
+    _ => SigHaptic.light,
   };
 
   /// Shortest gap before the same sound may start again: rapid taps
@@ -152,8 +188,9 @@ final class SigFeedbackLive implements SigFeedback {
 
   /// Loads every sound ahead of play, one after another, so the first
   /// tap of a level does not pay for loading.
+  /// Device voices are rare and load on first play.
   Future<void> warmUp() async {
-    for (final s in SigSound.values) {
+    for (final s in SigSound.values.where((s) => s.device == null)) {
       await _voice(s);
     }
   }

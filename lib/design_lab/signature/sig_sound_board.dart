@@ -36,6 +36,7 @@ class SigSoundBoard extends StatelessWidget {
     SigSound.heartLoss => 'Heart loss',
     SigSound.retry => 'Retry',
     SigSound.ui => 'Interface button',
+    _ => '${s.device?.label ?? 'Device'} voice',
   };
 
   @override

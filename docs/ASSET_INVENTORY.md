@@ -182,6 +182,7 @@ in Phase 5.5, byte-identical. The production app and the design lab both load th
 | `assets/branding/logo/01-primary-logo.png` | 2048×1536 PNG | Splash and main menu | light | Byte-identical copy of `design-references/branding/` primary logo (approved brand file, verified with `cmp`). Not modified. |
 | `assets/branding/logo/05-dark-background-logo.png` | 2048×1536 PNG | Splash and main menu | dark | Byte-identical copy of the approved dark-background logo. Not modified. |
 | `assets/audio/sfx/{tap,rotate,snap,connect,junction,disconnect,device_on,wrong,invalid,booster,victory,failure,star,coin,heart_loss,retry,ui}.wav` | 17 files, 44.1 kHz mono 16-bit PCM WAV, 2–175 KB (about 0.03–2.0 s) | Game sound effects | both | **Original**. Synthesised by `tool/audio/generate_sfx.py` (numpy, fixed seed 54, reproducible). Phase 5.4 (D-054) added tap, invalid, failure and ui, balanced loudness by RMS, low-passed the buzzes and added a short synthetic room tail. No samples or third-party audio. Kept as the shipping sounds by owner decision (D-055: no sound designer). |
+| `assets/audio/sfx/dev_*.wav` (charging_station, capacitor_bank, satellite, fusion_reactor, infinity_core, electric_motor, mining_drill, wind_turbine, maglev_gyro, plasma_turbine, helper_drone, robot_arm, solar_rover, maintenance_mech, star_shuttle, holo_sign, tesla_coil, plasma_globe, quantum_computer, laser_emitter) | 20 files, 44.1 kHz mono 16-bit PCM WAV, 22–116 KB (about 0.25–0.65 s), about 1 MB in all | Expansion device voices (Phase 17, D-072): played when the device is collected and when its album card opens | both | **Original**. Synthesised by `device_voices()` in `tool/audio/generate_sfx.py` (same primitives and seed; `--devices-only` regenerates them without touching the other sounds). No samples or third-party audio. |
 
 Signature tiles, devices, map, boosters, icons and effects are procedural Canvas
 drawing in `lib/game/board/` and `lib/shared/signature/`: original code with no
@@ -217,3 +218,12 @@ No placeholder images or audio files are in the repository.
 | Fonts | SIL OFL 1.1, verified |
 | V5 screenshots and video | Internal creative reference, not shipped |
 | Future art and audio | Must be original or carry a commercial licence recorded here before merge |
+
+## Phase 17 additions (D-072)
+
+- **Expansion device artwork (20 devices):** code-drawn painters in
+  `lib/game/board/sig_device_expansion_{a,b,c,d}.dart`, original, no files.
+- **Device voices:** the 20 `dev_*.wav` files above, original synthesis.
+- **Journey, Power Spin and CIRCUIT COMPLETE art:** code-drawn
+  (`lib/features/journey/`, `lib/features/spin/`,
+  `lib/shared/signature/sig_circuit_complete.dart`), no files.

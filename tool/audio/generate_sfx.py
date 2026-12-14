@@ -148,5 +148,63 @@ def main():
     save("ui", tone(sweep(900, 1250, 0.07), 0.07, 40, harmonics=(1, 0.15)), QUIET)
 
 
+def device_voices():
+    """Phase 17 (D-072): one short original voice per expansion device,
+    played when it is collected and when its album card opens. Grouped by
+    receiver family so each still sounds like its kind."""
+    def servo(f0, f1, n, gap):
+        whirr = lowpass(tone(sweep(f0, f1, 0.09), 0.09, 14, harmonics=(1, 0.5, 0.3)), 3200)
+        return mix(*[(whirr, i * gap) for i in range(n)])
+
+    def charge(f0, f1, secs, top):
+        hum = tone(sweep(f0, f1, secs), secs, 2.5, attack=0.05, harmonics=(1, 0.35, 0.15))
+        return room(mix((hum, 0), (tone(top, 0.3, 9, harmonics=(1, 0.2)) * 0.6, secs - 0.05)), 0.3, 0.18)
+
+    def spin(f0, f1, secs, grit):
+        body = tone(sweep(f0, f1, secs), secs, 3, attack=0.04, harmonics=(1, 0.6, 0.4, 0.2))
+        air = lowpass(noise(secs, 4, 4), 2500) * grit
+        return lowpass(mix((body, 0), (air, 0)), 3500)
+
+    def glow(freqs, secs, zap):
+        bells = [(tone(f, secs, 5, harmonics=(1, 0, 0.3)) * 0.6, i * 0.05) for i, f in enumerate(freqs)]
+        crack = lowpass(noise(0.08, 40, 1), 7000) * zap
+        return room(mix(*bells, (crack, 0)), 0.35, 0.2)
+
+    voices = {
+        # Battery family: charge-ups.
+        "charging_station": charge(180, 520, 0.35, 1046.5),
+        "capacitor_bank": mix(*[(tone(400 + 160 * i, 0.08, 30, harmonics=(1, 0.3)), i * 0.06) for i in range(5)]),
+        "satellite": room(mix((tone(1760, 0.12, 20), 0), (tone(1760, 0.12, 20) * 0.6, 0.18), (tone(2349, 0.2, 12) * 0.5, 0.36)), 0.4, 0.25),
+        "fusion_reactor": charge(70, 300, 0.5, 784),
+        "infinity_core": room(mix(*[(tone(f, 0.6, 3.5, harmonics=(1, 0.25)) * 0.5, i * 0.07) for i, f in enumerate((523.25, 783.99, 1046.5, 1567.98))]), 0.5, 0.25),
+        # Fan family: spin-ups.
+        "electric_motor": spin(90, 360, 0.45, 0.3),
+        "mining_drill": spin(60, 180, 0.4, 0.9),
+        "wind_turbine": lowpass(mix((noise(0.6, 3, 12) * 0.8, 0), (tone(sweep(110, 160, 0.6), 0.6, 3) * 0.4, 0)), 1800),
+        "maglev_gyro": tone(sweep(300, 1400, 0.5), 0.5, 3, attack=0.05, harmonics=(1, 0.1)),
+        "plasma_turbine": mix((spin(120, 480, 0.4, 0.5), 0), (lowpass(noise(0.1, 30, 1), 6000) * 0.4, 0.35)),
+        # Robot family: servo chirps.
+        "helper_drone": mix((servo(900, 1300, 2, 0.11), 0), (tone(sweep(1400, 2000, 0.1), 0.1, 20) * 0.5, 0.25)),
+        "robot_arm": servo(320, 520, 3, 0.12),
+        "solar_rover": mix((servo(260, 340, 2, 0.14), 0), (tone(1318.5, 0.25, 9) * 0.5, 0.3)),
+        "maintenance_mech": mix((tone(sweep(150, 90, 0.12), 0.12, 20) * 0.9, 0), (servo(220, 300, 2, 0.1), 0.12)),
+        "star_shuttle": mix((lowpass(noise(0.55, 3.5, 6), 1600), 0), (tone(sweep(200, 900, 0.5), 0.5, 4) * 0.4, 0.05)),
+        # Lamp family: glows and sparks.
+        "holo_sign": mix(*[(tone(1200, 0.04, 60) * 0.7, i * 0.07) for i in range(3)], (glow((880, 1318.5), 0.35, 0.0), 0.2)),
+        "tesla_coil": mix((lowpass(noise(0.3, 9, 1), 5000), 0), (tone(sweep(800, 2000, 0.3), 0.3, 8) * 0.25, 0)),
+        "plasma_globe": glow((659.25, 987.77, 1318.5), 0.5, 0.3),
+        "quantum_computer": mix(*[(tone(f, 0.05, 50), i * 0.045) for i, f in enumerate((1568, 2093, 1760, 2349, 1976, 2637))]),
+        "laser_emitter": tone(sweep(2600, 700, 0.25), 0.25, 9, harmonics=(1, 0.2)),
+    }
+    for name, x in voices.items():
+        save(f"dev_{name}", x, MID)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--devices-only" in sys.argv:
+        device_voices()
+    else:
+        main()
+        device_voices()

@@ -65,11 +65,18 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
     _start();
   }
 
+  /// A collected expansion device speaks with its own voice.
+  SigSound get _deviceSound => switch (_current) {
+    DeviceMilestone(:final device) =>
+      SigSound.voiceOf(device) ?? SigSound.deviceOn,
+    _ => SigSound.deviceOn,
+  };
+
   void _start() {
     _last = 0;
     if (widget.still) {
       _reveal.value = 1;
-      widget.feedback.play(SigSound.deviceOn);
+      widget.feedback.play(_deviceSound);
       return;
     }
     _reveal.forward(from: 0);
@@ -87,7 +94,7 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
       widget.feedback.play(
         _current is CampaignMilestone || _current is LandmarkMilestone
             ? SigSound.victory
-            : SigSound.deviceOn,
+            : _deviceSound,
       );
     }
     if (crossed(CelebrationTimeline.barEnd)) {
