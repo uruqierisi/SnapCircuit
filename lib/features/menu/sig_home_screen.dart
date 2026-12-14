@@ -176,6 +176,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       frame: CosmeticLooks.frame(
         player.cosmetics.equippedIn(CosmeticCategory.frame),
       ),
+      onMascot: () => ref.read(feedbackProvider).play(SigSound.star),
       daily: SigDailyEntry(palette: p),
       journey: SigJourneyEntry(palette: p),
       events: Column(

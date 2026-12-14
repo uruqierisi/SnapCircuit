@@ -71,7 +71,7 @@ void main() {
     await hold(2500);
 
     // The map: sectors, milestones, then replay a completed level.
-    await tap(find.bySemanticsLabel('LEVELS tab'), 1500);
+    await tap(find.bySemanticsLabel(RegExp('^LEVELS tab')), 1500);
     for (final dy in [-700.0, -700.0, 500.0]) {
       await tester.drag(find.byType(Scrollable).first, Offset(0, dy));
       await hold(1200);
@@ -85,7 +85,7 @@ void main() {
     await solve(pace: 320);
     await tap(find.bySemanticsLabel('Pause'), 1300);
     await tap(find.text('MENU'), 1400);
-    await tap(find.bySemanticsLabel('HOME tab'), 1400);
+    await tap(find.bySemanticsLabel(RegExp('^HOME tab')), 1400);
 
     // The current level.
     await tap(find.textContaining('PLAY  ·  LEVEL 36'), 1500);
@@ -94,8 +94,8 @@ void main() {
     await tap(find.text('MENU'), 1500);
 
     // Devices, then Dark mode and a few turns on level 37.
-    await tap(find.bySemanticsLabel('DEVICES tab'), 2200);
-    await tap(find.bySemanticsLabel('HOME tab'), 1000);
+    await tap(find.bySemanticsLabel(RegExp('^DEVICES tab')), 2200);
+    await tap(find.bySemanticsLabel(RegExp('^HOME tab')), 1000);
     await tap(find.bySemanticsLabel('Settings'), 1500);
     await tap(find.bySemanticsLabel('DARK theme'), 1800);
     await tap(find.bySemanticsLabel('Back'), 1800);

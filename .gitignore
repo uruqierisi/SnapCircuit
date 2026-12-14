@@ -70,3 +70,6 @@ dart_defines*.json
 /design-references/**/*.zip
 /design-references/**/*.7z
 /design-references/**/*.rar
+
+# Phase 18 dev-only art previews
+/test_preview/goldens/

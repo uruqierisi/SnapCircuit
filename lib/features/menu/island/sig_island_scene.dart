@@ -1,0 +1,237 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
+import 'package:snap_circuit/features/menu/island/island_effects.dart';
+import 'package:snap_circuit/features/menu/island/island_layout.dart';
+import 'package:snap_circuit/features/menu/island/sig_mascot.dart';
+
+/// The living Home environment (Phase 18.2, D-074): a floating power
+/// island in the sky. Day sky in Light mode, night sky and lamp-lit island
+/// in Dark mode. The island grows buildings with real campaign progress,
+/// its reactor charges with the current world, the current world's island
+/// floats in the distance, and Ohmi the robot lives on the plaza.
+///
+/// Performance: the sky, the distant island and the island with its
+/// buildings are static layers in their own repaint boundaries; the float
+/// only moves them. One ticker drives the light layer and the float, and
+/// stops with [still] (reduced motion) or when the Home tab is not built.
+class SigIslandScene extends StatefulWidget {
+  const SigIslandScene({
+    required this.progress,
+    required this.dark,
+    this.still = false,
+    this.onMascotTap,
+    this.islandCentre = 0.52,
+    super.key,
+  });
+
+  final IslandProgress progress;
+  final bool dark;
+  final bool still;
+  final VoidCallback? onMascotTap;
+
+  /// Vertical centre of the island as a share of the scene height.
+  final double islandCentre;
+
+  @override
+  State<SigIslandScene> createState() => _SigIslandSceneState();
+}
+
+class _SigIslandSceneState extends State<SigIslandScene>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker = createTicker(_onTick);
+  final ValueNotifier<double> _time = ValueNotifier(4.2);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.still) unawaited(_ticker.start());
+  }
+
+  @override
+  void didUpdateWidget(SigIslandScene old) {
+    super.didUpdateWidget(old);
+    if (widget.still && _ticker.isActive) _ticker.stop();
+    if (!widget.still && !_ticker.isActive) unawaited(_ticker.start());
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _time.dispose();
+    super.dispose();
+  }
+
+  void _onTick(Duration elapsed) =>
+      _time.value = 4.2 + elapsed.inMicroseconds / 1e6;
+
+  Widget _graded(Widget child) => widget.dark
+      ? ColorFiltered(
+          colorFilter: const ColorFilter.matrix(ArtTones.night),
+          child: child,
+        )
+      : child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth;
+        final h = box.maxHeight;
+        final size = math.min(w * 1.02, h * 0.62);
+        final left = (w - size) / 2;
+        final top = h * widget.islandCentre - size * 0.5;
+        return Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned.fill(
+              child: RepaintBoundary(
+                child: Image.asset(
+                  widget.dark ? ArtAssets.skyNight : ArtAssets.skyDay,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                ),
+              ),
+            ),
+            _Float(
+              time: _time,
+              period: 9,
+              amplitude: w * 0.01,
+              // Lower right, in the open sky beside the cliff: clear of the
+              // side buttons above and the Journey card below.
+              left: w * 0.73,
+              top: h * 0.615,
+              child: Opacity(
+                opacity: widget.dark ? 0.7 : 0.85,
+                child: RepaintBoundary(
+                  child: _graded(
+                    Image.asset(
+                      ArtAssets.world(widget.progress.world),
+                      width: w * 0.22,
+                      cacheWidth: (w * 0.22 * 2).round(),
+                      semanticLabel: null,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            _Float(
+              time: _time,
+              period: 6,
+              amplitude: size * 0.008,
+              left: left,
+              top: top,
+              child: SizedBox(
+                width: size,
+                height: size,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: RepaintBoundary(child: _graded(_island(size))),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: IslandEffectsPainter(
+                              time: _time,
+                              charge: widget.progress.worldCharge,
+                              night: widget.dark,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _mascot(size),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The island and the buildings it has earned, back pads first.
+  Widget _island(double size) {
+    final propW = size * IslandSpots.propWidth;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            ArtAssets.island,
+            cacheWidth: (size * 2).round().clamp(256, 1024),
+            gaplessPlayback: true,
+          ),
+        ),
+        for (final prop in widget.progress.built)
+          Positioned(
+            left: prop.pad.centre.dx * size - propW / 2,
+            top: prop.pad.centre.dy * size - propW * 0.78,
+            width: propW,
+            height: propW,
+            child: Image.asset(
+              ArtAssets.prop(prop.name),
+              cacheWidth: (propW * 2).round(),
+              gaplessPlayback: true,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _mascot(double size) {
+    final mh = size * IslandSpots.mascotHeight;
+    const feet = IslandSpots.mascotFeet;
+    return Positioned(
+      left: feet.dx * size - mh / 2,
+      top: feet.dy * size - mh * 0.97,
+      width: mh,
+      height: mh,
+      child: _graded(
+        SigMascot(height: mh, still: widget.still, onTap: widget.onMascotTap),
+      ),
+    );
+  }
+}
+
+/// Floats [child] up and down on the shared clock; only moves its layer.
+class _Float extends StatelessWidget {
+  const _Float({
+    required this.time,
+    required this.period,
+    required this.amplitude,
+    required this.left,
+    required this.top,
+    required this.child,
+  });
+
+  final ValueListenable<double> time;
+  final double period;
+  final double amplitude;
+  final double left;
+  final double top;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: left,
+    top: top,
+    child: ValueListenableBuilder<double>(
+      valueListenable: time,
+      builder: (context, t, child) => Transform.translate(
+        offset: Offset(0, math.sin(t * 2 * math.pi / period) * amplitude),
+        child: child,
+      ),
+      child: child,
+    ),
+  );
+}

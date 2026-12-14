@@ -196,7 +196,7 @@ void main() {
     await leaveToMenu(tester);
 
     // Map scroll.
-    await tester.tap(find.bySemanticsLabel('LEVELS tab'));
+    await tester.tap(find.bySemanticsLabel(RegExp('^LEVELS tab')));
     await wait(tester, 1200);
     expect(find.byType(SigMapScreen), findsOneWidget);
     await measure(tester, 'map_scroll', () async {

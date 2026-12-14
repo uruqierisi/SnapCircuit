@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
-import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
-import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
+import 'package:snap_circuit/features/menu/island/island_layout.dart';
+import 'package:snap_circuit/features/menu/island/sig_island_scene.dart';
 import 'package:snap_circuit/features/menu/sig_home_top_bar.dart';
 import 'package:snap_circuit/features/menu/sig_menu_parts.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
-import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/shared/signature/sig_shine.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
@@ -41,6 +40,7 @@ class SigHomeHub extends StatelessWidget {
     this.daily,
     this.events,
     this.journey,
+    this.onMascot,
     this.still = false,
     super.key,
   });
@@ -70,22 +70,24 @@ class SigHomeHub extends StatelessWidget {
   /// next-device card when given.
   final Widget? journey;
 
-  /// Reduced motion: the laboratory holds still.
+  /// The player tapped Ohmi, the island robot (a little reaction sound).
+  final VoidCallback? onMascot;
+
+  /// Reduced motion: the island holds still.
   final bool still;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
     final d = data;
-    final sector = CampaignSectors.sectorOf(d.progress.current);
     return Stack(
       fit: StackFit.expand,
       children: [
-        SigLabScene(
-          palette: p,
-          progress: LabProgress.of(d.progress),
-          sectorLit: d.progress.sectorCompleted(sector),
+        SigIslandScene(
+          progress: IslandProgress.of(d.progress),
+          dark: p.dark,
           still: still,
+          onMascotTap: onMascot,
         ),
         SafeArea(
           bottom: false,

@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/lab_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
+import 'package:snap_circuit/features/menu/island/island_effects.dart';
+import 'package:snap_circuit/features/menu/island/sig_island_scene.dart';
+import 'package:snap_circuit/features/menu/island/sig_mascot.dart';
 import 'package:snap_circuit/features/menu/lab/lab_backdrop.dart';
 import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
 import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
@@ -162,7 +165,7 @@ void main() {
     }
   });
 
-  testWidgets('reduced motion holds the lab still', (tester) async {
+  testWidgets('reduced motion holds the island still', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: SigHomeHub(
@@ -184,16 +187,17 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    final scene = tester.widget<SigLabScene>(find.byType(SigLabScene));
+    final scene = tester.widget<SigIslandScene>(find.byType(SigIslandScene));
     expect(scene.still, isTrue);
+    expect(find.byType(SigMascot), findsOneWidget);
     final live = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((c) => c.painter)
-        .whereType<LabLivePainter>()
+        .whereType<IslandEffectsPainter>()
         .single;
-    expect(live.time.value, SigLabScene.stillTime);
+    final before = live.time.value;
     await pumpFrames(tester, total: const Duration(seconds: 1));
-    expect(live.time.value, SigLabScene.stillTime);
+    expect(live.time.value, before);
     expect(find.text('Created by elevateurbox.com'), findsNothing);
   });
 }
