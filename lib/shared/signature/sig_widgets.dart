@@ -158,9 +158,11 @@ class SigHeading extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 8),
-      Text(
-        text,
-        style: SigType.counter.copyWith(color: palette.text, fontSize: 20),
+      Flexible(
+        child: Text(
+          text,
+          style: SigType.counter.copyWith(color: palette.text, fontSize: 20),
+        ),
       ),
     ],
   );

@@ -28,7 +28,8 @@ class SigLooksBanner extends StatelessWidget {
       child: SigPressable(
         onTap: onTap,
         child: Container(
-          height: 132,
+          // Grows with large text sizes instead of clipping its title.
+          constraints: const BoxConstraints(minHeight: 132),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -66,6 +67,7 @@ class SigLooksBanner extends StatelessWidget {
               ),
               SizedBox(
                 width: 132,
+                height: 108,
                 child: Stack(
                   children: [
                     for (final (i, item) in fan.indexed)

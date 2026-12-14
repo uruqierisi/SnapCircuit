@@ -122,25 +122,30 @@ class _Contact extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Opacity(
-                    opacity: selected ? 1 : 0.62,
-                    child: SizedBox.square(
-                      dimension: 32,
-                      child: Center(child: item.icon(selected)),
+              // Large text sizes shrink the tab's content to its slot
+              // rather than overflowing it.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Opacity(
+                      opacity: selected ? 1 : 0.62,
+                      child: SizedBox.square(
+                        dimension: 32,
+                        child: Center(child: item.icon(selected)),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    item.label,
-                    style: SigType.label.copyWith(
-                      color: selected ? p.text : p.textOnTray,
-                      fontSize: 12,
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      style: SigType.label.copyWith(
+                        color: selected ? p.text : p.textOnTray,
+                        fontSize: 12,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               if (badge != null)
                 Positioned(
