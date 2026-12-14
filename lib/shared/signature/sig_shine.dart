@@ -89,9 +89,8 @@ class _SigShineState extends State<SigShine>
       Positioned.fill(
         child: IgnorePointer(
           child: RepaintBoundary(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.radius),
-              child: CustomPaint(painter: _Glint(_c, widget.glint)),
+            child: CustomPaint(
+              painter: _Glint(_c, widget.glint, widget.radius),
             ),
           ),
         ),
@@ -101,10 +100,11 @@ class _SigShineState extends State<SigShine>
 }
 
 class _Glint extends CustomPainter {
-  _Glint(this.k, this.white) : super(repaint: k);
+  _Glint(this.k, this.white, this.radius) : super(repaint: k);
 
   final Animation<double> k;
   final Color white;
+  final double radius;
 
   /// Share of the loop spent sweeping.
   static const double sweep = 0.25;
@@ -116,8 +116,12 @@ class _Glint extends CustomPainter {
     final band = size.height * 0.9;
     final x = -band + (size.width + band * 2) * Curves.easeInOut.transform(t);
     final strength = math.sin(math.pi * t);
+    // Clip only while a glint is drawn: an idle frame records nothing.
     canvas
       ..save()
+      ..clipRRect(
+        RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      )
       ..translate(x, 0)
       ..skew(-0.5, 0);
     canvas.drawRect(

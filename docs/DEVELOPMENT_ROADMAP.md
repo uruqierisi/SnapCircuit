@@ -34,17 +34,17 @@ created after owner approval (D-036)._
 | Checkpoint | Scope | Status |
 |---|---|---|
 | 17.0 | Current-state audit and physical-device baseline | Audit done (baseline 956 tests green at `0b68a62`); OPPO not connected, hardware checks pending |
-| 17.1 | Art direction and original asset system | PARTIAL (20 devices, Journey/Spin/victory art; illustration needs listed in the report) |
-| 17.2 | Startup and living Home environment | PARTIAL (Journey card, Spin entry; startup unchanged) |
-| 17.3 | Gameplay animation and game feel | NOT STARTED |
-| 17.4 | Victory, reward and transition overhaul | PARTIAL (CIRCUIT COMPLETE burst, Hard/Super Hard treatment, event progress beat; reward flight and crate unchanged) |
+| 17.1 | Art direction and original asset system | DONE within the no-spend rule: `docs/PHASE17_ART_DIRECTION.md` (direction, honest gaps, asset production specification). Hand-painted illustration needs a funded artist (owner decision) |
+| 17.2 | Startup and living Home environment | DONE: animated lab (D-060), cinematic startup (D-062, kept), Journey card, Spin entry, PLAY shine, equipped frame on the badge |
+| 17.3 | Gameplay animation and game feel | DONE: lift and shadow, snap flash, crackle, charging tray rim, ambient backdrop (D-073) |
+| 17.4 | Victory, reward and transition overhaul | DONE: CIRCUIT COMPLETE, prestige, victory effects, Journey coin flight with rolling counter, staged crate opening |
 | 17.5 | Journey Rewards and progression | DONE (domain, save v9, screen, Home card, tests) |
 | 17.6 | Daily Power Spin | DONE (domain, wheel, published odds, tests) |
-| 17.7 | Events, profile and achievements | NOT STARTED |
+| 17.7 | Events, profile and achievements | DONE: Profile player card, 8 achievements with medals, emblems, record book; event cards with depth, flowing bar, bobbing ready crates |
 | 17.8 | Device Collection Albums (+ §26 Expanded Device Universe) | DONE (Original and World series, NEW markers and tab badge, 20 devices, board variants) |
-| 17.9 | Cosmetics, Shop and Power Deals | DONE for this phase: Power Deals in the isolated test store; cosmetics proposal awaiting owner approval |
-| 17.10 | Audio, haptics and performance | PARTIAL (20 device voices; emulator perf compared with baseline; OPPO pending; haptics unchanged) |
-| 17.11 | Regression testing and commercial review | DONE on the emulator (`docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`); OPPO pending |
+| 17.9 | Cosmetics, Shop and Power Deals | DONE: Looks shop with 48 approved coin-only items, save v10 (D-073); Power Deals in the isolated test store |
+| 17.10 | Audio, haptics and performance | DONE on the emulator: device voices, crate chime and haptic on the burst, profile-mode perf against the baseline; OPPO pending (not connected) |
+| 17.11 | Regression testing and commercial review | DONE on the emulator (`docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`, `docs/PHASE17_CONTINUATION_REPORT.md`); OPPO pending |
 | §19 | Difficulty progression review | DONE (analysis only, `docs/PHASE17_DIFFICULTY_AUDIT.md`) |
 
 Final verification (§24) also covers §26: devices render in every state,

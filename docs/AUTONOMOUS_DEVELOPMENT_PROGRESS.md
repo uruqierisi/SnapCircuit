@@ -219,7 +219,16 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   store and the cosmetics proposal (`fa9bb59`), device-review fixes and the
   Phase 17 device evidence run (`9d4b03e`). Emulator: showcase 4/4, perf
   compared with the baseline (no measurable regression), release APK built.
-- **Resume point:** 17.3 gameplay feel and 17.7 events/profile/achievements
-  are not started; cosmetics, difficulty P9/P2 and the economy change wait
-  for the owner. OPPO hardware queue: Phase 17 showcase, profile-mode perf,
-  device voices on the speaker.
+- **2026-12-14: continuation (owner decisions, D-073).** P9 applied to 57
+  levels (`71b64ea`); Looks shop, save v10 and Profile redesign
+  (`7206da6`); board feel (`5ec065a`); reward motion (`8f9e32c`); Home
+  shine and frame (`0e4d570`); ambient backdrop (`07333a0`); device-review
+  fixes and the looks device test (`cadd1e6`); economy re-run (`464ef05`);
+  art direction (`4d15f28`); crate burst cue (`a9e6b43`); shine perf
+  (`8439ad1`); event card motion. Report:
+  `docs/PHASE17_CONTINUATION_REPORT.md`.
+- **Resume point:** Phase 17 is delivered on the emulator. Waiting for the
+  owner: P2, funded illustration, OPPO reconnection. OPPO hardware queue
+  (test id, `--keep-app-running`): `phase17_showcase_test`,
+  `phase17_looks_test`, profile-mode `phase5_5_perf_test`, device voices
+  and crate chime on the speaker, Spin wheel at 60 Hz, rapid taps, memory.

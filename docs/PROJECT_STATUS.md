@@ -34,7 +34,7 @@ _Last updated: 2026-12-14 (Phase 17)_
 | Phase 16: 10,000-level campaign (owner expansion) | **COMPLETED** (D-070, `docs/PHASE16_CAMPAIGN_10000_REPORT.md`); 10,000 levels validated, emulator verified |
 | Phase 14: Production QA | **COMPLETED** (D-071, `docs/PHASE14_PRODUCTION_QA_REPORT.md`); 956 tests, 12/12 device suites on the emulator; OPPO timing pending |
 | Phase 15: Release readiness | **COMPLETED** (`docs/PHASE15_RELEASE_READINESS_REPORT.md`); not published; uploadable build needs the owner's upload key |
-| Phase 17: Premium commercial experience (owner brief) | **PARTIAL** (D-072, `docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`): 20 devices, Journey Rewards, Power Spin, album, CIRCUIT COMPLETE, Power Deals (test store) done; 17.3 and 17.7 not started; cosmetics and difficulty await owner decisions; OPPO checks pending |
+| Phase 17: Premium commercial experience (owner brief) | **IMPLEMENTED on the emulator** (D-072, D-073; `docs/PHASE17_PREMIUM_COMMERCIAL_EXPERIENCE_REPORT.md`, `docs/PHASE17_CONTINUATION_REPORT.md`): all checkpoints 17.0–17.11 delivered, P9 applied, Looks shop (48 items, save v10), Profile and achievements, game feel and reward motion. Open: OPPO hardware checks (phone not connected), P2 (owner decision), funded illustration (owner decision) |
 
 Developer: **ElevateUrBox** (https://elevateurbox.com). App id
 `com.elevateurbox.snapcircuit` (Android + iOS). Attribution: **Created by elevateurbox.com**.

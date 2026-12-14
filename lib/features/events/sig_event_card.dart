@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
+import 'package:snap_circuit/features/events/sig_event_motion.dart';
 import 'package:snap_circuit/game/events/event_definition.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
@@ -46,12 +47,25 @@ class SigEventCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: p.backgroundTop,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [p.surface, p.backgroundTop],
+        ),
         borderRadius: BorderRadius.circular(SigRadii.panel),
         border: Border.all(
           color: view.claimable.isEmpty ? p.surfaceEdge : p.accent,
           width: 2,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: view.claimable.isEmpty
+                ? p.shadow
+                : p.accent.withValues(alpha: 0.35),
+            blurRadius: view.claimable.isEmpty ? 8 : 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,16 +196,27 @@ class _Bar extends StatelessWidget {
       borderRadius: BorderRadius.circular(5),
     ),
     alignment: Alignment.centerLeft,
-    child: FractionallySizedBox(
-      widthFactor: k.clamp(0.0, 1.0),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          gradient: LinearGradient(
-            colors: [palette.accent, palette.energyOf(0)],
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          widthFactor: k.clamp(0.0, 1.0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              gradient: LinearGradient(
+                colors: [palette.accent, palette.energyOf(0)],
+              ),
+            ),
           ),
         ),
-      ),
+        if (k > 0 && k < 1)
+          SigEventPulse(
+            builder: (_, t) =>
+                CustomPaint(painter: SigBarShimmer(palette, t, k)),
+          ),
+      ],
     ),
   );
 }
@@ -233,16 +258,20 @@ class _CrateStop extends StatelessWidget {
             children: [
               Opacity(
                 opacity: reached ? 1 : 0.55,
-                child: SigArt(
-                  size: _Track.crate,
-                  draw: (c) => SigEventIcons.crate(
-                    c,
-                    p,
-                    milestone.crate.tier,
-                    opened: opened,
-                    ready: ready,
-                  ),
-                ),
+                child: ready
+                    ? SigEventPulse(
+                        builder: (_, t) {
+                          final b = crateBob(t);
+                          return Transform.translate(
+                            offset: Offset(0, b.dy),
+                            child: Transform.scale(
+                              scale: 1 + 0.06 * b.glow,
+                              child: _art(p),
+                            ),
+                          );
+                        },
+                      )
+                    : _art(p),
               ),
               const SizedBox(height: 2),
               Text(
@@ -258,4 +287,15 @@ class _CrateStop extends StatelessWidget {
       ),
     );
   }
+
+  Widget _art(SignaturePalette p) => SigArt(
+    size: _Track.crate,
+    draw: (c) => SigEventIcons.crate(
+      c,
+      p,
+      milestone.crate.tier,
+      opened: opened,
+      ready: reached && !opened,
+    ),
+  );
 }

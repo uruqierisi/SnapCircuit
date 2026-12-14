@@ -227,3 +227,22 @@ No placeholder images or audio files are in the repository.
 - **Journey, Power Spin and CIRCUIT COMPLETE art:** code-drawn
   (`lib/features/journey/`, `lib/features/spin/`,
   `lib/shared/signature/sig_circuit_complete.dart`), no files.
+
+## Phase 17 continuation (D-073)
+
+No asset files were added. Everything below is original code-drawn art.
+
+- **Looks (48 cosmetics):** materials and colours in
+  `lib/app/theme/cosmetic_looks.dart`, previews in
+  `lib/features/cosmetics/`, frame rings in
+  `lib/shared/signature/sig_frame_ring.dart`, victory effects in
+  `sig_victory_burst.dart`.
+- **Achievement medals:** `lib/features/profile/sig_achievements.dart`,
+  metals in `lib/app/theme/medal_colors.dart`.
+- **Board feel, backdrop and reward motion:**
+  `lib/game/board/sig_feel.dart`,
+  `lib/shared/signature/sig_play_backdrop.dart`,
+  `sig_reward_flight.dart`, `sig_shine.dart` and
+  `lib/features/events/sig_crate_opening.dart`.
+- **Commissioned illustration:** none. The production specification for
+  the owner is in `docs/PHASE17_ART_DIRECTION.md` §5.
