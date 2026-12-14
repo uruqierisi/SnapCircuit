@@ -37,6 +37,7 @@ class SigHomeHub extends StatelessWidget {
     this.badge,
     this.daily,
     this.events,
+    this.journey,
     this.still = false,
     super.key,
   });
@@ -58,6 +59,10 @@ class SigHomeHub extends StatelessWidget {
   /// The power events and Watch & Earn entries (Phases 10–11), on the
   /// right over the lab.
   final Widget? events;
+
+  /// Journey Rewards and the next device (Phase 17); replaces the plain
+  /// next-device card when given.
+  final Widget? journey;
 
   /// Reduced motion: the laboratory holds still.
   final bool still;
@@ -103,10 +108,11 @@ class SigHomeHub extends StatelessWidget {
                   children: [?daily, const Spacer(), ?events],
                 ),
                 const Spacer(),
-                SigGlass(
-                  palette: p,
-                  child: SigNextDevice(palette: p, progress: d.progress),
-                ),
+                journey ??
+                    SigGlass(
+                      palette: p,
+                      child: SigNextDevice(palette: p, progress: d.progress),
+                    ),
                 const SizedBox(height: 10),
                 SigButton(
                   palette: p,
@@ -166,11 +172,10 @@ class SigNextDevice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = palette;
-    final all = DeviceModel.collectable.length;
-    final done = progress.revealedDevices >= all;
-    final sector = CampaignSectors.sectorOf(progress.current);
-    final device = CampaignSectors.milestoneDevice(sector);
-    final at = CampaignSectors.milestoneLevel(sector);
+    final all = progress.collectableDevices;
+    final next = progress.nextDevice;
+    final done = next == null;
+    final (device, at) = next ?? (DeviceModel.circuitCore, progress.levels);
     final text = done
         ? 'ALL $all DEVICES POWERED'
         : 'NEXT DEVICE · ${device.label.toUpperCase()} · LEVEL $at';

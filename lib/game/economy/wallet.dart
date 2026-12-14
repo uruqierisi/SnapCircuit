@@ -12,7 +12,13 @@ enum CoinReason {
   extraMoves,
   livesRefill,
   storePurchase,
-  realMoneyPurchase;
+  realMoneyPurchase,
+
+  /// Journey Rewards node (Phase 17, D-072).
+  journeyReward,
+
+  /// Daily Power Spin (Phase 17, D-072).
+  powerSpin;
 
   static CoinReason fromName(String name) {
     for (final reason in values) {

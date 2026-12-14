@@ -9,6 +9,10 @@ import 'package:snap_circuit/game/solver/witness_plan.dart';
 /// A board state of a real campaign level, analysed by the real engine.
 /// The design lab never computes connectivity itself.
 final class LabScene implements BoardScene {
+  /// Lab scenes keep the original device looks.
+  @override
+  int? get campaignLevel => null;
+
   LabScene._(this.level, this.puzzle, this.movesUsed)
     : analysis = CircuitAnalyzer.analyze(puzzle);
 

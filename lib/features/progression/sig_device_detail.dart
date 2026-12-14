@@ -50,6 +50,28 @@ class SigDeviceDetail extends StatelessWidget {
     DeviceModel.advancedRobot => 'Its visor scanner sweeps once it boots.',
     DeviceModel.generator => 'Copper coils glow and arcs jump the posts.',
     DeviceModel.circuitCore => 'Nine cores light in a travelling wave.',
+    DeviceModel.chargingStation =>
+      'Its screen fills bar by bar as the plug drinks.',
+    DeviceModel.electricMotor => 'Copper windings warm up and the rotor whirs.',
+    DeviceModel.helperDrone => 'Lifts off its skids and hovers, eyes alight.',
+    DeviceModel.capacitorBank => 'Three cans charge one after another.',
+    DeviceModel.holoSign => 'A hologram flickers up out of thin air.',
+    DeviceModel.teslaCoil => 'Arcs crackle from the crown on every pulse.',
+    DeviceModel.robotArm => 'Lifts from rest and sways, gripper ready.',
+    DeviceModel.solarRover => 'Its deck drinks light while the mast scans.',
+    DeviceModel.plasmaGlobe => 'Filaments of light wander inside the glass.',
+    DeviceModel.miningDrill => 'The spiral bit bites down into the rock.',
+    DeviceModel.quantumComputer =>
+      'Qubits blink in patterns nobody can predict.',
+    DeviceModel.windTurbine => 'Three long blades wind up to cruising speed.',
+    DeviceModel.maglevGyro => 'Floats off its magnets and spins on nothing.',
+    DeviceModel.satellite => 'Its solar wings charge one cell at a time.',
+    DeviceModel.fusionReactor => 'A loop of plasma races round the ring.',
+    DeviceModel.laserEmitter => 'One clean beam, one bright glint.',
+    DeviceModel.maintenanceMech => 'Its visor lights and it shifts its weight.',
+    DeviceModel.plasmaTurbine => 'The intake glows and roars up to speed.',
+    DeviceModel.starShuttle => 'Engines glow on the cradle, ready to fly.',
+    DeviceModel.infinityCore => 'Energy loops the frame and never ends.',
   };
 
   @override

@@ -203,3 +203,14 @@ OPPO returns.
   55.9 MB. Target API 36 meets Play's 2026 rule. Wrote store listing
   drafts, the compliance review and the owner checklist. Nothing was
   published.
+
+## Phase 17 (owner brief, D-072)
+
+Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
+
+- **2026-12-14: 17.0 audit.** Baseline at `0b68a62`: format, analyze and 956
+  tests green. OPPO A72 not connected; hardware queue above stays pending.
+- **2026-12-14: first checkpoint.** §26 Expanded Device Universe (20
+  devices, unlocks from level 250, board variants), Journey Rewards, Daily
+  Power Spin, save v9, Home Journey card and Spin entry, difficulty audit
+  (analysis only), Phase 17 economy report. 1,041 tests.

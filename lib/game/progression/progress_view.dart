@@ -2,6 +2,7 @@ import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 
 /// A read-only view of the player's campaign progress, by level number,
@@ -132,13 +133,30 @@ final class ProgressView {
     return done;
   }
 
-  /// Whether the collection shows [device] as revealed: its milestone
-  /// level has been completed (the power source is always known).
+  /// Whether the collection shows [device] as revealed: its unlock level
+  /// has been completed (the power source is always known).
   bool isRevealed(DeviceModel device) {
     if (device == DeviceModel.source) return true;
-    final milestone = CampaignSectors.milestoneOf(device, levels: levels);
+    final milestone = DeviceUnlocks.levelOf(device, levels: levels);
     return milestone != null && isCompleted(milestone);
   }
 
   int get revealedDevices => DeviceModel.collectable.where(isRevealed).length;
+
+  /// The next device to collect and the level that collects it, or null
+  /// when every device this campaign offers is collected.
+  (DeviceModel, int)? get nextDevice {
+    (DeviceModel, int)? best;
+    for (final d in DeviceModel.collectable) {
+      final at = DeviceUnlocks.levelOf(d, levels: levels);
+      if (at == null || isCompleted(at)) continue;
+      if (best == null || at < best.$2) best = (d, at);
+    }
+    return best;
+  }
+
+  /// Devices this campaign can collect.
+  int get collectableDevices => DeviceModel.collectable
+      .where((d) => DeviceUnlocks.levelOf(d, levels: levels) != null)
+      .length;
 }

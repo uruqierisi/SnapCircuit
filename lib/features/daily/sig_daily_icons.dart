@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
@@ -59,5 +60,36 @@ abstract final class SigDailyIcons {
     }
     final ink = SigInk(c, p)..glow(Offset.zero, 0.95, p.coin, 0.5 * lit);
     ink.solid(path, SigInk.mix(p.glassOff, p.coin, lit), outline: 0.06);
+  }
+
+  /// The Power Spin rotor: a geared wheel with a brush pointer.
+  static void rotor(Canvas c, SignaturePalette p) {
+    final ink = SigInk(c, p)..solid(SigInk.circle(0, 0.06, 0.84), p.gold);
+    for (var i = 0; i < 8; i++) {
+      final a = i * math.pi / 4;
+      final path = Path()
+        ..moveTo(0, 0.06)
+        ..arcTo(
+          Rect.fromCircle(center: const Offset(0, 0.06), radius: 0.68),
+          a,
+          math.pi / 4,
+          false,
+        )
+        ..close();
+      c.drawPath(
+        path,
+        Paint()..color = i.isEven ? p.surfaceHigh : p.energyOf(0),
+      );
+    }
+    ink.solid(SigInk.circle(0, 0.06, 0.2), p.gold);
+    ink.solid(
+      SigInk.poly(const [
+        Offset(-0.18, -0.96),
+        Offset(0.18, -0.96),
+        Offset(0, -0.6),
+      ]),
+      p.coinShade,
+      outline: 0.05,
+    );
   }
 }

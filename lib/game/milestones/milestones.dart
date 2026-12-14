@@ -5,6 +5,7 @@ import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 
@@ -24,16 +25,14 @@ abstract final class Milestones {
   ) {
     final view = ProgressView.of(progress, campaign);
     final devices = DeviceModel.collectable
-        .where(
-          (d) => CampaignSectors.milestoneOf(d, levels: view.levels) != null,
-        )
+        .where((d) => DeviceUnlocks.levelOf(d, levels: view.levels) != null)
         .toList();
     final collected = devices.where(view.isRevealed).toList()
       ..sort(
-        (a, b) => CampaignSectors.milestoneOf(
+        (a, b) => DeviceUnlocks.levelOf(
           a,
           levels: view.levels,
-        )!.compareTo(CampaignSectors.milestoneOf(b, levels: view.levels)!),
+        )!.compareTo(DeviceUnlocks.levelOf(b, levels: view.levels)!),
       );
     final complete = view.completedLevels == view.levels;
     // The original ten 10-level sectors (levels 1–100) keep their own

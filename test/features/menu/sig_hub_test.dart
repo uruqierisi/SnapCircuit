@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/lab_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/menu/lab/lab_backdrop.dart';
 import 'package:snap_circuit/features/menu/lab/lab_layout.dart';
 import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
@@ -63,12 +64,23 @@ void main() {
   testWidgets('the next device and the collection count are real', (
     tester,
   ) async {
-    await bootToMenu(tester, saves: seededSaves(12));
+    await bootToMenu(
+      tester,
+      saves: seededSaves(
+        12,
+        bestStars: {
+          for (var l = 1; l <= 11; l++) 'c${'$l'.padLeft(3, '0')}': 3,
+        },
+      ),
+    );
+    // The Journey Rewards card carries the next device (Phase 17).
     expect(
-      find.bySemanticsLabel(RegExp('^Next device .*, at level 20')),
+      find.bySemanticsLabel(
+        RegExp(r'^Journey rewards\. .*Next device Mini Robot at level 20\.'),
+      ),
       findsOneWidget,
     );
-    expect(find.byType(SigNextDevice), findsOneWidget);
+    expect(find.byType(SigJourneyEntry), findsOneWidget);
   });
 
   testWidgets('the map offers a way back to the current level', (tester) async {

@@ -3,6 +3,10 @@ import 'dart:ui';
 
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/channel_symbol.dart';
+import 'package:snap_circuit/game/board/sig_device_expansion_a.dart';
+import 'package:snap_circuit/game/board/sig_device_expansion_b.dart';
+import 'package:snap_circuit/game/board/sig_device_expansion_c.dart';
+import 'package:snap_circuit/game/board/sig_device_expansion_d.dart';
 import 'package:snap_circuit/game/board/sig_device_ink.dart';
 import 'package:snap_circuit/game/board/sig_device_kinds.dart';
 import 'package:snap_circuit/game/board/sig_device_kinds_more.dart';
@@ -179,6 +183,26 @@ final class SigDeviceArt {
     DeviceModel.advancedRobot => SigDeviceKindsMore.advancedRobot(x),
     DeviceModel.generator => SigDeviceKindsMore.generator(x),
     DeviceModel.circuitCore => SigDeviceKindsMore.circuitCore(x),
+    DeviceModel.chargingStation => SigDeviceExpansionA.chargingStation(x),
+    DeviceModel.electricMotor => SigDeviceExpansionA.electricMotor(x),
+    DeviceModel.helperDrone => SigDeviceExpansionA.helperDrone(x),
+    DeviceModel.capacitorBank => SigDeviceExpansionA.capacitorBank(x),
+    DeviceModel.holoSign => SigDeviceExpansionA.holoSign(x),
+    DeviceModel.teslaCoil => SigDeviceExpansionB.teslaCoil(x),
+    DeviceModel.robotArm => SigDeviceExpansionB.robotArm(x),
+    DeviceModel.solarRover => SigDeviceExpansionB.solarRover(x),
+    DeviceModel.plasmaGlobe => SigDeviceExpansionB.plasmaGlobe(x),
+    DeviceModel.miningDrill => SigDeviceExpansionB.miningDrill(x),
+    DeviceModel.quantumComputer => SigDeviceExpansionC.quantumComputer(x),
+    DeviceModel.windTurbine => SigDeviceExpansionC.windTurbine(x),
+    DeviceModel.maglevGyro => SigDeviceExpansionC.maglevGyro(x),
+    DeviceModel.satellite => SigDeviceExpansionC.satellite(x),
+    DeviceModel.fusionReactor => SigDeviceExpansionC.fusionReactor(x),
+    DeviceModel.laserEmitter => SigDeviceExpansionD.laserEmitter(x),
+    DeviceModel.maintenanceMech => SigDeviceExpansionD.maintenanceMech(x),
+    DeviceModel.plasmaTurbine => SigDeviceExpansionD.plasmaTurbine(x),
+    DeviceModel.starShuttle => SigDeviceExpansionD.starShuttle(x),
+    DeviceModel.infinityCore => SigDeviceExpansionD.infinityCore(x),
   };
 
   /// Channel symbol tag (shape, not colour only); a fault shows a red X.

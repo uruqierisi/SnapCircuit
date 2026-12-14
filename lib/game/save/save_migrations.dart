@@ -1,7 +1,10 @@
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 8;
+const int currentSaveVersion = 9;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -16,6 +19,7 @@ const Map<int, SaveMigration> saveMigrations = {
   5: _v5ToV6,
   6: _v6ToV7,
   7: _v7ToV8,
+  8: _v8ToV9,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -129,3 +133,58 @@ Map<String, Object?> _v7ToV8(Map<String, Object?> json) => {
     'entitlements': <Object?>[],
   },
 };
+
+/// v9 (Phase 17, D-072): Journey Rewards, the Daily Power Spin and album
+/// views. Nothing is paid retroactively: nodes the player already passed
+/// are settled as legacy. Devices already collected count as seen, and
+/// expansion devices the player passed long ago are marked celebrated, so
+/// an update never plays a burst of unlock popups.
+Map<String, Object?> _v8ToV9(Map<String, Object?> json) {
+  final reached = _highestCompleted(json['progress']);
+  final baseline = reached - reached % 10;
+  final collected = [
+    for (final d in DeviceModel.collectable)
+      if ((DeviceUnlocks.levelOf(d, levels: CampaignStructure.levels) ??
+              reached + 1) <=
+          reached)
+        d,
+  ];
+  final celebrated = json['celebrated'];
+  return {
+    ...json,
+    'celebrated': celebrated is List<Object?>
+        ? {
+            ...celebrated,
+            for (final d in collected)
+              if (d.isExpansion) 'device:${d.name}',
+          }.toList()
+        : celebrated,
+    'rewards': <String, Object?>{
+      'journey': <String, Object?>{
+        'baseline': baseline,
+        'through': baseline,
+        'claimed': <Object?>[],
+      },
+      'spin': const <String, Object?>{
+        'lastDay': null,
+        'lastSection': null,
+        'spins': 0,
+      },
+      'seenDevices': [for (final d in collected) d.name],
+    },
+  };
+}
+
+/// The highest campaign level with saved stars (0 when none; malformed
+/// progress is left for the decoder to report).
+int _highestCompleted(Object? progress) {
+  if (progress is! Map<String, Object?>) return 0;
+  final best = progress['bestStars'];
+  if (best is! Map<String, Object?>) return 0;
+  var highest = 0;
+  for (final id in best.keys) {
+    final n = CampaignStructure.numberOf(id);
+    if (n != null && n > highest) highest = n;
+  }
+  return highest;
+}

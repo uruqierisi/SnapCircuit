@@ -32,6 +32,7 @@ void main() {
   const v6Path = 'test/fixtures/saves/v6_ads_mid_attempt.json';
   const v7Path = 'test/fixtures/saves/v7_celebrations_mid_attempt.json';
   const v8Path = 'test/fixtures/saves/v8_purchases_mid_attempt.json';
+  const v9Path = 'test/fixtures/saves/v9_rewards_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -153,13 +154,37 @@ void main() {
     );
   });
 
-  test('the committed v8 fixture decodes and re-encodes identically', () {
+  test('the committed v8 fixture decodes and re-encodes migrated', () {
     final text = File(v8Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.purchases.owns('remove_ads'), isTrue);
     expect(loaded.state.purchases.transactions, hasLength(2));
     expect(loaded.state.wallet.balance, 780);
+    expect(loaded.state.rewards.journey.baseline, 0);
+    expect(
+      SaveCodec.encode(loaded.state),
+      migrateSave(jsonDecode(text) as Map<String, Object?>),
+    );
+  });
+
+  test('the committed v9 fixture decodes and re-encodes identically', () {
+    final text = File(v9Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.rewards.spin.lastSection, 2);
+    expect(loaded.state.rewards.seenDevices, {'lamp'});
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid rewards section is reported at its path', () {
+    final json =
+        jsonDecode(File(v9Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[null, 'x', <String, Object?>{}]) {
+      expect(
+        () => SaveCodec.decode({...json, 'rewards': bad}, campaign),
+        failsAt('save.rewards'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('an invalid purchase ledger is refused', () {

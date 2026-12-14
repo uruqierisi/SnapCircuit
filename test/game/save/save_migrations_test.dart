@@ -14,7 +14,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('v7 → v8 adds an empty purchase ledger', () {
-    final up = migrateSave({'saveVersion': 7, 'active': null});
+    final up = migrateSave({'saveVersion': 7, 'active': null}, target: 8);
     expect(up['saveVersion'], 8);
     expect(PurchaseLedger.fromJson(up['purchases']), PurchaseLedger.empty);
   });

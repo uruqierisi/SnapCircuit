@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:snap_circuit/design_lab/art/device_glyphs.dart';
 import 'package:snap_circuit/design_lab/art/glyph_path.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/circuit/receiver.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
 export 'package:snap_circuit/game/boosters/booster_type.dart';
@@ -61,6 +62,7 @@ abstract final class Glyphs {
     LabDevice.advancedRobot => DeviceGlyphs.advancedRobot(),
     LabDevice.generator => DeviceGlyphs.generator(),
     LabDevice.circuitCore => DeviceGlyphs.circuitCore(),
+    _ => device(DeviceModel.fromKind(d.family ?? DeviceKind.lamp), spin: spin),
   };
 
   static List<GlyphPart> booster(LabBooster b) => switch (b) {

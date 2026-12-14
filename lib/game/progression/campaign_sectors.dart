@@ -61,7 +61,7 @@ abstract final class CampaignSectors {
 
   /// The device shown at the milestone of [sector].
   static DeviceModel milestoneDevice(int sector) {
-    final devices = DeviceModel.collectable;
+    final devices = DeviceModel.original;
     return devices[sector % devices.length];
   }
 

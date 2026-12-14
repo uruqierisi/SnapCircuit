@@ -137,6 +137,8 @@ final class EconomySimulator {
     this.dailyRewards = const [],
     this.dailyChallengeWinRate = 0,
     this.checkpointLevels = const {},
+    this.levelBonus,
+    this.dailyBonus = 0,
   }) : levels = [
          for (final l in campaign.levels)
            (number: l.number, difficulty: l.difficulty),
@@ -150,6 +152,8 @@ final class EconomySimulator {
     this.dailyRewards = const [],
     this.dailyChallengeWinRate = 0,
     this.checkpointLevels = const {},
+    this.levelBonus,
+    this.dailyBonus = 0,
   });
 
   final List<({int number, Difficulty difficulty})> levels;
@@ -163,6 +167,13 @@ final class EconomySimulator {
 
   /// Chance per day that the player wins the daily challenge.
   final double dailyChallengeWinRate;
+
+  /// Coin value credited after a level's first win (Phase 17 Journey
+  /// Rewards, boosters valued at their price); null for none.
+  final int Function(int level)? levelBonus;
+
+  /// Expected coin value credited each new day (Phase 17 Power Spin).
+  final int dailyBonus;
 
   /// How often each booster is the one wanted (Undo most, Hammer least).
   static const Map<BoosterType, double> appeal = {
@@ -223,6 +234,7 @@ final class EconomySimulator {
         if (roll() < dailyChallengeWinRate) {
           credit('challenge', config.dailyChallengeCoins);
         }
+        if (dailyBonus > 0) credit('power spin', dailyBonus);
       }
     }
 
@@ -280,6 +292,9 @@ final class EconomySimulator {
         final stars = _stars(roll(), a.skill, level.difficulty);
         r.stars += stars;
         credit('level reward', config.winReward(stars: stars, previousBest: 0));
+      }
+      if (levelBonus?.call(level.number) case final bonus? when bonus > 0) {
+        credit('journey', bonus);
       }
       if (level.number % 10 == 0) r.checkpoints.add(r.coins);
       if (checkpointLevels.contains(level.number)) {

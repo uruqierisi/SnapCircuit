@@ -1485,3 +1485,47 @@ applies only to unshipped segments.
 - **Device test seeding.** `ProdProfile.seedSeen` stands for a returning
   player who has seen the milestones they reached. Only the celebrations
   suite seeds a backlog.
+
+## D-072: Phase 17 premium commercial experience (2026-12-14)
+
+Owner brief: Phase 17 (§1–26), autonomous within its restrictions. Decided
+autonomously (reversible, recorded here):
+
+- **Expanded Device Universe (§26).** Twenty original expansion devices,
+  one per world, five per receiver family (`DeviceModel.expansion`). They
+  are **visual variants** of the four engine receiver kinds: level data,
+  solutions, move budgets and the solver are untouched. Each is collected
+  by completing level `500·w + 250` (World 1's at level 250, never in
+  levels 1–100). Board receivers of a family show a deterministic mix of
+  the original model and the variants already unlocked by that level
+  number (`DeviceUnlocks.boardModel`); daily challenges and levels up to
+  250 keep the original look. The original ten keep their sector
+  milestones and the map cycle exactly as before.
+- **Journey Rewards (§11).** A node every 10 levels, computed on demand
+  (no 1,000-entry list): 10 coins; every 50 a booster (+10 coins); every
+  100 60 coins + Hint; every 500 150 coins + Hammer + Free Turn. Claims
+  are one saved state change with ids `journey:<level>:<i>`. **No
+  retroactive rewards:** the save upgrade settles every node the player
+  already passed as "reached earlier" (`JourneyState.baseline`).
+- **Daily Power Spin (§12).** One free spin per local day, eight
+  sections with published odds (40 coins 25 %, Hint 15 %, Undo 15 %,
+  lives refill 10 % (40 coins if lives are full), Shuffle 12 %, Free
+  Turn 8 %, Hammer 10 %, Charge crate 5 %). The draw is sampled with an
+  injected RNG, paid and saved **before** the wheel turns; the wheel
+  animates to the saved section and SKIP jumps to it. A clock moved back
+  never grants another spin. No purchase, stake, ad or cash value.
+- **Album NEW markers.** Collected devices show NEW until opened; the
+  upgrade marks already collected devices as seen and already passed
+  expansion devices as celebrated (no popup burst on update).
+- **Save v9** adds `rewards` (journey, spin, seenDevices) with a
+  fixture-tested migration from v8.
+- **Economy.** Both systems are new rewards the owner asked for; the
+  simulation (`docs/PHASE17_ECONOMY_REPORT.md`) shows +13–30 % lifetime
+  earnings (upper bound). Values are provisional, versioned config;
+  owner may ask to reduce them.
+- **Difficulty audit (§19)** is analysis only
+  (`docs/PHASE17_DIFFICULTY_AUDIT.md`); no level changed. Owner decision
+  required on the 57 levels whose proven optimum is far below their
+  stored solution (proposal P9).
+- `PlayerRejection` moved to its own file (re-exported) to keep
+  `player_state.dart` under 400 lines.

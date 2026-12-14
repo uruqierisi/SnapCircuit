@@ -285,7 +285,7 @@ class LabBackdropPainter extends CustomPainter {
   }
 
   void _devices(Canvas canvas, LabLayout l) {
-    final devices = DeviceModel.collectable;
+    final devices = DeviceModel.original;
     for (var i = 0; i < devices.length && i < 10; i++) {
       final at = l.slot(i);
       final owned = i < progress.collected.length && progress.collected[i];

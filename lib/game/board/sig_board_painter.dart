@@ -327,7 +327,7 @@ final class SigBoardPainter {
         l.deviceCenter(r.anchor),
         extent,
         SigDeviceState(
-          device: DeviceModel.fromKind(r.kind),
+          device: scene.modelOf(r),
           channel: r.channel.value,
           lit: lit,
           since: energy.deviceSince(r.id, f.now),

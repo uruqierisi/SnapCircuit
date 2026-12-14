@@ -4,8 +4,8 @@ import 'package:snap_circuit/features/ads/ad_flow.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
+import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
-import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
@@ -113,7 +113,7 @@ mixin SigGameplayResults on SigGameplayFlow {
       for (final r in s.puzzle.receivers)
         if (r.required)
           (
-            device: DeviceModel.fromKind(r.kind),
+            device: s.modelOf(r),
             channel: r.channel.value,
             powered: s.analysis.receiverState(r.id) == ReceiverState.powered,
           ),

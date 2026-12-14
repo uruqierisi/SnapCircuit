@@ -13,6 +13,7 @@ import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/progression/rewards_state.dart';
 import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/celebrated_codec.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
@@ -42,6 +43,7 @@ abstract final class SaveCodec {
     'ads': state.ads.toJson(),
     'celebrated': state.celebrated.toList()..sort(),
     'purchases': state.purchases.toJson(),
+    'rewards': state.rewards.toJson(),
     'active': switch (state.active) {
       final session? => _encodeSession(session),
       null => null,
@@ -75,6 +77,7 @@ abstract final class SaveCodec {
       'ads',
       'celebrated',
       'purchases',
+      'rewards',
       'active',
     });
     final p = r.object('progress', const {
@@ -138,6 +141,10 @@ abstract final class SaveCodec {
       'save.purchases',
       () => PurchaseLedger.fromJson(r.map('purchases')),
     );
+    final rewards = _guardFormat(
+      'save.rewards',
+      () => RewardsState.fromJson(r.map('rewards')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -153,6 +160,7 @@ abstract final class SaveCodec {
         ads: ads,
         celebrated: celebrated,
         purchases: purchases,
+        rewards: rewards,
       ),
       discardedAttempt: active != null && session == null,
     );

@@ -43,7 +43,7 @@ final class LabProgress {
       charge: span <= 0 ? 0 : completed / span,
       sectorsDone: done,
       sectors: to - from + 1,
-      collected: [for (final d in DeviceModel.collectable) v.isRevealed(d)],
+      collected: [for (final d in DeviceModel.original) v.isRevealed(d)],
       complete: completed >= span,
     );
   }
@@ -53,7 +53,7 @@ final class LabProgress {
     charge: 0,
     sectorsDone: 0,
     sectors: 10,
-    collected: List.filled(DeviceModel.collectable.length, false),
+    collected: List.filled(DeviceModel.original.length, false),
     complete: false,
   );
 
@@ -62,7 +62,7 @@ final class LabProgress {
   final int sectorsDone;
   final int sectors;
 
-  /// One flag per [DeviceModel.collectable], in order.
+  /// One flag per [DeviceModel.original], in order.
   final List<bool> collected;
   final bool complete;
 

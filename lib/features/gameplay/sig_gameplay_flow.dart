@@ -208,7 +208,7 @@ mixin SigGameplayFlow
 
   void _present(GameSession session) {
     final def = ref.read(playCampaignProvider)?.byId(session.levelId);
-    final next = PuzzleScene(session.puzzle);
+    final next = PuzzleScene(session.puzzle, campaignLevel: def?.number);
     final fresh = shown?.attemptId != session.attemptId;
     final sameLevel = shown?.levelId == session.levelId;
     final g = game;
@@ -303,45 +303,26 @@ mixin SigGameplayFlow
     }
   }
 
+  /// A refused start: no lives opens the lives screen; a locked level
+  /// moves to the player's level. Other refusals change nothing here.
   void _refused(PlayerRejection reason, int number) {
-    switch (reason) {
-      case PlayerRejection.noLives:
-        setState(() {
-          levelNumber = number;
-          stage = PlayStage.noLives;
-          victory = null;
-        });
-      case PlayerRejection.levelLocked:
-        final unlocked = ref
-            .read(playerControllerProvider)
-            .value
-            ?.player
-            .progress
-            .unlockedLevel;
-        if (unlocked != null && unlocked != number) {
-          scheduleMicrotask(() => start(unlocked));
-        }
-      case PlayerRejection.attemptInProgress ||
-          PlayerRejection.staleAttempt ||
-          PlayerRejection.nothingToSettle ||
-          PlayerRejection.boosterLocked ||
-          PlayerRejection.boosterUnaffordable ||
-          PlayerRejection.boosterNotApplicable ||
-          PlayerRejection.moveRefused ||
-          PlayerRejection.inventoryFull ||
-          PlayerRejection.livesFull ||
-          PlayerRejection.badgeLocked ||
-          PlayerRejection.dailyClaimed ||
-          PlayerRejection.challengeDone ||
-          PlayerRejection.eventUnavailable ||
-          PlayerRejection.crateOpened ||
-          PlayerRejection.adRewardUsed ||
-          PlayerRejection.adUnavailable ||
-          PlayerRejection.purchaseDelivered ||
-          PlayerRejection.purchaseUnverified ||
-          PlayerRejection.purchaseUnknown ||
-          PlayerRejection.nothingToRestore:
-        break;
+    if (reason == PlayerRejection.noLives) {
+      setState(() {
+        levelNumber = number;
+        stage = PlayStage.noLives;
+        victory = null;
+      });
+      return;
+    }
+    if (reason != PlayerRejection.levelLocked) return;
+    final unlocked = ref
+        .read(playerControllerProvider)
+        .value
+        ?.player
+        .progress
+        .unlockedLevel;
+    if (unlocked != null && unlocked != number) {
+      scheduleMicrotask(() => start(unlocked));
     }
   }
 

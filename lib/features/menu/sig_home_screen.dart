@@ -13,12 +13,14 @@ import 'package:snap_circuit/features/connectivity/require_online.dart';
 import 'package:snap_circuit/features/daily/sig_daily_entry.dart';
 import 'package:snap_circuit/features/events/sig_events_entry.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
 import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/features/purchases/sig_unfinished_purchases.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
+import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -160,10 +162,13 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       onProfile: () => unawaited(SigNavigation.profile(context, ref)),
       badge: player.profile.badge,
       daily: SigDailyEntry(palette: p),
+      journey: SigJourneyEntry(palette: p),
       events: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SigEventsEntry(palette: p),
+          const SizedBox(height: 10),
+          SigSpinEntry(palette: p),
           SigWatchEarnEntry(palette: p),
         ],
       ),
