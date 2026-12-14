@@ -34,6 +34,7 @@ class SigCircuitComplete extends StatelessWidget {
   static const double titleIn = 0.04;
   static const double titleOut = 0.36;
   static const double titleGone = 0.44;
+  static const double eventGone = 0.86;
 
   double get _title {
     if (t < titleIn) return t / titleIn;
@@ -52,7 +53,12 @@ class SigCircuitComplete extends StatelessWidget {
     final p = palette;
     final title = _title;
     final ribbon = prestige.ribbon;
-    final eventIn = ((t - titleGone) / 0.08).clamp(0.0, 1.0);
+    // A short beat after the title, gone before the results settle, so it
+    // never sits over the finished board.
+    final eventIn = math.min(
+      ((t - titleGone) / 0.08).clamp(0.0, 1.0),
+      ((eventGone - t) / 0.08).clamp(0.0, 1.0),
+    );
     return IgnorePointer(
       child: Stack(
         alignment: Alignment.center,

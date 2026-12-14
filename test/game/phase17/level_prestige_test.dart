@@ -45,6 +45,8 @@ void main() {
       await at(0.6);
       expect(find.text('CIRCUIT COMPLETE'), findsNothing);
       expect(find.text('POWER REACTOR · 18 / 20'), findsOneWidget);
+      await at(1);
+      expect(find.text('POWER REACTOR · 18 / 20'), findsNothing);
     });
   }
 }

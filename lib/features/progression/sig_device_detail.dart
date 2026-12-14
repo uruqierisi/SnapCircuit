@@ -107,8 +107,12 @@ class SigDeviceDetail extends StatelessWidget {
                               switch ((open, milestone)) {
                                 (false, final int level) =>
                                   'COMPLETE LEVEL $level TO COLLECT',
-                                (true, final int level) =>
-                                  'COLLECTED · MILESTONE LEVEL $level',
+                                (true, final int level) => switch (device
+                                    .world) {
+                                  final w? =>
+                                    'COLLECTED · WORLD ${w + 1} · LEVEL $level',
+                                  null => 'COLLECTED · MILESTONE LEVEL $level',
+                                },
                                 (_, null) => 'ON EVERY BOARD',
                               },
                               style: SigType.label.copyWith(color: p.textMuted),

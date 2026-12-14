@@ -36,6 +36,8 @@ final class DevPurchaseService implements PurchaseService {
     'coins_medium': 'TEST 1.99',
     'coins_large': 'TEST 3.99',
     'remove_ads': 'TEST 2.99',
+    'deal_spark_bundle': 'TEST 4.99',
+    'deal_surge_bundle': 'TEST 9.99',
   };
 
   @override
