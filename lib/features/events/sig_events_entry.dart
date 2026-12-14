@@ -145,6 +145,7 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
         palette: p,
         crate: event.template.milestones[index].crate,
         onOpen: () => _payCrate(id, index),
+        onBurst: () => ref.read(feedbackProvider).play(SigSound.star),
         onClose: () => Navigator.of(crateSheet).pop(),
       ),
     );
@@ -166,7 +167,8 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
           ),
         );
     final paid = outcome is PlayerUpdated;
-    ref.read(feedbackProvider).play(paid ? SigSound.coin : SigSound.invalid);
+    // Paid: the coin chime lands with the lid burst (onBurst), not here.
+    if (!paid) ref.read(feedbackProvider).play(SigSound.invalid);
     return paid;
   }
 }

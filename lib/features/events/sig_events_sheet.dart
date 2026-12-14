@@ -82,6 +82,7 @@ class SigCrateSheet extends StatefulWidget {
     required this.crate,
     required this.onOpen,
     required this.onClose,
+    this.onBurst,
     super.key,
   });
 
@@ -91,6 +92,9 @@ class SigCrateSheet extends StatefulWidget {
   /// Opens the crate; resolves to whether it was paid.
   final Future<bool> Function() onOpen;
   final VoidCallback onClose;
+
+  /// Called once when the lid bursts open (sound and haptic cue).
+  final VoidCallback? onBurst;
 
   static String tierName(CrateTier tier) => switch (tier) {
     CrateTier.spark => 'SPARK CRATE',
@@ -123,11 +127,26 @@ class _SigCrateSheetState extends State<SigCrateSheet>
     final paid = await widget.onOpen();
     if (!mounted) return;
     setState(() => _opened = paid);
-    if (paid && !MediaQuery.disableAnimationsOf(context)) {
-      await _pop.forward(from: 0);
-    } else {
+    if (!paid) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
       _pop.value = 1;
+      widget.onBurst?.call();
+      return;
     }
+    var burst = false;
+    void cue() {
+      if (burst || _pop.value < SigCrateOpening.burst) return;
+      burst = true;
+      widget.onBurst?.call();
+    }
+
+    _pop.addListener(cue);
+    try {
+      await _pop.forward(from: 0);
+    } finally {
+      _pop.removeListener(cue);
+    }
+    cue();
   }
 
   @override
