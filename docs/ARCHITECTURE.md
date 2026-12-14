@@ -161,9 +161,16 @@ initialise.
 | Victory prestige | `game/levels/level_prestige.dart` | `shared/signature/sig_circuit_complete.dart` |
 | Power Deals | `game/purchases/power_deals.dart`, `PurchaseProduct.isPowerDeal` | `features/purchases/sig_power_deal_card.dart` |
 | Device voices | — | `SigSound.voiceOf`, lazily loaded |
+| Looks (cosmetics, D-073) | `game/cosmetics/` (catalog, `CosmeticsState`), `game/progression/player_cosmetics.dart` (buy once under `cosmetic:<id>`, equip, unequip) | `features/cosmetics/`; colours only in `app/theme/cosmetic_looks.dart`, applied through `SignaturePalette.restyled` |
+| Achievements (D-073) | `game/progression/achievements.dart` (derived from the save) | `features/profile/sig_achievements.dart`, `sig_profile_hero.dart`, `sig_profile_parts.dart` |
+| Board feel (17.3) | — | `game/board/sig_feel.dart`, `sig_board_layers.dart`; `shared/signature/sig_play_backdrop.dart` |
+| Reward motion (17.4) | — | `shared/signature/sig_reward_flight.dart`, `features/events/sig_crate_opening.dart`, `shared/signature/sig_shine.dart` |
+| P9 budget corrections (D-073) | `tool/campaign/budget_corrections.dart` (tool only; segments carry content version 3) | — |
 
 Save v9 adds `rewards` (`journey`, `spin`, `seenDevices`) with a migration
-from v8 (`game/save/save_migrations.dart`). `PlayerRejection` lives in its
+from v8 (`game/save/save_migrations.dart`). Save v10 adds `cosmetics`
+(`owned`, `equipped`) with a migration from v9 that leaves the wallet
+untouched; `encodeSession` moved to `game/save/save_session_codec.dart`. `PlayerRejection` lives in its
 own file and is re-exported by `player_state.dart`.
 
 ## 8. Testing strategy

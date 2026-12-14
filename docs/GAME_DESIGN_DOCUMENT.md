@@ -203,6 +203,10 @@ channels and where the solution cost sits in the board's band (3×3 3–9,
 - Stars: 3 = within the 3-star threshold, 2 = within the 2-star threshold, 1 = any win.
   Thresholds are stored per level. **Boosters don't reduce stars.** Best stars persist, and
   a replay never lowers them.
+- Budgets rest on a proven optimum where one exists. Phase 17 (P9,
+  D-073) corrected 57 later levels whose stored solution was longer than
+  their proven optimum: same puzzle, new budget and thresholds. A saved
+  attempt keeps the budget it started with.
 
 ## 11. Economy [§19]
 
@@ -410,7 +414,19 @@ it is shown and paid exactly once.
 - **Power Deals.** Limited-time coin bundles on fixed three-day windows,
   store price only, no invented discounts; real-money, so test store only
   until production IAP is approved.
-- **Cosmetics.** Proposed, not approved: `docs/PHASE17_COSMETICS_PROPOSAL.md`.
+- **Looks (cosmetics, D-073).** 48 coin-only items in five one-slot
+  categories: profile frames (10 × 500, level 20), energy palettes (8 × 800,
+  level 50), board themes (6 × 1,500, level 100), victory effects (4 ×
+  2,500, level 250) and world skins (20 × 5,000, on reaching the world).
+  Bought once, equipped and unequipped freely; no randomness, no real
+  money, no advantage. Looks restyle materials and reorder the same six
+  accessible channel colours; shapes, symbols, rules and rewards never
+  change.
+- **Achievements (D-073).** Eight achievements with bronze, silver and
+  gold goals (levels, 3-star levels, stars, devices, emblems, wins, Power
+  Spins, looks owned), derived from the save. No rewards attached; they
+  are recognition only. Lifetime counters start from the version that
+  introduced them and the Profile says so.
 
 ## 18. Accessibility, performance, platforms [§38–40]
 

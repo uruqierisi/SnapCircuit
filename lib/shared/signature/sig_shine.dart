@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -28,10 +29,14 @@ class SigShine extends StatefulWidget {
 
 class _SigShineState extends State<SigShine>
     with SingleTickerProviderStateMixin {
+  /// Only the sweep animates; the rest of the loop is a timer, so an
+  /// idle screen does not repaint.
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: SigMotion.shine,
-  );
+    duration: SigMotion.shine * _Glint.sweep,
+  )..addStatusListener(_onStatus);
+  Timer? _gap;
+  bool _running = false;
 
   @override
   void didChangeDependencies() {
@@ -48,17 +53,31 @@ class _SigShineState extends State<SigShine>
   bool get _on => widget.enabled && !MediaQuery.disableAnimationsOf(context);
 
   void _sync() {
-    if (_on && !_c.isAnimating) {
-      _c.repeat();
-    } else if (!_on && _c.isAnimating) {
+    if (_on && !_running) {
+      _running = true;
+      _gap = Timer(SigMotion.shine * (1 - _Glint.sweep), _sweep);
+    } else if (!_on && _running) {
+      _running = false;
+      _gap?.cancel();
       _c
         ..stop()
         ..value = 0;
     }
   }
 
+  void _sweep() {
+    if (mounted && _running) unawaited(_c.forward(from: 0));
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || !_running) return;
+    _c.value = 0;
+    _gap = Timer(SigMotion.shine * (1 - _Glint.sweep), _sweep);
+  }
+
   @override
   void dispose() {
+    _gap?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -69,9 +88,11 @@ class _SigShineState extends State<SigShine>
       widget.child,
       Positioned.fill(
         child: IgnorePointer(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(widget.radius),
-            child: CustomPaint(painter: _Glint(_c, widget.glint)),
+          child: RepaintBoundary(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(widget.radius),
+              child: CustomPaint(painter: _Glint(_c, widget.glint)),
+            ),
           ),
         ),
       ),
@@ -90,7 +111,7 @@ class _Glint extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = k.value / sweep;
+    final t = k.value;
     if (t <= 0 || t >= 1) return;
     final band = size.height * 0.9;
     final x = -band + (size.width + band * 2) * Curves.easeInOut.transform(t);

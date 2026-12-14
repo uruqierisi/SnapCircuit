@@ -93,4 +93,11 @@ from tiles") was enabled in Phase 5 with its assertion unchanged (D-044).
 | Device voices exist for every expansion device | `test/game/phase17/device_voices_test.dart` |
 | Journey claim all, spin saved before animation, skip, album NEW | `test/features/phase17/*` |
 | Difficulty audit tool | `test/tool/difficulty_audit_test.dart` |
-| On device (isolated profile) | `integration_test/phase17_showcase_test.dart` |
+| Looks catalog, buy once, locked/unaffordable, equip/unequip, JSON | `test/game/phase17/cosmetics_test.dart` |
+| Every board × world × palette combination passes contrast (both themes) | `test/app/theme/cosmetic_looks_test.dart` |
+| Looks shop flow: confirm, pay once, celebrate, equip, unequip | `test/features/cosmetics/looks_shop_test.dart` |
+| Save v10 migration, fixture round trip, invalid cosmetics rejected | `test/game/save/*`, `test/fixtures/saves/v10_cosmetics_mid_attempt.json` |
+| Achievements derived from the save | `test/game/phase17/achievements_test.dart` |
+| P9: corrected cost, proof, budget, stars; old attempt keeps its budget | `test/game/levels/p9_budget_corrections_test.dart` (plus the validator's independent re-proof) |
+| Board feel bounded and deterministic; rolling counter; crate burst once | `test/game/board/sig_feel_test.dart`, `test/shared/sig_reward_flight_test.dart`, `test/features/events/sig_crate_sheet_test.dart` |
+| On device (isolated profile) | `integration_test/phase17_showcase_test.dart`, `integration_test/phase17_looks_test.dart` |
