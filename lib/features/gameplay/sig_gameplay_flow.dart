@@ -5,7 +5,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/features/analytics/analytics_providers.dart';
+import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
@@ -75,8 +77,12 @@ mixin SigGameplayFlow
   bool get calm =>
       ref.read(preferencesControllerProvider).reducedMotion ||
       MediaQuery.disableAnimationsOf(context);
-  SignaturePalette get palette =>
-      SignaturePalette.forBrightness(Theme.of(context).brightness);
+
+  /// The theme palette restyled by the equipped looks (Phase 17.9).
+  SignaturePalette get palette => CosmeticLooks.palette(
+    SignaturePalette.forBrightness(Theme.of(context).brightness),
+    ref.read(equippedCosmeticsProvider),
+  );
 
   @override
   void initState() {

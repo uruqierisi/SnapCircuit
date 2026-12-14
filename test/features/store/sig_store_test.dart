@@ -74,6 +74,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Badge Mini Robot'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.bySemanticsLabel('Badge Basic Lamp'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await _tap(tester, 'Badge Basic Lamp');
     expect(player(tester).profile.badge, DeviceModel.lamp);
   });

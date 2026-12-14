@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
@@ -33,6 +35,7 @@ void main() {
   const v7Path = 'test/fixtures/saves/v7_celebrations_mid_attempt.json';
   const v8Path = 'test/fixtures/saves/v8_purchases_mid_attempt.json';
   const v9Path = 'test/fixtures/saves/v9_rewards_mid_attempt.json';
+  const v10Path = 'test/fixtures/saves/v10_cosmetics_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -167,12 +170,53 @@ void main() {
     );
   });
 
-  test('the committed v9 fixture decodes and re-encodes identically', () {
+  test('the committed v9 fixture decodes and re-encodes migrated', () {
     final text = File(v9Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.rewards.spin.lastSection, 2);
     expect(loaded.state.rewards.seenDevices, {'lamp'});
+    expect(loaded.state.cosmetics, CosmeticsState.empty);
+    final before = jsonDecode(text) as Map<String, Object?>;
+    expect(loaded.state.wallet.toJson(), before['wallet']);
+    expect(SaveCodec.encode(loaded.state), migrateSave(before));
+  });
+
+  test('the committed v10 fixture decodes and re-encodes identically', () {
+    final text = File(v10Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.cosmetics.owned, {'frame.copper', 'world.1'});
+    expect(
+      loaded.state.cosmetics.equippedIn(CosmeticCategory.world),
+      'world.1',
+    );
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('invalid cosmetics are reported at their path', () {
+    final json =
+        jsonDecode(File(v10Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      null,
+      <String, Object?>{},
+      {
+        'owned': ['nope'],
+        'equipped': <String, Object?>{},
+      },
+      {
+        'owned': <Object?>[],
+        'equipped': {'world': 'world.1'},
+      },
+      {
+        'owned': ['frame.copper'],
+        'equipped': {'board': 'frame.copper'},
+      },
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'cosmetics': bad}, campaign),
+        failsAt('save.cosmetics'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('an invalid rewards section is reported at its path', () {

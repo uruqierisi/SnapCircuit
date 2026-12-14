@@ -4,7 +4,7 @@ import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 9;
+const int currentSaveVersion = 10;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -20,6 +20,7 @@ const Map<int, SaveMigration> saveMigrations = {
   6: _v6ToV7,
   7: _v7ToV8,
   8: _v8ToV9,
+  9: _v9ToV10,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -188,3 +189,13 @@ int _highestCompleted(Object? progress) {
   }
   return highest;
 }
+
+/// v10 (Phase 17.9, D-073): cosmetics. Earlier players own none and use
+/// the free default looks; balances are untouched.
+Map<String, Object?> _v9ToV10(Map<String, Object?> json) => {
+  ...json,
+  'cosmetics': <String, Object?>{
+    'owned': <Object?>[],
+    'equipped': <String, Object?>{},
+  },
+};

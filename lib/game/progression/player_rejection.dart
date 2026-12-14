@@ -77,4 +77,16 @@ enum PlayerRejection {
 
   /// The tile tap was refused (locked, fixed, no moves, wrong phase).
   moveRefused,
+
+  /// The cosmetic is unknown or its level (or world) is not reached yet.
+  cosmeticLocked,
+
+  /// The cosmetic is already owned (a repeated buy charges nothing).
+  cosmeticOwned,
+
+  /// Not enough coins for the cosmetic.
+  cosmeticUnaffordable,
+
+  /// Only owned cosmetics can be equipped.
+  cosmeticNotOwned,
 }

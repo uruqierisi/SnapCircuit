@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_inventory.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/daily/daily_challenge.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
@@ -18,6 +19,7 @@ import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/celebrated_codec.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 import 'package:snap_circuit/game/save/save_migrations.dart';
+import 'package:snap_circuit/game/save/save_session_codec.dart';
 import 'package:snap_circuit/game/solver/rotation_cost.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/history_entry.dart';
@@ -44,8 +46,9 @@ abstract final class SaveCodec {
     'celebrated': state.celebrated.toList()..sort(),
     'purchases': state.purchases.toJson(),
     'rewards': state.rewards.toJson(),
+    'cosmetics': state.cosmetics.toJson(),
     'active': switch (state.active) {
-      final session? => _encodeSession(session),
+      final session? => encodeSession(session),
       null => null,
     },
   };
@@ -78,6 +81,7 @@ abstract final class SaveCodec {
       'celebrated',
       'purchases',
       'rewards',
+      'cosmetics',
       'active',
     });
     final p = r.object('progress', const {
@@ -145,6 +149,10 @@ abstract final class SaveCodec {
       'save.rewards',
       () => RewardsState.fromJson(r.map('rewards')),
     );
+    final cosmetics = _guardFormat(
+      'save.cosmetics',
+      () => CosmeticsState.fromJson(r.map('cosmetics')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -161,41 +169,11 @@ abstract final class SaveCodec {
         celebrated: celebrated,
         purchases: purchases,
         rewards: rewards,
+        cosmetics: cosmetics,
       ),
       discardedAttempt: active != null && session == null,
     );
   }
-
-  static Map<String, Object?> _encodeSession(GameSession s) => {
-    'levelId': s.levelId,
-    'attemptId': s.attemptId,
-    'tiles': LevelCodec.boardToRows(s.puzzle.board),
-    'moveBudget': s.moveBudget,
-    'movesUsed': s.movesUsed,
-    'phase': s.phase.code,
-    'wonStars': switch (s.phase) {
-      Won(:final stars) => stars,
-      _ => null,
-    },
-    'meaningfulAction': s.meaningfulAction,
-    'freeTurnArmed': s.freeTurnArmed,
-    'undosUsed': s.undosUsed,
-    'shufflesUsed': s.shufflesUsed,
-    'boostersUsed': s.boostersUsed,
-    'history': [
-      for (final entry in s.history)
-        switch (entry) {
-          ManualRotation(:final position, :final previous, :final charged) => {
-            'type': 'rotation',
-            'row': position.row,
-            'col': position.col,
-            'previous': previous.token,
-            'charged': charged,
-          },
-          HistoryBarrier() => {'type': 'barrier'},
-        },
-    ],
-  };
 
   /// Rebuilds the attempt, or returns null when it no longer fits its
   /// level. Malformed data still throws.

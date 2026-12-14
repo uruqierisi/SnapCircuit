@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/cosmetics/sig_looks_banner.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/player_store.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
@@ -37,6 +38,7 @@ class SigStore extends StatelessWidget {
     required this.onBuy,
     required this.onRefill,
     this.realMoney,
+    this.onLooks,
     super.key,
   });
 
@@ -47,6 +49,9 @@ class SigStore extends StatelessWidget {
 
   /// The real-money offers (Phase 12), only when a store is available.
   final Widget? realMoney;
+
+  /// Opens the Looks shop (Phase 17.9).
+  final VoidCallback? onLooks;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +78,10 @@ class SigStore extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
+              if (onLooks case final open?) ...[
+                SigLooksBanner(palette: p, onTap: open),
+                const SizedBox(height: 16),
+              ],
               SigHeading(palette: p, text: 'LIVES'),
               const SizedBox(height: 8),
               _Row(

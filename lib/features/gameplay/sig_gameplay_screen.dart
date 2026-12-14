@@ -281,6 +281,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                 t: win.value,
                 prestige: prestige,
                 event: victoryEvent(),
+                style: victoryLook(p).$1,
+                colours: victoryLook(p).$2,
               ),
             ),
           Positioned(

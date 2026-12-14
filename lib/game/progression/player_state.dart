@@ -1,5 +1,6 @@
 import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/boosters/booster_inventory.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
@@ -73,9 +74,11 @@ final class PlayerState {
     Set<String> celebrated = const {},
     PurchaseLedger? purchases,
     RewardsState? rewards,
+    CosmeticsState? cosmetics,
   }) : celebrated = Set.unmodifiable(celebrated),
        purchases = purchases ?? PurchaseLedger.empty,
        rewards = rewards ?? RewardsState.empty,
+       cosmetics = cosmetics ?? CosmeticsState.empty,
        inventory = inventory ?? BoosterInventory.empty;
 
   /// A new player at [nowMs]: starting coins, full lives, level 1.
@@ -123,6 +126,9 @@ final class PlayerState {
 
   /// Journey Rewards, Power Spin and album views (Phase 17, D-072).
   final RewardsState rewards;
+
+  /// Owned and equipped cosmetics (Phase 17.9, D-073).
+  final CosmeticsState cosmetics;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -203,6 +209,7 @@ final class PlayerState {
       celebrated: celebrated,
       purchases: purchases,
       rewards: rewards,
+      cosmetics: cosmetics,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
@@ -314,6 +321,7 @@ final class PlayerState {
     Set<String>? celebrated,
     PurchaseLedger? purchases,
     RewardsState? rewards,
+    CosmeticsState? cosmetics,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -327,5 +335,6 @@ final class PlayerState {
     celebrated: celebrated ?? this.celebrated,
     purchases: purchases ?? this.purchases,
     rewards: rewards ?? this.rewards,
+    cosmetics: cosmetics ?? this.cosmetics,
   );
 }

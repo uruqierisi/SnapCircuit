@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_burst.dart';
 
 /// The CIRCUIT COMPLETE moment of the victory sequence (Phase 17, D-072):
 /// an energy burst from the board's centre, then an original plate with
@@ -19,6 +21,8 @@ class SigCircuitComplete extends StatelessWidget {
     required this.t,
     required this.prestige,
     this.event,
+    this.style = VictoryStyle.classic,
+    this.colours = const [],
     super.key,
   });
 
@@ -29,6 +33,10 @@ class SigCircuitComplete extends StatelessWidget {
   /// Real progress of a running power event, shown once the title fades
   /// (e.g. "POWER REACTOR · 18 / 20"); null when none is running.
   final String? event;
+
+  /// Equipped victory effect (Phase 17.9) and its particle colours.
+  final VictoryStyle style;
+  final List<Color> colours;
 
   static const double burstEnd = 0.3;
   static const double titleIn = 0.04;
@@ -66,7 +74,13 @@ class SigCircuitComplete extends StatelessWidget {
           if (t < burstEnd)
             Positioned.fill(
               child: CustomPaint(
-                painter: _Burst(p, t / burstEnd, _accent(p), prestige),
+                painter: SigVictoryBurst(
+                  k: t / burstEnd,
+                  accent: _accent(p),
+                  prestige: prestige,
+                  style: style,
+                  colours: style == VictoryStyle.classic ? [p.gold] : colours,
+                ),
               ),
             ),
           if (title > 0)
@@ -168,69 +182,4 @@ class _Plate extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Expanding energy rings and radial sparks; harder levels add arcs.
-class _Burst extends CustomPainter {
-  _Burst(this.p, this.k, this.accent, this.prestige);
-
-  final SignaturePalette p;
-  final double k;
-  final Color accent;
-  final LevelPrestige prestige;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height * 0.42);
-    final reach = size.shortestSide * 0.62;
-    final e = Curves.easeOutCubic.transform(k);
-    final fade = 1 - k;
-    for (var ring = 0; ring < 3; ring++) {
-      final r = reach * (e - ring * 0.12).clamp(0.0, 1.0);
-      if (r <= 0) continue;
-      canvas.drawCircle(
-        centre,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6 - ring * 1.5
-          ..color = accent.withValues(alpha: 0.8 * fade),
-      );
-    }
-    final sparks = 12 + prestige.index * 6;
-    for (var i = 0; i < sparks; i++) {
-      final a = i * 2 * math.pi / sparks;
-      final d = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(
-        centre + d * reach * e * 0.55,
-        centre + d * reach * e * 0.8,
-        Paint()
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round
-          ..color = p.gold.withValues(alpha: fade),
-      );
-    }
-    if (prestige == LevelPrestige.normal) return;
-    for (var i = 0; i < prestige.index * 3; i++) {
-      final a = i * 2 * math.pi / (prestige.index * 3) + k * 2;
-      final path = Path()..moveTo(centre.dx, centre.dy);
-      Offset at;
-      for (var s = 1; s <= 5; s++) {
-        final jitter = (s.isEven ? 1 : -1) * 0.18;
-        final d = Offset(math.cos(a + jitter), math.sin(a + jitter));
-        at = centre + d * (reach * e * s / 5);
-        path.lineTo(at.dx, at.dy);
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..color = accent.withValues(alpha: 0.9 * fade),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Burst old) => old.k != k || old.accent != accent;
 }

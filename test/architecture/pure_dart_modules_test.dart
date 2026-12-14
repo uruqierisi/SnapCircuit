@@ -17,6 +17,7 @@ const pureModules = [
   'boosters',
   'circuit',
   'connectivity',
+  'cosmetics',
   'daily',
   'economy',
   'events',

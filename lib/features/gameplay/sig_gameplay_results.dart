@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:ui' show Color;
 
+import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/features/ads/ad_flow.dart';
+import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/events/event_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
@@ -8,6 +12,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -115,6 +120,15 @@ mixin SigGameplayResults on SigGameplayFlow {
     final def? => LevelPrestige.of(def.difficulty),
     null => LevelPrestige.normal,
   };
+
+  /// The equipped victory effect (Phase 17.9): style and colours.
+  (VictoryStyle, List<Color>) victoryLook(SignaturePalette p) =>
+      CosmeticLooks.victory(
+        ref
+            .read(equippedCosmeticsProvider)
+            .equippedIn(CosmeticCategory.victory),
+        p,
+      );
 
   /// The running power event's real progress for the victory sequence,
   /// e.g. "POWER REACTOR · 18 / 20"; null when no event is running.

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/ads/ad_state.dart';
+import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
@@ -14,7 +15,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -68,6 +69,21 @@ void main() {
     final up = migrateSave({'saveVersion': 7, 'active': null}, target: 8);
     expect(up['saveVersion'], 8);
     expect(PurchaseLedger.fromJson(up['purchases']), PurchaseLedger.empty);
+  });
+
+  test('v9 → v10 adds empty cosmetics and keeps everything else', () {
+    final before = {
+      'saveVersion': 9,
+      'wallet': {'balance': 4321, 'appliedIds': <Object?>[]},
+      'active': null,
+    };
+    final up = migrateSave(before, target: 10);
+    expect(up['saveVersion'], 10);
+    expect(up['wallet'], before['wallet']);
+    expect(
+      CosmeticsState.fromJson(up['cosmetics']! as Map<String, Object?>),
+      CosmeticsState.empty,
+    );
   });
 
   test('migrations run in order and stamp each version', () {

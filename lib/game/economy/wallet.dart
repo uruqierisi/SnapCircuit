@@ -18,7 +18,10 @@ enum CoinReason {
   journeyReward,
 
   /// Daily Power Spin (Phase 17, D-072).
-  powerSpin;
+  powerSpin,
+
+  /// A cosmetic bought in the Looks shop (Phase 17.9, D-073).
+  cosmeticPurchase;
 
   static CoinReason fromName(String name) {
     for (final reason in values) {

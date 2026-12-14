@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/features/cosmetics/sig_looks_screen.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/purchases/purchase_flow.dart';
@@ -172,6 +173,14 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
       palette: p,
       data: data,
       realMoney: _offers(p, player),
+      onLooks: () {
+        ref.read(feedbackProvider).play(SigSound.ui);
+        unawaited(
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const SigLooksScreen()),
+          ),
+        );
+      },
       onBuy: (pack) => unawaited(
         confirm(
           '${pack.count} × ${pack.booster.label}',
