@@ -61,7 +61,7 @@ created after owner approval (D-036)._
 | 18.7 | Worlds, map, campaign audit | DONE: world islands on map and picker; recommendations only (`docs/PHASE18_CAMPAIGN_RECOMMENDATIONS.md`) |
 | 18.8 | Sound | DONE: optional original music with its own switch (D-075) |
 | 18.9 | OPPO A72 QA | PENDING: phone not connected |
-| 18.10 | Final quality review | `docs/PHASE18_FINAL_QUALITY_REVIEW.md`; owner decides acceptance |
+| 18.10 | Final quality review | DONE: `docs/PHASE18_FINAL_QUALITY_REVIEW.md`; owner decides acceptance |
 
 Final verification (§24) also covers §26: devices render in every state,
 levels 1–100 keep their looks, campaign integrity and save compatibility.

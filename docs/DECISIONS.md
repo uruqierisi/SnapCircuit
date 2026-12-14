@@ -1655,3 +1655,22 @@ only; no paid artist.
 - It loads lazily on first play from the composition root; a load or
   playback failure is logged and leaves the game silent, never blocked.
   Tests and tools have no music (null provider).
+
+## D-076: Phase 18 QA on an unstable emulator (2026-12-14)
+
+- **Context:** the host had 1–7 GB free of 15.7 GB. The emulator stalled
+  integration tests after sound effects (Phase 17 and Phase 18 alike),
+  crashed once in the raster thread after its GL context reported a 0 × 0
+  texture limit (Phase 18, 3 GB emulator), then drew only black for both
+  builds on every configuration tried.
+- **Decision (owner instruction for this case):** finish every deliverable
+  that does not need a stable device, keep the device captures that did
+  succeed, and defer frame timing, memory, startup timing, full recordings
+  and the raster-crash check to the OPPO A72
+  (`PHASE18_PERFORMANCE_REPORT.md` §3). No renderer or engine setting was
+  changed to work around the emulator.
+- The Phase 18 tour turns sound effects off in its isolated profile; the
+  recordings have no audio track anyway.
+- The release APK is built with the existing signing configuration. No
+  upload key is present, so it is debug-key signed and named
+  `…_DEBUG-KEY-SIGNED_not-for-store.apk`. No key was generated.

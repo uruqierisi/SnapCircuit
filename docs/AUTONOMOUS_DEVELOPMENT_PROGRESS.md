@@ -233,3 +233,16 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   (test id, `--keep-app-running`): `phase17_showcase_test`,
   `phase17_looks_test`, profile-mode `phase5_5_perf_test`, device voices
   and crate chime on the speaker, Spin wheel at 60 Hz, rapid taps, memory.
+- **2026-12-14: Phase 18 (owner master prompt, AI art approved).** Art
+  set and pipeline (`2bbe1a3`), island Home and Ohmi (`31987d6`),
+  illustrated devices (`c642e75`, `e1c9d52`), world islands (`7330d9b`),
+  boosters (`2cf4b63`), mascot reactions (`bfd28d2`, `db2d29f`), crates
+  (`12dfe27`), music (`2906452`), large text (`b261b44`), celebrations and
+  campaign recommendations (`de63983`), lives refill and daily gift plus
+  asset brief (`9cd3ddc`), tokens and tour (`dd7795f`, `0e64392`), docs.
+  1,098 tests. Release APK 62.4 MB, debug-key signed. Emulator unstable
+  (D-076): device captures of Home, map and devices only.
+- **Resume point:** Phase 18 candidate awaits owner visual acceptance.
+  OPPO A72 queue: `docs/PHASE18_PERFORMANCE_REPORT.md` §3 (cold start
+  and the raster-crash check first), then the recordings with
+  `integration_test/phase18_recording_test.dart` (Light and Dark).
