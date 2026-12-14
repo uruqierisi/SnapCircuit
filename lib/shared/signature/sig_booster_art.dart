@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:snap_circuit/app/art/device_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
@@ -26,6 +27,11 @@ abstract final class SigBoosterArt {
     double active = 0,
     double time = 0,
   }) {
+    final image = boosterRasters.of(b);
+    if (image != null) {
+      _illustrated(c, image, active, time);
+      return;
+    }
     switch (b) {
       case BoosterType.hammer:
         _hammer(c, p, active, time);
@@ -38,6 +44,22 @@ abstract final class SigBoosterArt {
       case BoosterType.shuffle:
         _shuffle(c, p, active, time);
     }
+  }
+
+  /// The illustrated tool (Phase 18.6, D-074) in the unit box; while the
+  /// booster is armed it rocks and grows a little.
+  static void _illustrated(Canvas c, Image image, double active, double time) {
+    c
+      ..save()
+      ..rotate(0.09 * active * math.sin(time * 7))
+      ..scale(1.08 + 0.06 * active);
+    c.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      const Rect.fromLTRB(-1, -1, 1, 1),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+    c.restore();
   }
 
   /// Hammer: a red steel head on an amber grip, tilted to strike.

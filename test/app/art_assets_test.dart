@@ -6,7 +6,9 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/art/device_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
+import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,14 +38,16 @@ void main() {
     testWidgets('all device art decodes and draws through the board art', (
       tester,
     ) async {
-      addTearDown(DeviceRasters.reset);
-      await tester.runAsync(DeviceRasters.load);
-      expect(DeviceRasters.isLoaded, isTrue);
+      addTearDown(deviceRasters.reset);
+      addTearDown(boosterRasters.reset);
+      await tester.runAsync(loadArtRasters);
+      expect(deviceRasters.isLoaded, isTrue);
       for (final d in DeviceModel.values) {
-        final image = DeviceRasters.of(d);
+        final image = deviceRasters.of(d);
         expect(image, isNotNull, reason: d.name);
-        expect(image!.width, DeviceRasters.decodeSize);
+        expect(image!.width, deviceRasters.decodeSize);
       }
+      expect(boosterRasters.isLoaded, isTrue);
       // Off, powering on, faulted: the illustrated path paints cleanly.
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
@@ -69,6 +73,9 @@ void main() {
           state,
           SignaturePalette.light,
         );
+      }
+      for (final b in BoosterType.values) {
+        SigBoosterArt.paint(canvas, SignaturePalette.light, b, active: 1);
       }
       recorder.endRecording().dispose();
     });

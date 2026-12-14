@@ -41,7 +41,7 @@ void main() {
   for (final dark in [false, true]) {
     for (final level in [1, 140]) {
       testWidgets('home dark=$dark level=$level', (tester) async {
-        await tester.runAsync(DeviceRasters.load);
+        await tester.runAsync(loadArtRasters);
         await bootToMenu(
           tester,
           size: _size,
@@ -56,7 +56,13 @@ void main() {
           }),
         );
         await _settle(tester);
-        await _shoot(tester, 'home_${dark ? 'dark' : 'light'}_$level');
+        final tag = '${dark ? 'dark' : 'light'}_$level';
+        await _shoot(tester, 'home_$tag');
+        for (final tab in ['STORE', 'DEVICES', 'LEVELS']) {
+          await tester.tap(find.bySemanticsLabel(RegExp('^$tab tab')).first);
+          await _settle(tester);
+          await _shoot(tester, '${tab.toLowerCase()}_$tag');
+        }
       });
     }
   }

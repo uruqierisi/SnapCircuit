@@ -13,7 +13,7 @@ void main() {
       tester.view.physicalSize = const Size(1200, 2600);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.reset);
-      await tester.runAsync(DeviceRasters.load);
+      await tester.runAsync(loadArtRasters);
       final p = dark ? SignaturePalette.darkMode : SignaturePalette.light;
       Widget cell(
         DeviceModel d,

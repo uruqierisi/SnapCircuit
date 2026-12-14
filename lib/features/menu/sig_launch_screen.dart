@@ -71,7 +71,7 @@ class _SigLaunchScreenState extends ConsumerState<SigLaunchScreen>
     final dark = Theme.of(context).brightness == Brightness.dark;
     try {
       await Future.wait([
-        DeviceRasters.load(),
+        loadArtRasters(),
         ArtAssets.precacheHome(context, dark: dark),
       ]);
     } on Exception catch (e) {

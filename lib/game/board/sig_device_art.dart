@@ -174,7 +174,7 @@ final class SigDeviceArt {
   }
 
   static void _object(DeviceInk x) {
-    final image = DeviceRasters.of(x.s.device);
+    final image = deviceRasters.of(x.s.device);
     if (image != null) {
       _illustrated(x, image);
     } else {

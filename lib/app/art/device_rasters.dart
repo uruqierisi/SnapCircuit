@@ -4,39 +4,40 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
-/// Decoded illustrated device art (Phase 18.3, D-074), shared by the
-/// Flame board and every widget that shows a device. Loaded once, in
-/// parallel with the launch intro; until then (and in unit tests, which
-/// never load it) devices fall back to their code-drawn artwork.
-abstract final class DeviceRasters {
-  static final Map<DeviceModel, ui.Image> _images = {};
-  static Future<void>? _loading;
+/// Decoded illustrations for canvas painters (Phase 18, D-074): the Flame
+/// board and the widgets that paint devices or boosters on a canvas.
+/// Each set loads once, in parallel with the launch intro; until then (and
+/// in unit tests, which never load them) painters fall back to their
+/// code-drawn artwork.
+final class RasterSet<K extends Enum> {
+  RasterSet(this._path, this._keys, {required this.decodeSize});
 
-  /// Decoded edge length in pixels: sharp on the album's large cards,
-  /// small enough to keep all thirty-one devices under 5 MB of memory.
-  static const int decodeSize = 224;
+  final String Function(K key) _path;
+  final List<K> _keys;
 
-  /// The illustration of [model], or null when not loaded.
-  static ui.Image? of(DeviceModel model) => _images[model];
+  /// Decoded edge length in pixels.
+  final int decodeSize;
 
-  static bool get isLoaded => _images.length == DeviceModel.values.length;
+  final Map<K, ui.Image> _images = {};
+  Future<void>? _loading;
 
-  /// Decodes every device once; later calls return the same future.
-  /// A missing or broken file is skipped (that device keeps its code art).
-  static Future<void> load([AssetBundle? bundle]) =>
-      _loading ??= _load(bundle ?? rootBundle);
+  /// The illustration of [key], or null when not loaded.
+  ui.Image? of(K key) => _images[key];
 
-  static Future<void> _load(AssetBundle bundle) async {
-    await Future.wait([
-      for (final model in DeviceModel.values) _decode(bundle, model),
-    ]);
-  }
+  bool get isLoaded => _images.length == _keys.length;
 
-  static Future<void> _decode(AssetBundle bundle, DeviceModel model) async {
+  /// Decodes every image once; later calls return the same future. A
+  /// missing or broken file is skipped (that key keeps its code art).
+  Future<void> load([AssetBundle? bundle]) => _loading ??= Future.wait([
+    for (final key in _keys) _decode(bundle ?? rootBundle, key),
+  ]);
+
+  Future<void> _decode(AssetBundle bundle, K key) async {
     try {
-      final data = await bundle.load(ArtAssets.device(model));
+      final data = await bundle.load(_path(key));
       final codec = await ui.instantiateImageCodec(
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
         targetWidth: decodeSize,
@@ -44,17 +45,17 @@ abstract final class DeviceRasters {
       );
       final frame = await codec.getNextFrame();
       codec.dispose();
-      _images[model] = frame.image;
+      _images[key] = frame.image;
     } on FlutterError catch (e) {
-      debugPrint('device art ${model.name} unavailable: ${e.message}');
+      debugPrint('art ${key.name} unavailable: ${e.message}');
     } on Exception catch (e) {
-      debugPrint('device art ${model.name} failed to decode: $e');
+      debugPrint('art ${key.name} failed to decode: $e');
     }
   }
 
   /// Test hook: forget loaded images.
   @visibleForTesting
-  static void reset() {
+  void reset() {
     for (final image in _images.values) {
       image.dispose();
     }
@@ -62,3 +63,21 @@ abstract final class DeviceRasters {
     _loading = null;
   }
 }
+
+/// The 31 devices: sharp on the album's large cards, about 6 MB decoded.
+final RasterSet<DeviceModel> deviceRasters = RasterSet(
+  ArtAssets.device,
+  DeviceModel.values,
+  decodeSize: 224,
+);
+
+/// The five booster tools (store, HUD, rewards, spin wheel).
+final RasterSet<BoosterType> boosterRasters = RasterSet(
+  (b) => ArtAssets.reward('booster_${b.name}'),
+  BoosterType.values,
+  decodeSize: 192,
+);
+
+/// Loads every canvas illustration set.
+Future<void> loadArtRasters() =>
+    Future.wait([deviceRasters.load(), boosterRasters.load()]);
