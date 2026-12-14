@@ -1,0 +1,186 @@
+[
+  {
+    "name": "boosters_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:16",
+    "generated": "2026-12-14",
+    "prompt": "Boosters: hammer, hint, undo, shuffle, free turn; coin pile"
+  },
+  {
+    "name": "celebrate_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:17",
+    "generated": "2026-12-14",
+    "prompt": "Gold star, trophy, blank ribbon banner, open crate burst, coin vault chest, coin pouch"
+  },
+  {
+    "name": "devices_sheet_1",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:10",
+    "generated": "2026-12-14",
+    "prompt": "Devices: power source, basic lamp, mini robot, cooling fan, energy battery, neon lamp"
+  },
+  {
+    "name": "devices_sheet_2",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:11",
+    "generated": "2026-12-14",
+    "prompt": "Devices: industrial fan, power cell, advanced robot, energy generator, circuit core, charging station"
+  },
+  {
+    "name": "devices_sheet_3",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:12",
+    "generated": "2026-12-14",
+    "prompt": "Devices: electric motor, helper drone, capacitor bank, holo sign, tesla coil, robot arm"
+  },
+  {
+    "name": "devices_sheet_4",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:13",
+    "generated": "2026-12-14",
+    "prompt": "Devices: solar rover, plasma globe, mining drill, quantum computer, wind turbine, maglev gyro"
+  },
+  {
+    "name": "devices_sheet_5",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:14",
+    "generated": "2026-12-14",
+    "prompt": "Devices: relay satellite, fusion reactor, precision laser, maintenance mech, plasma turbine, star shuttle"
+  },
+  {
+    "name": "home_island_base",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:5",
+    "generated": "2026-12-14",
+    "prompt": "Home: floating power island, central glass reactor tower, empty plaza, four empty building pads, ceramic/blue rim, waterfalls; isolated"
+  },
+  {
+    "name": "home_props_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:9",
+    "generated": "2026-12-14",
+    "prompt": "Home island upgrades sheet: solar array, wind turbine, dome lab, satellite dish, fusion dome, antenna spire"
+  },
+  {
+    "name": "home_sky_day",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:6",
+    "generated": "2026-12-14",
+    "prompt": "Home: daytime sky, clouds, distant tiny islands; open centre"
+  },
+  {
+    "name": "home_sky_night",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:7",
+    "generated": "2026-12-14",
+    "prompt": "Home: night sky, stars, aurora, moon, dark clouds; open centre"
+  },
+  {
+    "name": "mascot_idle_blank",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:8",
+    "generated": "2026-12-14",
+    "prompt": "Mascot (Ohmi) idle pose with blank visor; eyes are drawn in code"
+  },
+  {
+    "name": "mascot_poses_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:6",
+    "generated": "2026-12-14",
+    "prompt": "Mascot poses with blank visor: cheer, worried, pointing"
+  },
+  {
+    "name": "mascot_wave_concept",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "1:2",
+    "generated": "2026-12-14",
+    "prompt": "Original robot lab-assistant mascot, white ceramic, royal blue enamel, gold rings, cyan visor eyes, hover base, waving (concept)"
+  },
+  {
+    "name": "rewards_sheet_1",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:15",
+    "generated": "2026-12-14",
+    "prompt": "Infinity core device, spark/charge/surge crates, coin, life heart"
+  },
+  {
+    "name": "store_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:7",
+    "generated": "2026-12-14",
+    "prompt": "Store/rewards: booster bundle, lives refill capsule, power deal box, spin wheel rim, daily gift, calendar"
+  },
+  {
+    "name": "study_a_ceramic_lab",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:2",
+    "generated": "2026-12-14",
+    "prompt": "Art study A: bright ceramic electrical laboratory, daytime, central glass reactor pillar, portrait home background"
+  },
+  {
+    "name": "study_b_midnight_workshop",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:3",
+    "generated": "2026-12-14",
+    "prompt": "Art study B: cozy inventor workshop at night, amber lamps, cyan reactor, portrait home background"
+  },
+  {
+    "name": "study_c_diorama_island",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "2:4",
+    "generated": "2026-12-14",
+    "prompt": "Art study C: floating miniature power-lab diorama island, tilt-shift, portrait home background"
+  },
+  {
+    "name": "worlds_sheet_1",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:2",
+    "generated": "2026-12-14",
+    "prompt": "World islands 1-6: starter grid, relay district, robotics lab, battery factory, neon network, high voltage station"
+  },
+  {
+    "name": "worlds_sheet_2",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:3",
+    "generated": "2026-12-14",
+    "prompt": "World islands 7-12: industrial automation, solar research, fusion lab, power vault, quantum center, autonomous city"
+  },
+  {
+    "name": "worlds_sheet_3",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:4",
+    "generated": "2026-12-14",
+    "prompt": "World islands 13-18: magnetic core, orbital station, deep reactor, cryogenic lab, megacity, fusion grid"
+  },
+  {
+    "name": "worlds_sheet_4",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "3:5",
+    "generated": "2026-12-14",
+    "prompt": "World islands 19-20 (infinite network, ultimate core), locked island, world gate, checkpoint beacon, milestone signpost"
+  }
+]

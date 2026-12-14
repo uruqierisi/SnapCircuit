@@ -246,3 +246,27 @@ No asset files were added. Everything below is original code-drawn art.
   `lib/features/events/sig_crate_opening.dart`.
 - **Commissioned illustration:** none. The production specification for
   the owner is in `docs/PHASE17_ART_DIRECTION.md` §5.
+
+## Phase 18 illustrated art (D-074)
+
+AI-assisted original artwork, approved by the owner (D-074): generated
+with Figma AI image generation (model `gpt-image-2.5-flare`) in the
+project's Figma file `UIgPoCtGFusyCksEfN26Cw` within the plan's included
+credits, on 2026-12-14. No paid assets, no stock, no third-party
+characters, no copied game art. Every source generation (Figma node,
+date, prompt) is recorded in `tool/art/phase18_manifest.json`; raw
+downloads are kept locally in `build/art18/raw/` (ignored). Files are
+cut out and split with `tool/art/cutout.py` / `split_sheet.py` and
+shipped as lossy WebP (quality 88, alpha).
+
+| Folder | Files | Size | Pixels | Source generations (manifest name) | Used by |
+|---|---|---|---|---|---|
+| `assets/art/home/` | `island`, `sky_day`, `sky_night`, `prop_{solar,turbine,lab,dish,fusion,spire}` | 343 KB | 1024², 720×1080, 384² | `home_island_base`, `home_sky_day`, `home_sky_night`, `home_props_sheet` | Home island, sky backdrops |
+| `assets/art/mascot/` | `idle`, `cheer`, `worried`, `point` | 136 KB | 640² | `mascot_idle_blank`, `mascot_poses_sheet` | Ohmi (eyes drawn in code) |
+| `assets/art/devices/` | 31 files, one per `DeviceModel` name | 819 KB | 384² | `devices_sheet_1`…`5`, `rewards_sheet_1` (infinity core) | board receivers and source, album, detail, HUD |
+| `assets/art/rewards/` | 5 boosters, coin, coin pile, coin pouch, coin vault, heart, 3 crates + open crate, star, trophy, ribbon, booster bundle, lives refill, deal box, spin rim, daily gift, calendar | 462 KB | 256², 384² | `boosters_sheet`, `rewards_sheet_1`, `celebrate_sheet`, `store_sheet` | store, rewards, celebrations (18.5–18.6) |
+| `assets/art/worlds/` | `world_01`…`world_20`, `world_locked`, `world_gate`, `beacon`, `signpost` | 761 KB | 384² | `worlds_sheet_1`…`4` | world picker, map header, distant island on Home |
+
+Concept studies (`mascot_wave_concept`, `study_a_ceramic_lab`,
+`study_b_midnight_workshop`, `study_c_diorama_island`) are not shipped;
+they are kept as evidence in `build/evidence/phase18/art_direction/`.

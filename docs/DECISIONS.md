@@ -1597,3 +1597,45 @@ only; no paid artist.
 - **Achievements (17.7)** are derived from the save like emblems: eight
   achievements with bronze/silver/gold goals, no stored state, no
   rewards, no fabricated history.
+
+## D-074: Phase 18 premium art, AI-assisted illustration (2026-12-14)
+
+- **Owner approval (verbatim summary).** AI-assisted artwork is approved
+  for concept and production art, through Figma AI image generation
+  within the plan's included credits; no paid credits or paid assets
+  without approval. The objection is to generic, low-quality AI-looking
+  design, not to AI itself. Detailed illustration is raster art;
+  gameplay, interaction, electrical effects, animation and responsive UI
+  stay in code. If credits run out, missing art is listed in
+  `docs/PHASE18_ASSET_REQUIREMENTS.md` for the owner to generate.
+- **Art direction: Study C, "Diorama Power Island"** (studies A and B
+  kept as alternatives, `docs/PHASE18_ART_DIRECTION.md`). The approved
+  app icon's material language (royal blue enamel, white ceramic, gold
+  rings, orange accents, cyan energy) anchors every asset.
+- **Pipeline.** `tool/art/fetch.py` downloads a generation and records
+  its provenance (Figma file, node, date, prompt) in
+  `tool/art/phase18_manifest.json`; `cutout.py` and `split_sheet.py`
+  remove backgrounds, split 3×2 sheets and write WebP. Raw downloads stay
+  in `build/art18/` (ignored). Shipped files: `assets/art/` (91 WebP,
+  2.5 MB).
+- **Mascot "Ohmi".** Original robot drawn with a blank visor; its eyes,
+  blinking, glances and expressions are drawn in code so it stays alive
+  without extra frames. Poses: idle, cheer, worried, point.
+- **Home is a living island** (`lib/features/menu/island/`). Buildings
+  appear on four pads at completed-level milestones (25, 100, 250, 500,
+  1,500, 3,000); later ones replace earlier ones on the same pad. The
+  reactor glow follows real progress in the current world. Nothing is
+  timed or fake. Dark mode is the night sky plus a colour-matrix night
+  grade of the same art. With reduced motion the scene is still.
+- **Devices are illustrated** (`DeviceRasters`, decoded once at 224 px
+  during the launch intro, never blocking it). Off: desaturated and
+  dimmed; powered: full colour plus the existing channel halo and
+  symbol tag; switching on: a short pop; running: robots hover, fans
+  hum, cells breathe; fault: red flash plus the X tag. Rules, unlocks and
+  the channel symbols are unchanged. Where the art is not loaded (unit
+  tests) the code-drawn devices remain the fallback.
+- **New text style** `SigType.title` (display face, 20 sp) for titles
+  over illustrated art.
+- **The Phase 5.5–17 lab scene** (`lib/features/menu/lab/`) stays in the
+  code base as the documented alternative until the owner accepts the
+  island; it is no longer on Home.

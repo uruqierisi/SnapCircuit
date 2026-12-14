@@ -1,0 +1,49 @@
+import 'dart:ui';
+
+/// Colours and grades for the Phase 18 illustrated scenes (D-074): the
+/// light the code adds on top of the painted art. They live in the theme
+/// folder like every other colour.
+abstract final class ArtTones {
+  /// The mascot's visor eyes and the reactor coil: the brand cyan.
+  static const Color eye = Color(0xFF5CF2FF);
+  static const Color eyeCore = Color(0xFFE9FEFF);
+
+  /// Warm lamp light on the island at night.
+  static const Color lamp = Color(0xFFFFD27A);
+
+  /// Reactor energy and the rim lights.
+  static const Color energy = Color(0xFF39D8FF);
+
+  /// Sparks and the celebration flare.
+  static const Color spark = Color(0xFFFFF4C2);
+
+  /// The faint shadow the floating island casts on the clouds.
+  static const Color islandShadow = Color(0x33061430);
+
+  /// Night grade for the daylight island and buildings in Dark mode: a
+  /// cooler, darker colour matrix (row-major 4×5). Lights are added back
+  /// in code, so the island reads as lit by its own lamps at night.
+  static const List<double> night = [
+    0.50, 0.04, 0.06, 0, 0, //
+    0.02, 0.55, 0.10, 0, 4, //
+    0.06, 0.10, 0.82, 0, 22, //
+    0, 0, 0, 1, 0, //
+  ];
+
+  /// A locked or unpowered device: mostly desaturated and dimmed, so the
+  /// powered state is unmistakable without relying on colour alone.
+  static const List<double> unpowered = [
+    0.30, 0.42, 0.10, 0, 6, //
+    0.26, 0.48, 0.10, 0, 6, //
+    0.26, 0.40, 0.20, 0, 10, //
+    0, 0, 0, 1, 0, //
+  ];
+
+  /// An undiscovered device: a flat silhouette.
+  static const List<double> silhouette = [
+    0, 0, 0, 0, 40, //
+    0, 0, 0, 0, 52, //
+    0, 0, 0, 0, 78, //
+    0, 0, 0, 0.92, 0, //
+  ];
+}

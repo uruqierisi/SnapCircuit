@@ -1,0 +1,55 @@
+import 'package:flutter/widgets.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
+
+/// The Phase 18 illustrated assets (D-074): AI-assisted raster art made
+/// in Figma under the owner's approval, cut out and compressed by
+/// `tool/art/`. Provenance per file: `tool/art/phase18_manifest.json`.
+/// Interactive and precise art (tiles, ports, energy, UI) stays in code.
+abstract final class ArtAssets {
+  static const String _root = 'assets/art';
+
+  static const String skyDay = '$_root/home/sky_day.webp';
+  static const String skyNight = '$_root/home/sky_night.webp';
+  static const String island = '$_root/home/island.webp';
+
+  /// An island building (`solar`, `turbine`, `lab`, `dish`, `fusion`,
+  /// `spire`).
+  static String prop(String name) => '$_root/home/prop_$name.webp';
+
+  /// A mascot pose (`idle`, `cheer`, `worried`, `point`).
+  static String mascot(MascotPose pose) => '$_root/mascot/${pose.name}.webp';
+
+  /// Collection artwork of [model].
+  static String device(DeviceModel model) =>
+      '$_root/devices/${model.name}.webp';
+
+  /// The floating island of 0-based campaign [world] (0…19).
+  static String world(int world) =>
+      '$_root/worlds/world_${(world + 1).toString().padLeft(2, '0')}.webp';
+
+  static const String worldLocked = '$_root/worlds/world_locked.webp';
+  static const String worldGate = '$_root/worlds/world_gate.webp';
+  static const String beacon = '$_root/worlds/beacon.webp';
+  static const String signpost = '$_root/worlds/signpost.webp';
+
+  /// A reward or store illustration, by file name without extension.
+  static String reward(String name) => '$_root/rewards/$name.webp';
+
+  /// The Home layers, decoded ahead of time so the first Home frame
+  /// never pops in.
+  static Future<void> precacheHome(BuildContext context, {required bool dark}) {
+    final names = [
+      if (dark) skyNight else skyDay,
+      island,
+      mascot(MascotPose.idle),
+      mascot(MascotPose.cheer),
+    ];
+    return Future.wait([
+      for (final n in names) precacheImage(AssetImage(n), context),
+    ]);
+  }
+}
+
+/// The mascot's illustrated poses. Every pose has a blank visor; the eyes
+/// are drawn in code so they can blink, look around and emote.
+enum MascotPose { idle, cheer, worried, point }

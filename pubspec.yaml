@@ -50,6 +50,13 @@ flutter:
     # Original synthesised sound effects (tool/design_lab/generate_sfx.py,
     # D-054, D-055).
     - assets/audio/sfx/
+    # Phase 18 illustrated art (AI-assisted via Figma, owner approved
+    # 2026-12-14, D-074; provenance tool/art/phase18_manifest.json).
+    - assets/art/home/
+    - assets/art/mascot/
+    - assets/art/devices/
+    - assets/art/rewards/
+    - assets/art/worlds/
 
   fonts:
     # Bundled locally; no runtime font downloads (D-021).
