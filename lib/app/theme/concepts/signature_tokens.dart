@@ -91,6 +91,12 @@ abstract final class SigMotion {
   static const Duration coinFlight = Duration(milliseconds: 760);
   static const Duration panelIn = Duration(milliseconds: 320);
 
+  /// Coin counter rolling up to a new balance after a reward lands.
+  static const Duration coinRoll = Duration(milliseconds: 620);
+
+  /// Energy Crate: shake, lid burst and contents rising.
+  static const Duration crateOpen = Duration(milliseconds: 1100);
+
   /// Board lift that reserves room for a result panel.
   static const Duration resultLift = Duration(milliseconds: 420);
 

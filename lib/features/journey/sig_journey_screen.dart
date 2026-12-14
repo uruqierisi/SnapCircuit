@@ -19,6 +19,7 @@ import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_pressable.dart';
+import 'package:snap_circuit/shared/signature/sig_reward_flight.dart';
 
 /// Journey Rewards (Phase 17, D-072): the campaign as one power line with
 /// a terminal every ten levels, bound to the real save. The track is a
@@ -34,6 +35,9 @@ class SigJourneyScreen extends ConsumerStatefulWidget {
 class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
   ScrollController? _scroll;
   bool _busy = false;
+  final GlobalKey _coinKey = GlobalKey();
+  final GlobalKey _allKey = GlobalKey();
+  final Map<int, GlobalKey> _nodeKeys = {};
 
   @override
   void dispose() {
@@ -55,6 +59,8 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
     _busy = true;
     try {
       final track = ref.read(journeyRewardsProvider);
+      final before = _balance();
+      final from = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
       var paid = 0;
       for (final level in levels) {
         final outcome = await ref
@@ -69,10 +75,21 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
       ref
           .read(feedbackProvider)
           .play(paid > 0 ? SigSound.coin : SigSound.invalid);
+      if (from != null && _balance() > before) {
+        SigRewardFlight.coins(
+          context,
+          from: from,
+          to: _coinKey,
+          palette: SigNavigation.paletteOf(context),
+        );
+      }
     } finally {
       _busy = false;
     }
   }
+
+  int _balance() =>
+      ref.read(playerControllerProvider).value?.player.wallet.balance ?? 0;
 
   @override
   Widget build(BuildContext context) {
@@ -115,9 +132,21 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
                 onTap: () => Navigator.of(context).maybePop(),
               ),
               const SizedBox(width: 10),
-              Text(
-                'JOURNEY REWARDS',
-                style: SigType.headline.copyWith(color: p.text),
+              Expanded(
+                child: Text(
+                  'JOURNEY REWARDS',
+                  style: SigType.headline.copyWith(color: p.text),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              KeyedSubtree(
+                key: _coinKey,
+                child: SigRollingCoins(
+                  palette: p,
+                  amount: player.wallet.balance,
+                  size: 22,
+                  delay: SigMotion.coinFlight * 0.6,
+                ),
               ),
             ],
           ),
@@ -135,7 +164,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
                 final node = track.at(level);
                 if (node == null) return const SizedBox.shrink();
                 final state = player.journeyNode(level, track);
-                return SigJourneyNode(
+                final child = SigJourneyNode(
                   key: ValueKey(level),
                   palette: p,
                   node: node,
@@ -149,6 +178,12 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
                       ? () => unawaited(_claim([level]))
                       : null,
                 );
+                return state == JourneyNodeState.claimable
+                    ? KeyedSubtree(
+                        key: _nodeKeys.putIfAbsent(level, GlobalKey.new),
+                        child: child,
+                      )
+                    : child;
               },
             ),
           ),
@@ -157,6 +192,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
             child: SigButton(
+              key: _allKey,
               palette: p,
               label: 'CLAIM ALL  ·  ${claimable.length} REWARDS',
               colour: p.success,

@@ -1,13 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/daily/sig_daily_sheet.dart';
+import 'package:snap_circuit/features/events/sig_crate_opening.dart';
 import 'package:snap_circuit/features/events/sig_event_card.dart';
-import 'package:snap_circuit/features/events/sig_event_icons.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
 /// The power events on Home (Phase 10, D-063): every running event, and
 /// ended ones whose crates are still waiting. Nothing pops up by itself.
@@ -105,7 +106,7 @@ class _SigCrateSheetState extends State<SigCrateSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pop = AnimationController(
     vsync: this,
-    duration: SigMotion.panelIn,
+    duration: SigMotion.crateOpen,
   );
   bool _opening = false;
   bool _opened = false;
@@ -143,23 +144,16 @@ class _SigCrateSheetState extends State<SigCrateSheet>
         ),
         const SizedBox(height: 8),
         Center(
-          child: AnimatedBuilder(
-            animation: _pop,
-            builder: (_, _) => Transform.scale(
-              scale: 1 + 0.12 * Curves.easeOutBack.transform(_pop.value),
-              child: Semantics(
-                image: true,
-                label: _opened ? 'Opened energy crate' : 'Energy crate',
-                child: SigArt(
-                  size: 120,
-                  draw: (c) => SigEventIcons.crate(
-                    c,
-                    p,
-                    crate.tier,
-                    opened: _opened,
-                    ready: !_opened,
-                  ),
-                ),
+          child: Semantics(
+            image: true,
+            label: _opened ? 'Opened energy crate' : 'Energy crate',
+            child: AnimatedBuilder(
+              animation: _pop,
+              builder: (_, _) => SigCrateOpening(
+                palette: p,
+                tier: crate.tier,
+                k: _opened ? _pop.value : 0,
+                opened: _opened,
               ),
             ),
           ),
@@ -171,15 +165,33 @@ class _SigCrateSheetState extends State<SigCrateSheet>
           style: SigType.label.copyWith(color: p.textMuted, fontSize: 12),
         ),
         const SizedBox(height: 6),
-        for (final r in crate.contents)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Text(
-              dailyRewardText(r),
-              textAlign: TextAlign.center,
-              style: SigType.label.copyWith(
-                color: _opened ? p.success : p.text,
-                fontSize: 17,
+        for (final (i, r) in crate.contents.indexed)
+          AnimatedBuilder(
+            animation: _pop,
+            builder: (_, child) {
+              final k = _opened
+                  ? SigCrateOpening.row(_pop.value, i, crate.contents.length)
+                  : 1.0;
+              return Opacity(
+                opacity: _opened ? 0.25 + 0.75 * k : 1,
+                child: Transform.translate(
+                  offset: Offset(0, 14 * (1 - Curves.easeOutBack.transform(k))),
+                  child: Transform.scale(
+                    scale: 1 + 0.15 * math.sin(math.pi * k),
+                    child: child,
+                  ),
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Text(
+                dailyRewardText(r),
+                textAlign: TextAlign.center,
+                style: SigType.label.copyWith(
+                  color: _opened ? p.success : p.text,
+                  fontSize: 17,
+                ),
               ),
             ),
           ),
