@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/shell/hub_tab.dart';
+import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/features/purchases/purchase_providers.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/economy/wallet.dart';
+import 'package:snap_circuit/game/levels/campaign_structure.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/services/purchases/dev_purchase_service.dart';
+
+import 'prod_support.dart';
+
+/// Shared steps for the Phase 18 hardware recording scenes: live frames
+/// (no screenshots), human pacing, the real music loop and the isolated
+/// profile (D-057).
+const String sceneTheme = String.fromEnvironment(
+  'THEME',
+  defaultValue: 'light',
+);
+
+void step(String name) => debugPrint('SCENE $name');
+
+Future<void> pause(WidgetTester tester, [int ms = 1200]) =>
+    run(tester, Duration(milliseconds: ms));
+
+/// A player at [level] with 1–3 stars on every earlier level.
+PlayerState seededAt(int level, {int coins = 1500}) {
+  final base = PlayerState.initial(
+    EconomyConfig.standard,
+    nowMs: DateTime.now().toUtc().millisecondsSinceEpoch,
+  );
+  return base.copyWith(
+    progress: ProgressState(
+      unlockedLevel: level,
+      bestStars: {
+        for (var n = 1; n < level; n++) CampaignStructure.levelId(n): 1 + n % 3,
+      },
+    ),
+    wallet: Wallet(balance: coins),
+  );
+}
+
+/// Launches [profile] in [sceneTheme] with music and the test store, and
+/// waits for Home.
+Future<void> launchScene(
+  WidgetTester tester,
+  ProdProfile profile, {
+  bool sound = true,
+}) async {
+  await profile.prefs.setString('settings.theme_mode', sceneTheme);
+  await profile.prefs.setBool('settings.sound', sound);
+  step('launch');
+  await profile.launch(
+    tester,
+    extra: [
+      musicPlayerProvider.overrideWithValue(LoopMusic()),
+      purchaseServiceProvider.overrideWithValue(
+        DevPurchaseService(
+          (_) async => DevPurchaseChoice.cancel,
+          nonConsumables: const {'remove_ads'},
+          now: () => DateTime.now().millisecondsSinceEpoch,
+        ),
+      ),
+      acceptSandboxProvider.overrideWithValue(true),
+    ],
+  );
+  await until(
+    tester,
+    find.byType(SigHomeScreen),
+    limit: const Duration(seconds: 15),
+  );
+  await pause(tester, 1500);
+}
+
+Future<void> selectTab(
+  WidgetTester tester,
+  SigHubTab t, [
+  int ms = 2000,
+]) async {
+  containerOf(tester).read(hubTabProvider.notifier).select(t);
+  await pause(tester, ms);
+}
+
+/// Taps PLAY on Home and waits for the board.
+Future<void> playFromHome(WidgetTester tester) async {
+  await tester.tap(find.textContaining('PLAY  ·  LEVEL'));
+  await until(tester, boardFinder(), limit: const Duration(seconds: 10));
+  await pause(tester, 1500);
+}
+
+/// Solves the current level through real taps, [gapMs] apart.
+Future<void> solveLevel(WidgetTester tester, {int gapMs = 420}) async {
+  final campaign = containerOf(tester).read(campaignProvider).value!;
+  for (final cell in solutionTaps(campaign, playerOf(tester).active!)) {
+    await tapCell(tester, cell);
+    await pause(tester, gapMs);
+  }
+}
+
+/// Spends every move on a tile the solution never turns: an honest loss.
+Future<void> runOutOfMoves(WidgetTester tester) async {
+  final campaign = containerOf(tester).read(campaignProvider).value!;
+  final session = playerOf(tester).active!;
+  final idle = idleCell(campaign, session);
+  for (var i = session.movesUsed; i < session.moveBudget; i++) {
+    await tapCell(tester, idle);
+    await pause(tester, 240);
+  }
+}
+
+const List<String> _celebrationExits = [
+  'CONTINUE',
+  'ENTER SECTOR',
+  'ENTER WORLD',
+  'GREAT',
+];
+
+/// Lets any milestone celebration play, then dismisses it, until [target]
+/// shows or [limit] passes.
+Future<void> waitThroughCelebrations(
+  WidgetTester tester,
+  Finder target, {
+  int limitMs = 20000,
+  int watchMs = 3500,
+}) async {
+  for (var t = 0; t < limitMs; t += 200) {
+    if (target.evaluate().isNotEmpty) return;
+    for (final exit in _celebrationExits) {
+      final f = find.text(exit);
+      if (f.evaluate().isNotEmpty) {
+        await pause(tester, watchMs);
+        await tester.tap(f.first);
+        break;
+      }
+    }
+    await pause(tester, 200);
+  }
+  throw TestFailure('timed out waiting for $target');
+}
