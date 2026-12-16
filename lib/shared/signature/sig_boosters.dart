@@ -5,8 +5,8 @@ import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_tool_corner.dart';
 
 /// Visual state of one booster slot. Rules live in the engine
 /// (`PlayerBoosters`); the slot only shows what it decided.
@@ -20,6 +20,10 @@ enum SigToolState {
 
   /// Production before boosters work: shown, never usable (D-055).
   notYet,
+
+  /// Between attempts (victory, celebrations): not usable right now, but
+  /// not locked either, so no unlock level is shown.
+  resting,
 }
 
 /// One booster slot as the preview shows it.
@@ -162,7 +166,10 @@ class SigToolSlot extends StatelessWidget {
       SigToolState.pressed => 3.0,
       _ => 0.0,
     };
-    final dim = s == SigToolState.unavailable || s == SigToolState.notYet;
+    final dim =
+        s == SigToolState.unavailable ||
+        s == SigToolState.notYet ||
+        s == SigToolState.resting;
     final ring = switch (s) {
       SigToolState.selected || SigToolState.activating => p.hint,
       _ => p.surfaceEdge,
@@ -170,6 +177,7 @@ class SigToolSlot extends StatelessWidget {
     final semantic = switch (s) {
       SigToolState.unavailable => 'locked until level ${tool.unlockLevel}',
       SigToolState.notYet => 'not available yet',
+      SigToolState.resting => 'not usable now',
       SigToolState.empty =>
         '${tool.cost} coins${tool.affordable ? '' : ', not enough coins'}',
       SigToolState.selected => 'selected, tap to cancel',
@@ -258,11 +266,12 @@ class SigToolSlot extends StatelessWidget {
                       Positioned.fill(
                         child: _Burst(palette: p, colour: colour, time: time),
                       ),
-                    Positioned(
-                      right: -4,
-                      top: -6,
-                      child: _Corner(palette: p, tool: tool),
-                    ),
+                    if (s != SigToolState.resting)
+                      Positioned(
+                        right: -4,
+                        top: -6,
+                        child: SigToolCorner(palette: p, tool: tool),
+                      ),
                   ],
                 ),
               ),
@@ -281,63 +290,6 @@ class SigToolSlot extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The badge in a slot's corner: stock count, coin price, or lock level.
-class _Corner extends StatelessWidget {
-  const _Corner({required this.palette, required this.tool});
-
-  final SignaturePalette palette;
-  final SigTool tool;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    final (
-      Widget? lead,
-      String text,
-      Color fill,
-      Color ink,
-    ) = switch (tool.state) {
-      SigToolState.unavailable => (
-        SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
-        'LV ${tool.unlockLevel}',
-        p.lockedBody,
-        p.onAccent,
-      ),
-      SigToolState.notYet => (
-        SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
-        'SOON',
-        p.lockedBody,
-        p.onAccent,
-      ),
-      SigToolState.empty => (
-        SigArt(size: 12, draw: (c) => SigIcons.coin(c, p)),
-        '${tool.cost}',
-        tool.affordable ? p.tray : p.danger,
-        tool.affordable ? p.textOnTray : p.onAccent,
-      ),
-      _ when tool.free => (null, 'FREE ${tool.count}', p.success, p.onAccent),
-      _ => (null, '${tool.count}', p.accent, p.onAccent),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      constraints: const BoxConstraints(minWidth: 22, minHeight: 20),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(SigRadii.chip),
-        border: Border.all(color: p.surface, width: 2),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (lead != null) ...[lead, const SizedBox(width: 3)],
-          Text(text, style: SigType.counter.copyWith(color: ink, fontSize: 13)),
-        ],
       ),
     );
   }

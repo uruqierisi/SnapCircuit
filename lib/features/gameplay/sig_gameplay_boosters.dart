@@ -52,6 +52,11 @@ mixin SigGameplayBoosters on SigGameplayFlow {
   }
 
   SigTool _tool(BoosterType b, BoosterAccess access, PlayerState player) {
+    // No attempt (the win is settled, a celebration plays): the engine
+    // reports "locked", but the tray must not show unlock levels then.
+    if (player.active == null) {
+      return SigTool(b, state: SigToolState.resting);
+    }
     final armed =
         (b == BoosterType.hammer && hammerArmed) ||
         (b == BoosterType.freeTurn && (player.active?.freeTurnArmed ?? false));
