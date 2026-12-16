@@ -98,7 +98,10 @@ void main() {
       );
       await pumpFrames(tester, total: const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);
-      expect(find.text('Retry uses 1 life  ·  3 of 5 left'), findsOneWidget);
+      expect(
+        find.text('Retry uses 1 life  ·  3 of 5 left afterwards'),
+        findsOneWidget,
+      );
       expect(find.text('+5 MOVES · 90'), findsOneWidget);
       expect(tester.widget<SigLifeRow>(find.byType(SigLifeRow)).lives, 4);
       if (out.isEmpty) return;

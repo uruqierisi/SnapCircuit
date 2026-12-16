@@ -116,12 +116,14 @@ class SigFailure extends StatelessWidget {
         children: [
           _Title(palette: p),
           const SizedBox(height: 4),
-          Text(
-            left == 1 && goals.length > 1
-                ? '$done of ${goals.length} devices powered · one to go'
-                : '$done of ${goals.length} devices powered',
-            style: SigType.body.copyWith(color: p.textMuted),
-          ),
+          // Every level has devices; only a bare fixture has none.
+          if (goals.isNotEmpty)
+            Text(
+              left == 1 && goals.length > 1
+                  ? '$done of ${goals.length} devices powered · one to go'
+                  : '$done of ${goals.length} devices powered',
+              style: SigType.body.copyWith(color: p.textMuted),
+            ),
           const SizedBox(height: 4),
           SizedBox(
             height: 44,
@@ -182,7 +184,9 @@ class SigFailure extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             lives > 0
-                ? 'Retry uses 1 life  ·  ${lives - 1} of $maxLives left'
+                // The hearts show the lives now; this is after the retry.
+                ? 'Retry uses 1 life  ·  ${lives - 1} of $maxLives left '
+                      'afterwards'
                 : 'No lives left',
             textAlign: TextAlign.center,
             style: SigType.body.copyWith(
