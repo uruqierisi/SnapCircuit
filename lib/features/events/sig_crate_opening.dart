@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
 /// The Energy Crate opening (Phase 17.4) as one timeline [k] 0…1: the
 /// crate charges and rattles, the lid bursts open in a ring of rays and
@@ -51,6 +53,7 @@ class SigCrateOpening extends StatelessWidget {
     return SizedBox.square(
       dimension: size * 1.5,
       child: Stack(
+        clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           if (opened && k >= burst && k < 1)
@@ -70,6 +73,21 @@ class SigCrateOpening extends StatelessWidget {
                   opened: opened && k >= burst,
                   ready: !opened || charging,
                 ),
+              ),
+            ),
+          ),
+          // Ohmi points at the crate, then cheers when it bursts.
+          Positioned(
+            left: -size * 0.18,
+            bottom: 0,
+            height: size * 0.55,
+            child: ExcludeSemantics(
+              child: SigMascot(
+                height: size * 0.55,
+                still: true,
+                pose: opened && k >= burst
+                    ? MascotPose.cheer
+                    : MascotPose.point,
               ),
             ),
           ),
