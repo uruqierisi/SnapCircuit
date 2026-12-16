@@ -33,9 +33,9 @@ in `build/evidence/phase18/{home,devices,store,rewards,worlds,celebrations,gamep
 | Reduced motion honoured | Yes | island and mascot still when reduced |
 | Music, SFX, haptics independent | Yes | separate settings, tests |
 | Rewards saved before presentation, exactly once | Yes, unchanged | Phase 11.5 tests still pass |
-| 60 FPS | Not claimed | no hardware measurement |
-| OPPO A72 QA | Pending | phone not connected |
-| Recordings 1–9 | Partial | one emulator clip; the rest pending hardware |
+| 60 FPS | Not claimed | frame timings not yet measured on hardware |
+| OPPO A72 QA | Partial (2026-12-15) | startup, memory, stability: `docs/PHASE18_PERFORMANCE_REPORT.md` §3 |
+| Hardware recordings 1–15 | 2, 3, 4, 5, 6, 15 done | `build/evidence/phase18/hardware/video/`; the phone disconnected before 1 and 7–14 |
 
 ## 3. Known weaknesses
 
@@ -43,11 +43,14 @@ in `build/evidence/phase18/{home,devices,store,rewards,worlds,celebrations,gamep
   generic at small sizes; the asset brief lists replacements.
 - The world islands and celebration art reuse one style; distinct world
   biomes beyond the island art are not yet in gameplay backdrops.
-- The emulator could not complete long runs this session; hardware
-  stability and frame timing are unverified.
+- On the OPPO A72 the app ran about 14 minutes of recorded scenes with
+  no crash; the emulator's raster crash did not occur on hardware. Frame
+  timing is still unmeasured.
+- A lifecycle crash during app teardown was found on the phone and fixed.
 - The release APK is debug-key signed.
 
 ## 4. Decision for the owner
 
-Accept, or request changes to, the Phase 18 look using the evidence above;
-then connect the OPPO A72 for 18.9.
+The owner provisionally approved the art direction on the OPPO A72.
+Review the hardware recordings, then reconnect the phone to finish 18.9
+(recordings 1 and 7–14, frame timing).

@@ -58,7 +58,7 @@ void main() {
     await profile.prefs.setString('settings.theme_mode', tour);
     // Sound effects stall the test binding on the emulator (Phase 18
     // QA notes); the recording has no audio track either way.
-    await profile.prefs.setBool('settings.sound', false);
+    await profile.prefs.setString('settings.sound', 'false');
     await profile.seedSeen(seeded());
     step('startup');
     await profile.launch(tester);

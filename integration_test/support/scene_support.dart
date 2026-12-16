@@ -52,7 +52,8 @@ Future<void> launchScene(
   bool sound = true,
 }) async {
   await profile.prefs.setString('settings.theme_mode', sceneTheme);
-  await profile.prefs.setBool('settings.sound', sound);
+  // Preferences are stored as strings (SettingsStorage).
+  await profile.prefs.setString('settings.sound', '$sound');
   step('launch');
   await profile.launch(
     tester,
@@ -120,22 +121,26 @@ const List<String> _celebrationExits = [
 ];
 
 /// Lets any milestone celebration play, then dismisses it, until [target]
-/// shows or [limit] passes.
+/// shows with no celebration over it for a moment, or [limitMs] passes.
 Future<void> waitThroughCelebrations(
   WidgetTester tester,
   Finder target, {
-  int limitMs = 20000,
+  int limitMs = 30000,
   int watchMs = 3500,
 }) async {
+  var clear = 0;
   for (var t = 0; t < limitMs; t += 200) {
-    if (target.evaluate().isNotEmpty) return;
-    for (final exit in _celebrationExits) {
-      final f = find.text(exit);
-      if (f.evaluate().isNotEmpty) {
-        await pause(tester, watchMs);
-        await tester.tap(f.first);
-        break;
-      }
+    final exit = _celebrationExits
+        .map(find.text)
+        .where((f) => f.evaluate().isNotEmpty)
+        .firstOrNull;
+    if (exit != null) {
+      clear = 0;
+      await pause(tester, watchMs);
+      await tester.tap(exit.first);
+    } else if (target.evaluate().isNotEmpty) {
+      clear += 200;
+      if (clear >= 1200) return;
     }
     await pause(tester, 200);
   }

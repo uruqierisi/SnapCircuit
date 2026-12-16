@@ -60,7 +60,7 @@ created after owner approval (D-036)._
 | 18.6 | Store and rewards | DONE: illustrated boosters, crates, lives refill, daily gift; prices, odds and rewards unchanged |
 | 18.7 | Worlds, map, campaign audit | DONE: world islands on map and picker; recommendations only (`docs/PHASE18_CAMPAIGN_RECOMMENDATIONS.md`) |
 | 18.8 | Sound | DONE: optional original music with its own switch (D-075) |
-| 18.9 | OPPO A72 QA | PENDING: phone not connected |
+| 18.9 | OPPO A72 QA | IN PROGRESS: startup, memory, stability and recordings 2–6, 15 done (2026-12-15); recordings 1, 7–14 and frame timing pending (phone disconnected) |
 | 18.10 | Final quality review | DONE: `docs/PHASE18_FINAL_QUALITY_REVIEW.md`; owner decides acceptance |
 
 Final verification (§24) also covers §26: devices render in every state,

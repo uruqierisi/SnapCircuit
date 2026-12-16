@@ -72,22 +72,19 @@ void main() {
     }
   });
 
-  sceneTest('victories', (tester) async {
-    for (final (level, name) in [
-      (261, 'normal'),
-      (268, 'hard'),
-      (269, 'super_hard'),
-    ]) {
-      step('victory $name');
-      final profile = await ProdProfile.fresh('p18hw_v_$name');
-      addTearDown(profile.dispose);
-      await profile.seedSeen(seededAt(level));
-      await launchScene(tester, profile);
+  // One launch per victory: an in-process relaunch skips the startup flow.
+  for (final (level, name) in [
+    (261, 'normal'),
+    (268, 'hard'),
+    (269, 'super_hard'),
+  ]) {
+    sceneTest('victory_$name', (tester) async {
+      await open(tester, 'v_$name', level);
       await playFromHome(tester);
       await solveLevel(tester, gapMs: 330);
       await pause(tester, 6500);
-    }
-  });
+    });
+  }
 
   sceneTest('failure', (tester) async {
     await open(tester, 'failure', 140);

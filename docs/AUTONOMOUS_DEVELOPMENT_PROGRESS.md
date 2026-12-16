@@ -242,7 +242,17 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   asset brief (`9cd3ddc`), tokens and tour (`dd7795f`, `0e64392`), docs.
   1,098 tests. Release APK 62.4 MB, debug-key signed. Emulator unstable
   (D-076): device captures of Home, map and devices only.
-- **Resume point:** Phase 18 candidate awaits owner visual acceptance.
-  OPPO A72 queue: `docs/PHASE18_PERFORMANCE_REPORT.md` §3 (cold start
-  and the raster-crash check first), then the recordings with
-  `integration_test/phase18_recording_test.dart` (Light and Dark).
+- **2026-12-15: Phase 18 hardware validation (OPPO A72, owner update).**
+  Art direction provisionally approved by the owner. Median cold start
+  556 ms; Home 170 MB PSS (release); no crash in 14 min of recorded play;
+  the emulator raster crash is not reproduced on hardware. Fixed a
+  lifecycle crash during app teardown. Recordings 2–6 and 15 under
+  `build/evidence/phase18/hardware/video/`.
+- **Resume point:** reconnect the OPPO A72, start
+  `build/art18/keepawake.sh` in the background, then run
+  `bash build/art18/hw_scene.sh <scene> <light|dark>` one at a time for
+  store, spin, crate, device_sector, world, journey; the showcase and
+  Light/Dark tours with target `integration_test/phase18_recording_test.dart`;
+  then `flutter drive --profile` `phase5_5_perf_test` for frame timing
+  (`docs/PHASE18_PERFORMANCE_REPORT.md` §3.4). Runner scripts live in
+  the gitignored `build/art18/`.
