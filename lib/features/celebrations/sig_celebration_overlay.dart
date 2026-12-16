@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
+import 'package:snap_circuit/features/celebrations/sector_network_painter.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
@@ -64,6 +67,16 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
   void initState() {
     super.initState();
     _start();
+    // Repaint once the launch-time art arrives: a still (reduced motion)
+    // card never repaints on its own.
+    final art = whenArtLoaded();
+    if (art != null) {
+      unawaited(
+        art.then((_) {
+          if (mounted) setState(() {});
+        }),
+      );
+    }
   }
 
   /// A collected expansion device speaks with its own voice.
@@ -185,7 +198,12 @@ CustomPainter celebrationPainter(
   double time,
   CelebrationArt eventArt,
 ) => switch (m) {
-  SectorMilestone(:final sector, :final sectors, :final featured) =>
+  SectorMilestone(
+    :final sector,
+    :final sectors,
+    :final featured,
+    :final firstLevel,
+  ) =>
     SectorNetworkPainter(
       palette: p,
       t: t,
@@ -193,21 +211,25 @@ CustomPainter celebrationPainter(
       sector: sector,
       sectors: sectors,
       featured: featured,
+      world: CampaignStructure.worldOf(firstLevel),
     ),
-  ZoneMilestone(:final inWorld, :final featured) => SectorNetworkPainter(
-    palette: p,
-    t: t,
-    time: time,
-    sector: inWorld,
-    sectors: CampaignStructure.sectorsPerWorld,
-    featured: featured,
-  ),
+  ZoneMilestone(:final inWorld, :final featured, :final world) =>
+    SectorNetworkPainter(
+      palette: p,
+      t: t,
+      time: time,
+      sector: inWorld,
+      sectors: CampaignStructure.sectorsPerWorld,
+      featured: featured,
+      world: world,
+    ),
   // A new world shows its own island switching on (Phase 18.5).
   WorldMilestone(:final world) => CelebrationRevealPainter(
     palette: p,
     t: t,
     time: time,
     art: imageArt(worldRasters.of(world), deviceArt(DeviceModel.generator, p)),
+    grand: true,
   ),
   LandmarkMilestone() => CelebrationRevealPainter(
     palette: p,

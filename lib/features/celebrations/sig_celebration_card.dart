@@ -70,7 +70,7 @@ class SigCelebrationCard extends StatelessWidget {
     ),
     WorldMilestone(:final name, :final world) => (
       tag: 'NEW WORLD UNLOCKED',
-      tone: p.success,
+      tone: p.gold,
       name: name.toUpperCase(),
       line: 'World ${world + 1} is online. Five new sectors to power.',
       action: 'ENTER WORLD',
@@ -207,11 +207,12 @@ class SigCelebrationCard extends StatelessWidget {
                     ),
                   ),
                   AspectRatio(
-                    aspectRatio:
-                        milestone is SectorMilestone ||
-                            milestone is ZoneMilestone
-                        ? 1.5
-                        : 1.15,
+                    aspectRatio: switch (milestone) {
+                      SectorMilestone() || ZoneMilestone() => 1.5,
+                      // A new world gets the tallest stage.
+                      WorldMilestone() => 0.95,
+                      _ => 1.15,
+                    },
                     child: CustomPaint(
                       painter: celebrationPainter(milestone, p, t, time, (
                         c,

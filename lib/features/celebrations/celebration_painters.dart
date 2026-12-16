@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
-import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
@@ -86,9 +85,15 @@ class CelebrationRevealPainter extends CustomPainter {
     required this.t,
     required this.time,
     required this.art,
+    this.grand = false,
   });
 
   final SignaturePalette palette;
+
+  /// A world unlock (Phase 18.11): the art fills the ring, inside a gold
+  /// halo with twice the rays, so a new world outranks a sector or a
+  /// device.
+  final bool grand;
 
   /// Reveal progress 0…1 ([CelebrationTimeline]).
   final double t;
@@ -125,9 +130,10 @@ class CelebrationRevealPainter extends CustomPainter {
     }
     SigInk(canvas, p).glow(Offset.zero, r * 0.9, energy, 0.25 + 0.6 * lit);
 
+    if (grand) _halo(canvas, r, lit);
     _rays(canvas, r, lit);
     _charge(canvas, r, charge, energy);
-    art(canvas, r * 0.5, lit, time);
+    art(canvas, r * (grand ? 0.74 : 0.5), lit, time);
     _burst(canvas, r, energy);
 
     final flash = CelebrationTimeline.flash(t);
@@ -155,12 +161,39 @@ class CelebrationRevealPainter extends CustomPainter {
       ..strokeWidth = r * 0.035
       ..strokeCap = StrokeCap.round;
     final drift = time * 0.12;
-    for (var i = 0; i < 12; i++) {
-      final a = drift + i * math.pi / 6;
+    final count = grand ? 24 : 12;
+    for (var i = 0; i < count; i++) {
+      final a = drift + i * 2 * math.pi / count;
       final d = Offset(math.cos(a), math.sin(a));
-      final long = i.isEven ? 0.16 : 0.09;
+      final long = (i.isEven ? 0.16 : 0.09) * (grand ? 1.4 : 1);
       c.drawLine(d * r * 0.9, d * r * (0.9 + long * lit), paint);
     }
+  }
+
+  /// A gold halo and ring behind a world's island.
+  void _halo(Canvas c, double r, double lit) {
+    if (lit <= 0) return;
+    final gold = palette.coin;
+    c
+      ..drawCircle(
+        Offset.zero,
+        r * 1.02,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              gold.withValues(alpha: 0.4 * lit),
+              gold.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+      )
+      ..drawCircle(
+        Offset.zero,
+        r * 0.9,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.03
+          ..color = gold.withValues(alpha: 0.85 * lit),
+      );
   }
 
   /// Arcs running in from the ring to the art, each a jagged bolt with a
@@ -223,148 +256,9 @@ class CelebrationRevealPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CelebrationRevealPainter old) =>
-      old.t != t || old.time != time || old.palette != palette;
-}
-
-/// The campaign power network (Phase 11.5): every sector as a node on a
-/// two-row circuit, restored sectors lit, the new one switching on as
-/// current runs in from the previous node; it shows its milestone device.
-class SectorNetworkPainter extends CustomPainter {
-  SectorNetworkPainter({
-    required this.palette,
-    required this.t,
-    required this.time,
-    required this.sector,
-    required this.sectors,
-    required this.featured,
-  });
-
-  final SignaturePalette palette;
-  final double t;
-  final double time;
-  final int sector;
-  final int sectors;
-  final DeviceModel featured;
-
-  /// Node centres: a snake of two rows, left to right then back.
-  static List<Offset> layout(Size size, int count) {
-    final cols = (count / 2).ceil().clamp(1, 99);
-    final dx = size.width / (cols + 0.4);
-    final rows = [size.height * 0.3, size.height * 0.74];
-    return [
-      for (var i = 0; i < count; i++)
-        Offset(
-          dx * (0.7 + (i < cols ? i : (2 * cols - 1 - i))),
-          rows[i < cols ? 0 : 1],
-        ),
-    ];
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = palette;
-    final nodes = layout(size, sectors);
-    final r = math.min(
-      size.width / ((sectors / 2).ceil() * 3.2),
-      size.height * 0.13,
-    );
-    final energy = p.energyOf(0);
-    final charge = CelebrationTimeline.charge(t);
-    final lit = CelebrationTimeline.lit(t);
-
-    // Links.
-    for (var i = 1; i < nodes.length; i++) {
-      final a = nodes[i - 1];
-      final b = nodes[i];
-      final on = i < sector;
-      final base = Paint()
-        ..strokeWidth = r * 0.28
-        ..strokeCap = StrokeCap.round
-        ..color = on ? energy : p.surfaceEdge;
-      canvas.drawLine(a, b, base);
-      if (i == sector && charge > 0) {
-        final head = Offset.lerp(a, b, charge)!;
-        canvas
-          ..drawLine(
-            a,
-            head,
-            Paint()
-              ..strokeWidth = r * 0.28
-              ..strokeCap = StrokeCap.round
-              ..color = energy,
-          )
-          ..drawCircle(head, r * 0.22, Paint()..color = p.core);
-        SigInk(canvas, p).glow(head, r * 0.9, energy, 0.6 * (1 - lit));
-      }
-    }
-
-    // Nodes.
-    for (var i = 0; i < nodes.length; i++) {
-      final c = nodes[i];
-      if (i == sector) continue;
-      final on = i < sector;
-      canvas
-        ..drawCircle(
-          c,
-          r,
-          Paint()..color = on ? SigInk.mix(p.surface, energy, 0.25) : p.surface,
-        )
-        ..drawCircle(
-          c,
-          r,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.14
-            ..color = on ? energy : p.surfaceEdge,
-        );
-      _number(canvas, c, r, i + 1, on ? p.text : p.textMuted);
-    }
-
-    // The new sector, larger, with its milestone device.
-    final c = nodes[sector];
-    final big = r * 1.7;
-    SigInk(canvas, p).glow(c, big * 1.6, energy, 0.2 + 0.7 * lit);
-    canvas
-      ..drawCircle(
-        c,
-        big,
-        Paint()..color = SigInk.mix(p.surfaceEdge, p.surface, lit),
-      )
-      ..drawCircle(
-        c,
-        big,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = r * 0.2
-          ..color = SigInk.mix(p.surfaceEdge, energy, lit),
-      );
-    canvas
-      ..save()
-      ..translate(c.dx, c.dy);
-    deviceArt(featured, p)(canvas, big * 0.62, lit, time);
-    canvas.restore();
-    final flash = CelebrationTimeline.flash(t);
-    if (flash > 0) {
-      canvas.drawCircle(
-        c,
-        big * (1 + 0.6 * flash),
-        Paint()..color = p.core.withValues(alpha: 0.55 * flash),
-      );
-    }
-  }
-
-  void _number(Canvas c, Offset at, double r, int n, Color colour) {
-    final tp = TextPainter(
-      text: TextSpan(
-        text: '$n',
-        style: SigType.label.copyWith(color: colour, fontSize: r * 0.95),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(c, at - Offset(tp.width / 2, tp.height / 2));
-  }
-
-  @override
-  bool shouldRepaint(SectorNetworkPainter old) =>
-      old.t != t || old.time != time || old.palette != palette;
+      old.t != t ||
+      old.time != time ||
+      old.palette != palette ||
+      old.grand != grand ||
+      old.art != art;
 }

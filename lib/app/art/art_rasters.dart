@@ -31,6 +31,9 @@ final class RasterSet<K extends Object> {
 
   bool get isLoaded => _images.length == _keys.length;
 
+  /// The load in progress or done, or null if it never started.
+  Future<void>? get loading => _loading;
+
   /// Decodes every image once; later calls return the same future. A
   /// missing or broken file is skipped (that key keeps its code art).
   Future<void> load([AssetBundle? bundle]) => _loading ??= Future.wait([
@@ -134,6 +137,26 @@ bool paintUnitImage(Canvas canvas, ui.Image? image, {double scale = 1.1}) {
     Paint()..filterQuality = FilterQuality.medium,
   );
   return true;
+}
+
+/// Completes when every illustration set that has started loading is
+/// done; null when nothing is pending (all loaded, or never started, as
+/// in unit tests). Screens that paint once and then hold still (reduced
+/// motion) use it to repaint with the art.
+Future<void>? whenArtLoaded() {
+  final sets = <RasterSet<Object>>[
+    deviceRasters,
+    boosterRasters,
+    crateRasters,
+    worldRasters,
+    trophyRasters,
+    iconRasters,
+  ];
+  final pending = [
+    for (final s in sets)
+      if (!s.isLoaded) ?s.loading,
+  ];
+  return pending.isEmpty ? null : Future.wait(pending);
 }
 
 /// Loads every canvas illustration set.
