@@ -62,6 +62,7 @@ created after owner approval (D-036)._
 | 18.8 | Sound | DONE: optional original music with its own switch (D-075) |
 | 18.9 | OPPO A72 QA | IN PROGRESS: startup, memory, stability and recordings 2–6, 15 done (2026-12-15); recordings 1, 7–14 and frame timing pending (phone disconnected) |
 | 18.10 | Final quality review | DONE: `docs/PHASE18_FINAL_QUALITY_REVIEW.md`; owner decides acceptance |
+| 18.11 | Game feel and emotional polish | DONE on host renders and tests (D-077, `docs/PHASE18_FINAL_REFINEMENT_REPORT.md`); emulator recordings and hardware timing pending; owner visual acceptance pending |
 
 Final verification (§24) also covers §26: devices render in every state,
 levels 1–100 keep their looks, campaign integrity and save compatibility.

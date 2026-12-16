@@ -248,6 +248,20 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   the emulator raster crash is not reproduced on hardware. Fixed a
   lifecycle crash during app teardown. Recordings 2–6 and 15 under
   `build/evidence/phase18/hardware/video/`.
+- **2026-12-16: Phase 18.11 game feel and emotional polish (owner
+  prompt, no phone).** Victory treatments by difficulty, failure panel,
+  living Home, map landmarks and milestone tiers, Ohmi reactions at
+  celebrations and crates, booster tray and next-device fixes (commits
+  `2ba1aaa`…`1da16cc`, D-077). 1,139 tests. Host-render evidence in
+  `build/evidence/phase18_final_refinement/`. Release APK
+  `…phase18_11_1da16cc…DEBUG-KEY-SIGNED_not-for-store.apk`. The emulator
+  recordings were stopped for low host memory.
+- **Resume point (18.11):** with the emulator closed, build once
+  (`flutter build apk --profile`), then boot `Pixel_10_API_37` cold and run
+  `bash build/art18/emu_scene.sh <scene> <light|dark>` one at a time:
+  showcase, victory_normal/hard/super_hard, failure, home, map, crate,
+  device_sector, world, gameplay (`--dart-define=MINUTES=2`). Then the
+  OPPO A72 queue below when the phone is back.
 - **Resume point:** reconnect the OPPO A72, start
   `build/art18/keepawake.sh` in the background, then run
   `bash build/art18/hw_scene.sh <scene> <light|dark>` one at a time for

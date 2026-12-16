@@ -1674,3 +1674,42 @@ only; no paid artist.
 - The release APK is built with the existing signing configuration. No
   upload key is present, so it is debug-key signed and named
   `…_DEBUG-KEY-SIGNED_not-for-store.apk`. No key was generated.
+
+## D-077: Phase 18.11 game feel and emotional polish (2026-12-16)
+
+- **Victory treatments follow the real classification** (`LevelPrestige`
+  from the level's `Difficulty`: advanced → Hard, expert → Super Hard,
+  others → Normal). Each prestige has its own tone (`VictoryTones`:
+  blue/cyan, orange/gold, red/violet), ribbon, rim, rays, lightning arcs
+  and Ohmi emote (happy, proud, star-struck). Hard and Super Hard keep a
+  persistent "HARD / SUPER HARD LEVEL COMPLETE" ribbon. Rewards, stars and
+  settlement are unchanged and still settled once, before the panel.
+- **Ribbon art:** `ribbon_hard.webp` and `ribbon_super.webp` are hue
+  shifts of the approved ribbon (`tool/art/recolour_ribbon.py`), only on
+  the blue cloth. White text measures at least 4.3:1 on all three
+  (worst 10 % of pixels).
+- **Booster tray during the victory** shows a new resting state (dimmed,
+  no badge, "not usable now"), not unlock levels: the session is over, so
+  `PlayerBoosters.access` had reported every tool as locked.
+- **Out of Moves:** the life row cracks the spent heart only after the
+  life has been deducted and saved; Retry is guarded against a double tap.
+  The panel always shows the devices still unpowered and the remaining
+  lives. No new purchase prompt was added.
+- **Living Home:** the approved turbine art is split into tower and rotor
+  (`tool/art/split_turbine.py`, deterministic) and the rotor turns in its
+  own foreshortened plane. Solar glint, building indicator lights,
+  waterfalls and cloud wisps are drawn in code from the scene clock, so
+  reduced motion stops them. Only earned buildings move.
+- **Map:** checkpoint landmarks (beacon, star pedestal) and the world's
+  island reuse approved Phase 18 art; milestones get three tiers
+  (checkpoint, gold-rimmed sector finale, world gate). Same lazy
+  one-sector loading; no data changes.
+- **Ohmi** now reacts on every celebration card (by milestone size) and
+  at the Energy Crate. **Ohmi is deliberately not placed on the gameplay
+  screen** for level start and connections: the board, HUD and tray
+  already fill a 360-dp phone, and the brief asks for non-intrusive
+  reactions. The board's own energy effects mark connections.
+- **Next-device line** on Home splits so only a long device name
+  shortens, never the level.
+- Evidence is from host renders and the local emulator only; nothing
+  here is a hardware measurement (OPPO A72 unavailable, owner update).

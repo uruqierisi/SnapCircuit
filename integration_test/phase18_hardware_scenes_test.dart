@@ -62,7 +62,8 @@ void main() {
     await open(tester, 'gameplay', 95);
     await playFromHome(tester);
     final clock = Stopwatch()..start();
-    while (clock.elapsed < const Duration(minutes: 4)) {
+    const minutes = int.fromEnvironment('MINUTES', defaultValue: 4);
+    while (clock.elapsed < const Duration(minutes: minutes)) {
       await solveLevel(tester, gapMs: 380);
       await waitThroughCelebrations(tester, find.text('NEXT LEVEL'));
       await pause(tester, 2600);
@@ -225,5 +226,41 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Back'));
     await until(tester, find.byType(SigHomeScreen));
     await pause(tester, 3000);
+  });
+
+  // Phase 18.11: the level map around a world gate, scrolled by hand.
+  sceneTest('map', (tester) async {
+    await open(tester, 'map', 496);
+    await selectTab(tester, SigHubTab.levels, 6000);
+    for (var i = 0; i < 4; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, 420));
+      await pause(tester, 2600);
+    }
+    step('back to my level');
+    await tester.tap(find.bySemanticsLabel('Back to level 496'));
+    await pause(tester, 6000);
+  });
+
+  // Phase 18.11 showcase: Home and Ohmi, the map, then three wins in a
+  // row (normal, hard, super hard), one uninterrupted take.
+  sceneTest('showcase', (tester) async {
+    await open(tester, 'showcase', 267);
+    await pause(tester, 7000);
+    await tester.tap(find.bySemanticsLabel('Ohmi, your lab robot'));
+    await pause(tester, 3500);
+    await selectTab(tester, SigHubTab.levels, 5000);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 500));
+    await pause(tester, 3000);
+    await selectTab(tester, SigHubTab.home, 3000);
+    await playFromHome(tester);
+    for (var i = 0; i < 3; i++) {
+      await solveLevel(tester, gapMs: 360);
+      await waitThroughCelebrations(tester, find.text('NEXT LEVEL'));
+      await pause(tester, 5500);
+      if (i == 2) break;
+      await tester.tap(find.text('NEXT LEVEL'));
+      await until(tester, boardFinder(), limit: const Duration(seconds: 10));
+      await pause(tester, 1500);
+    }
   });
 }
