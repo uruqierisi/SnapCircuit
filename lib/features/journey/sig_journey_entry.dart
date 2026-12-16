@@ -13,6 +13,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/progression/player_journey.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_next_device_line.dart';
 import 'package:snap_circuit/shared/signature/sig_pressable.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
@@ -62,7 +63,7 @@ class SigJourneyEntry extends ConsumerWidget {
             children: [
               SigDeviceView(
                 palette: p,
-                size: 34,
+                size: 40,
                 state: SigDeviceState(
                   device: next?.$1 ?? DeviceModel.circuitCore,
                   channel: 0,
@@ -93,16 +94,23 @@ class SigJourneyEntry extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(
-                      next == null
-                          ? 'EVERY DEVICE COLLECTED'
-                          : 'NEXT DEVICE · ${next.$1.label.toUpperCase()} · LEVEL ${next.$2}',
-                      style: SigType.label.copyWith(
-                        color: p.textMuted,
-                        fontSize: 10,
+                    if (next == null)
+                      Text(
+                        'EVERY DEVICE COLLECTED',
+                        style: SigType.label.copyWith(
+                          color: p.textMuted,
+                          fontSize: 10,
+                        ),
+                      )
+                    else
+                      SigNextDeviceLine(
+                        name: next.$1.label,
+                        level: next.$2,
+                        style: SigType.label.copyWith(
+                          color: p.textMuted,
+                          fontSize: 10,
+                        ),
                       ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
                   ],
                 ),
               ),

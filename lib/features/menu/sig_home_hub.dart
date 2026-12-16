@@ -8,6 +8,7 @@ import 'package:snap_circuit/features/menu/sig_home_top_bar.dart';
 import 'package:snap_circuit/features/menu/sig_menu_parts.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/shared/signature/sig_next_device_line.dart';
 import 'package:snap_circuit/shared/signature/sig_shine.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
@@ -189,9 +190,6 @@ class SigNextDevice extends StatelessWidget {
     final next = progress.nextDevice;
     final done = next == null;
     final (device, at) = next ?? (DeviceModel.circuitCore, progress.levels);
-    final text = done
-        ? 'ALL $all DEVICES POWERED'
-        : 'NEXT DEVICE · ${device.label.toUpperCase()} · LEVEL $at';
     return Semantics(
       label: done
           ? 'All $all devices collected'
@@ -211,11 +209,17 @@ class SigNextDevice extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              text,
-              style: SigType.label.copyWith(color: p.textMuted),
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: done
+                ? Text(
+                    'ALL $all DEVICES POWERED',
+                    style: SigType.label.copyWith(color: p.textMuted),
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : SigNextDeviceLine(
+                    name: device.label,
+                    level: at,
+                    style: SigType.label.copyWith(color: p.textMuted),
+                  ),
           ),
           Text(
             '${progress.revealedDevices}/$all',
