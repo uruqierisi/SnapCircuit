@@ -325,6 +325,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                         ? () => unawaited(retry())
                         : null,
                     recovery: recoveryOptions(player),
+                    heartLoss: stage == PlayStage.heartLoss ? heart.value : 0,
                   ),
           ),
           if (showWin) Positioned.fill(child: _flight(p)),

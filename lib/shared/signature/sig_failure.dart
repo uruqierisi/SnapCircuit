@@ -6,6 +6,7 @@ import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_life_row.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
@@ -13,10 +14,13 @@ import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 /// undo, a booster, or more moves. [onPressed] null = shown, unavailable.
 typedef SigRecovery = ({String label, VoidCallback? onPressed});
 
-/// Out of Moves: what is still unpowered, the exact life cost of retrying
-/// (GDD §8: a life is deducted only when the failed attempt is finalised,
-/// and Retry finalises it), and a prominent Retry. It rises from the
-/// bottom, so the HUD stays fully visible.
+/// Out of Moves (Phase 18.11): what is still unpowered, the ways to
+/// continue this attempt with their real costs, the player's hearts and
+/// the exact life cost of retrying (GDD §8: a life is deducted only when
+/// the failed attempt is finalised, and Retry finalises it), then a
+/// prominent Retry. Recovery options are secondary to Retry. It rises
+/// from the bottom, so the HUD stays fully visible. During [heartLoss]
+/// (after the life is saved) the spent heart cracks in the panel too.
 class SigFailure extends StatelessWidget {
   const SigFailure({
     required this.palette,
@@ -27,6 +31,7 @@ class SigFailure extends StatelessWidget {
     this.maxLives = 5,
     this.onRetry,
     this.recovery = const [],
+    this.heartLoss = 0,
     this.still = false,
     super.key,
   });
@@ -40,23 +45,28 @@ class SigFailure extends StatelessWidget {
   final SignaturePalette palette;
   final double t;
   final List<SigGoal> goals;
+
+  /// Lives before Retry is paid (during [heartLoss], before the deduction).
   final int lives;
   final int maxLives;
   final double time;
   final VoidCallback? onRetry;
 
-  /// Ways to continue; when present they replace the device row.
+  /// Ways to continue the same attempt, with their costs in the label.
   final List<SigRecovery> recovery;
 
-  static const double panelHeight = 262;
+  /// 0…1 crack of the life Retry spent; 0 until it is deducted.
+  final double heartLoss;
+
+  static const double panelHeight = 330;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
     final rise = SigMotion.outCurve.transform(t.clamp(0.0, 1.0));
-    final done = goals.where((g) => g.powered).length;
-    final after = lives - 1;
     final inset = MediaQuery.paddingOf(context).bottom;
+    // Ohmi sinks a little as the heart breaks.
+    final sink = still ? 0.0 : heartLoss * 10;
     return Transform.translate(
       offset: Offset(0, (1 - rise) * (panelHeight + 40 + inset)),
       child: Stack(
@@ -64,7 +74,7 @@ class SigFailure extends StatelessWidget {
         children: [
           Positioned(
             right: 6,
-            top: -mascotHeight * 0.66,
+            top: -mascotHeight * 0.66 + sink,
             child: ExcludeSemantics(
               child: SigMascot(
                 height: mascotHeight,
@@ -73,23 +83,19 @@ class SigFailure extends StatelessWidget {
               ),
             ),
           ),
-          _panel(context, p, done, after, inset),
+          _panel(p, inset),
         ],
       ),
     );
   }
 
-  Widget _panel(
-    BuildContext context,
-    SignaturePalette p,
-    int done,
-    int after,
-    double inset,
-  ) {
+  Widget _panel(SignaturePalette p, double inset) {
+    final done = goals.where((g) => g.powered).length;
+    final left = goals.length - done;
     return Container(
       height: panelHeight + inset,
       decoration: BoxDecoration(
-        color: p.surface,
+        color: Color.lerp(p.surface, p.danger, p.dark ? 0.06 : 0.03),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(top: BorderSide(color: p.danger, width: 3)),
         boxShadow: [
@@ -98,115 +104,93 @@ class SigFailure extends StatelessWidget {
             blurRadius: 24,
             offset: const Offset(0, -6),
           ),
+          BoxShadow(
+            color: p.danger.withValues(alpha: 0.2),
+            blurRadius: 16,
+            offset: const Offset(0, -2),
+          ),
         ],
       ),
-      padding: EdgeInsets.fromLTRB(20, 18, 20, 16 + inset),
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + inset),
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SigArt(
-                size: 30,
-                draw: (c) {
-                  c.drawCircle(Offset.zero, 1, Paint()..color = p.danger);
-                  c.drawPath(SigIcons.bolt(0.62), Paint()..color = p.onAccent);
-                  c.drawLine(
-                    const Offset(-0.62, -0.62),
-                    const Offset(0.62, 0.62),
-                    SigInk(c, p).line(p.onAccent, 0.16),
-                  );
-                },
-              ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'OUT OF MOVES',
-                    maxLines: 1,
-                    style: SigType.headline.copyWith(
-                      color: p.text,
-                      fontSize: 34,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
+          _Title(palette: p),
+          const SizedBox(height: 4),
           Text(
-            '$done of ${goals.length} devices powered',
+            left == 1 && goals.length > 1
+                ? '$done of ${goals.length} devices powered · one to go'
+                : '$done of ${goals.length} devices powered',
             style: SigType.body.copyWith(color: p.textMuted),
           ),
-          const SizedBox(height: 6),
-          if (recovery.isNotEmpty)
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 44,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final g in goals.take(8))
+                    Opacity(
+                      opacity: g.powered ? 1 : 0.6,
+                      child: SigDeviceView(
+                        palette: p,
+                        size: 36,
+                        state: SigDeviceState(
+                          device: g.device,
+                          channel: g.channel,
+                          lit: g.powered ? 1 : 0,
+                          time: time,
+                          badge: false,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (recovery.isNotEmpty) ...[
+            const SizedBox(height: 4),
             SizedBox(
-              height: 52,
+              height: 44,
               child: Row(
                 children: [
                   for (final (i, r) in recovery.indexed) ...[
-                    if (i > 0) const SizedBox(width: 8),
+                    if (i > 0) const SizedBox(width: 6),
                     Expanded(
-                      child: SigButton(
+                      child: SigButton.secondary(
                         palette: p,
                         label: r.label,
-                        height: 44,
+                        height: 42,
                         onPressed: r.onPressed,
-                        colour: p.success,
                       ),
                     ),
                   ],
                 ],
               ),
-            )
-          else
-            SizedBox(
-              height: 52,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final g in goals.take(8))
-                      Opacity(
-                        opacity: g.powered ? 1 : 0.75,
-                        child: SigDeviceView(
-                          palette: p,
-                          size: 38,
-                          state: SigDeviceState(
-                            device: g.device,
-                            channel: g.channel,
-                            lit: g.powered ? 1 : 0,
-                            time: time,
-                            badge: false,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
             ),
+          ],
           const Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SigArt(size: 18, draw: (c) => SigIcons.heart(c, p)),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  after >= 0
-                      ? 'Retry uses 1 life  ·  $after of $maxLives left'
-                      : 'No lives left',
-                  style: SigType.body.copyWith(
-                    color: p.text,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
+          // The hearts show the count; the line below says it in words.
+          ExcludeSemantics(
+            child: SigLifeRow(
+              palette: p,
+              lives: lives,
+              maxLives: maxLives,
+              crack: heartLoss,
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          Text(
+            lives > 0
+                ? 'Retry uses 1 life  ·  ${lives - 1} of $maxLives left'
+                : 'No lives left',
+            textAlign: TextAlign.center,
+            style: SigType.body.copyWith(
+              color: p.text,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
           SigButton(
             palette: p,
             label: 'RETRY',
@@ -215,6 +199,46 @@ class SigFailure extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The power-off mark and OUT OF MOVES.
+class _Title extends StatelessWidget {
+  const _Title({required this.palette});
+
+  final SignaturePalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SigArt(
+          size: 28,
+          draw: (c) {
+            c.drawCircle(Offset.zero, 1, Paint()..color = p.danger);
+            c.drawPath(SigIcons.bolt(0.62), Paint()..color = p.onAccent);
+            c.drawLine(
+              const Offset(-0.62, -0.62),
+              const Offset(0.62, 0.62),
+              SigInk(c, p).line(p.onAccent, 0.16),
+            );
+          },
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'OUT OF MOVES',
+              maxLines: 1,
+              style: SigType.headline.copyWith(color: p.text, fontSize: 32),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
