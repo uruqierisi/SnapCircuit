@@ -6,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
+import 'package:snap_circuit/features/menu/island/island_clouds.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
+import 'package:snap_circuit/features/menu/island/island_life.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
 /// The living Home environment (Phase 18.2, D-074): a floating power
@@ -98,6 +100,7 @@ class _SigIslandSceneState extends State<SigIslandScene>
                 ),
               ),
             ),
+            _clouds(front: false),
             _Float(
               time: _time,
               period: 9,
@@ -148,16 +151,41 @@ class _SigIslandSceneState extends State<SigIslandScene>
                         ),
                       ),
                     ),
+                    Positioned.fill(
+                      child: _graded(
+                        IslandLife(
+                          built: widget.progress.built,
+                          size: size,
+                          time: _time,
+                          night: widget.dark,
+                        ),
+                      ),
+                    ),
                     _mascot(size),
                   ],
                 ),
               ),
             ),
+            _clouds(front: true),
           ],
         );
       },
     );
   }
+
+  Widget _clouds({required bool front}) => Positioned.fill(
+    child: IgnorePointer(
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: IslandCloudsPainter(
+            time: _time,
+            night: widget.dark,
+            front: front,
+          ),
+        ),
+      ),
+    ),
+  );
 
   /// The island and the buildings it has earned, back pads first.
   Widget _island(double size) {
@@ -179,7 +207,10 @@ class _SigIslandSceneState extends State<SigIslandScene>
             width: propW,
             height: propW,
             child: Image.asset(
-              ArtAssets.prop(prop.name),
+              // The turbine's rotor turns in the live layer.
+              prop == IslandProp.turbine
+                  ? ArtAssets.propTower
+                  : ArtAssets.prop(prop.name),
               cacheWidth: (propW * 2).round(),
               gaplessPlayback: true,
             ),

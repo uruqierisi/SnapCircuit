@@ -128,6 +128,12 @@ abstract final class IslandSpots {
   ];
 
   /// The five cyan lights in the island rim, left to right.
+  /// The two painted waterfalls under the rim (measured on the art).
+  static const List<Rect> waterfalls = [
+    Rect.fromLTRB(0.247, 0.672, 0.289, 0.864),
+    Rect.fromLTRB(0.712, 0.671, 0.751, 0.847),
+  ];
+
   static const List<Offset> rimLights = [
     Offset(0.078, 0.518),
     Offset(0.245, 0.625),

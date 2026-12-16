@@ -271,13 +271,16 @@ Concept studies (`mascot_wave_concept`, `study_a_ceramic_lab`,
 `study_b_midnight_workshop`, `study_c_diorama_island`) are not shipped;
 they are kept as evidence in `build/evidence/phase18/art_direction/`.
 
-### Phase 18.11 victory ribbons (D-077)
+### Phase 18.11 derived art (D-077)
 
 | File | Pixels | Size | Provenance | Used by |
 |---|---|---|---|---|
 | `assets/art/rewards/ribbon.webp` | 512² | 19 KB | Same approved `celebrate_sheet` ribbon (D-074), re-cut at 512 px instead of 384 px with `tool/art/split_sheet.py --size 512` for a sharper title ribbon | Normal victory (blue) |
 | `assets/art/rewards/ribbon_hard.webp` | 512² | 18 KB | **Derived** from `ribbon.webp` by `tool/art/recolour_ribbon.py`: only the blue cloth is re-hued to burnt orange and darkened (value × 0.8) so the white title keeps 5.2:1 contrast; trim, shading and alpha unchanged. Deterministic | Hard victory |
 | `assets/art/rewards/ribbon_super.webp` | 512² | 19 KB | **Derived** the same way: cloth re-hued to violet (white title 4.8:1 on average) | Super Hard victory |
+
+| `assets/art/home/prop_turbine_tower.webp` | 384² | 14 KB | **Derived** from the approved `prop_turbine.webp` (D-074) by `tool/art/split_turbine.py`: the blades are removed in the rotor's own plane and the few covered tower and nacelle pixels are filled from their nearest painted neighbours. Deterministic | Home island (static layer) |
+| `assets/art/home/prop_turbine_rotor.webp` | 384² | 6 KB | **Derived** the same way: the blades and nose cone only, turned by `IslandRotorMath` | Home island (live layer) |
 
 No new generations and no Figma credits were used for these files.
 

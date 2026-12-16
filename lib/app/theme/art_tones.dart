@@ -20,6 +20,10 @@ abstract final class ArtTones {
   /// Sparks and the celebration flare.
   static const Color spark = Color(0xFFFFF4C2);
 
+  /// Drifting cloud wisps over the Home sky, by day and by night.
+  static const Color cloudDay = Color(0xFFFFFFFF);
+  static const Color cloudNight = Color(0xFF8FA6D6);
+
   /// The faint shadow the floating island casts on the clouds.
   static const Color islandShadow = Color(0x33061430);
 

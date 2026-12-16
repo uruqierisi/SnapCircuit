@@ -16,6 +16,11 @@ abstract final class ArtAssets {
   /// `spire`).
   static String prop(String name) => '$_root/home/prop_$name.webp';
 
+  /// The wind turbine split for animation (Phase 18.11,
+  /// `tool/art/split_turbine.py`): the tower without blades, and the rotor.
+  static const String propTower = '$_root/home/prop_turbine_tower.webp';
+  static const String propRotor = '$_root/home/prop_turbine_rotor.webp';
+
   /// A mascot pose (`idle`, `cheer`, `worried`, `point`).
   static String mascot(MascotPose pose) => '$_root/mascot/${pose.name}.webp';
 
