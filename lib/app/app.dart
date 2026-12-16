@@ -26,6 +26,11 @@ class SnapCircuitApp extends ConsumerStatefulWidget {
 class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   late final AppLifecycleListener _lifecycle;
 
+  /// False while the app is out of the tree. `mounted` stays true while an
+  /// element is deactivated, and a lifecycle event can arrive then (seen on
+  /// the OPPO A72 when the app was replaced); `ref` must not be used.
+  bool _active = true;
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +50,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   }
 
   void _silence() {
+    if (!_active) return;
     final live = ref.read(feedbackOutputProvider);
     if (live != null) unawaited(live.stopAll());
     final music = ref.read(musicPlayerProvider);
@@ -53,6 +59,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
 
   /// Music plays while the app is visible and the player wants it.
   void _syncMusic() {
+    if (!_active) return;
     final music = ref.read(musicPlayerProvider);
     if (music == null) return;
     final visible = switch (SchedulerBinding.instance.lifecycleState) {
@@ -61,6 +68,18 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
     };
     final on = ref.read(preferencesControllerProvider).music && visible;
     unawaited(on ? music.play() : music.pause());
+  }
+
+  @override
+  void deactivate() {
+    _active = false;
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
   }
 
   @override

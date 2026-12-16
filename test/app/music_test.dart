@@ -75,6 +75,23 @@ void main() {
     expect(music.playing, isTrue);
   });
 
+  testWidgets('a lifecycle change during app teardown is ignored', (
+    tester,
+  ) async {
+    // Seen on the OPPO A72: the app is swapped out of the tree and a
+    // lifecycle event arrives before its state is disposed.
+    final music = _FakeMusic();
+    await bootToMenu(
+      tester,
+      extra: [musicPlayerProvider.overrideWithValue(music)],
+    );
+    final calls = music.calls.length;
+    await tester.pumpWidget(const _LifecycleOnMount(AppLifecycleState.paused));
+    await tester.pumpWidget(const _LifecycleOnMount(AppLifecycleState.resumed));
+    expect(tester.takeException(), isNull);
+    expect(music.calls.length, calls);
+  });
+
   testWidgets('Settings shows a Music switch that changes only music', (
     tester,
   ) async {
@@ -90,4 +107,26 @@ void main() {
     final prefs = container.read(preferencesControllerProvider);
     expect((prefs.music, prefs.sound), (false, true));
   });
+}
+
+/// Reports [state] to the binding while it is being mounted, that is while
+/// the widget it replaced is deactivated but not yet disposed.
+final class _LifecycleOnMount extends StatefulWidget {
+  const _LifecycleOnMount(this.state);
+
+  final AppLifecycleState state;
+
+  @override
+  State<_LifecycleOnMount> createState() => _LifecycleOnMountState();
+}
+
+final class _LifecycleOnMountState extends State<_LifecycleOnMount> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.handleAppLifecycleStateChanged(widget.state);
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
