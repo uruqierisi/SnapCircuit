@@ -265,7 +265,7 @@ shipped as lossy WebP (quality 88, alpha).
 | `assets/art/mascot/` | `idle`, `cheer`, `worried`, `point` | 136 KB | 640² | `mascot_idle_blank`, `mascot_poses_sheet` | Ohmi (eyes drawn in code) |
 | `assets/art/devices/` | 31 files, one per `DeviceModel` name | 819 KB | 384² | `devices_sheet_1`…`5`, `rewards_sheet_1` (infinity core) | board receivers and source, album, detail, HUD |
 | `assets/art/rewards/` | 5 boosters, coin, coin pile, coin pouch, coin vault, heart, 3 crates + open crate, star, trophy, ribbon, booster bundle, lives refill, deal box, spin rim, daily gift, calendar | 462 KB | 256², 384² | `boosters_sheet`, `rewards_sheet_1`, `celebrate_sheet`, `store_sheet` | store, rewards, celebrations (18.5–18.6) |
-| `assets/art/worlds/` | `world_01`…`world_20`, `world_locked`, `world_gate`, `beacon`, `signpost` | 761 KB | 384² | `worlds_sheet_1`…`4` | world picker, map header, distant island on Home |
+| `assets/art/worlds/` | `world_01`…`world_20`, `world_locked`, `world_gate`, `beacon`, `signpost` | 761 KB | 384² | `worlds_sheet_1`…`4` | world picker, map header, distant island on Home; level map scenery, milestone gate and landmarks (Phase 18.11) |
 
 Concept studies (`mascot_wave_concept`, `study_a_ceramic_lab`,
 `study_b_midnight_workshop`, `study_c_diorama_island`) are not shipped;

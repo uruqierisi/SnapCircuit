@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/progression/sig_map_landmarks.dart';
 import 'package:snap_circuit/features/progression/sig_map_milestone.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
@@ -76,6 +77,14 @@ class SigMapSector extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
+              child: SigMapLandmarks(
+                palette: p,
+                sector: sector,
+                progress: progress,
+                time: time,
+              ),
+            ),
+            Positioned.fill(
               child: CustomPaint(
                 painter: _Trace(p, pts, _first, current, time),
               ),
@@ -140,6 +149,7 @@ class _Trace extends CustomPainter {
       ...pts,
       Offset(size.width / 2, 0),
     ];
+    _halo(canvas);
     Paint stroke(double w, Color c) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = w
@@ -150,6 +160,14 @@ class _Trace extends CustomPainter {
       final b = route[j + 1];
       // The segment feeds the level at route[j + 1].
       final lit = first + j <= current;
+      if (lit) {
+        // Energy haze along the powered route.
+        canvas.drawLine(
+          a,
+          b,
+          stroke(24, p.energyOf(0).withValues(alpha: 0.16)),
+        );
+      }
       canvas
         ..drawLine(a, b, stroke(14, p.tray))
         ..drawLine(a, b, stroke(5, lit ? p.energyOf(0) : p.lockedInlay));
@@ -165,6 +183,27 @@ class _Trace extends CustomPainter {
         )
         ..drawCircle(at, 3.2, Paint()..color = p.core);
     }
+  }
+
+  /// A breathing halo behind the current level, so it is found at a
+  /// glance.
+  void _halo(Canvas canvas) {
+    final i = current - first;
+    if (i < 0 || i >= pts.length - 1) return;
+    final at = pts[i];
+    final k = 0.5 + 0.5 * math.sin(time * 3);
+    final r = 52 + 8 * k;
+    canvas.drawCircle(
+      at,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            p.accent.withValues(alpha: 0.45 + 0.2 * k),
+            p.accent.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: at, radius: r)),
+    );
   }
 
   @override
