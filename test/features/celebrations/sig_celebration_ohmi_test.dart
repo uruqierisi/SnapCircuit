@@ -8,8 +8,8 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_ohmi.dart';
-import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
+import 'package:snap_circuit/game/progression/device_roster.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 
@@ -89,7 +89,7 @@ void main() {
         await tester.tap(find.byType(SigCelebrationOhmi), warnIfMissed: false);
         final button = find.textContaining(RegExp('CONTINUE|ENTER|BEGIN|VIEW'));
         await tester.tap(button.last);
-        expect(continued, 1, reason: "the action still works under Ohmi");
+        expect(continued, 1, reason: 'the action still works under Ohmi');
         if (out.isEmpty) return;
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
