@@ -3,6 +3,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
+import 'package:snap_circuit/features/celebrations/sig_celebration_ohmi.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_overlay.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
 import 'package:snap_circuit/features/progression/sig_device_detail.dart';
@@ -22,6 +23,7 @@ class SigCelebrationCard extends StatelessWidget {
     required this.onContinue,
     this.position,
     this.onViewCollection,
+    this.still = false,
     super.key,
   });
 
@@ -34,6 +36,9 @@ class SigCelebrationCard extends StatelessWidget {
   final String? position;
   final VoidCallback onContinue;
   final VoidCallback? onViewCollection;
+
+  /// Reduced motion: Ohmi holds still.
+  final bool still;
 
   static const double maxWidth = 400;
 
@@ -160,123 +165,132 @@ class SigCelebrationCard extends StatelessWidget {
       opacity: enter,
       child: Transform.scale(
         scale: 0.92 + 0.08 * enter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxWidth),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(
-              Space.lg,
-              Space.lg,
-              Space.lg,
-              Space.md,
-            ),
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(SigRadii.sheet),
-              border: Border.all(color: copy.tone, width: 2.5),
-              boxShadow: [BoxShadow(color: p.shadow, blurRadius: 30)],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (position case final pos?)
+        child: SigCelebrationOhmi(
+          milestone: milestone,
+          enter: enter,
+          still: still,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                Space.lg,
+                Space.lg,
+                Space.md,
+              ),
+              decoration: BoxDecoration(
+                color: p.surface,
+                borderRadius: BorderRadius.circular(SigRadii.sheet),
+                border: Border.all(color: copy.tone, width: 2.5),
+                boxShadow: [BoxShadow(color: p.shadow, blurRadius: 30)],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (position case final pos?)
+                    Text(
+                      pos,
+                      style: SigType.label.copyWith(
+                        color: p.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  const SizedBox(height: Space.xs),
+                  _Tag(palette: p, text: copy.tag, tone: copy.tone),
+                  const SizedBox(height: Space.sm),
                   Text(
-                    pos,
-                    style: SigType.label.copyWith(
-                      color: p.textMuted,
-                      fontSize: 11,
+                    copy.name,
+                    textAlign: TextAlign.center,
+                    style: SigType.headline.copyWith(
+                      color: p.text,
+                      fontSize: 30,
                     ),
                   ),
-                const SizedBox(height: Space.xs),
-                _Tag(palette: p, text: copy.tag, tone: copy.tone),
-                const SizedBox(height: Space.sm),
-                Text(
-                  copy.name,
-                  textAlign: TextAlign.center,
-                  style: SigType.headline.copyWith(color: p.text, fontSize: 30),
-                ),
-                AspectRatio(
-                  aspectRatio:
-                      milestone is SectorMilestone || milestone is ZoneMilestone
-                      ? 1.5
-                      : 1.15,
-                  child: CustomPaint(
-                    painter: celebrationPainter(milestone, p, t, time, (
-                      c,
-                      extent,
-                      lit,
-                      _,
-                    ) {
-                      c
-                        ..save()
-                        ..scale(extent);
-                      SigEventIcons.reactor(c, p, fill: lit);
-                      c.restore();
-                    }),
+                  AspectRatio(
+                    aspectRatio:
+                        milestone is SectorMilestone ||
+                            milestone is ZoneMilestone
+                        ? 1.5
+                        : 1.15,
+                    child: CustomPaint(
+                      painter: celebrationPainter(milestone, p, t, time, (
+                        c,
+                        extent,
+                        lit,
+                        _,
+                      ) {
+                        c
+                          ..save()
+                          ..scale(extent);
+                        SigEventIcons.reactor(c, p, fill: lit);
+                        c.restore();
+                      }),
+                    ),
                   ),
-                ),
-                Opacity(
-                  opacity: details,
-                  child: Column(
-                    children: [
-                      Text(
-                        copy.line,
-                        textAlign: TextAlign.center,
-                        style: SigType.body.copyWith(color: p.text),
-                      ),
-                      if (progress != null) ...[
-                        const SizedBox(height: Space.md),
-                        Text(
-                          progress.label,
-                          textAlign: TextAlign.center,
-                          style: SigType.label.copyWith(
-                            color: p.textMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: Space.sm),
-                        _Bar(
-                          palette: p,
-                          tone: copy.tone,
-                          value:
-                              progress.from +
-                              (progress.to - progress.from) *
-                                  CelebrationTimeline.bar(t),
-                          segments: progress.segments,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Space.lg),
-                Opacity(
-                  opacity: buttons,
-                  child: IgnorePointer(
-                    ignoring: !usable,
+                  Opacity(
+                    opacity: details,
                     child: Column(
                       children: [
-                        SigButton(
-                          palette: p,
-                          label: copy.action,
-                          colour:
-                              milestone is SectorMilestone ||
-                                  milestone is ZoneMilestone
-                              ? p.accent
-                              : p.success,
-                          onPressed: onContinue,
+                        Text(
+                          copy.line,
+                          textAlign: TextAlign.center,
+                          style: SigType.body.copyWith(color: p.text),
                         ),
-                        if (onViewCollection case final view?)
-                          TextButton(
-                            onPressed: view,
-                            child: Text(
-                              'VIEW COLLECTION',
-                              style: SigType.label.copyWith(color: p.text),
+                        if (progress != null) ...[
+                          const SizedBox(height: Space.md),
+                          Text(
+                            progress.label,
+                            textAlign: TextAlign.center,
+                            style: SigType.label.copyWith(
+                              color: p.textMuted,
+                              fontSize: 12,
                             ),
                           ),
+                          const SizedBox(height: Space.sm),
+                          _Bar(
+                            palette: p,
+                            tone: copy.tone,
+                            value:
+                                progress.from +
+                                (progress.to - progress.from) *
+                                    CelebrationTimeline.bar(t),
+                            segments: progress.segments,
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: Space.lg),
+                  Opacity(
+                    opacity: buttons,
+                    child: IgnorePointer(
+                      ignoring: !usable,
+                      child: Column(
+                        children: [
+                          SigButton(
+                            palette: p,
+                            label: copy.action,
+                            colour:
+                                milestone is SectorMilestone ||
+                                    milestone is ZoneMilestone
+                                ? p.accent
+                                : p.success,
+                            onPressed: onContinue,
+                          ),
+                          if (onViewCollection case final view?)
+                            TextButton(
+                              onPressed: view,
+                              child: Text(
+                                'VIEW COLLECTION',
+                                style: SigType.label.copyWith(color: p.text),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

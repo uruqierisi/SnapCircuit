@@ -161,6 +161,7 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
                     t: t,
                     time: time,
                     position: count > 1 ? '${_index + 1} OF $count' : null,
+                    still: widget.still,
                     onContinue: _continue,
                     onViewCollection: _current is DeviceMilestone
                         ? () => _leave(CelebrationExit.viewCollection)
