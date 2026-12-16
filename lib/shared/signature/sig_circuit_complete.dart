@@ -8,6 +8,7 @@ import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_burst.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 
 /// The CIRCUIT COMPLETE moment of the victory sequence (Phase 17, D-072):
 /// an energy burst from the board's centre, then an original plate with
@@ -50,11 +51,8 @@ class SigCircuitComplete extends StatelessWidget {
     return (1 - (t - titleOut) / (titleGone - titleOut)).clamp(0, 1);
   }
 
-  Color _accent(SignaturePalette p) => switch (prestige) {
-    LevelPrestige.normal => p.energyOf(0),
-    LevelPrestige.hard => p.warning,
-    LevelPrestige.superHard => p.danger,
-  };
+  /// The prestige's victory colour (Phase 18.11), shared with the panel.
+  Color _accent(SignaturePalette p) => prestige.tone.bright;
 
   @override
   Widget build(BuildContext context) {

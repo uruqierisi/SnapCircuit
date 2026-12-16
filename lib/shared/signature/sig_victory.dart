@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
-import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_aura.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_parts.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Timeline of the victory panel, as fractions of [SigVictory.total].
@@ -25,10 +28,14 @@ abstract final class SigVictoryTimeline {
       ((t - from) / (to - from)).clamp(0.0, 1.0);
 }
 
-/// Level Complete: a panel rises over the lower board (which never moves),
-/// three stars land above its edge, then devices, move stats and a coin
-/// reward counting up as coins fly to the HUD; then Next Level, or DONE
-/// on the campaign's last level ([isLast]).
+/// Level Complete (Phase 18.11): a panel rises over the lower board (which
+/// never moves) with the level's prestige treatment: Normal blue and
+/// cyan, Hard orange and gold, Super Hard violet and crimson. Three
+/// illustrated stars land above its edge, the persistent title sits on a
+/// ribbon of the prestige colour, Ohmi celebrates (more for harder
+/// levels), energy runs along the rim, then devices, moves and the coin
+/// reward count up as coins fly to the HUD; then Next Level, or DONE on
+/// the campaign's last level ([isLast]). NEXT is live throughout.
 class SigVictory extends StatelessWidget {
   const SigVictory({
     required this.palette,
@@ -40,6 +47,7 @@ class SigVictory extends StatelessWidget {
     required this.goals,
     required this.reward,
     required this.time,
+    this.prestige = LevelPrestige.normal,
     this.onNext,
     this.onReplay,
     this.isLast = false,
@@ -50,8 +58,11 @@ class SigVictory extends StatelessWidget {
   final SignaturePalette palette;
   final bool isLast;
 
-  /// Reduced motion: Ohmi holds still.
+  /// Reduced motion: Ohmi holds still and the rim energy stays steady.
   final bool still;
+
+  /// How the win is presented, from the level's shipped difficulty.
+  final LevelPrestige prestige;
 
   /// Height of Ohmi cheering behind the panel's top-left edge.
   static const double mascotHeight = 124;
@@ -64,16 +75,20 @@ class SigVictory extends StatelessWidget {
   final int moveBudget;
   final List<SigGoal> goals;
   final int reward;
+
+  /// Seconds, for the devices' and the rim's animation.
   final double time;
   final VoidCallback? onNext;
   final VoidCallback? onReplay;
 
-  static const double panelHeight = 236;
-  static const double starOverhang = 50;
+  static const double panelHeight = 272;
+  static const double starOverhang = 56;
+  static const double _ribbonWidth = 250;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
+    final tone = prestige.tone;
     final inset = MediaQuery.paddingOf(context).bottom;
     final rise = SigMotion.outCurve.transform(
       SigVictoryTimeline.phase(t, 0, SigVictoryTimeline.panelEnd),
@@ -84,6 +99,9 @@ class SigVictory extends StatelessWidget {
       SigVictoryTimeline.coinEnd,
     );
     final next = SigVictoryTimeline.phase(t, SigVictoryTimeline.nextStart, 1);
+    const ribbonTop = starOverhang + 26;
+    final ribbonHeight = SigVictoryRibbon.heightFor(_ribbonWidth);
+    final caption = prestige.caption(level);
     return Transform.translate(
       offset: Offset(0, (1 - rise) * (panelHeight + starOverhang + inset)),
       child: SizedBox(
@@ -91,48 +109,95 @@ class SigVictory extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Ohmi cheers from behind the panel (decorative).
             Positioned(
               left: 0,
               top: starOverhang - mascotHeight * 0.74,
               child: ExcludeSemantics(
-                child: SigMascot(
-                  height: mascotHeight,
-                  pose: MascotPose.cheer,
+                child: SigVictoryOhmi(
+                  prestige: prestige,
+                  time: time,
                   still: still,
+                  arrive: rise,
                 ),
               ),
             ),
             Positioned.fill(
               top: starOverhang,
-              child: _Panel(palette: p),
+              child: _Panel(palette: p, prestige: prestige),
             ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: SigVictoryAura(
+                      tone: tone,
+                      rimY: starOverhang,
+                      time: time,
+                      arcs: prestige.arcs,
+                      embers: prestige.index * 6,
+                      fade: rise,
+                      still: still,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: ribbonTop,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: SigVictoryRibbon(
+                  art: prestige.ribbonArt,
+                  title: prestige.title(level),
+                  width: _ribbonWidth,
+                ),
+              ),
+            ),
+            if (caption != null)
+              Positioned(
+                top: ribbonTop + ribbonHeight * 0.72,
+                left: 0,
+                right: 0,
+                child: Text(
+                  caption,
+                  textAlign: TextAlign.center,
+                  style: SigType.label.copyWith(
+                    color: p.textMuted,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ),
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: _Stars(palette: p, stars: stars, t: t),
+              child: SigVictoryStars(
+                palette: p,
+                tone: tone,
+                stars: stars,
+                time: time,
+                twinkle: prestige == LevelPrestige.superHard,
+                still: still,
+                progress: [
+                  for (var i = 0; i < 3; i++)
+                    SigVictoryTimeline.phase(
+                      t,
+                      SigVictoryTimeline.starStart(i),
+                      SigVictoryTimeline.starStart(i) +
+                          SigVictoryTimeline.starLength,
+                    ),
+                ],
+              ),
             ),
             Positioned.fill(
-              top: starOverhang + 44,
+              top: ribbonTop + ribbonHeight + 2,
               child: Padding(
                 padding: EdgeInsets.fromLTRB(18, 0, 18, 14 + inset),
                 child: Column(
                   children: [
-                    FittedBox(
-                      child: Text(
-                        level == 0
-                            ? 'DAILY CHALLENGE COMPLETE'
-                            : 'LEVEL $level COMPLETE',
-                        style: SigType.headline.copyWith(
-                          color: p.text,
-                          fontSize: 32,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     SizedBox(
-                      height: 56,
+                      height: 54,
                       child: Row(
                         children: [
                           Expanded(
@@ -147,15 +212,12 @@ class SigVictory extends StatelessWidget {
                             label: 'MOVES',
                             value: '$movesUsed / $moveBudget',
                           ),
-                          const SizedBox(width: 16),
-                          Opacity(
-                            opacity: coins > 0 ? 1 : 0.25,
-                            child: SigCoinCount(
-                              palette: p,
-                              amount: (reward * coins).round(),
-                              prefix: '+',
-                              size: 26,
-                            ),
+                          const SizedBox(width: 12),
+                          SigVictoryReward(
+                            palette: p,
+                            tone: tone,
+                            amount: reward,
+                            k: coins,
                           ),
                         ],
                       ),
@@ -195,36 +257,48 @@ class SigVictory extends StatelessWidget {
 }
 
 class _Panel extends StatelessWidget {
-  const _Panel({required this.palette});
+  const _Panel({required this.palette, required this.prestige});
 
   final SignaturePalette palette;
+  final LevelPrestige prestige;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
+    final tone = prestige.tone;
+    final tint = (p.dark ? 0.08 : 0.04) * (prestige.index + 1);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: p.surface,
+        color: Color.lerp(p.surface, tone.deep, tint) ?? p.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(top: BorderSide(color: p.gold, width: 3)),
+        border: Border(
+          top: BorderSide(color: tone.bright, width: prestige.rim),
+        ),
         boxShadow: [
           BoxShadow(
             color: p.shadow,
             blurRadius: 24,
             offset: const Offset(0, -6),
           ),
+          BoxShadow(
+            color: tone.bright.withValues(alpha: 0.18 + 0.1 * prestige.index),
+            blurRadius: 18,
+            offset: const Offset(0, -2),
+          ),
         ],
       ),
-      child: CustomPaint(painter: _Rays(p)),
+      child: CustomPaint(painter: _Rays(tone.bright, prestige.rays, p.dark)),
     );
   }
 }
 
-/// Soft gold rays behind the stars: a single gradient, no particles.
+/// Soft rays of the prestige colour behind the stars.
 class _Rays extends CustomPainter {
-  _Rays(this.p);
+  _Rays(this.colour, this.count, this.dark);
 
-  final SignaturePalette p;
+  final Color colour;
+  final int count;
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -238,98 +312,38 @@ class _Rays extends CustomPainter {
           topRight: const Radius.circular(28),
         ),
       );
-    for (var i = 0; i < 12; i++) {
-      final a = math.pi * (i + 0.5) / 12;
+    final paint = Paint()..color = colour.withValues(alpha: dark ? 0.07 : 0.1);
+    for (var i = 0; i < count; i++) {
+      final a = math.pi * (i + 0.5) / count;
       final path = Path()
         ..moveTo(c.dx, c.dy)
         ..lineTo(
-          c.dx + math.cos(a - 0.06) * size.width,
-          c.dy + math.sin(a - 0.06) * size.width,
+          c.dx + math.cos(a - 0.05) * size.width,
+          c.dy + math.sin(a - 0.05) * size.width,
         )
         ..lineTo(
-          c.dx + math.cos(a + 0.06) * size.width,
-          c.dy + math.sin(a + 0.06) * size.width,
+          c.dx + math.cos(a + 0.05) * size.width,
+          c.dy + math.sin(a + 0.05) * size.width,
         )
         ..close();
-      canvas.drawPath(
-        path,
-        Paint()..color = p.gold.withValues(alpha: p.dark ? 0.05 : 0.08),
-      );
+      canvas.drawPath(path, paint);
     }
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_Rays old) => old.p != p;
+  bool shouldRepaint(_Rays old) =>
+      old.colour != colour || old.count != count || old.dark != dark;
 }
 
-class _Stars extends StatelessWidget {
-  const _Stars({required this.palette, required this.stars, required this.t});
-
-  final SignaturePalette palette;
-  final int stars;
-  final double t;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: '$stars of 3 stars',
-    excludeSemantics: true,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (var i = 0; i < 3; i++)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: i == 1 ? 18 : 0,
-              left: 4,
-              right: 4,
-            ),
-            child: _Star(
-              palette: palette,
-              earned: i < stars,
-              k: SigVictoryTimeline.phase(
-                t,
-                SigVictoryTimeline.starStart(i),
-                SigVictoryTimeline.starStart(i) + SigVictoryTimeline.starLength,
-              ),
-              size: i == 1 ? 76 : 60,
-            ),
-          ),
-      ],
+/// The art the victory panel shows, decoded ahead of time with the board.
+abstract final class SigVictoryArt {
+  static List<ImageProvider> images(LevelPrestige prestige) => [
+    ResizeImage(AssetImage(prestige.ribbonArt), width: SigVictoryRibbon.decode),
+    ResizeImage(AssetImage(ArtAssets.reward('star')), width: 256),
+    ResizeImage(
+      AssetImage(ArtAssets.reward('coin_pile')),
+      width: SigVictoryReward.decode,
     ),
-  );
-}
-
-class _Star extends StatelessWidget {
-  const _Star({
-    required this.palette,
-    required this.earned,
-    required this.k,
-    required this.size,
-  });
-
-  final SignaturePalette palette;
-  final bool earned;
-  final double k;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final pop = earned ? SigMotion.popCurve.transform(k) : 0.0;
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        SigArt(size: size, draw: (c) => SigIcons.star(c, palette, fill: 0)),
-        if (earned && k > 0)
-          Transform.rotate(
-            angle: (1 - k) * -0.8,
-            child: Transform.scale(
-              scale: 0.3 + 0.7 * pop,
-              child: SigArt(size: size, draw: (c) => SigIcons.star(c, palette)),
-            ),
-          ),
-      ],
-    );
-  }
+  ];
 }

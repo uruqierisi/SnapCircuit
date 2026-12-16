@@ -19,6 +19,7 @@ import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
@@ -116,6 +117,13 @@ mixin SigGameplayFlow
     // read here rather than in initState.
     final current = ref.read(playerControllerProvider).value;
     scheduleMicrotask(() => mounted ? _onPlayer(current) : null);
+    // The victory art decodes in the background while the player solves,
+    // so the panel never pops in (never awaited; a failure only logs).
+    for (final prestige in LevelPrestige.values) {
+      for (final image in SigVictoryArt.images(prestige)) {
+        unawaited(precacheImage(image, context));
+      }
+    }
   }
 
   @override

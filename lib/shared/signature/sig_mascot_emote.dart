@@ -1,0 +1,58 @@
+import 'dart:math' as math;
+
+import 'package:flutter/painting.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
+
+/// How strongly Ohmi celebrates in the cheer pose (Phase 18.11): a
+/// normal win, a hard win, a super hard win.
+enum MascotEmote {
+  /// Happy arcs and a smile.
+  happy,
+
+  /// Happy arcs, a wide grin and two twinkles beside the visor.
+  proud,
+
+  /// Star eyes, a wide grin and twinkles.
+  starstruck,
+}
+
+/// The emote drawing on Ohmi's visor, shared by the eye painter.
+abstract final class MascotEmotes {
+  /// A five-point star eye centred on [c], [r] its outer radius.
+  static void starEye(Canvas canvas, Offset c, double r, Paint glow) {
+    final path = Path();
+    for (var i = 0; i < 10; i++) {
+      final a = -math.pi / 2 + i * math.pi / 5;
+      final k = i.isEven ? r : r * 0.46;
+      final pt = c + Offset(math.cos(a) * k, math.sin(a) * k);
+      i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+    }
+    path.close();
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..color = ArtTones.starEye.withValues(alpha: 0.55)
+          ..maskFilter = glow.maskFilter,
+      )
+      ..drawPath(path, Paint()..color = ArtTones.starEye)
+      ..drawCircle(
+        c + Offset(-r * 0.18, -r * 0.2),
+        r * 0.14,
+        Paint()..color = ArtTones.eyeCore,
+      );
+  }
+
+  /// A four-point twinkle; [phase] 0…1 pulses its size.
+  static void twinkle(Canvas canvas, Offset c, double r, double phase) {
+    final k = r * (0.55 + 0.45 * math.sin(phase * 2 * math.pi).abs());
+    final path = Path()
+      ..moveTo(c.dx, c.dy - k)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx + k, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + k)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx - k, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - k)
+      ..close();
+    canvas.drawPath(path, Paint()..color = ArtTones.spark);
+  }
+}

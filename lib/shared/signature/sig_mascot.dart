@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 
 /// Ohmi, the lab-assistant robot (Phase 18.2, D-074). The body is
 /// illustrated (four poses with a blank visor); the eyes are drawn here
@@ -21,6 +22,7 @@ class SigMascot extends StatefulWidget {
     this.pose,
     this.onTap,
     this.seed = 7,
+    this.emote = MascotEmote.happy,
     super.key,
   });
 
@@ -35,6 +37,9 @@ class SigMascot extends StatefulWidget {
 
   /// Seed for the idle cycle, so tests are deterministic.
   final int seed;
+
+  /// How strongly the cheer pose celebrates (victory treatments).
+  final MascotEmote emote;
 
   @override
   State<SigMascot> createState() => _SigMascotState();
@@ -167,7 +172,9 @@ class _SigMascotState extends State<SigMascot>
                   fit: StackFit.expand,
                   children: [
                     image,
-                    CustomPaint(painter: _EyePainter(_eyes, pose)),
+                    CustomPaint(
+                      painter: _EyePainter(_eyes, pose, widget.emote),
+                    ),
                   ],
                 ),
         ),
@@ -210,10 +217,11 @@ const Map<MascotPose, Rect> _visor = {
 };
 
 class _EyePainter extends CustomPainter {
-  _EyePainter(this.eyes, this.pose) : super(repaint: eyes);
+  _EyePainter(this.eyes, this.pose, this.emote) : super(repaint: eyes);
 
   final ValueNotifier<_Eyes> eyes;
   final MascotPose pose;
+  final MascotEmote emote;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -242,6 +250,8 @@ class _EyePainter extends CustomPainter {
           Offset(side * visor.width * 0.21, -visor.height * 0.04) +
           shift;
       switch (pose) {
+        case MascotPose.cheer when emote == MascotEmote.starstruck:
+          MascotEmotes.starEye(canvas, c, eyeW * 0.85, glow);
         case MascotPose.cheer:
           _happy(canvas, c, eyeW, eyeH, fill, glow);
         case MascotPose.worried:
@@ -261,12 +271,29 @@ class _EyePainter extends CustomPainter {
       }
     }
     if (pose == MascotPose.cheer) {
+      final big = emote != MascotEmote.happy;
       _smile(
         canvas,
         visor.center + Offset(0, visor.height * 0.22) + shift,
-        visor.width * 0.13,
+        visor.width * (big ? 0.17 : 0.13),
         fill,
       );
+      if (big) {
+        // Twinkles beside the visor, pulsing with the hover.
+        final phase = (e.hover + 1) / 4;
+        MascotEmotes.twinkle(
+          canvas,
+          visor.topLeft + Offset(-visor.width * 0.06, visor.height * 0.1),
+          visor.width * 0.1,
+          phase,
+        );
+        MascotEmotes.twinkle(
+          canvas,
+          visor.topRight + Offset(visor.width * 0.08, visor.height * 0.3),
+          visor.width * 0.07,
+          phase + 0.5,
+        );
+      }
     }
   }
 
@@ -367,5 +394,5 @@ class _EyePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_EyePainter old) => old.pose != pose;
+  bool shouldRepaint(_EyePainter old) => old.pose != pose || old.emote != emote;
 }

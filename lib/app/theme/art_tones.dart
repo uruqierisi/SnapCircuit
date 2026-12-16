@@ -8,6 +8,9 @@ abstract final class ArtTones {
   static const Color eye = Color(0xFF5CF2FF);
   static const Color eyeCore = Color(0xFFE9FEFF);
 
+  /// Ohmi's star eyes after a Super Hard win.
+  static const Color starEye = Color(0xFFFFD84A);
+
   /// Warm lamp light on the island at night.
   static const Color lamp = Color(0xFFFFD27A);
 

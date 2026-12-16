@@ -301,6 +301,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     goals: goals(),
                     reward: w.coins,
                     time: clock.value,
+                    prestige: prestige,
                     onNext: next,
                     onReplay: replay,
                     still: calm,
