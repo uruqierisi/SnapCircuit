@@ -256,6 +256,11 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   `build/evidence/phase18_final_refinement/`. Release APK
   `…phase18_11_1da16cc…DEBUG-KEY-SIGNED_not-for-store.apk`. The emulator
   recordings were stopped for low host memory.
+- **2026-12-16: 18.11 owner-review corrections.** Victory direction
+  approved. World and sector celebration art, a reduced-motion
+  celebration fix, failure copy, full-screen evidence from real play
+  (`4e8a5da`, `7030564`). 1,153 tests. APK `…phase18_11_7030564…`.
+  Stopped for owner review.
 - **Resume point (18.11):** with the emulator closed, build once
   (`flutter build apk --profile`), then boot `Pixel_10_API_37` cold and run
   `bash build/art18/emu_scene.sh <scene> <light|dark>` one at a time:

@@ -9,14 +9,15 @@ evidence (recordings, frame timing) is missing (report §6)._
 
 | Area | Evidence | Assessment |
 |---|---|---|
-| Victory distinction | `victory/` renders, 6 states | Three treatments are clearly different at a glance: colour, ribbon, title, effects, Ohmi's face. Not yet seen in motion on a device. |
-| Failure | `failure/` renders; flow tests | Clear and honest: what is missing, what Retry costs, lives left. The crack-after-deduction order is tested. |
+| Victory distinction | `screenshots/victory_*`, 6 full screens from real play; direction approved by the owner | Three treatments are clearly different at a glance: colour, ribbon, title, effects, Ohmi's face. Not yet seen in motion on a device. |
+| Failure | `screenshots/failure_*`, full screens; flow tests | Clear and honest: what is missing, what Retry costs, lives left. The crack-after-deduction order is tested. |
 | Booster tray at victory | test | Fixed and tested. |
 | Living Home | `home/` two moments | Rotor, lights, falls and clouds read well in both themes in stills. Motion quality is unverified on a device. |
 | Journey preview | test at 240 dp | The level is never cut. |
 | Map | `map/` + before | Far richer than before: landmarks, world island, milestone tiers, powered route. The world-gate tier is strong; the checkpoint landmark repeats every checkpoint (alternating two designs), which may feel repetitive over long sessions. |
 | HUD readability | `gameplay/` 24 renders | No overlap at 360 dp on 7×7. Edge devices on 7×7 at 360 dp are small (about 22 dp) but distinct by shape and colour. |
 | Ohmi | `rewards/` renders | Present at every celebration and at the crate. Absent from the board during play, by choice. |
+| Celebrations art | `rewards/devices_contact_sheet.png`, sector and world cards | All 30 device unlocks use the illustrated powered art; the world unlock is now the grandest card. Fixed a reduced-motion case that could keep the code icon. |
 | Store / rewards | copy audit | No misleading wording. No visual change this phase. |
 
 ## 2. Known weaknesses

@@ -1713,3 +1713,9 @@ only; no paid artist.
   shortens, never the level.
 - Evidence is from host renders and the local emulator only; nothing
   here is a hardware measurement (OPPO A72 unavailable, owner update).
+- **Owner review (2026-12-16):** victory direction approved. A world
+  unlock now reveals its illustrated island large in a gold halo; sector
+  cards show the world's island behind the network. Celebrations repaint
+  when the launch-time art arrives (reduced-motion fix). Out of Moves says
+  the remaining lives are "afterwards". Evidence screenshots must be full
+  screens from real play; component renders are labelled as such.
