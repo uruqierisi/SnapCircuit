@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
@@ -17,10 +20,27 @@ import 'prod_support.dart';
 /// Shared steps for the Phase 18 hardware recording scenes: live frames
 /// (no screenshots), human pacing, the real music loop and the isolated
 /// profile (D-057).
-const String sceneTheme = String.fromEnvironment(
+const String _themeDefine = String.fromEnvironment(
   'THEME',
   defaultValue: 'light',
 );
+
+String? _themeOverride;
+
+/// The scene theme: `--dart-define=THEME`, or the host's `qa_scene.txt`.
+String get sceneTheme => _themeOverride ?? _themeDefine;
+
+/// Phase 18 emulator QA: one prebuilt test APK runs any scene. The host
+/// pushes `<scene> <theme>` to the app's external files folder before
+/// each run; without that file, [fallback] and the defines are used.
+Future<String> qaSceneChoice(String fallback) async {
+  final dir = await getExternalStorageDirectory();
+  final file = File('${dir?.path}/qa_scene.txt');
+  if (dir == null || !file.existsSync()) return fallback;
+  final parts = file.readAsStringSync().trim().split(RegExp(r'\s+'));
+  if (parts.length > 1) _themeOverride = parts[1];
+  return parts.first;
+}
 
 void step(String name) => debugPrint('SCENE $name');
 

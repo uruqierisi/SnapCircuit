@@ -58,6 +58,29 @@ final class ProdProfile {
     return ProdProfile._(dir, prefs, campaign);
   }
 
+  /// The profile [name] as an earlier process left it: nothing is
+  /// cleared (Phase 18 emulator QA, persistence after a force-stop).
+  static Future<ProdProfile> reopen(String name) async {
+    if (!_prefixed) {
+      SharedPreferences.setPrefix('it_phase5_5.');
+      _prefixed = true;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final support = await getApplicationSupportDirectory();
+    final dir = Directory('${support.path}/it_$name');
+    if (!dir.existsSync()) throw StateError('no profile $name to reopen');
+    final campaign = await CampaignLoader(rootBundle).load();
+    return ProdProfile._(dir, prefs, campaign);
+  }
+
+  /// Releases the audio players but keeps the save, for a later [reopen].
+  Future<void> release() async {
+    for (final live in List.of(_outputs)) {
+      await live.dispose();
+    }
+    _outputs.clear();
+  }
+
   final List<SigFeedbackLive> _outputs = [];
 
   /// Releases the audio players and deletes the profile's save folder.
