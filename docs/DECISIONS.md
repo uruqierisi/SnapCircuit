@@ -1719,3 +1719,25 @@ only; no paid artist.
   when the launch-time art arrives (reduced-motion fix). Out of Moves says
   the remaining lives are "afterwards". Evidence screenshots must be full
   screens from real play; component renders are labelled as such.
+
+## D-078: Phase 18 final emulator QA (2026-12-17)
+
+- The emulator QA was stopped before it ran. The only installed image
+  (API 37) forces a 4 GB guest, which left the host with 0.36–0.52 GB
+  free. The owner's rule for critically low memory applies. The floor for
+  a run is 800 MB free with the emulator up; `tool/qa/` refuses to start
+  below it.
+- The next-device line drops the word DEVICE before it cuts the device
+  name (`NEXT · ELECTRIC MOTOR · LEVEL 750`): at 360 dp, 15 of 31 names
+  were cut. The level is never shortened.
+- Host app tests set the test window to the phone size, so `MediaQuery`
+  matches the surface. The earlier miniature victory board was this
+  harness mismatch; game board sizing is unchanged.
+- At the top of its hop, Ohmi's head can reach 9–23 dp into the device
+  band under the bottom-left of the board, never over a tile. Left as
+  is: lowering Ohmi or shrinking the board would change the approved
+  composition. Owner decision.
+- Emulator QA scenes take the scene and theme at run time from a file in
+  the app's external files folder, so one prebuilt profile APK serves
+  every scene (no rebuild with the emulator running).
+
