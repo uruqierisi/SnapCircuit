@@ -26,6 +26,13 @@ Future<void> bootToMenu(
   List<Override> extra = const [],
   bool celebrateSeeded = false,
 }) async {
+  // The window and the surface agree, so MediaQuery reports the phone's
+  // size (Phase 18 QA: a 800 × 600 MediaQuery over a tall surface made
+  // the victory lift shrink the board in host renders).
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await pumpSnapCircuitApp(
