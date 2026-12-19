@@ -30,6 +30,7 @@ Future<void> showRewardReveal(
   SigFeedback feedback = const SigFeedbackSilent(),
   GlobalKey? coinTarget,
   SignaturePalette? palette,
+  Duration? autoCollect,
 }) async {
   final lines = delta.gains;
   if (lines.isEmpty) return;
@@ -47,6 +48,7 @@ Future<void> showRewardReveal(
       intensity: intensity,
       feedback: feedback,
       coinTarget: coinTarget,
+      autoCollect: autoCollect,
       onDone: () => Navigator.of(context).pop(),
     ),
     transitionBuilder: (context, a, _, child) =>
@@ -64,6 +66,7 @@ class SigRewardReveal extends StatefulWidget {
     this.intensity = RewardIntensity.standard,
     this.feedback = const SigFeedbackSilent(),
     this.coinTarget,
+    this.autoCollect,
     super.key,
   });
 
@@ -75,6 +78,10 @@ class SigRewardReveal extends StatefulWidget {
   final SigFeedback feedback;
   final GlobalKey? coinTarget;
   final VoidCallback onDone;
+
+  /// Collects by itself this long after opening (short celebrations such
+  /// as a purchase); a tap still collects sooner.
+  final Duration? autoCollect;
 
   @override
   State<SigRewardReveal> createState() => _SigRewardRevealState();
@@ -97,11 +104,19 @@ class _SigRewardRevealState extends State<SigRewardReveal>
   final GlobalKey _stageKey = GlobalKey();
   int _announced = 0;
   bool _collecting = false;
+  Timer? _auto;
 
   @override
   void initState() {
     super.initState();
     _reveal.addListener(_announce);
+    if (widget.autoCollect case final after?) {
+      _auto = Timer(after, () {
+        if (!mounted) return;
+        _reveal.value = 1;
+        unawaited(_tap());
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (MediaQuery.disableAnimationsOf(context)) {
@@ -125,6 +140,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
 
   @override
   void dispose() {
+    _auto?.cancel();
     _reveal.dispose();
     _collect.dispose();
     _ambient.dispose();

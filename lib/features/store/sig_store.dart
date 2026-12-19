@@ -100,7 +100,9 @@ class SigStore extends StatelessWidget {
                     : '${d.lives}/${d.maxLives} · back to ${d.maxLives} now',
                 price: d.refillCost,
                 action: full ? 'FULL' : null,
-                enabled: !full && d.coins >= d.refillCost,
+                // Short of coins still opens the panel, which says how many more
+                // are needed (Phase 18B); only FULL is a dead end.
+                enabled: !full,
                 onTap: onRefill,
               ),
               const SizedBox(height: 16),
@@ -124,7 +126,9 @@ class SigStore extends StatelessWidget {
                   action: o.availability == StoreAvailability.locked
                       ? 'LOCKED'
                       : null,
-                  enabled: o.availability == StoreAvailability.available,
+                  enabled:
+                      o.availability == StoreAvailability.available ||
+                      o.availability == StoreAvailability.unaffordable,
                   onTap: () => onBuy(o.pack),
                 ),
                 const SizedBox(height: 8),

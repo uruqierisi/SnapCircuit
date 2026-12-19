@@ -1800,3 +1800,20 @@ only; no paid artist.
   reduced motion shows it settled.
 - COLLECT closes the crate sheet too and returns to the events sheet
   (the old in-sheet DONE step was redundant). On-device scripts updated.
+
+## D-081: Phase 18B store purchase experience (2026-12-19)
+
+- The confirmation panel puts the product's own art on a lit pedestal and
+  reads top-down as balance → price (shown as a deduction) → balance
+  after. One decision only, as before.
+- A pack or refill the player cannot afford is no longer a dead button:
+  it opens the same panel in a "NOT ENOUGH COINS" state that shows how
+  many coins are still needed and where coins come from (levels, Daily
+  Power Spin, Journey Rewards), and offers no purchase. No ads, no real
+  money, nothing to buy from it. FULL and LOCKED stay disabled.
+- A completed coin purchase plays the purchase sound and the shared
+  reward reveal ("PURCHASE COMPLETE", exact saved delta, the delivery
+  line as caption), which collects by itself after 1.5 s (1.5 + 0.56 s
+  collect: inside the 1.2–2.2 s target); a tap collects sooner. A failed
+  command keeps "Nothing was charged." Real-money flows are unchanged
+  (sandbox only; nothing presented as a verified payment).

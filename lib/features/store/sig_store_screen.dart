@@ -2,26 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:snap_circuit/app/art/art_rasters.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/cosmetics/sig_looks_screen.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/purchases/purchase_flow.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/features/purchases/sig_store_offers.dart';
+import 'package:snap_circuit/features/rewards/reward_art.dart';
+import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/store/sig_confirm_sheet.dart';
 import 'package:snap_circuit/features/store/sig_store.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/player_store.dart';
+import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
-import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
 /// The Store destination bound to the real save. Every purchase is
 /// confirmed first, then saved before the UI shows it (D-059).
@@ -186,10 +187,7 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
         confirm(
           '${pack.count} × ${pack.booster.label}',
           'Adds ${pack.count} ${pack.booster.label} to your boosters.',
-          SigArt(
-            size: 52,
-            draw: (c) => SigBoosterArt.paint(c, p, pack.booster),
-          ),
+          _productArt(ArtAssets.reward('booster_${pack.booster.code}')),
           pack.price,
           (player, config, now) => player.buyPack(pack, config, nowMs: now),
           '${pack.count} × ${pack.booster.label} added to your boosters.',
@@ -199,13 +197,7 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
         confirm(
           'Refill lives',
           'Restores all ${config.maxLives} lives now.',
-          SigArt(
-            size: 52,
-            draw: (c) {
-              final art = iconRasters.of(IconArt.livesRefill);
-              if (!paintUnitImage(c, art)) SigIcons.heart(c, p);
-            },
-          ),
+          _productArt(ArtAssets.reward('lives_refill')),
           config.refillLivesCost,
           (player, config, now) => player.refillLives(config, nowMs: now),
           'Lives refilled.',
@@ -241,16 +233,35 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
       ),
     );
     if (ok != true || !mounted) return;
+    final before = ref.read(playerControllerProvider).value?.player;
     final outcome = await ref
         .read(playerControllerProvider.notifier)
         .command((player, _, config, now) => buy(player, config, now));
     if (!mounted) return;
-    final bought = outcome is PlayerUpdated;
-    ref.read(feedbackProvider).play(bought ? SigSound.coin : SigSound.invalid);
+    if (outcome case PlayerUpdated(:final state) when before != null) {
+      // Saved: celebrate exactly what arrived.
+      final feedback = ref.read(feedbackProvider)..play(SigSound.purchase);
+      await showRewardReveal(
+        context,
+        delta: RewardDelta.between(before, state),
+        title: 'PURCHASE COMPLETE',
+        caption: done,
+        feedback: feedback,
+        autoCollect: SigMotion.purchaseCelebration,
+      );
+      return;
+    }
+    ref.read(feedbackProvider).play(SigSound.invalid);
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(bought ? done : 'Nothing was charged.')),
-      );
+      ..showSnackBar(const SnackBar(content: Text('Nothing was charged.')));
   }
+
+  /// The product's own illustration for the confirmation panel.
+  static Widget _productArt(String asset) => Image(
+    image: ResizeImage(AssetImage(asset), width: RewardArt.decode),
+    width: 84,
+    height: 84,
+    filterQuality: FilterQuality.medium,
+  );
 }
