@@ -102,6 +102,21 @@ void main() {
     await pause(tester, 5000);
   });
 
+  // Phase 18C Part 2: coins buy extra moves; the energy flies to the
+  // moves counter and play continues.
+  sceneTest('failure_moves', (tester) async {
+    await open(tester, 'failure_moves', 140);
+    await playFromHome(tester);
+    await runOutOfMoves(tester);
+    step('out of moves');
+    await pause(tester, 4000);
+    await tester.tap(find.textContaining(RegExp(r'^\+\d+ MOVES$')));
+    step('extra moves');
+    await pause(tester, 4500);
+    await solveLevel(tester);
+    await pause(tester, 5000);
+  });
+
   sceneTest('boosters', (tester) async {
     await open(tester, 'boosters', 45);
     await playFromHome(tester);
