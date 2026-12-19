@@ -67,7 +67,15 @@ void main() {
         for (final pose in MascotPose.values) ArtAssets.mascotImage(pose),
       ]);
       await tester.tap(find.text('go'));
-      for (var t = 0; t < 4000; t += 16) {
+      // Part 2: the pylon charges first, then bursts as the rewards land.
+      var t = 0;
+      for (final (at, name) in const [(700, 'charge'), (1350, 'burst')]) {
+        for (; t < at; t += 16) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await capturePng(tester, _shot, '40_journey/${name}_${w.toInt()}');
+      }
+      for (; t < 4000; t += 16) {
         await tester.pump(const Duration(milliseconds: 16));
       }
       expect(tester.takeException(), isNull);

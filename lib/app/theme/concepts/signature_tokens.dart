@@ -150,6 +150,9 @@ abstract final class SigMotion {
   /// counter, which charges and shows what was gained.
   static const Duration movesGain = Duration(milliseconds: 1100);
 
+  /// The Journey pylon charging base to top before a Claim All bursts.
+  static const Duration pylonCharge = Duration(milliseconds: 1000);
+
   /// Tiles turning back to the start on retry, and their stagger.
   static const Duration reset = Duration(milliseconds: 320);
   static const Duration resetStagger = Duration(milliseconds: 14);

@@ -7,12 +7,12 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/features/rewards/reward_art.dart';
+import 'package:snap_circuit/features/rewards/sig_pylon_stage.dart';
 import 'package:snap_circuit/features/rewards/sig_reward_backdrop.dart';
 import 'package:snap_circuit/features/rewards/sig_reward_stage.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
-import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 import 'package:snap_circuit/shared/signature/sig_reward_flight.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
@@ -74,8 +74,9 @@ class SigRewardReveal extends StatefulWidget {
     super.key,
   });
 
-  /// Art of where the rewards come from (the Journey pylon), shown lit
-  /// on its base with Ohmi beside it, larger than the usual cheer.
+  /// Art of where the rewards come from (the Journey pylon): it stands
+  /// on a platform above the rewards and charges before they burst out
+  /// (Phase 18C Part 2), with Ohmi beside it.
   final String? source;
 
   final SignaturePalette palette;
@@ -105,6 +106,13 @@ class _SigRewardRevealState extends State<SigRewardReveal>
     vsync: this,
     duration: SigMotion.rewardCollect,
   );
+
+  /// The source charging before anything comes out (only with a
+  /// [SigRewardReveal.source]).
+  late final AnimationController _charge = AnimationController(
+    vsync: this,
+    duration: SigMotion.pylonCharge,
+  );
   late final AnimationController _ambient = AnimationController(
     vsync: this,
     duration: const Duration(minutes: 1),
@@ -128,12 +136,21 @@ class _SigRewardRevealState extends State<SigRewardReveal>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (MediaQuery.disableAnimationsOf(context)) {
+        _charge.value = 1;
         _reveal.value = 1;
       } else {
-        unawaited(_reveal.forward());
         unawaited(_ambient.repeat());
+        unawaited(_open());
       }
     });
+  }
+
+  /// A source charges first, then the rewards come out of it.
+  Future<void> _open() async {
+    if (widget.source != null && _charge.value < 1) {
+      await _charge.forward().orCancel.catchError((Object _) {});
+    }
+    if (mounted && _reveal.value < 1) unawaited(_reveal.forward());
   }
 
   /// One reveal sound per item, on its beat.
@@ -150,6 +167,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
   void dispose() {
     _auto?.cancel();
     _reveal.dispose();
+    _charge.dispose();
     _collect.dispose();
     _ambient.dispose();
     super.dispose();
@@ -157,6 +175,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
 
   Future<void> _tap() async {
     if (_reveal.value < 1) {
+      _charge.value = 1;
       _reveal.value = 1; // Skip to the settled reveal.
       return;
     }
@@ -199,7 +218,12 @@ class _SigRewardRevealState extends State<SigRewardReveal>
           child: Material(
             type: MaterialType.transparency,
             child: AnimatedBuilder(
-              animation: Listenable.merge([_reveal, _collect, _ambient]),
+              animation: Listenable.merge([
+                _reveal,
+                _charge,
+                _collect,
+                _ambient,
+              ]),
               builder: (context, _) => Stack(
                 children: [
                   Positioned.fill(
@@ -250,6 +274,27 @@ class _SigRewardRevealState extends State<SigRewardReveal>
               ),
             ),
           const SizedBox(height: 18),
+          if (widget.source case final art?) ...[
+            Opacity(
+              opacity: fade,
+              child: ExcludeSemantics(
+                child: SigPylonStage(
+                  art: art,
+                  charge: _charge.value,
+                  burst: (t / 0.3).clamp(0.0, 1.0),
+                  time: time,
+                  // Short screens keep room for the rewards and COLLECT.
+                  height: switch (MediaQuery.sizeOf(context).height) {
+                    < 640 => 60,
+                    < 760 => 120,
+                    _ => 170,
+                  },
+                  still: MediaQuery.disableAnimationsOf(context),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           KeyedSubtree(
             key: _stageKey,
             child: SigRewardStage(
@@ -262,19 +307,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
             ),
           ),
           const SizedBox(height: 12),
-          if (widget.source case final art?)
-            Opacity(
-              opacity: fade,
-              child: ExcludeSemantics(
-                child: _Source(
-                  art: art,
-                  lit: t,
-                  time: time,
-                  still: MediaQuery.disableAnimationsOf(context),
-                ),
-              ),
-            )
-          else if (major)
+          if (widget.source == null && major)
             Opacity(
               opacity: fade,
               child: ExcludeSemantics(
@@ -295,70 +328,6 @@ class _SigRewardRevealState extends State<SigRewardReveal>
               colour: p.success,
               onPressed: settled ? () => unawaited(_tap()) : null,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The rewards' source on a glowing base, with Ohmi presenting it.
-class _Source extends StatelessWidget {
-  const _Source({
-    required this.art,
-    required this.lit,
-    required this.time,
-    required this.still,
-  });
-
-  final String art;
-  final double lit;
-  final double time;
-  final bool still;
-
-  @override
-  Widget build(BuildContext context) {
-    const p = SignaturePalette.darkMode;
-    // Short screens keep room for the rewards and COLLECT.
-    final h = MediaQuery.sizeOf(context).height < 640 ? 60.0 : 124.0;
-    return SizedBox(
-      height: h + 8,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          SigOhmiActor(
-            act: lit < 1 ? OhmiAct.present : OhmiAct.celebrate,
-            height: h,
-            time: time,
-            look: const Offset(0.9, -0.2),
-            still: still,
-          ),
-          const SizedBox(width: 8),
-          Stack(
-            alignment: Alignment.bottomCenter,
-            children: [
-              Container(
-                width: h,
-                height: h * 0.22,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(
-                    Radius.elliptical(h / 2, h * 0.11),
-                  ),
-                  gradient: RadialGradient(
-                    colors: [
-                      p.energyOf(0).withValues(alpha: 0.6 * lit),
-                      p.energyOf(0).withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-              Image(
-                image: ResizeImage(AssetImage(art), width: 384),
-                height: h,
-                filterQuality: FilterQuality.medium,
-              ),
-            ],
           ),
         ],
       ),
