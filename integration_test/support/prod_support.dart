@@ -23,6 +23,7 @@ import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/services/audio/sig_voice.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
 import 'package:snap_circuit/services/storage/save_store.dart';
@@ -111,8 +112,8 @@ final class ProdProfile {
   );
 
   /// One live output per launch, as `main.dart` creates per process.
-  SigFeedbackLive _live() {
-    final live = SigFeedbackLive();
+  SigFeedbackLive _live(SigVoiceLoader? voices) {
+    final live = SigFeedbackLive(voices: voices);
     _outputs.add(live);
     unawaited(live.warmUp());
     return live;
@@ -122,6 +123,7 @@ final class ProdProfile {
   Future<void> launch(
     WidgetTester tester, {
     SigFeedback? feedback,
+    SigVoiceLoader? voices,
     List<Override> extra = const [],
   }) async {
     await tester.pumpWidget(
@@ -133,7 +135,7 @@ final class ProdProfile {
           ),
           saveRepositoryProvider.overrideWithValue(saves),
           if (feedback == null)
-            feedbackOutputProvider.overrideWithValue(_live())
+            feedbackOutputProvider.overrideWithValue(_live(voices))
           else
             feedbackProvider.overrideWithValue(feedback),
           ...extra,

@@ -54,6 +54,10 @@ void main() {
     return profile;
   }
 
+  // The booster tray behind the panel has its own UNDO label.
+  Finder inPanel(Finder f) =>
+      find.descendant(of: find.byType(SigFailure), matching: f);
+
   Finder tool(BoosterType b) => find.bySemanticsLabel(RegExp('^${b.label}, '));
 
   qaScene('nav', (tester) async {
@@ -74,14 +78,11 @@ void main() {
     await pause(tester, 2500);
     step('devices');
     await selectTab(tester, SigHubTab.devices, 3000);
-    final label =
-        'DEVICE COLLECTION · ${view.revealedDevices} / '
-        '${view.collectableDevices}';
+    final label = '${view.revealedDevices} / ${view.collectableDevices}';
     check(
       'collection.count',
-      find.bySemanticsLabel(label).evaluate().isNotEmpty ||
-          find.text(label).evaluate().isNotEmpty,
-      '"$label" matches the save',
+      find.text(label).evaluate().isNotEmpty,
+      'Devices screen shows "$label", as in the save',
     );
     await shot(tester, 'nav_devices');
     await tester.tap(find.bySemanticsLabel(RegExp(r', unlocked')).first);
@@ -108,18 +109,22 @@ void main() {
     await shot(tester, 'nav_profile');
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
     await pause(tester, 2500);
-    await tester.tap(find.bySemanticsLabel('Back').first);
+    // The header has scrolled away: the system Back, as on a phone.
+    await tester.binding.handlePopRoute();
     await pause(tester, 2000);
     check('nav.exceptions', tester.takeException() == null, 'no exception');
   });
 
   qaScene('victories', (tester) async {
-    final profile = await open(tester, 'victories', seededAt(267));
-    final campaign = profile.campaign;
+    await open(tester, 'victories', seededAt(267));
     await playFromHome(tester);
+    // Levels past 100 live in segments the app loads on demand.
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    var last = '';
     for (var i = 0; i < 3; i++) {
       final before = playerOf(tester);
       final s = before.active!;
+      last = s.levelId;
       final level = containerOf(tester)
           .read(campaignProvider)
           .value!
@@ -214,15 +219,16 @@ void main() {
         'next board ${(100 * boardShare(tester)).round()} % of width',
       );
     }
+    // The last win is settled (no attempt is active): Replay starts it
+    // again from the victory screen.
     step('replay');
-    final last = playerOf(tester).active!.levelId;
     await tester.tap(find.bySemanticsLabel('Replay'));
     await until(tester, boardFinder(), limit: const Duration(seconds: 10));
     await pause(tester, 2500);
-    final replay = playerOf(tester).active!;
+    final replay = playerOf(tester).active;
     check(
       'win.replay',
-      replay.levelId == last && replay.movesUsed == 0,
+      replay != null && replay.levelId == last && replay.movesUsed == 0,
       'Replay restarts the same level with 0 moves used',
     );
   });
@@ -257,7 +263,7 @@ void main() {
 
     step('undo');
     final budget = p.active!.moveBudget;
-    await tester.tap(find.text('UNDO'));
+    await tester.tap(inPanel(find.text('UNDO')));
     await pause(tester, 1800);
     p = playerOf(tester);
     check(
@@ -275,7 +281,7 @@ void main() {
     final access = playerOf(tester)
         .access(BoosterType.freeTurn, campaign, config);
     final coins0 = playerOf(tester).wallet.balance;
-    await tester.tap(find.text('FREE TURN'));
+    await tester.tap(inPanel(find.text('FREE TURN')));
     await pause(tester, 1500);
     final used = playerOf(tester).active!.movesUsed;
     await tapCell(tester, idleCell(campaign, playerOf(tester).active!));
@@ -295,7 +301,11 @@ void main() {
     step('+5 moves');
     final coins1 = playerOf(tester).wallet.balance;
     await tester.tap(
-      find.text('+${config.extraMovesCount} MOVES · ${config.extraMovesCost}'),
+      inPanel(
+        find.text(
+          '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}',
+        ),
+      ),
     );
     await pause(tester, 1500);
     p = playerOf(tester);
@@ -324,67 +334,67 @@ void main() {
   });
 
   qaScene('lives', (tester) async {
-    final now = DateTime.now().toUtc().millisecondsSinceEpoch;
-    // One life left; the next one is 40 s away (regeneration is 3 min).
+    // One life, the regeneration timer just started (3 min per life).
+    final anchor = DateTime.now().toUtc().millisecondsSinceEpoch;
     await open(
       tester,
       'lives',
       seededAt(140)
-          .copyWith(lives: LivesState(count: 1, regenAnchorMs: now - 140000)),
+          .copyWith(lives: LivesState(count: 1, regenAnchorMs: anchor)),
     );
     check('lives.start', playerOf(tester).lives.count == 1, '1 life at start');
     await playFromHome(tester);
     await runOutOfMoves(tester);
     await until(tester, find.text('RETRY'), limit: const Duration(seconds: 8));
     await pause(tester, 2000);
+    await shot(tester, 'failure_last_life');
     check(
       'lives.last',
       find
-          .text('Retry uses 1 life  ·  0 of 5 left afterwards')
+          .text('Retry uses your last life  ·  then wait for a refill')
           .evaluate()
           .isNotEmpty,
-      'the panel warns that this is the last life',
+      'the panel says Retry spends the last life and leads to a wait',
     );
-    await tester.tap(find.text('RETRY'));
-    await pause(tester, 4500);
-    check(
-      'lives.zero',
-      playerOf(tester).lives.count == 0,
-      'Retry spent the last life',
-    );
-    await runOutOfMoves(tester);
-    await until(tester, find.text('RETRY'), limit: const Duration(seconds: 8));
-    await pause(tester, 1500);
     await tester.tap(find.text('RETRY'));
     await until(
       tester,
       find.text('OUT OF LIVES'),
       limit: const Duration(seconds: 8),
     );
+    await pause(tester, 1500);
     await shot(tester, 'out_of_lives');
     check(
-      'lives.out',
-      find.text('NEXT LIFE IN').evaluate().isNotEmpty,
-      'with no lives, Retry opens OUT OF LIVES with a countdown',
+      'lives.zero',
+      playerOf(tester).lives.count == 0 &&
+          find.text('NEXT LIFE IN').evaluate().isNotEmpty,
+      'Retry spent the last life; OUT OF LIVES counts down to the next',
     );
+    // The screen derives lives from the clock each tick; the stored player
+    // catches up at the next commit (PLAY). So time what the player sees:
+    // the PLAY button appearing.
     final clock = Stopwatch()..start();
-    while (playerOf(tester).lives.count == 0 && clock.elapsed.inSeconds < 75) {
-      await pause(tester, 1000);
+    while (find.text('PLAY').evaluate().isEmpty &&
+        clock.elapsed.inSeconds < 220) {
+      await pause(tester, 500);
     }
-    final regen = DateTime.now().toUtc().millisecondsSinceEpoch - now + 140000;
+    final regen = DateTime.now().toUtc().millisecondsSinceEpoch - anchor;
+    await shot(tester, 'life_restored');
     check(
       'lives.regen',
-      playerOf(tester).lives.count == 1,
-      'a life came back ${(regen / 1000).round()} s after the anchor (rule: 180 s)',
+      find.text('PLAY').evaluate().isNotEmpty &&
+          regen >= 179000 &&
+          regen <= 182000,
+      'a life came back ${(regen / 1000).toStringAsFixed(1)} s after the '
+          'timer started (rule: 180 s)',
     );
-    await pause(tester, 2500);
     await tester.tap(find.text('PLAY'));
     await until(tester, boardFinder(), limit: const Duration(seconds: 8));
     await pause(tester, 2000);
     check(
       'lives.play',
-      playerOf(tester).active != null,
-      'PLAY starts the level again',
+      playerOf(tester).active != null && playerOf(tester).lives.count == 1,
+      'PLAY starts the level again; the saved player now has the life',
     );
   });
 
@@ -542,8 +552,9 @@ void main() {
           saved.inventory == live.inventory,
       'the save on disk has the same coins (${saved.wallet.balance}) and inventory',
     );
+  });
 
-    step('locked and unaffordable');
+  qaScene('boosters_locked', (tester) async {
     final poor = await ProdProfile.fresh('qa_boosters_poor');
     addTearDown(poor.dispose);
     await poor.seedSeen(seededAt(13, coins: 0));

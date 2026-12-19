@@ -17,12 +17,14 @@ import 'package:snap_circuit/game/economy/daily_reward.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/events/event_config.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
+import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_journey.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 
 import 'support/prod_support.dart';
+import 'support/qa_audio.dart';
 import 'support/qa_support.dart';
 import 'support/scene_support.dart';
 
@@ -89,42 +91,59 @@ void main() {
     return seen;
   }
 
-  Future<void> unlockAt(WidgetTester tester, String name, int level) async {
-    final profile = await ProdProfile.fresh('qa_unlock_$name');
-    addTearDown(profile.dispose);
-    await profile.seedSeen(seededAt(level));
-    await launchScene(tester, profile);
-    final devices = revealed(tester, profile);
-    await playFromHome(tester);
-    final seen = await winAndCelebrate(tester);
-    note('unlock.$name.seen', 'level $level: ${seen.join(', ')}');
+  /// The save on disk has every reached milestone marked as presented,
+  /// so a relaunch shows none again (the force-stop relaunch itself is
+  /// `persist_b`; an in-process relaunch never reaches Home).
+  Future<void> checkPresentedOnce(
+    WidgetTester tester,
+    ProdProfile profile,
+    String id,
+  ) async {
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    final saved = (await profile.saves.load(campaign)).state;
+    final pending = saved.pendingCelebrations(campaign, EventConfig.standard);
     check(
-      'unlock.$name.collection',
-      revealed(tester, profile) == devices + 1,
-      'collection $devices → ${revealed(tester, profile)}',
-    );
-    final celebrated = playerOf(tester).celebrated;
-    // Same save, new launch: nothing is presented again.
-    await profile.release();
-    await launchScene(tester, profile);
-    await pause(tester, 3000);
-    check(
-      'unlock.$name.once',
-      find.byType(SigCelebrationOverlay).evaluate().isEmpty &&
-          playerOf(tester).celebrated.containsAll(celebrated),
-      'after a relaunch no celebration repeats',
+      '$id.once',
+      // Sets compare by identity with ==; compare their contents.
+      pending.isEmpty &&
+          saved.celebrated.length == playerOf(tester).celebrated.length &&
+          saved.celebrated.containsAll(playerOf(tester).celebrated),
+      'saved: ${saved.celebrated.length} milestones presented, '
+          '${pending.length} pending',
     );
   }
 
-  qaScene('devices', (tester) async {
-    await unlockAt(tester, 'lamp_L10', 10);
-    await unlockAt(tester, 'fan_L30', 30);
-  });
+  for (final (level, name) in const [
+    (10, 'unlock10'),
+    (30, 'unlock30'),
+    (100, 'unlock100'),
+    (500, 'unlock500'),
+  ]) {
+    qaScene(name, (tester) async {
+      final profile = await ProdProfile.fresh('qa_$name');
+      addTearDown(profile.dispose);
+      await profile.seedSeen(seededAt(level));
+      await launchScene(tester, profile);
+      final devices = revealed(tester, profile);
+      final coins = playerOf(tester).wallet.balance;
+      await playFromHome(tester);
+      final seen = await winAndCelebrate(tester);
+      check(
+        '$name.celebrations',
+        seen.isNotEmpty && !seen.contains('other'),
+        'level $level win presented: ${seen.join(', ')}',
+      );
+      final now = revealed(tester, profile);
+      note(
+        '$name.collection',
+        'collection $devices → $now; coins $coins → '
+            '${playerOf(tester).wallet.balance}',
+      );
+      await checkPresentedOnce(tester, profile, name);
+    });
+  }
 
-  qaScene('sectors', (tester) async {
-    await unlockAt(tester, 'sector_L100', 100);
-    await unlockAt(tester, 'world_L500', 500);
-    step('journey rewards, claimed once');
+  qaScene('journey', (tester) async {
     final profile = await ProdProfile.fresh('qa_journey');
     addTearDown(profile.dispose);
     await profile.seedSeen(seededAt(263));
@@ -135,8 +154,10 @@ void main() {
     await tester.tap(find.byType(SigJourneyEntry));
     await until(tester, find.byType(SigJourneyScreen));
     await pause(tester, 2500);
+    await shot(tester, 'journey_before_claim');
     await tester.tap(find.textContaining('CLAIM ALL'));
     await pause(tester, 5000);
+    await shot(tester, 'journey_claimed');
     final coins1 = playerOf(tester).wallet.balance;
     check(
       'journey.claim',
@@ -150,16 +171,15 @@ void main() {
       find.textContaining('CLAIM ALL').evaluate().isEmpty,
       'nothing left to claim',
     );
-    await tester.tap(find.bySemanticsLabel('Back'));
-    await until(tester, find.byType(SigHomeScreen));
-    await profile.release();
-    await launchScene(tester, profile);
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    final saved = (await profile.saves.load(campaign)).state;
     check(
-      'journey.relaunch',
-      playerOf(tester).wallet.balance == coins1 &&
-          playerOf(tester).claimableJourney(track).isEmpty,
-      'after a relaunch the balance is still $coins1, nothing claimable',
+      'journey.saved',
+      saved.wallet.balance == coins1 && saved.claimableJourney(track).isEmpty,
+      'the save on disk has $coins1 coins and nothing claimable',
     );
+    await tester.binding.handlePopRoute();
+    await pause(tester, 2000);
   });
 
   qaScene('crates', (tester) async {
@@ -416,43 +436,131 @@ void main() {
   });
 
   qaScene('audio', (tester) async {
+    // The production SoundPool voices and music loop, wrapped only to log
+    // what actually reached the platform player in each step.
+    final log = QaAudioLog();
+    void at(String name) {
+      step('audio $name');
+      log.step = name;
+    }
+
+    bool heard(String name, String sfx) => log.during(name).contains(sfx);
     final profile = await ProdProfile.fresh('qa_audio');
     addTearDown(profile.dispose);
     await profile.seedSeen(seededAt(45));
-    await launchScene(tester, profile);
-    step('audio home music');
-    await pause(tester, 6000);
+    at('home');
+    await launchScene(
+      tester,
+      profile,
+      music: QaLoggedMusic(log),
+      voices: log.loadVoice,
+    );
+    await pause(tester, 5000);
+    check(
+      'audio.music.home',
+      log.during('home').contains('music play'),
+      'music starts on the home hub (${log.during('home')})',
+    );
     await playFromHome(tester);
-    step('audio taps');
+    at('rotate');
     final campaign = containerOf(tester).read(campaignProvider).value!;
     final taps = solutionTaps(campaign, playerOf(tester).active!);
     for (final cell in taps.take(taps.length - 1)) {
       await tapCell(tester, cell);
       await pause(tester, 700);
     }
-    step('audio booster');
+    final rotations = log.during('rotate').where((e) => e == 'sfx rotate');
+    final links = log
+        .during('rotate')
+        .where(
+          (e) => const {'sfx connect', 'sfx snap', 'sfx junction'}.contains(e),
+        );
+    check(
+      'audio.rotate',
+      rotations.isNotEmpty,
+      '${rotations.length} rotate sounds for ${taps.length - 1} taps',
+    );
+    check(
+      'audio.connect',
+      links.isNotEmpty,
+      '${links.length} connection sounds (${links.toSet()})',
+    );
+    at('booster');
     await tester.tap(find.bySemanticsLabel(RegExp('^Undo, ')));
     await pause(tester, 1500);
+    check('audio.booster', heard('booster', 'sfx booster'), 'Undo sounds');
     await tapCell(tester, solutionTaps(campaign, playerOf(tester).active!)[0]);
     await pause(tester, 800);
-    step('audio victory');
+    at('victory');
     await solveLevel(tester, gapMs: 500);
     await pause(tester, 6000);
-    step('audio music off');
-    await profile.prefs.setString('settings.music', 'false');
+    check(
+      'audio.victory',
+      heard('victory', 'sfx victory'),
+      'victory sounds (${log.during('victory').toSet()})',
+    );
+    check(
+      'audio.reward',
+      heard('victory', 'sfx coin') || heard('victory', 'sfx star'),
+      'the reward count-up sounds',
+    );
+    at('failure');
+    await tester.tap(find.bySemanticsLabel('Replay'));
+    await until(tester, boardFinder(), limit: const Duration(seconds: 10));
+    await pause(tester, 2500);
+    await runOutOfMoves(tester);
+    await until(tester, find.text('RETRY'), limit: const Duration(seconds: 8));
+    await pause(tester, 2000);
+    check('audio.failure', heard('failure', 'sfx failure'), 'failure sounds');
+    at('music off');
     containerOf(tester)
         .read(preferencesControllerProvider.notifier)
         .setMusic(false);
-    await pause(tester, 6000);
-    step('audio sound off, music on');
-    final prefs =
-        containerOf(tester).read(preferencesControllerProvider.notifier)
-          ..setMusic(true)
-          ..setSound(false);
-    await pause(tester, 6000);
-    prefs.setSound(true);
-    step('audio end');
+    await pause(tester, 4000);
+    check(
+      'audio.music.off',
+      log.during('music off').contains('music pause') &&
+          !log.during('music off').contains('music play'),
+      'Music off pauses the loop (${log.during('music off')})',
+    );
+    at('sound off');
+    final prefs = containerOf(
+      tester,
+    ).read(preferencesControllerProvider.notifier)..setSound(false);
+    await tester.tap(find.text('RETRY'));
+    await until(tester, boardFinder(), limit: const Duration(seconds: 8));
     await pause(tester, 2000);
+    final quiet = solutionTaps(campaign, playerOf(tester).active!);
+    for (final cell in quiet.take(3)) {
+      await tapCell(tester, cell);
+      await pause(tester, 600);
+    }
+    check(
+      'audio.sfx.off',
+      !log.during('sound off').any((e) => e.startsWith('sfx ')),
+      'Sound off: no effect reached the player for RETRY and 3 rotations',
+    );
+    at('music on');
+    prefs.setMusic(true);
+    await pause(tester, 4000);
+    check(
+      'audio.music.independent',
+      log.during('music on').contains('music play') &&
+          !log.during('music on').any((e) => e.startsWith('sfx ')),
+      'Music on with Sound off: the loop plays, effects stay silent',
+    );
+    at('sound on');
+    prefs.setSound(true);
+    final cell = solutionTaps(campaign, playerOf(tester).active!)[0];
+    await tapCell(tester, cell);
+    await pause(tester, 1500);
+    check(
+      'audio.sfx.on',
+      heard('sound on', 'sfx rotate'),
+      'Sound on again: the next rotation sounds',
+    );
+    at('end');
+    await pause(tester, 1000);
   });
 
   qaScene('soak', (tester) async {

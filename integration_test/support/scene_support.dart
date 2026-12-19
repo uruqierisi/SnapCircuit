@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
@@ -12,6 +11,7 @@ import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/services/audio/sig_voice.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/services/purchases/dev_purchase_service.dart';
 
@@ -31,13 +31,19 @@ String? _themeOverride;
 String get sceneTheme => _themeOverride ?? _themeDefine;
 
 /// Phase 18 emulator QA: one prebuilt test APK runs any scene. The host
-/// pushes `<scene> <theme>` to the app's external files folder before
-/// each run; without that file, [fallback] and the defines are used.
+/// sets `debug.snapqa.scene` to `<scene>:<theme>` before each run (a
+/// shell-written file in the app folder is unreadable on Android 17);
+/// without it, [fallback] and the defines are used.
 Future<String> qaSceneChoice(String fallback) async {
-  final dir = await getExternalStorageDirectory();
-  final file = File('${dir?.path}/qa_scene.txt');
-  if (dir == null || !file.existsSync()) return fallback;
-  final parts = file.readAsStringSync().trim().split(RegExp(r'\s+'));
+  final ProcessResult result;
+  try {
+    result = await Process.run('getprop', ['debug.snapqa.scene']);
+  } on ProcessException {
+    return fallback;
+  }
+  final value = '${result.stdout}'.trim();
+  if (value.isEmpty) return fallback;
+  final parts = value.split(':');
   if (parts.length > 1) _themeOverride = parts[1];
   return parts.first;
 }
@@ -70,6 +76,8 @@ Future<void> launchScene(
   WidgetTester tester,
   ProdProfile profile, {
   bool sound = true,
+  MusicPlayer? music,
+  SigVoiceLoader? voices,
 }) async {
   await profile.prefs.setString('settings.theme_mode', sceneTheme);
   // Preferences are stored as strings (SettingsStorage).
@@ -77,8 +85,9 @@ Future<void> launchScene(
   step('launch');
   await profile.launch(
     tester,
+    voices: voices,
     extra: [
-      musicPlayerProvider.overrideWithValue(LoopMusic()),
+      musicPlayerProvider.overrideWithValue(music ?? LoopMusic()),
       purchaseServiceProvider.overrideWithValue(
         DevPurchaseService(
           (_) async => DevPurchaseChoice.cancel,

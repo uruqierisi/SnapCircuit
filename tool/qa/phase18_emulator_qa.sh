@@ -23,10 +23,12 @@ if [ "$free" -lt 800 ]; then echo "ABORT: host memory critically low ($free MB)"
 [ "$(adb -s $S shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "ABORT: emulator not ready"; exit 4; }
 
 adb -s $S install -r "$APK" >/dev/null || { echo "ABORT: install failed"; exit 5; }
-adb -s $S shell mkdir -p /sdcard/Android/data/$PKG/files /sdcard/qa
-echo "$SCENE $THEME" | adb -s $S shell "cat > /sdcard/Android/data/$PKG/files/qa_scene.txt"
+adb -s $S shell mkdir -p /sdcard/qa
+adb -s $S shell setprop debug.snapqa.scene "$SCENE:$THEME"
 adb -s $S shell rm -f "/sdcard/qa/${TAG}_*.mp4"
 adb -s $S logcat -c
+adb -s $S logcat -b crash -c
+: > "$LOG.host"
 
 # Recording: chained segments (screenrecord stops at 180 s).
 (
@@ -47,6 +49,19 @@ RECPID=$!
     hf=$(powershell -NoProfile -c "[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1KB)" | tr -d '\r')
     echo "$(( $(date +%s) - t0 )),${pss:-},$hf" >> $E/perf/${TAG}_memory.csv
     if [ -n "$hf" ] && [ "$hf" -lt 300 ]; then echo "LOW HOST MEMORY $hf MB" >> $E/perf/host_memory.txt; fi
+    # The emulator's GPU can fail (Impeller: max texture 0 x 0, raster
+    # abort). That is an emulator fault: end the run, cold-boot, rerun.
+    if adb -s $S logcat -d -b crash 2>/dev/null | grep -q "bad_alloc"; then
+      echo "EMULATOR GPU FAULT (raster bad_alloc) at $(date +%T)" | tee -a "$LOG.host"
+      powershell -NoProfile -c "Get-CimInstance Win32_Process | ? { \$_.CommandLine -match 'flutter_tools.snapshot.*drive' } | % { Stop-Process -Id \$_.ProcessId -Force }" >/dev/null 2>&1
+      break
+    fi
+    # A system "not responding" dialog covers the recording (the checks
+    # still run): flag it so the batch reruns the scene on a fresh boot.
+    if adb -s $S shell dumpsys window 2>/dev/null | grep -qi "Application Not Responding"; then
+      grep -q "SYSTEM ANR DIALOG" "$LOG.host" 2>/dev/null ||
+        echo "SYSTEM ANR DIALOG on screen at $(date +%T)" | tee -a "$LOG.host"
+    fi
     sleep 15
   done
 ) &
@@ -54,8 +69,10 @@ MEMPID=$!
 
 : > "$LOG"
 # Markers from the test: screenshots, lifecycle, force-stop.
-(
-  tail -n +1 -F "$LOG" 2>/dev/null | while IFS= read -r line; do
+# Polls the log (no `tail -F`: its pipeline outlived the run on Windows
+# and kept polling adb after the scene ended). Ends with the stop file.
+on_line() {
+  local line=$1
     case "$line" in
       *"SCENE shot "*)
         name=${line##*SCENE shot }; name=$(echo "$name" | tr -d '\r ')
@@ -75,6 +92,17 @@ MEMPID=$!
         echo "HOST force-stopped at $(date +%T)" >> "$LOG.host"
         ;;
     esac
+}
+(
+  seen=0
+  while [ ! -f "$STOP" ]; do
+    total=$(wc -l < "$LOG")
+    if [ "$total" -gt "$seen" ]; then
+      while IFS= read -r line; do on_line "$line"; done \
+        < <(sed -n "$((seen + 1)),${total}p" "$LOG")
+      seen=$total
+    fi
+    sleep 0.3
   done
 ) &
 WATCHPID=$!
@@ -89,7 +117,7 @@ echo "drive exit $rc after $(( $(date +%s) - start )) s" | tee -a "$LOG.host"
 touch "$STOP"
 adb -s $S shell pkill -INT screenrecord
 wait $RECPID 2>/dev/null
-kill $WATCHPID 2>/dev/null; pkill -f "tail -n +1 -F $LOG" 2>/dev/null
+wait $WATCHPID 2>/dev/null
 wait $MEMPID 2>/dev/null
 
 adb -s $S logcat -d -b crash > $E/logs/${TAG}_crash.txt
@@ -97,7 +125,7 @@ adb -s $S logcat -d | grep -E "E/flutter|FATAL|ANR in|Exception" > $E/logs/${TAG
 rm -f build/qa_apk/parts_$TAG.txt
 for f in $(adb -s $S shell ls "/sdcard/qa/" | tr -d '\r' | grep "^${TAG}_.*mp4" | sort -t_ -k3 -n); do
   adb -s $S pull "/sdcard/qa/$f" "$E/recordings/raw/$f" >/dev/null 2>&1
-  echo "file '$(pwd)/$E/recordings/raw/$f'" >> build/qa_apk/parts_$TAG.txt
+  echo "file '$(cygpath -m "$(pwd)/$E/recordings/raw/$f")'" >> build/qa_apk/parts_$TAG.txt
 done
 if [ -f build/qa_apk/parts_$TAG.txt ]; then
   ffmpeg -v error -y -f concat -safe 0 -i build/qa_apk/parts_$TAG.txt -c copy "$E/recordings/raw/${TAG}.mp4"
