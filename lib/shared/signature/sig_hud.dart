@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_device_strip.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_moves_emblem.dart';
@@ -228,11 +229,6 @@ class _Objective extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     final done = goals.where((g) => g.powered).length;
-    final size = switch (goals.length) {
-      > 5 => 26.0,
-      > 4 => 30.0,
-      _ => 36.0,
-    };
     return Semantics(
       label: '$done of ${goals.length} devices powered',
       excludeSemantics: true,
@@ -245,84 +241,17 @@ class _Objective extends StatelessWidget {
             style: SigType.label.copyWith(color: p.textMuted),
           ),
           const SizedBox(height: 4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final g in goals)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 2),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        SigDeviceView(
-                          palette: p,
-                          size: size,
-                          state: SigDeviceState(
-                            device: g.device,
-                            channel: g.channel,
-                            lit: g.powered ? 1 : 0,
-                            badge:
-                                goals.map((e) => e.channel).toSet().length > 1,
-                          ),
-                        ),
-                        if (g.powered)
-                          Positioned(
-                            right: 0,
-                            top: 0,
-                            child: _Check(palette: p),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+          // Every device and its tick stay whole at any width (Phase 18B).
+          SigDeviceStrip(
+            palette: p,
+            goals: goals,
+            preferred: 47,
+            minimum: 32,
+            checks: true,
+            channelBadges: goals.map((e) => e.channel).toSet().length > 1,
           ),
         ],
       ),
     );
   }
-}
-
-class _Check extends StatelessWidget {
-  const _Check({required this.palette});
-
-  final SignaturePalette palette;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 16,
-    height: 16,
-    decoration: BoxDecoration(
-      color: palette.success,
-      shape: BoxShape.circle,
-      border: Border.all(color: palette.surface, width: 2),
-    ),
-    child: CustomPaint(painter: _Tick(palette.onAccent)),
-  );
-}
-
-class _Tick extends CustomPainter {
-  _Tick(this.colour);
-
-  final Color colour;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.24, w * 0.52)
-        ..lineTo(w * 0.43, w * 0.7)
-        ..lineTo(w * 0.76, w * 0.32),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.16
-        ..strokeCap = StrokeCap.round
-        ..color = colour,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Tick old) => old.colour != colour;
 }

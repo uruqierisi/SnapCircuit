@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_device_strip.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
@@ -42,6 +42,15 @@ class SigFailure extends StatelessWidget {
   /// Height of the worried Ohmi peeking over the panel's top-right edge.
   static const double mascotHeight = 104;
 
+  /// How far Ohmi's animation envelope (antenna and hover included)
+  /// rises over the panel. The result lift keeps the board above it, so
+  /// the worried Ohmi never covers a tile the player must inspect before
+  /// choosing Undo, Free Turn or more moves (Phase 18B, L140).
+  static const double mascotPeek = 40;
+
+  /// Height the board must clear: the panel plus Ohmi's peek.
+  static const double liftHeight = panelHeight + mascotPeek;
+
   final SignaturePalette palette;
   final double t;
   final List<SigGoal> goals;
@@ -74,7 +83,8 @@ class SigFailure extends StatelessWidget {
         children: [
           Positioned(
             right: 6,
-            top: -mascotHeight * 0.66 + sink,
+            // Hover travels ±1.2 % of the height; start that far lower.
+            top: -mascotPeek + mascotHeight * 0.012 + sink,
             child: ExcludeSemantics(
               child: SigMascot(
                 height: mascotHeight,
@@ -126,27 +136,16 @@ class SigFailure extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           SizedBox(
-            height: 44,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final g in goals.take(8))
-                    Opacity(
-                      opacity: g.powered ? 1 : 0.6,
-                      child: SigDeviceView(
-                        palette: p,
-                        size: 36,
-                        state: SigDeviceState(
-                          device: g.device,
-                          channel: g.channel,
-                          lit: g.powered ? 1 : 0,
-                          time: time,
-                          badge: false,
-                        ),
-                      ),
-                    ),
-                ],
+            height: 46,
+            child: Center(
+              child: SigDeviceStrip(
+                palette: p,
+                goals: goals,
+                preferred: 46,
+                minimum: 32,
+                time: time,
+                dimOff: true,
+                alignment: MainAxisAlignment.center,
               ),
             ),
           ),

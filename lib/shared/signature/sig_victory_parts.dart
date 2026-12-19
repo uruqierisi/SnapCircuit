@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/shared/signature/sig_device_strip.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
-import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// The victory panel's row parts: powered devices, a stat and Replay.
 class SigVictoryDevices extends StatelessWidget {
@@ -20,25 +19,15 @@ class SigVictoryDevices extends StatelessWidget {
   final List<SigGoal> goals;
   final double time;
 
+  /// Victory icons: full size up to three, shrinking to fit, then grouped
+  /// or +N; never clipped by MOVES or the reward (Phase 18B).
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      children: [
-        for (final g in goals.take(6))
-          SigDeviceView(
-            palette: palette,
-            size: goals.length > 4 ? 34 : 42,
-            state: SigDeviceState(
-              device: g.device,
-              channel: g.channel,
-              lit: 1,
-              time: time,
-              badge: false,
-            ),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => SigDeviceStrip(
+    palette: palette,
+    goals: goals,
+    time: time,
+    forceLit: true,
+    minimum: 36,
   );
 }
 
