@@ -29,6 +29,14 @@ class SigHubBar extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onSelect;
 
+  /// The badge as drawn: its leading count ("11 NEW" → "11", capped at
+  /// "99+"), or the text itself when it has no count.
+  static String compact(String badge) {
+    final n = int.tryParse(badge.split(' ').first);
+    if (n == null) return badge;
+    return n > 99 ? '99+' : '$n';
+  }
+
   /// Bar height above the system inset.
   static const double height = 76;
 
@@ -121,6 +129,7 @@ class _Contact extends StatelessWidget {
           ),
           child: Stack(
             alignment: Alignment.center,
+            clipBehavior: Clip.none,
             children: [
               // Large text sizes shrink the tab's content to its slot
               // rather than overflowing it.
@@ -148,10 +157,14 @@ class _Contact extends StatelessWidget {
                 ),
               ),
               if (badge != null)
+                // A compact count in the corner, clear of the icon
+                // (Phase 18C); screen readers hear the full badge.
                 Positioned(
-                  top: 2,
-                  right: 10,
-                  child: _Badge(palette: p, text: badge),
+                  top: -5,
+                  right: -3,
+                  child: ExcludeSemantics(
+                    child: _Badge(palette: p, text: SigHubBar.compact(badge)),
+                  ),
                 ),
             ],
           ),
@@ -169,14 +182,17 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+    padding: const EdgeInsets.symmetric(horizontal: 5),
+    alignment: Alignment.center,
     decoration: BoxDecoration(
       color: palette.danger,
       borderRadius: BorderRadius.circular(SigRadii.chip),
+      border: Border.all(color: palette.surface, width: 1.5),
     ),
     child: Text(
       text,
-      style: SigType.label.copyWith(color: palette.onAccent, fontSize: 10),
+      style: SigType.label.copyWith(color: palette.onAccent, fontSize: 11),
     ),
   );
 }

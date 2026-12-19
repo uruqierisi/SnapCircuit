@@ -8,6 +8,7 @@ import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_life_row.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 import 'package:snap_circuit/shared/signature/sig_recovery_tile.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
@@ -86,6 +87,8 @@ class SigFailure extends StatelessWidget {
               child: SigMascot(
                 height: mascotHeight,
                 pose: MascotPose.worried,
+                // Thinking it over; sad once a life is spent (Phase 18C).
+                emote: heartLoss > 0 ? MascotEmote.sad : MascotEmote.thinking,
                 still: still,
               ),
             ),
