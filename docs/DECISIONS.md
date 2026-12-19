@@ -1901,4 +1901,6 @@ panel), and recovered moves fly to the counter. The Journey Claim All
 charges the pylon (`SigMotion.pylonCharge`) before the rewards burst out.
 The Discovery Lab plays a switch, then a kind-specific activation for
 original devices (expansion devices keep their own voices). Eleven new
-original sounds; no economy, reward or timing rule changed.
+original sounds; no economy, reward or timing rule changed. The store
+delivery holds PURCHASE SUCCESSFUL for `SigMotion.deliveryHold` (1.4 s)
+before returning by itself (a tap returns at once).

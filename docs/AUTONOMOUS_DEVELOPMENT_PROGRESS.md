@@ -302,3 +302,13 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   commit `d7983fa`; not pushed, Phase 19 not started. Resume point: the
   open items in `docs/PHASE18C_REMAINING_WORK.md` (P1: Surge crate and
   physical-device review; then Ohmi pose art with an image reference).
+- **Phase 18C Part 2 (2026-12-19):** implemented on
+  `feature/phase-18-premium-quality` (`docs/PHASE18C_PART2_REPORT.md`),
+  last code commit `8f22701`; not pushed, Phase 19 not started. Recording:
+  build `build/qa_apk/qa_scenes18c2.apk` (profile, `-P snapTestId=true`,
+  scenes target), then `bash build/art18/emu_scene_18c2.sh <scene>
+  <light|dark>` one scene per run (captures audio; aborts a scene that
+  has not started in 180 s; restart the emulator if Impeller reports a
+  0×0 max texture). Resume point: owner review of the release APK on a
+  phone; reference-based Ohmi poses and 768 px worlds when a suitable
+  generator or source files are available.
