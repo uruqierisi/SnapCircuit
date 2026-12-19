@@ -307,3 +307,26 @@ original; no reference game asset was supplied to or copied by the model.
 | File | Format | Use | Provenance |
 |---|---|---|---|
 | `assets/audio/sfx/{wheel_charge,wheel_tick,wheel_land,crate_land,crate_charge,lock_release,crate_open,reward_reveal,purchase,collect}.wav` | 10 files, 44.1 kHz mono 16-bit PCM WAV, 3–113 KB (0.035–1.3 s), 520 KB in all | Power Spin charge/spoke tick/landing; crate landing, charge, latch release, lid burst; reward item reveal; store purchase; collection | **Original.** Synthesised by `tool/audio/generate_sfx_18b.py` from the primitives of `generate_sfx.py` (same fixed seed; loudness families QUIET/MID/LOUD). No samples, no third-party or AI audio. |
+
+## Phase 18C scenes, workshop and badges (D-083)
+
+Generated within the owner's included Figma AI credits (no purchased
+credits), file `UIgPoCtGFusyCksEfN26Cw`, model `gpt-image-2.5-flare`;
+prompts and node ids in `tool/art/phase18_manifest.json`. Raw generations
+stay in `build/art18/raw/` (gitignored). Every file is original; no
+reference game asset was supplied to or copied by the model. Two Ohmi pose
+sheets were generated and **rejected** (identity drift); they are not in
+the app.
+
+| File | Pixels | Size | Manifest name | Processing | Used by |
+|---|---|---|---|---|---|
+| `assets/art/scenes/spin_chamber.webp` | 1024×1536 | 128 KB | `spin_chamber` | resized, WebP q84 | Power Spin Generator backdrop |
+| `assets/art/scenes/crate_bay.webp` | 1024×1536 | 97 KB | `crate_bay` | resized, WebP q84 | Energy Crate charging bay |
+| `assets/art/scenes/discovery_lab.webp` | 1024×1536 | 74 KB | `discovery_lab` | resized, WebP q84 | Device Discovery Lab |
+| `assets/art/scenes/store_workshop.webp` | 1200×800 | 109 KB | `store_workshop` | resized, WebP q84 | Workshop header, confirmation stage |
+| `assets/art/store/{coin_canister,coin_chest}.webp` | 384² | 57 KB | `store_products` | `tool/art/split_sheet.py` | Coin packs (1200, 3000) |
+| `assets/art/store/surge_bundle.webp` | 384² | 27 KB | `store_products` | same | Surge Bundle banner |
+| `assets/art/store/delivery_machine.webp` | 384² | 23 KB | `store_products` | same | Purchase delivery |
+| `assets/art/store/{coin_reactor,booster_toolkit}.webp` | 384² | 57 KB | `store_products` | same | **Bundled, not yet used** (no product of that size; booster toolkit header not built) |
+| `assets/art/badges/journey_pylon.webp` | 384² | 17 KB | `badges_18c` | same | Journey Claim All source |
+| `assets/art/badges/{badge_discovery,badge_collection,medal_bronze,medal_silver,medal_gold}.webp` | 384² | 91 KB | `badges_18c` | same | **Bundled, not yet used** (achievement medals and Home badges are remaining work) |

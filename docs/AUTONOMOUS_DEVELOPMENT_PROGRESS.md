@@ -297,3 +297,8 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   <light|dark>`; the scene is chosen at run time through
   `debug.snapqa.scene`. **Resume point:** owner review on a phone (checkpoint
   in the report §8), then the art and audio in `docs/PHASE18B_MISSING_ASSETS.md`.
+- **Phase 18C (2026-12-19):** partially implemented on
+  `feature/phase-18-premium-quality` (`docs/PHASE18C_REPORT.md`), last code
+  commit `d7983fa`; not pushed, Phase 19 not started. Resume point: the
+  open items in `docs/PHASE18C_REMAINING_WORK.md` (P1: Surge crate and
+  physical-device review; then Ohmi pose art with an image reference).

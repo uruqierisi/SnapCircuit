@@ -1832,3 +1832,46 @@ only; no paid artist.
   still upscaled ≈1.6× there; sharper still needs 768 px world art,
   listed as missing artwork in the Phase 18B report. Not verified on a
   physical phone in this phase (OPPO not used).
+
+## D-083: Phase 18C reward scenes are illustrated, full-screen places (2026-12-19)
+
+Power Spin, Energy Crates and Device unlocks each play full screen in an
+illustrated room (spin chamber, charging bay, discovery lab) instead of a
+sheet or card. Fixtures (ring, plinth, platform, sockets, lamp) are
+measured as fractions of the 1024×1536 art and mapped by `SceneFrame`, so
+code-drawn energy, rewards and Ohmi land on the painted fixtures at any
+screen size. Scenes use the dark palette in both themes (night lab
+lighting; text meets AA on the dark bands). Rewards still come only from
+the saved difference (`RewardDelta`); nothing in a scene grants anything.
+
+## D-084: The spin's displayed balance is a presentation value (2026-12-19)
+
+The spin result is saved before the wheel turns (unchanged). The scene's
+coin meter shows the balance from before the spin until the prize has been
+revealed and collected, then counts up as the coins arrive. Only the
+display is held; persistence is never delayed.
+
+## D-085: Ohmi acts are code on the approved poses (2026-12-19)
+
+New Ohmi behaviours (operate, watch, present, think, sad, discover,
+proud…) are `SigOhmiActor` acts built from the four approved pose rasters
+plus code-drawn visor faces (new: focused, sad, thinking). Two generated
+pose sheets drifted from the approved character and were rejected; new
+pose art needs image-reference generation (prompts in
+`PHASE18C_ASSET_MANIFEST.md`).
+
+## D-086: Ohmi's Power Workshop (2026-12-19)
+
+The store is presented as Ohmi's workshop: illustrated header, product
+cards on pedestals, coin art by pack size, the Surge Bundle as a featured
+banner (TEST STORE tag and real end time kept; no new urgency). A charged
+and saved purchase plays a ~2.1 s delivery (`SigMotion.purchaseDelivery`)
+that only displays the saved difference and closes once. Short of coins,
+the confirmation offers "PLAY TO EARN COINS" (opens Levels) and no
+purchase. Prices, packs and the purchase flow are unchanged.
+
+## D-087: Hub badge shows a compact count (2026-12-19)
+
+The Devices tab badge draws only its count ("11", capped at "99+") in the
+tab corner so it never covers the icon at 320 dp; the semantics label is
+still "DEVICES tab, 11 NEW".
