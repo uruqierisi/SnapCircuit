@@ -289,3 +289,21 @@ No new generations and no Figma credits were used for these files.
 | File | Format | Use | Provenance |
 |---|---|---|---|
 | `assets/audio/music/lab_loop.ogg` | Ogg Vorbis q4, stereo 44.1 kHz, 45.7 s seamless loop, 345 KB, peak −6 dBFS, about −20 dBFS RMS | Optional background music (Settings → Music) | **Original.** Synthesised from sine primitives by `tool/audio/generate_music.py` (deterministic; no samples, no third-party audio, no AI audio). 84 BPM, D major with Lydian colour: pads, sub bass, plucked arpeggio, glass bell, synthetic ping-pong echo. |
+
+## Phase 18B reward machines (D-079)
+
+Generated within the owner's included Figma AI credits (memory/D-074
+approval: no purchased credits), file `UIgPoCtGFusyCksEfN26Cw`, model
+`gpt-image-2.5-flare`; prompts and node ids in `tool/art/phase18_manifest.json`.
+Raw generations stay in `build/art18/raw/` (gitignored). Every file is
+original; no reference game asset was supplied to or copied by the model.
+
+| Folder / files | Pixels | Size | Source generation (manifest name) | Processing | Used by |
+|---|---|---|---|---|---|
+| `assets/art/spin/{rotor,reactor,pointer,pedestal}.webp` | 768², 512² | 164 KB | `spin_rotor`, `spin_parts` | `tool/art/split_gaps.py` (split at empty columns), `tool/art/dehalo.py` (colour-to-alpha from white + pale fringe) | Power Spin machine (`SigSpinMachine`): rotor turns, prizes drawn on its faces in code |
+| `assets/art/rewards/crate_{spark,charge,surge}_{base,lid}.webp` | 512 wide | 284 KB | `crate_spark_layers`, `crate_charge_layers`, `crate_surge_layers` | `tool/art/crate_layers.py` (base/lid split at one scale, seat geometry, generated interior haze removed) | Crate opening: the lid is a separate layer that lifts; the base never warps |
+| `assets/art/achievements/{circuit_runner,perfectionist,star_collector,device_collector,world_powerer,spark_veteran,lucky_spinner,style_maker}.webp` | 384² | 204 KB | `achievement_sheet` | `split_gaps.py --share 0.12`, `dehalo.py --no-fringe` (keeps the white ceramic) | Profile achievement emblems |
+
+| File | Format | Use | Provenance |
+|---|---|---|---|
+| `assets/audio/sfx/{wheel_charge,wheel_tick,wheel_land,crate_land,crate_charge,lock_release,crate_open,reward_reveal,purchase,collect}.wav` | 10 files, 44.1 kHz mono 16-bit PCM WAV, 3–113 KB (0.035–1.3 s), 520 KB in all | Power Spin charge/spoke tick/landing; crate landing, charge, latch release, lid burst; reward item reveal; store purchase; collection | **Original.** Synthesised by `tool/audio/generate_sfx_18b.py` from the primitives of `generate_sfx.py` (same fixed seed; loudness families QUIET/MID/LOUD). No samples, no third-party or AI audio. |

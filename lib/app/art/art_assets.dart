@@ -40,6 +40,23 @@ abstract final class ArtAssets {
   /// A reward or store illustration, by file name without extension.
   static String reward(String name) => '$_root/rewards/$name.webp';
 
+  /// The Power Spin machine (Phase 18B): the rotor (eight empty segment
+  /// faces, front view, turned in code), its reactor cap, the pointer
+  /// clamp and the pedestal.
+  static const String spinRotor = '$_root/spin/rotor.webp';
+  static const String spinReactor = '$_root/spin/reactor.webp';
+  static const String spinPointer = '$_root/spin/pointer.webp';
+  static const String spinPedestal = '$_root/spin/pedestal.webp';
+
+  /// A crate layer (Phase 18B, `tool/art/crate_layers.py`): `base` (open,
+  /// lid off) or `lid`, of `spark`, `charge` or `surge`, at one shared
+  /// pixel scale so the lid seats on the base in code.
+  static String crateLayer(String tier, String part) =>
+      '$_root/rewards/crate_${tier}_$part.webp';
+
+  /// An achievement category emblem (Phase 18B), by file name.
+  static String achievement(String name) => '$_root/achievements/$name.webp';
+
   /// The Home layers, decoded ahead of time so the first Home frame
   /// never pops in.
   static Future<void> precacheHome(BuildContext context, {required bool dark}) {

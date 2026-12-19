@@ -1758,3 +1758,26 @@ only; no paid artist.
   checked by logging what reaches the real SoundPool voices and music
   loop, since `screenrecord` captures no sound.
 
+
+## D-079: Phase 18B shared reward presentation and the Power Spin machine (2026-12-19)
+
+- Reward screens show what the save changed, not the nominal contents:
+  `RewardDelta.between(before, after)` (pure, `lib/game/progression/`)
+  diffs wallet, lives and inventory around the command that granted them.
+  Boosters that overflowed into coins therefore show as coins, and a
+  Claim All of many nodes shows one exact total.
+- One shared presentation (`lib/features/rewards/`): `SigRewardStage`
+  (items rise on their own beat, real art, exact quantities) inside
+  `SigRewardReveal` (skippable; first tap settles, second collects; back
+  collects; nothing it does changes the player state). Four intensities:
+  small, standard, major (Ohmi cheers), milestone (gold light). Reward
+  scenes use the dark foundation in both themes for colour and contrast.
+- The Power Spin is redrawn as a layered machine (rotor, reactor,
+  pointer, pedestal art; prizes' own art on the rotor faces). The run is
+  charge 450 ms (wind-back) → turn 3,400 ms → overshoot/settle 380 ms =
+  4.23 s, inside the owner's 3.5–5 s. One tick per spoke passing the
+  pointer, which kicks; ticks carry no haptic (a tick per spoke would buzz
+  the hand) and the landing does. The draw is still made, paid and saved
+  before the machine turns; SKIP and reduced motion land on the same
+  saved section. Odds, prizes, weights and eligibility are unchanged.
+- Ten new sounds are original syntheses (`tool/audio/generate_sfx_18b.py`).

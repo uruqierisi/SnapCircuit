@@ -12,6 +12,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/spin/sig_spin_sheet.dart';
 import 'package:snap_circuit/game/progression/player_spin.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 
 /// The Daily Power Spin entry on Home (Phase 17, D-072): a rail button
@@ -76,7 +77,7 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
             return DateTime(now.year, now.month, now.day + 1).difference(now);
           },
           onSpin: _spin,
-          onTick: () => ref.read(feedbackProvider).play(SigSound.tap),
+          feedback: ref.read(feedbackProvider),
           onClose: () => Navigator.of(sheet).pop(),
         ),
       );
@@ -85,8 +86,9 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
     }
   }
 
-  Future<int?> _spin() async {
+  Future<SpinDraw?> _spin() async {
     final wheel = ref.read(powerSpinProvider);
+    final before = ref.read(playerControllerProvider).value?.player;
     final random = ref.read(spinRandomProvider);
     final outcome = await ref
         .read(playerControllerProvider.notifier)
@@ -95,8 +97,12 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
               player.spin(wheel, config, localDayAt(now), random, nowMs: now),
         );
     if (outcome case PlayerUpdated(:final state)) {
-      ref.read(feedbackProvider).play(SigSound.booster);
-      return state.rewards.spin.lastSection;
+      final section = state.rewards.spin.lastSection;
+      if (section == null) return null;
+      final lines = before == null
+          ? const <RewardLine>[]
+          : RewardDelta.between(before, state).gains;
+      return (section: section, lines: lines);
     }
     ref.read(feedbackProvider).play(SigSound.invalid);
     return null;

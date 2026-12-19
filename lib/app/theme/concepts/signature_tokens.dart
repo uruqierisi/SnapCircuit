@@ -97,6 +97,35 @@ abstract final class SigMotion {
   /// Energy Crate: shake, lid burst and contents rising.
   static const Duration crateOpen = Duration(milliseconds: 1100);
 
+  // Phase 18B reward machines. Totals stay inside the owner's targets:
+  // spin 3.5–5 s, purchase 1.2–2.2 s, crates 1.5–4 s by tier.
+
+  /// One reward item rising out of its machine, and the gap between items.
+  static const Duration rewardItem = Duration(milliseconds: 460);
+  static const Duration rewardStagger = Duration(milliseconds: 120);
+
+  /// Collected items travelling to their counters.
+  static const Duration rewardCollect = Duration(milliseconds: 560);
+
+  /// The Power Spin: reactor charge, the spin itself, the settle.
+  static const Duration spinCharge = Duration(milliseconds: 450);
+  static const Duration spinTurn = Duration(milliseconds: 3400);
+  static const Duration spinSettle = Duration(milliseconds: 380);
+
+  /// The idle energy lap around the rim and reactor breath.
+  static const Duration spinIdle = Duration(milliseconds: 2800);
+
+  /// Store: the card press, and the purchase celebration.
+  static const Duration storeSelect = Duration(milliseconds: 260);
+  static const Duration purchaseCelebration = Duration(milliseconds: 1500);
+
+  /// Crate timeline (charge → unlock → open), per tier, without the wait
+  /// for the player's tap.
+  static const Duration crateEntrance = Duration(milliseconds: 520);
+  static const Duration crateSpark = Duration(milliseconds: 1250);
+  static const Duration crateCharge = Duration(milliseconds: 1700);
+  static const Duration crateSurge = Duration(milliseconds: 2300);
+
   /// One loop of the shine that sweeps across the primary action.
   static const Duration shine = Duration(milliseconds: 3600);
 

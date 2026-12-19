@@ -1,5 +1,13 @@
 [
   {
+    "name": "achievement_sheet",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:7",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: eight achievement category emblems"
+  },
+  {
     "name": "boosters_sheet",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",
@@ -14,6 +22,30 @@
     "figma_node": "2:17",
     "generated": "2026-12-14",
     "prompt": "Gold star, trophy, blank ribbon banner, open crate burst, coin vault chest, coin pouch"
+  },
+  {
+    "name": "crate_charge_layers",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:3",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: Charge Crate base (lid removed) and separate lid"
+  },
+  {
+    "name": "crate_spark_layers",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:2",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: Spark Crate base (lid removed) and separate lid"
+  },
+  {
+    "name": "crate_surge_layers",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:4",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: Surge Crate base (lid removed) and separate lid"
   },
   {
     "name": "devices_sheet_1",
@@ -118,6 +150,22 @@
     "figma_node": "2:15",
     "generated": "2026-12-14",
     "prompt": "Infinity core device, spark/charge/surge crates, coin, life heart"
+  },
+  {
+    "name": "spin_parts",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:6",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: Power Spin reactor cap, pointer, pedestal"
+  },
+  {
+    "name": "spin_rotor",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "4:5",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18B: Power Spin rotor, 8 empty segments, front view"
   },
   {
     "name": "store_sheet",

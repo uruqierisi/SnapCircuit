@@ -25,6 +25,19 @@ enum SigSound {
   retry('retry'),
   ui('ui'),
 
+  // Reward machines (Phase 18B): the Power Spin, Energy Crates, the
+  // store purchase and the shared reward reveal.
+  wheelCharge('wheel_charge'),
+  wheelTick('wheel_tick'),
+  wheelLand('wheel_land'),
+  crateLand('crate_land'),
+  crateCharge('crate_charge'),
+  lockRelease('lock_release'),
+  crateOpen('crate_open'),
+  rewardReveal('reward_reveal'),
+  purchase('purchase'),
+  collect('collect'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -66,8 +79,11 @@ enum SigSound {
 
   /// The haptic that accompanies the sound, if any.
   SigHaptic get haptic => switch (this) {
-    tap || rotate || ui => SigHaptic.none,
-    snap || junction || coin => SigHaptic.selection,
+    // A tick per spoke would buzz the hand; the wheel's ticks are silent
+    // to the touch, and its landing carries the haptic.
+    tap || rotate || ui || wheelTick || wheelCharge => SigHaptic.none,
+    snap || junction || coin || collect || lockRelease => SigHaptic.selection,
+    wheelLand || crateOpen || purchase => SigHaptic.medium,
     connect || deviceOn || booster || star || retry => SigHaptic.light,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
     victory || heartLoss => SigHaptic.heavy,
@@ -78,6 +94,8 @@ enum SigSound {
   /// restart a tick instead of stacking a wall of noise.
   Duration get retrigger => switch (this) {
     tap || rotate || snap || junction => const Duration(milliseconds: 45),
+    // The wheel's ticks follow its spokes; faster than this they merge.
+    wheelTick => const Duration(milliseconds: 30),
     _ => const Duration(milliseconds: 90),
   };
 }
