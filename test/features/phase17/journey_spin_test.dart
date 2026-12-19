@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/journey/journey_providers.dart';
 import 'package:snap_circuit/features/journey/sig_journey_screen.dart';
 import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
-import 'package:snap_circuit/features/spin/sig_spin_sheet.dart';
+import 'package:snap_circuit/features/spin/sig_spin_generator.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 
 import '../../helpers/pump_app.dart';
@@ -94,23 +94,28 @@ void main() {
     );
     await tester.tap(find.bySemanticsLabel('Power spin, free spin ready'));
     await _settle(tester);
-    expect(find.byType(SigSpinSheet), findsOneWidget);
+    expect(find.byType(SigSpinGenerator), findsOneWidget);
+    await tester.tap(find.text('REWARDS & ODDS'));
+    await _settle(tester);
     expect(find.text('25 %'), findsOneWidget, reason: 'odds are published');
+    await tester.tap(find.text('GOT IT'));
+    await _settle(tester);
     await tester.tap(find.text('SPIN  ·  FREE TODAY'));
     await _settle(tester, 300);
     // Paid and saved before the wheel stops.
     expect(player(tester).wallet.balance, 240);
     expect(find.text('SKIP'), findsOneWidget);
-    await _settle(tester, 4600);
-    expect(find.text('YOU WON: 40 COINS'), findsOneWidget);
-    await tester.tap(find.text('DONE'));
-    await _settle(tester);
+    await _settle(tester, 5800);
+    expect(find.text('+40 COINS'), findsOneWidget);
+    await tester.tap(find.text('COLLECT'));
+    await _settle(tester, 2000);
+    expect(find.byType(SigSpinGenerator), findsNothing);
     expect(random.draws, 1);
 
     await tester.tap(find.bySemanticsLabel('Power spin, used today'));
     await _settle(tester);
     expect(find.text('SPIN  ·  FREE TODAY'), findsNothing);
-    expect(find.text('TODAY: 40 COINS'), findsOneWidget);
+    expect(find.text('DONE'), findsOneWidget);
     expect(player(tester).wallet.balance, 240);
     expect(random.draws, 1, reason: 'no second draw');
   });
@@ -128,7 +133,7 @@ void main() {
     await _settle(tester, 300);
     await tester.tap(find.text('SKIP'));
     await _settle(tester, 600);
-    expect(find.text('YOU WON: 1 × HINT'), findsOneWidget);
+    expect(find.text('×1 HINT'), findsOneWidget);
     expect(player(tester).rewards.spin.lastSection, 1);
   });
 }

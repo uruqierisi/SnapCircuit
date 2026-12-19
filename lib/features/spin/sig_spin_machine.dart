@@ -25,8 +25,18 @@ class SigSpinMachine extends StatelessWidget {
     this.kick = 0,
     this.landed,
     this.time = 0,
+    this.pedestal = true,
+    this.lit = 1,
     super.key,
   });
+
+  /// Stands on its own pedestal; false when mounted in the generator
+  /// chamber's ring (Phase 18C), where the machine is the rotor only.
+  final bool pedestal;
+
+  /// Strength of the winning face's light, 0…1 (it switches on after
+  /// the settle in the generator).
+  final double lit;
 
   final SignaturePalette palette;
   final PowerSpinConfig wheel;
@@ -82,17 +92,18 @@ class SigSpinMachine extends StatelessWidget {
       final energy = palette.energyOf(0);
       return SizedBox(
         width: w,
-        height: heightFor(w),
+        height: pedestal ? heightFor(w) : w,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             // Pedestal: the rotor's base, set under its lower rim.
-            Positioned(
-              left: w * 0.1,
-              right: w * 0.1,
-              top: w * 0.72,
-              child: _art(ArtAssets.spinPedestal, partDecode),
-            ),
+            if (pedestal)
+              Positioned(
+                left: w * 0.1,
+                right: w * 0.1,
+                top: w * 0.72,
+                child: _art(ArtAssets.spinPedestal, partDecode),
+              ),
             // Charge glow behind the rotor.
             Positioned(
               left: -w * 0.08,
@@ -115,9 +126,14 @@ class SigSpinMachine extends StatelessWidget {
                     Positioned.fill(
                       child: _art(ArtAssets.spinRotor, rotorDecode),
                     ),
-                    if (landed case final win?)
+                    if (landed case final win? when lit > 0)
                       Positioned.fill(
-                        child: CustomPaint(painter: _Lit(win, n, energy, time)),
+                        child: Opacity(
+                          opacity: lit.clamp(0.0, 1.0),
+                          child: CustomPaint(
+                            painter: _Lit(win, n, energy, time),
+                          ),
+                        ),
                       ),
                     for (var i = 0; i < n; i++)
                       _prize(i, r, sweep, wheel.sections[i].prize),

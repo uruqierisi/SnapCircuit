@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 
-/// How strongly Ohmi celebrates in the cheer pose (Phase 18.11): a
-/// normal win, a hard win, a super hard win.
+/// Ohmi's expression. In the cheer pose: how strongly Ohmi celebrates
+/// (Phase 18.11: normal, hard, super hard win). In the other poses:
+/// the Phase 18C acting faces ([focused], [sad], [thinking]).
 enum MascotEmote {
   /// Happy arcs and a smile.
   happy,
@@ -14,6 +15,15 @@ enum MascotEmote {
 
   /// Star eyes, a wide grin and twinkles.
   starstruck,
+
+  /// Narrowed, determined eyes (operating machinery, Phase 18C).
+  focused,
+
+  /// Drooping eyes, sorrowful brows and a small frown (a lost level).
+  sad,
+
+  /// One eye squinting, gaze up and aside, a flat mouth (thinking).
+  thinking,
 }
 
 /// The emote drawing on Ohmi's visor, shared by the eye painter.

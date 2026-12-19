@@ -61,6 +61,9 @@ flutter:
     - assets/art/worlds/
     - assets/art/spin/
     - assets/art/achievements/
+    - assets/art/scenes/
+    - assets/art/store/
+    - assets/art/badges/
 
   fonts:
     # Bundled locally; no runtime font downloads (D-021).

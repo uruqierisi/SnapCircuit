@@ -100,8 +100,8 @@ void main() {
     await pause(tester, 2000);
     await tester.tap(find.textContaining('FREE TODAY'));
     await pause(tester, 7000);
-    await tester.tapAt(const Offset(200, 30)); // the sheet's barrier
-    await pause(tester, 1500);
+    await tester.tap(find.text('COLLECT'));
+    await pause(tester, 2500);
 
     step('events');
     await tester.tap(find.bySemanticsLabel(RegExp('^Power events')).first);

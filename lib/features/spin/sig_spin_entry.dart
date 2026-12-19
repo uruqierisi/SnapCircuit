@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/daily/sig_daily_icons.dart';
 import 'package:snap_circuit/features/daily/sig_rail_button.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/journey/journey_providers.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
-import 'package:snap_circuit/features/spin/sig_spin_sheet.dart';
+import 'package:snap_circuit/features/spin/sig_spin_generator.dart';
 import 'package:snap_circuit/game/progression/player_spin.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
@@ -56,29 +57,37 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
     _busy = true;
     try {
       ref.read(feedbackProvider).play(SigSound.ui);
-      final p = widget.palette;
       final player = ref.read(playerControllerProvider).value?.player;
       if (player == null) return;
       final today = _today;
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        barrierColor: p.scrim,
-        builder: (sheet) => SigSpinSheet(
-          palette: p,
-          wheel: ref.read(powerSpinProvider),
-          canSpin: player.rewards.spin.canSpin(today),
-          lastSection: player.rewards.spin.lastSection,
-          untilNext: () {
-            final now = DateTime.fromMillisecondsSinceEpoch(
-              ref.read(clockProvider)(),
-            );
-            return DateTime(now.year, now.month, now.day + 1).difference(now);
-          },
-          onSpin: _spin,
-          feedback: ref.read(feedbackProvider),
-          onClose: () => Navigator.of(sheet).pop(),
+      await Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          transitionDuration: SigMotion.panelIn,
+          reverseTransitionDuration: SigMotion.panelIn,
+          pageBuilder: (route, _, _) => SigSpinGenerator(
+            wheel: ref.read(powerSpinProvider),
+            canSpin: player.rewards.spin.canSpin(today),
+            lastSection: player.rewards.spin.lastSection,
+            coins: player.wallet.balance,
+            untilNext: () {
+              final now = DateTime.fromMillisecondsSinceEpoch(
+                ref.read(clockProvider)(),
+              );
+              return DateTime(now.year, now.month, now.day + 1).difference(now);
+            },
+            onSpin: _spin,
+            feedback: ref.read(feedbackProvider),
+            onClose: () => Navigator.of(route).maybePop(),
+          ),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween(begin: 1.04, end: 1.0).animate(
+                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+              ),
+              child: child,
+            ),
+          ),
         ),
       );
     } finally {

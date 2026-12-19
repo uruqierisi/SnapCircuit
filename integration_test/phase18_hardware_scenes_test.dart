@@ -28,19 +28,15 @@ void main() {
   const scene = String.fromEnvironment('SCENE', defaultValue: 'home');
 
   void sceneTest(String name, Future<void> Function(WidgetTester) body) =>
-      testWidgets(
-        'scene $name',
-        (tester) async {
-          // One prebuilt APK serves every scene: `debug.snapqa.scene`
-          // (`<scene>:<theme>`) wins over the defines (Phase 18B).
-          if (await qaSceneChoice(scene) != name) return;
-          step('start $name');
-          await body(tester);
-          step('end $name');
-          await pause(tester, 1500);
-        },
-        timeout: const Timeout(Duration(minutes: 9)),
-      );
+      testWidgets('scene $name', (tester) async {
+        // One prebuilt APK serves every scene: `debug.snapqa.scene`
+        // (`<scene>:<theme>`) wins over the defines (Phase 18B).
+        if (await qaSceneChoice(scene) != name) return;
+        step('start $name');
+        await body(tester);
+        step('end $name');
+        await pause(tester, 1500);
+      }, timeout: const Timeout(Duration(minutes: 9)));
 
   Future<ProdProfile> open(WidgetTester tester, String name, int level) async {
     final profile = await ProdProfile.fresh('p18hw_$name');
@@ -167,9 +163,9 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Power spin')).first);
     await pause(tester, 2200);
     await tester.tap(find.text('SPIN  ·  FREE TODAY'));
-    await pause(tester, 8000);
-    await tester.tap(find.text('DONE'));
-    await pause(tester, 2000);
+    await pause(tester, 7000);
+    await tester.tap(find.text('COLLECT'));
+    await pause(tester, 3000);
   });
 
   sceneTest('crate', (tester) async {

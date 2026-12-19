@@ -107,10 +107,18 @@ abstract final class SigMotion {
   /// Collected items travelling to their counters.
   static const Duration rewardCollect = Duration(milliseconds: 560);
 
-  /// The Power Spin: reactor charge, the spin itself, the settle.
-  static const Duration spinCharge = Duration(milliseconds: 450);
-  static const Duration spinTurn = Duration(milliseconds: 3400);
-  static const Duration spinSettle = Duration(milliseconds: 380);
+  /// The Power Spin generator (Phase 18C timeline): Ohmi starts it and
+  /// energy runs up the conduits (charge), the rotor accelerates, runs
+  /// and decelerates (turn), settles; the winning face lights
+  /// (highlight) and the prize is drawn out onto the plinth (extract).
+  static const Duration spinCharge = Duration(milliseconds: 800);
+  static const Duration spinTurn = Duration(milliseconds: 3300);
+  static const Duration spinSettle = Duration(milliseconds: 300);
+  static const Duration spinHighlight = Duration(milliseconds: 300);
+  static const Duration spinExtract = Duration(milliseconds: 700);
+
+  /// A short state change in a scene (a chip bump, a label swap).
+  static const Duration quick = Duration(milliseconds: 180);
 
   /// The idle energy lap around the rim and reactor breath.
   static const Duration spinIdle = Duration(milliseconds: 2800);

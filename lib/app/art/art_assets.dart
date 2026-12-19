@@ -54,6 +54,21 @@ abstract final class ArtAssets {
   static String crateLayer(String tier, String part) =>
       '$_root/rewards/crate_${tier}_$part.webp';
 
+  /// A full-bleed reward scene backdrop (Phase 18C): `spin_chamber`,
+  /// `crate_bay`, `discovery_lab`, `store_workshop`. Layout fractions of
+  /// their fixtures live in `SceneFixtures`.
+  static String scene(String name) => '$_root/scenes/$name.webp';
+
+  /// A store product illustration (Phase 18C): `coin_canister`,
+  /// `coin_chest`, `coin_reactor`, `booster_toolkit`, `delivery_machine`,
+  /// `surge_bundle`.
+  static String store(String name) => '$_root/store/$name.webp';
+
+  /// A badge or medal frame (Phase 18C): `badge_discovery`,
+  /// `badge_collection`, `medal_bronze`, `medal_silver`, `medal_gold`,
+  /// `journey_pylon`.
+  static String badge(String name) => '$_root/badges/$name.webp';
+
   /// An achievement category emblem (Phase 18B), by file name.
   static String achievement(String name) => '$_root/achievements/$name.webp';
 

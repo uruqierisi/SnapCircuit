@@ -92,11 +92,11 @@ void main() {
     await tester.tap(find.text('SPIN  ·  FREE TODAY'));
     await run(tester, const Duration(milliseconds: 1500));
     await shot('06_spin_turning');
-    await run(tester, const Duration(seconds: 4));
+    await run(tester, const Duration(seconds: 5));
     await shot('07_spin_reveal');
     expect(playerOf(tester).rewards.spin.spins, 1);
-    await tester.tap(find.text('DONE'));
-    await run(tester, beat);
+    await tester.tap(find.text('COLLECT'));
+    await run(tester, const Duration(seconds: 2));
 
     await tab(tester, SigHubTab.devices);
     await shot('08_album_original');

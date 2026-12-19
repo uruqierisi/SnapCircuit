@@ -8,6 +8,14 @@
     "prompt": "Phase 18B: eight achievement category emblems"
   },
   {
+    "name": "badges_18c",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:9",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: discovery badge, collection milestone emblem, bronze/silver/gold medal frames, journey pylon"
+  },
+  {
     "name": "boosters_sheet",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",
@@ -22,6 +30,14 @@
     "figma_node": "2:17",
     "generated": "2026-12-14",
     "prompt": "Gold star, trophy, blank ribbon banner, open crate burst, coin vault chest, coin pouch"
+  },
+  {
+    "name": "crate_bay",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:5",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Energy Crate charging bay backdrop, portrait, round charging platform"
   },
   {
     "name": "crate_charge_layers",
@@ -88,6 +104,14 @@
     "prompt": "Devices: relay satellite, fusion reactor, precision laser, maintenance mech, plasma turbine, star shuttle"
   },
   {
+    "name": "discovery_lab",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:8",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Device Discovery Lab backdrop, portrait, activation platform with cables"
+  },
+  {
     "name": "home_island_base",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",
@@ -144,12 +168,36 @@
     "prompt": "Original robot lab-assistant mascot, white ceramic, royal blue enamel, gold rings, cyan visor eyes, hover base, waving (concept)"
   },
   {
+    "name": "ohmi_poses_18c",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:2",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Ohmi poses sheet (operate, present, think, disappointed, excited, proud), blank visor"
+  },
+  {
+    "name": "ohmi_poses_18c_b",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:3",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Ohmi poses sheet v2 (lever, present, think, disappointed, excited, proud), blank visor"
+  },
+  {
     "name": "rewards_sheet_1",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",
     "figma_node": "2:15",
     "generated": "2026-12-14",
     "prompt": "Infinity core device, spark/charge/surge crates, coin, life heart"
+  },
+  {
+    "name": "spin_chamber",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:4",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Power Spin generator chamber backdrop, portrait, centred ring recess and plinth"
   },
   {
     "name": "spin_parts",
@@ -168,12 +216,28 @@
     "prompt": "Phase 18B: Power Spin rotor, 8 empty segments, front view"
   },
   {
+    "name": "store_products",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:7",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: store products (coin canister, coin chest, coin reactor, booster toolkit, delivery machine, surge bundle)"
+  },
+  {
     "name": "store_sheet",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",
     "figma_node": "3:7",
     "generated": "2026-12-14",
     "prompt": "Store/rewards: booster bundle, lives refill capsule, power deal box, spin wheel rim, daily gift, calendar"
+  },
+  {
+    "name": "store_workshop",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "5:6",
+    "generated": "2026-12-19",
+    "prompt": "Phase 18C: Ohmi's Power Workshop header, wide, counter across the bottom"
   },
   {
     "name": "study_a_ceramic_lab",
