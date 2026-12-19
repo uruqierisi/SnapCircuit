@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
-import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_overlay.dart';
+import 'package:snap_circuit/features/celebrations/sig_discovery_lab.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
@@ -77,15 +77,16 @@ void main() {
     await pumpFrames(tester, total: const Duration(seconds: 6));
 
     expect(find.byType(SigCelebrationOverlay), findsOneWidget);
-    expect(find.text('NEW DEVICE UNLOCKED'), findsOneWidget);
+    expect(find.text('NEW DEVICE DISCOVERED'), findsOneWidget);
     expect(find.text('BASIC LAMP'), findsOneWidget);
     expect(find.text('1 OF 2'), findsOneWidget);
     // Recorded before it is shown: an interrupted celebration never
     // comes back.
     expect(_savedCelebrated(saves), ['device:lamp', 'sector:1']);
 
-    // A tap skips the reveal; then CONTINUE moves to the sector.
-    await tester.tap(find.byType(SigCelebrationCard));
+    // A tap skips the reveal; then CONTINUE moves to the sector. A new
+    // device is discovered in the lab, full screen (Phase 18C).
+    await tester.tap(find.byType(SigDiscoveryLab));
     await tester.pump();
     expect(find.text('DEVICE COLLECTION · 1 / 10'), findsOneWidget);
     await tester.tap(find.text('CONTINUE'));
@@ -116,7 +117,7 @@ void main() {
     final saves = _saves(tester, unlocked: 11);
     await bootToMenu(tester, saves: saves, celebrateSeeded: true);
     await pumpFrames(tester, total: const Duration(seconds: 4));
-    expect(find.text('NEW DEVICE UNLOCKED'), findsOneWidget);
+    expect(find.text('NEW DEVICE DISCOVERED'), findsOneWidget);
     await tester.tap(find.text('VIEW COLLECTION'));
     await pumpFrames(tester, total: const Duration(seconds: 2));
     expect(find.byType(SigCelebrationOverlay), findsNothing);

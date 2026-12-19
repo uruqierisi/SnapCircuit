@@ -60,7 +60,7 @@ void main() {
       final card = find.byType(SigCelebrationOverlay);
       if (card.evaluate().isNotEmpty) {
         final tag = [
-          'NEW DEVICE UNLOCKED',
+          'NEW DEVICE DISCOVERED',
           'SECTOR UNLOCKED',
           'CHECKPOINT REACHED',
           'NEW WORLD UNLOCKED',

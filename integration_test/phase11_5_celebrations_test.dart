@@ -73,7 +73,7 @@ void main() {
       await shot('02_device_ignition');
       await run(tester, const Duration(milliseconds: 1600));
       await shot('03_device_unlocked');
-      expect(find.text('NEW DEVICE UNLOCKED'), findsOneWidget);
+      expect(find.text('NEW DEVICE DISCOVERED'), findsOneWidget);
       expect(find.text('BASIC LAMP'), findsOneWidget);
       expect(playerOf(tester).celebrated, {'device:lamp', 'sector:1'});
 

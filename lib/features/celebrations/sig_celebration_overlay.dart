@@ -9,6 +9,7 @@ import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
 import 'package:snap_circuit/features/celebrations/sector_network_painter.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
+import 'package:snap_circuit/features/celebrations/sig_discovery_lab.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
@@ -118,6 +119,11 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
     _last = t;
   }
 
+  /// Seconds into this reveal, continuing with the ambient loop after.
+  double get _time =>
+      _reveal.value * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
+      _ambient.value * 60;
+
   void _skip() {
     if (!_reveal.isAnimating) return;
     _last = 1; // no late beats after a skip
@@ -152,6 +158,30 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
   Widget build(BuildContext context) {
     final p = widget.palette;
     final count = widget.milestones.length;
+    final position = count > 1 ? '${_index + 1} OF $count' : null;
+    // A new device is discovered in the lab, full screen (Phase 18C).
+    if (_current case final DeviceMilestone device) {
+      return SigSystemBarsRegion(
+        dark: true,
+        child: GestureDetector(
+          onTap: _skip,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_reveal, _ambient]),
+            builder: (context, _) => SigDiscoveryLab(
+              key: ValueKey(device.key),
+              milestone: device,
+              t: _reveal.value,
+              time: _time,
+              position: position,
+              still: widget.still,
+              onContinue: _continue,
+              onViewCollection: () => _leave(CelebrationExit.viewCollection),
+            ),
+          ),
+        ),
+      );
+    }
     return SigSystemBarsRegion(
       dark: true,
       child: Material(
@@ -167,16 +197,14 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
                   animation: Listenable.merge([_reveal, _ambient]),
                   builder: (context, _) {
                     final t = _reveal.value;
-                    final time =
-                        t * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
-                        _ambient.value * 60;
+                    final time = _time;
                     return SigCelebrationCard(
                       key: ValueKey(_current.key),
                       palette: p,
                       milestone: _current,
                       t: t,
                       time: time,
-                      position: count > 1 ? '${_index + 1} OF $count' : null,
+                      position: position,
                       still: widget.still,
                       onContinue: _continue,
                       onViewCollection: _current is DeviceMilestone
