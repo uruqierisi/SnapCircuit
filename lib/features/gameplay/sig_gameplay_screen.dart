@@ -10,6 +10,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_connection.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_recovery.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
@@ -23,6 +24,7 @@ import 'package:snap_circuit/shared/signature/sig_circuit_complete.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_moves_transfer.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
 import 'package:snap_circuit/shared/signature/sig_play_layout.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
@@ -49,7 +51,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         SigGameplayBoosters,
         SigGameplayAds,
         SigGameplayCelebrations,
-        SigGameplayConnection {
+        SigGameplayConnection,
+        SigGameplayRecovery {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||
@@ -156,6 +159,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
           data: _hudData(player),
           time: t,
           coinKey: coinKey,
+          movesKey: movesKey,
           onPause: _canPause ? _openPause : null,
         ),
       ),
@@ -190,6 +194,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
       movesLeft: s?.movesLeft ?? 0,
       moveBudget: s?.moveBudget ?? 0,
       goals: goals(),
+      movesCharge: SigMovesTransfer.charge(gain.value),
+      movesGained: movesGained,
     );
   }
 
@@ -237,13 +243,18 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
   }
 
   Widget _results(SignaturePalette p, PlayerState player) => AnimatedBuilder(
-    animation: Listenable.merge([win, fail, heart, clock]),
+    animation: Listenable.merge([win, fail, heart, clock, gain]),
     builder: (context, _) {
       final w = victory;
       final showWin = stage == PlayStage.victory && w != null;
       final showFail =
           stage == PlayStage.failure || stage == PlayStage.heartLoss;
-      if (!showWin && !showFail) return const SizedBox.shrink();
+      if (!showWin && !showFail) {
+        final to = movesTarget();
+        return gain.isAnimating && to != null
+            ? SigMovesTransfer(palette: p, k: gain.value, to: to, still: calm)
+            : const SizedBox.shrink();
+      }
       final dim = showWin ? win.value.clamp(0.0, 0.13) / 0.13 : fail.value;
       final s = shown;
       return Stack(

@@ -141,6 +141,7 @@ void main() {
       await decodeAll(tester, find.byType(SigFailure), [
         for (final name in const ['booster_undo', 'booster_freeTurn'])
           ResizeImage(AssetImage(ArtAssets.reward(name)), width: 128),
+        ArtAssets.mascotImage(MascotPose.worried),
       ]);
       await pumpFrames(tester, total: const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);

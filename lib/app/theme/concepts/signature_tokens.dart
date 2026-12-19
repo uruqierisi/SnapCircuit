@@ -146,6 +146,10 @@ abstract final class SigMotion {
   /// Heart crack.
   static const Duration heartLoss = Duration(milliseconds: 900);
 
+  /// Out of Moves recovered (Phase 18C Part 2): energy flies to the moves
+  /// counter, which charges and shows what was gained.
+  static const Duration movesGain = Duration(milliseconds: 1100);
+
   /// Tiles turning back to the start on retry, and their stagger.
   static const Duration reset = Duration(milliseconds: 320);
   static const Duration resetStagger = Duration(milliseconds: 14);

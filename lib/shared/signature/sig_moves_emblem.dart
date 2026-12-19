@@ -16,8 +16,15 @@ class SigMovesEmblem extends StatelessWidget {
     required this.left,
     required this.budget,
     this.time = 0,
+    this.charge = 0,
+    this.gained = 0,
     super.key,
   });
+
+  /// 0…1…0 while recovered moves arrive (Phase 18C Part 2): the ring
+  /// flares and "+[gained]" rises beside the number.
+  final double charge;
+  final int gained;
 
   final SignaturePalette palette;
   final int left;
@@ -33,9 +40,11 @@ class SigMovesEmblem extends StatelessWidget {
       SigMovesLevel.low => p.warning,
       SigMovesLevel.critical || SigMovesLevel.zero => p.danger,
     };
-    final pulse = level == SigMovesLevel.critical
-        ? 1 + 0.06 * math.sin(time * 8)
-        : 1.0;
+    final pulse =
+        (level == SigMovesLevel.critical
+            ? 1 + 0.06 * math.sin(time * 8)
+            : 1.0) +
+        0.18 * charge;
     return Semantics(
       label:
           '$left moves left${level.warns ? ', ${level.label.toLowerCase()}' : ''}',
@@ -45,39 +54,80 @@ class SigMovesEmblem extends StatelessWidget {
         height: 76,
         child: Row(
           children: [
-            SizedBox.square(
-              dimension: 72,
-              child: CustomPaint(
-                painter: _ChargeRing(
-                  p,
-                  colour,
-                  budget <= 0 ? 0 : left / budget,
-                ),
-                child: Center(
-                  child: Transform.scale(
-                    scale: pulse,
-                    child: AnimatedSwitcher(
-                      duration: SigMotion.press * 2,
-                      transitionBuilder: (child, anim) => ScaleTransition(
-                        scale: Tween(begin: 1.35, end: 1.0).animate(
-                          CurvedAnimation(parent: anim, curve: Curves.easeOut),
-                        ),
-                        child: FadeTransition(opacity: anim, child: child),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (charge > 0)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: p
+                                .energyOf(0)
+                                .withValues(alpha: 0.55 * charge),
+                            blurRadius: 22,
+                            spreadRadius: 4 * charge,
+                          ),
+                        ],
                       ),
-                      child: Text(
-                        '${math.max(0, left)}',
-                        key: ValueKey(left),
-                        style: SigType.movesNumber.copyWith(
-                          color: level == SigMovesLevel.normal
-                              ? p.text
-                              : colour,
-                          fontSize: left >= 100 ? 28 : 36,
+                    ),
+                  ),
+                SizedBox.square(
+                  dimension: 72,
+                  child: CustomPaint(
+                    painter: _ChargeRing(
+                      p,
+                      colour,
+                      budget <= 0 ? 0 : left / budget,
+                    ),
+                    child: Center(
+                      child: Transform.scale(
+                        scale: pulse,
+                        child: AnimatedSwitcher(
+                          duration: SigMotion.press * 2,
+                          transitionBuilder: (child, anim) => ScaleTransition(
+                            scale: Tween(begin: 1.35, end: 1.0).animate(
+                              CurvedAnimation(
+                                parent: anim,
+                                curve: Curves.easeOut,
+                              ),
+                            ),
+                            child: FadeTransition(opacity: anim, child: child),
+                          ),
+                          child: Text(
+                            '${math.max(0, left)}',
+                            key: ValueKey(left),
+                            style: SigType.movesNumber.copyWith(
+                              color: level == SigMovesLevel.normal
+                                  ? p.text
+                                  : colour,
+                              fontSize: left >= 100 ? 28 : 36,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+                if (charge > 0 && gained > 0)
+                  Positioned(
+                    right: -10,
+                    top: -6 - 14 * charge,
+                    child: Opacity(
+                      opacity: charge,
+                      child: Text(
+                        '+$gained',
+                        style: SigType.label.copyWith(
+                          color: p.success,
+                          fontSize: 18,
+                          shadows: [Shadow(color: p.shadow, blurRadius: 6)],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 6),
             Expanded(

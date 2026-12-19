@@ -10,9 +10,12 @@ import 'package:snap_circuit/game/state/history_entry.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_moves_emblem.dart';
+import 'package:snap_circuit/shared/signature/sig_moves_transfer.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
+import '../../helpers/render_png.dart';
 import '../../helpers/sig_app.dart';
 
 void main() {
@@ -192,7 +195,24 @@ void main() {
     final label = '+${config.extraMovesCount} MOVES';
     await tester.tap(find.text(label));
     await tester.tap(find.text(label), warnIfMissed: false);
+    // Phase 18C Part 2: energy flies to the counter, which shows +5.
+    await pumpFrames(tester, total: const Duration(milliseconds: 380));
+    await captureScreen(
+      tester,
+      find.byType(SigGameplayScreen),
+      '05_failure/moves_transfer_bolt',
+    );
+    await pumpFrames(tester, total: const Duration(milliseconds: 320));
+    await captureScreen(
+      tester,
+      find.byType(SigGameplayScreen),
+      '05_failure/moves_transfer_counter',
+    );
+    expect(find.byType(SigMovesTransfer), findsOneWidget);
+    final emblem = tester.widget<SigMovesEmblem>(find.byType(SigMovesEmblem));
+    expect((emblem.gained, emblem.charge > 0), (config.extraMovesCount, true));
     await pumpFrames(tester, total: const Duration(seconds: 1));
+    expect(find.byType(SigMovesTransfer), findsNothing);
     expect(active(tester).attemptId, attempt);
     expect(active(tester).phase, isA<Playing>());
     expect(active(tester).movesLeft, config.extraMovesCount);

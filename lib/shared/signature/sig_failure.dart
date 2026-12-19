@@ -37,17 +37,13 @@ class SigFailure extends StatelessWidget {
   /// Reduced motion: Ohmi holds still.
   final bool still;
 
-  /// Height of the worried Ohmi peeking over the panel's top-right edge.
-  static const double mascotHeight = 104;
+  /// Height of the worried Ohmi in the panel's header (Phase 18C Part 2:
+  /// inside the panel, never over the board).
+  static const double mascotHeight = 72;
 
-  /// How far Ohmi's animation envelope (antenna and hover included)
-  /// rises over the panel. The result lift keeps the board above it, so
-  /// the worried Ohmi never covers a tile the player must inspect before
-  /// choosing Undo, Free Turn or more moves (Phase 18B, L140).
-  static const double mascotPeek = 40;
-
-  /// Height the board must clear: the panel plus Ohmi's peek.
-  static const double liftHeight = panelHeight + mascotPeek;
+  /// Height the board must clear: Ohmi sits inside the panel, so only the
+  /// panel itself (L140: no tile is ever covered).
+  static const double liftHeight = panelHeight;
 
   final SignaturePalette palette;
   final double t;
@@ -65,37 +61,16 @@ class SigFailure extends StatelessWidget {
   /// 0…1 crack of the life Retry spent; 0 until it is deducted.
   final double heartLoss;
 
-  static const double panelHeight = 352;
+  static const double panelHeight = 360;
 
   @override
   Widget build(BuildContext context) {
     final p = palette;
     final rise = SigMotion.outCurve.transform(t.clamp(0.0, 1.0));
     final inset = MediaQuery.paddingOf(context).bottom;
-    // Ohmi sinks a little as the heart breaks.
-    final sink = still ? 0.0 : heartLoss * 10;
     return Transform.translate(
       offset: Offset(0, (1 - rise) * (panelHeight + 40 + inset)),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            right: 6,
-            // Hover travels ±1.2 % of the height; start that far lower.
-            top: -mascotPeek + mascotHeight * 0.012 + sink,
-            child: ExcludeSemantics(
-              child: SigMascot(
-                height: mascotHeight,
-                pose: MascotPose.worried,
-                // Thinking it over; sad once a life is spent (Phase 18C).
-                emote: heartLoss > 0 ? MascotEmote.sad : MascotEmote.thinking,
-                still: still,
-              ),
-            ),
-          ),
-          _panel(p, inset),
-        ],
-      ),
+      child: _panel(p, inset),
     );
   }
 
@@ -124,16 +99,38 @@ class SigFailure extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + inset),
       child: Column(
         children: [
-          _Title(palette: p),
-          const SizedBox(height: 4),
-          // Every level has devices; only a bare fixture has none.
-          if (goals.isNotEmpty)
-            Text(
-              left == 1 && goals.length > 1
-                  ? '$done of ${goals.length} devices powered · one to go'
-                  : '$done of ${goals.length} devices powered',
-              style: SigType.body.copyWith(color: p.textMuted),
+          SizedBox(
+            height: mascotHeight,
+            child: Row(
+              children: [
+                _Ohmi(palette: p, heartLoss: heartLoss, still: still),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Title(palette: p),
+                      // Every level has devices; only a bare fixture has
+                      // none.
+                      if (goals.isNotEmpty)
+                        Text(
+                          left == 1 && goals.length > 1
+                              ? '$done of ${goals.length} devices powered'
+                                    ' · one to go'
+                              : '$done of ${goals.length} devices powered',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SigType.body.copyWith(color: p.textMuted),
+                        ),
+                    ],
+                  ),
+                ),
+                // Balances Ohmi so the title reads centred on wide panels.
+                const SizedBox(width: 12),
+              ],
             ),
+          ),
           const SizedBox(height: 4),
           SizedBox(
             height: 46,
@@ -150,6 +147,15 @@ class SigFailure extends StatelessWidget {
             ),
           ),
           if (recovery.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              'KEEP THIS ATTEMPT',
+              style: SigType.label.copyWith(
+                color: p.textMuted,
+                fontSize: 11,
+                letterSpacing: 1.5,
+              ),
+            ),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -213,10 +219,9 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SigArt(
-          size: 28,
+          size: 24,
           draw: (c) {
             c.drawCircle(Offset.zero, 1, Paint()..color = p.danger);
             c.drawPath(SigIcons.bolt(0.62), Paint()..color = p.onAccent);
@@ -227,18 +232,70 @@ class _Title extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Flexible(
           child: FittedBox(
             fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
             child: Text(
               'OUT OF MOVES',
               maxLines: 1,
-              style: SigType.headline.copyWith(color: p.text, fontSize: 32),
+              style: SigType.headline.copyWith(color: p.text, fontSize: 30),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Ohmi in the header niche: thinking it over, sad and sinking a little
+/// once Retry has spent a life (the heart cracks below at the same time).
+class _Ohmi extends StatelessWidget {
+  const _Ohmi({
+    required this.palette,
+    required this.heartLoss,
+    required this.still,
+  });
+
+  final SignaturePalette palette;
+  final double heartLoss;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = palette;
+    const h = SigFailure.mascotHeight;
+    final sink = still ? 0.0 : heartLoss * 3;
+    return SizedBox.square(
+      dimension: h,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [
+              Color.lerp(p.surfaceHigh, p.danger, 0.12 + 0.12 * heartLoss) ??
+                  p.surfaceHigh,
+              p.surface.withValues(alpha: 0),
+            ],
+          ),
+        ),
+        child: ExcludeSemantics(
+          child: Transform.translate(
+            offset: Offset(0, sink),
+            // Ohmi hovers ±1.2 % of its height; 0.88 keeps the hover and
+            // antenna inside the header.
+            child: Center(
+              child: SigMascot(
+                height: h * 0.88,
+                pose: MascotPose.worried,
+                emote: heartLoss > 0 ? MascotEmote.sad : MascotEmote.thinking,
+                still: still,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

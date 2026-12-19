@@ -37,3 +37,28 @@ Future<void> capturePng(WidgetTester tester, GlobalKey key, String name) async {
     await file.writeAsBytes(png.buffer.asUint8List());
   });
 }
+
+/// Writes the screen around [finder] (its outermost repaint boundary) to
+/// `EVIDENCE_OUT/name.png`, for whole-app tests without a keyed boundary.
+Future<void> captureScreen(
+  WidgetTester tester,
+  Finder finder,
+  String name,
+) async {
+  if (evidenceOut.isEmpty) return;
+  final boundary = tester
+      .renderObjectList<RenderObject>(
+        find.ancestor(of: finder, matching: find.byType(RepaintBoundary)),
+      )
+      .whereType<RenderRepaintBoundary>()
+      .lastOrNull;
+  if (boundary == null) return;
+  await tester.runAsync(() async {
+    final img = await boundary.toImage(pixelRatio: 2);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    img.dispose();
+    if (png == null) return;
+    final file = File('$evidenceOut/$name.png')..createSync(recursive: true);
+    await file.writeAsBytes(png.buffer.asUint8List());
+  });
+}

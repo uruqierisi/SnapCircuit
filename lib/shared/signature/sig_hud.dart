@@ -23,7 +23,13 @@ final class SigHudData {
     required this.goals,
     this.maxLives = 5,
     this.heartLoss = 0,
+    this.movesCharge = 0,
+    this.movesGained = 0,
   });
+
+  /// Recovered moves arriving at the counter (see `SigMovesEmblem`).
+  final double movesCharge;
+  final int movesGained;
 
   final int level;
   final int lives;
@@ -45,9 +51,13 @@ class SigHud extends StatelessWidget {
     required this.data,
     this.time = 0,
     this.coinKey,
+    this.movesKey,
     this.onPause,
     super.key,
   });
+
+  /// Marks the moves counter so recovered moves can fly to it.
+  final GlobalKey? movesKey;
 
   final SignaturePalette palette;
   final SigHudData data;
@@ -96,11 +106,16 @@ class SigHud extends StatelessWidget {
               height: 76,
               child: Row(
                 children: [
-                  SigMovesEmblem(
-                    palette: p,
-                    left: data.movesLeft,
-                    budget: data.moveBudget,
-                    time: time,
+                  KeyedSubtree(
+                    key: movesKey,
+                    child: SigMovesEmblem(
+                      palette: p,
+                      left: data.movesLeft,
+                      budget: data.moveBudget,
+                      time: time,
+                      charge: data.movesCharge,
+                      gained: data.movesGained,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

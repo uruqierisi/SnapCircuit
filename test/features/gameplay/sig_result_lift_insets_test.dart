@@ -118,6 +118,8 @@ void main() {
       );
       const hover = SigFailure.mascotHeight * 0.012;
       expect(ohmi.top - hover, greaterThanOrEqualTo(board(tester).bottom));
+      // Phase 18C Part 2: Ohmi sits inside the panel's header.
+      expect(ohmi.top - hover, greaterThanOrEqualTo(panel));
     });
   }
 }

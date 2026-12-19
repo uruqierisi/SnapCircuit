@@ -197,7 +197,11 @@ mixin SigGameplayFlow
       fail.value = 0;
     });
     unawaited(lift.reverse());
+    onRecovered(shown?.movesLeft ?? 0);
   }
+
+  /// The attempt continues after Out of Moves with [movesLeft] moves.
+  void onRecovered(int movesLeft) {}
 
   /// A tile the board should highlight for a booster (Hint), if any.
   GridPosition? boosterFocus(GameSession session) => null;
