@@ -1889,3 +1889,16 @@ it. Pack strings use plurals ("Adds 3 Hints"). Host renders use the
 debug test store's own TEST prices (`DevPurchaseService.testPrice`). The
 catalog (500 / 1,200 / 3,000 coins) and prices are unchanged; no "600"
 pack exists in the code (600 is only an art threshold).
+
+## D-089: Part 2 presentation beats and sounds (2026-12-19)
+
+Victory fanfares follow the level's prestige (`SigVictoryBeats`):
+Normal keeps `victory`, Hard plays a gold fanfare, Super Hard a lightning
+crack and violet arpeggio. CIRCUIT COMPLETE is centred between the HUD
+and the rising results panel, so it never sits on the panel. Out of
+Moves keeps Ohmi inside the panel header (the board clears only the
+panel), and recovered moves fly to the counter. The Journey Claim All
+charges the pylon (`SigMotion.pylonCharge`) before the rewards burst out.
+The Discovery Lab plays a switch, then a kind-specific activation for
+original devices (expansion devices keep their own voices). Eleven new
+original sounds; no economy, reward or timing rule changed.

@@ -7,9 +7,11 @@ import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
+import 'package:snap_circuit/features/celebrations/discovery_lab_painter.dart';
 import 'package:snap_circuit/features/celebrations/sector_network_painter.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/features/celebrations/sig_discovery_lab.dart';
+import 'package:snap_circuit/game/circuit/receiver.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
@@ -81,10 +83,17 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
     }
   }
 
-  /// A collected expansion device speaks with its own voice.
+  /// A collected expansion device speaks with its own voice; an original
+  /// one sounds like its kind switching on in the lab (Part 2 §11).
   SigSound get _deviceSound => switch (_current) {
     DeviceMilestone(:final device) =>
-      SigSound.voiceOf(device) ?? SigSound.deviceOn,
+      SigSound.voiceOf(device) ??
+          switch (labStyleOf(device)) {
+            DeviceKind.lamp => SigSound.labLamp,
+            DeviceKind.fan => SigSound.labFan,
+            DeviceKind.robot => SigSound.labRobot,
+            DeviceKind.battery => SigSound.labGenerator,
+          },
     _ => SigSound.deviceOn,
   };
 
@@ -104,7 +113,10 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
     final t = _reveal.value;
     bool crossed(double at) => _last < at && t >= at;
     if (crossed(CelebrationTimeline.chargeStart)) {
-      widget.feedback.play(SigSound.connect);
+      // In the Discovery Lab, Ohmi throws the switch.
+      widget.feedback.play(
+        _current is DeviceMilestone ? SigSound.labSwitch : SigSound.connect,
+      );
     }
     if (crossed(CelebrationTimeline.ignite)) {
       widget.feedback.play(

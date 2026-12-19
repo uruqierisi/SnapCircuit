@@ -24,8 +24,16 @@ class SigCircuitComplete extends StatelessWidget {
     this.event,
     this.style = VictoryStyle.classic,
     this.colours = const [],
+    this.clearTop = 0,
+    this.clearBottom = 0,
     super.key,
   });
+
+  /// Space kept free at the top (HUD) and bottom (the rising results
+  /// panel with its stars): the plate is centred between them, so it
+  /// never sits on the panel (Phase 18C Part 2).
+  final double clearTop;
+  final double clearBottom;
 
   final SignaturePalette palette;
   final double t;
@@ -50,6 +58,12 @@ class SigCircuitComplete extends StatelessWidget {
     if (t < titleOut) return 1;
     return (1 - (t - titleOut) / (titleGone - titleOut)).clamp(0, 1);
   }
+
+  Widget _above(Widget child) => Positioned.fill(
+    top: clearTop,
+    bottom: clearBottom,
+    child: Center(child: child),
+  );
 
   /// The prestige's victory colour (Phase 18.11), shared with the panel.
   Color _accent(SignaturePalette p) => prestige.tone.bright;
@@ -82,27 +96,41 @@ class SigCircuitComplete extends StatelessWidget {
               ),
             ),
           if (title > 0)
-            Opacity(
-              opacity: title,
-              child: Transform.scale(
-                scale: 0.85 + 0.15 * Curves.easeOutBack.transform(title),
-                child: _Plate(palette: p, accent: _accent(p), ribbon: ribbon),
+            _above(
+              Opacity(
+                opacity: title,
+                child: Transform.scale(
+                  scale: 0.85 + 0.15 * Curves.easeOutBack.transform(title),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _Plate(
+                      palette: p,
+                      accent: _accent(p),
+                      ribbon: ribbon,
+                    ),
+                  ),
+                ),
               ),
             ),
           if (event case final text? when eventIn > 0)
-            Opacity(
-              opacity: eventIn,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+            _above(
+              Opacity(
+                opacity: eventIn,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: p.surface.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(SigRadii.chip),
+                    border: Border.all(color: p.surfaceEdge),
+                  ),
+                  child: Text(
+                    text,
+                    style: SigType.label.copyWith(color: p.text),
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: p.surface.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(SigRadii.chip),
-                  border: Border.all(color: p.surfaceEdge),
-                ),
-                child: Text(text, style: SigType.label.copyWith(color: p.text)),
               ),
             ),
         ],

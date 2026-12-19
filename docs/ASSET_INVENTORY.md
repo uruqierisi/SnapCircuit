@@ -343,3 +343,24 @@ One more generation within the included credits (node `6:2`, manifest
 | `assets/art/badges/trophy_world.webp` | 384² | 22 KB | same | same | World complete celebration |
 | `assets/art/badges/crest_super_hard.webp` | 384² | 29 KB | same | same | Super Hard victory |
 | `assets/art/badges/sector_gate.webp` | 384² | 29 KB | same | same | Sector milestone |
+
+### Phase 18C Part 2 sounds (D-089)
+
+Original, synthesised from the project's own sine/noise primitives with a
+fixed seed (`python tool/audio/generate_sfx_18c2.py`); 16-bit mono
+44.1 kHz, RMS-normalised with a 0.89 peak limit. Played only through
+`SigFeedback`, so the Sound setting silences them.
+
+| File | Length | Size | Source | Cue |
+|---|---|---|---|---|
+| `assets/audio/sfx/victory_hard.wav` | 1.31 s | 112 KB | `tool/audio/generate_sfx_18c2.py` | Hard level fanfare (victory start) |
+| `assets/audio/sfx/victory_super_hard.wav` | 1.54 s | 132 KB | `tool/audio/generate_sfx_18c2.py` | Super Hard fanfare: lightning crack and violet arpeggio |
+| `assets/audio/sfx/moves_gain.wav` | 0.79 s | 68 KB | `tool/audio/generate_sfx_18c2.py` | Out of Moves recovered: bolt reaches the counter |
+| `assets/audio/sfx/delivery_belt.wav` | 0.90 s | 77 KB | `tool/audio/generate_sfx_18c2.py` | Delivery machine motor and belt (start of delivery) |
+| `assets/audio/sfx/pylon_charge.wav` | 1.20 s | 103 KB | `tool/audio/generate_sfx_18c2.py` | Journey pylon charging (Claim All) |
+| `assets/audio/sfx/pylon_burst.wav` | 1.04 s | 90 KB | `tool/audio/generate_sfx_18c2.py` | Journey pylon burst as rewards appear |
+| `assets/audio/sfx/lab_switch.wav` | 0.78 s | 67 KB | `tool/audio/generate_sfx_18c2.py` | Discovery Lab: Ohmi throws the switch |
+| `assets/audio/sfx/lab_lamp.wav` | 0.75 s | 64 KB | `tool/audio/generate_sfx_18c2.py` | Lab: lamps light (original lamps) |
+| `assets/audio/sfx/lab_fan.wav` | 1.10 s | 94 KB | `tool/audio/generate_sfx_18c2.py` | Lab: fans spin up |
+| `assets/audio/sfx/lab_generator.wav` | 1.20 s | 103 KB | `tool/audio/generate_sfx_18c2.py` | Lab: generators and cells charge |
+| `assets/audio/sfx/lab_robot.wav` | 0.72 s | 62 KB | `tool/audio/generate_sfx_18c2.py` | Lab: robots wake |

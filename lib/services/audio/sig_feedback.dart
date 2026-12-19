@@ -38,6 +38,20 @@ enum SigSound {
   purchase('purchase'),
   collect('collect'),
 
+  // Phase 18C Part 2: victory by prestige, recovered moves, the delivery
+  // belt, the Journey pylon and the Discovery Lab activations.
+  victoryHard('victory_hard'),
+  victorySuperHard('victory_super_hard'),
+  movesGain('moves_gain'),
+  deliveryBelt('delivery_belt'),
+  pylonCharge('pylon_charge'),
+  pylonBurst('pylon_burst'),
+  labSwitch('lab_switch'),
+  labLamp('lab_lamp'),
+  labFan('lab_fan'),
+  labGenerator('lab_generator'),
+  labRobot('lab_robot'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -81,12 +95,22 @@ enum SigSound {
   SigHaptic get haptic => switch (this) {
     // A tick per spoke would buzz the hand; the wheel's ticks are silent
     // to the touch, and its landing carries the haptic.
-    tap || rotate || ui || wheelTick || wheelCharge => SigHaptic.none,
+    tap ||
+    rotate ||
+    ui ||
+    wheelTick ||
+    wheelCharge ||
+    deliveryBelt ||
+    pylonCharge => SigHaptic.none,
     snap || junction || coin || collect || lockRelease => SigHaptic.selection,
     wheelLand || crateOpen || purchase => SigHaptic.medium,
     connect || deviceOn || booster || star || retry => SigHaptic.light,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
-    victory || heartLoss => SigHaptic.heavy,
+    victory ||
+    victoryHard ||
+    victorySuperHard ||
+    pylonBurst ||
+    heartLoss => SigHaptic.heavy,
     _ => SigHaptic.light,
   };
 

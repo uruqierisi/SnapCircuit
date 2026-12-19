@@ -109,6 +109,7 @@ mixin SigGameplayResults on SigGameplayFlow {
       t,
       stars: w.stars,
       reward: w.coins,
+      prestige: prestige,
     )) {
       feedback.play(s);
     }

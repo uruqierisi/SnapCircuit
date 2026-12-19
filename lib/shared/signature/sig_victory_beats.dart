@@ -1,3 +1,4 @@
+import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
@@ -24,10 +25,17 @@ abstract final class SigVictoryBeats {
     double to, {
     required int stars,
     required int reward,
+    LevelPrestige prestige = LevelPrestige.normal,
   }) {
     bool crossed(double at) => from < at && to >= at;
     return [
-      if (crossed(0.01)) SigSound.victory,
+      // Each prestige has its own fanfare (Part 2 §7).
+      if (crossed(0.01))
+        switch (prestige) {
+          LevelPrestige.normal => SigSound.victory,
+          LevelPrestige.hard => SigSound.victoryHard,
+          LevelPrestige.superHard => SigSound.victorySuperHard,
+        },
       for (var i = 0; i < stars; i++)
         if (crossed(
           SigVictoryTimeline.starStart(i) + SigVictoryTimeline.starLength * 0.6,

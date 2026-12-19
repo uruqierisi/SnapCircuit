@@ -54,8 +54,9 @@ void main() {
     WidgetTester tester,
     int level,
     bool dark,
-    int lives,
-  ) async {
+    int lives, {
+    Size size = const Size(393, 851),
+  }) async {
     await tester.runAsync(loadArtRasters);
     addTearDown(deviceRasters.reset);
     addTearDown(crateRasters.reset);
@@ -65,7 +66,7 @@ void main() {
     addTearDown(iconRasters.reset);
     await bootToGame(
       tester,
-      size: const Size(393, 851),
+      size: size,
       saves: at(level, lives: lives),
       storage: FakeSettingsStorage({
         ThemeModeController.storageKey: dark ? 'dark' : 'light',
@@ -144,6 +145,26 @@ void main() {
       });
     }
   }
+
+  // Part 2 §7: on a small phone the CIRCUIT COMPLETE plate sits over the
+  // board above the rising panel, never on it.
+  testWidgets('circuit complete stays above the victory panel at 320', (
+    tester,
+  ) async {
+    const size = Size(320, 568);
+    await boot(tester, 95, true, 5, size: size);
+    for (final cell in witnessTaps(active(tester), 95)) {
+      await tapCell(tester, cell);
+    }
+    await pumpUntil(tester, find.byType(SigVictory));
+    await pumpFrames(tester, total: const Duration(milliseconds: 400));
+    final plate = find.text('CIRCUIT COMPLETE');
+    expect(plate, findsOneWidget);
+    await shoot(tester, 'circuit_complete_320');
+    const panelTop = 568 - SigVictory.panelHeight - SigVictory.starOverhang;
+    expect(tester.getRect(plate).bottom, lessThanOrEqualTo(panelTop));
+    expect(tester.takeException(), isNull);
+  });
 
   for (final dark in [false, true]) {
     final theme = dark ? 'dark' : 'light';

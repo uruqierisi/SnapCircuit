@@ -147,10 +147,14 @@ class _SigRewardRevealState extends State<SigRewardReveal>
 
   /// A source charges first, then the rewards come out of it.
   Future<void> _open() async {
-    if (widget.source != null && _charge.value < 1) {
+    final source = widget.source != null;
+    if (source && _charge.value < 1) {
+      widget.feedback.play(SigSound.pylonCharge);
       await _charge.forward().orCancel.catchError((Object _) {});
     }
-    if (mounted && _reveal.value < 1) unawaited(_reveal.forward());
+    if (!mounted || _reveal.value >= 1) return;
+    if (source) widget.feedback.play(SigSound.pylonBurst);
+    unawaited(_reveal.forward());
   }
 
   /// One reveal sound per item, on its beat.

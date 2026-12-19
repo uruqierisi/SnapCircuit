@@ -106,6 +106,7 @@ class _SigPurchaseDeliveryState extends State<SigPurchaseDelivery>
         _arrived = _units.length;
         _run.value = 1;
       }
+      widget.feedback.play(SigSound.deliveryBelt);
       unawaited(_run.forward().then((_) => _finish()));
     });
   }

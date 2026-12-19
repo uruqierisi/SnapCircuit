@@ -36,6 +36,17 @@ class SigSoundBoard extends StatelessWidget {
     SigSound.heartLoss => 'Heart loss',
     SigSound.retry => 'Retry',
     SigSound.ui => 'Interface button',
+    SigSound.victoryHard => 'Hard level completion',
+    SigSound.victorySuperHard => 'Super Hard level completion',
+    SigSound.movesGain => 'Moves recovered',
+    SigSound.deliveryBelt => 'Delivery machine belt',
+    SigSound.pylonCharge => 'Journey pylon charging',
+    SigSound.pylonBurst => 'Journey pylon burst',
+    SigSound.labSwitch => 'Discovery Lab switch',
+    SigSound.labLamp => 'Lab: lamp on',
+    SigSound.labFan => 'Lab: fan spin-up',
+    SigSound.labGenerator => 'Lab: generator charge',
+    SigSound.labRobot => 'Lab: robot wakes',
     _ => '${s.device?.label ?? 'Device'} voice',
   };
 

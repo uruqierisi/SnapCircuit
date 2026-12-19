@@ -24,7 +24,6 @@ import 'package:snap_circuit/shared/signature/sig_circuit_complete.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
-import 'package:snap_circuit/shared/signature/sig_moves_transfer.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
 import 'package:snap_circuit/shared/signature/sig_play_layout.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
@@ -194,7 +193,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
       movesLeft: s?.movesLeft ?? 0,
       moveBudget: s?.moveBudget ?? 0,
       goals: goals(),
-      movesCharge: SigMovesTransfer.charge(gain.value),
+      movesCharge: movesCharge,
       movesGained: movesGained,
     );
   }
@@ -249,12 +248,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
       final showWin = stage == PlayStage.victory && w != null;
       final showFail =
           stage == PlayStage.failure || stage == PlayStage.heartLoss;
-      if (!showWin && !showFail) {
-        final to = movesTarget();
-        return gain.isAnimating && to != null
-            ? SigMovesTransfer(palette: p, k: gain.value, to: to, still: calm)
-            : const SizedBox.shrink();
-      }
+      if (!showWin && !showFail) return movesTransfer(p);
       final dim = showWin ? win.value.clamp(0.0, 0.13) / 0.13 : fail.value;
       final s = shown;
       return Stack(
@@ -295,6 +289,11 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                 event: victoryEvent(),
                 style: victoryLook(p).$1,
                 colours: victoryLook(p).$2,
+                clearTop: MediaQuery.paddingOf(context).top + SigHud.height,
+                clearBottom:
+                    SigVictory.panelHeight +
+                    SigVictory.starOverhang +
+                    MediaQuery.paddingOf(context).bottom,
               ),
             ),
           Positioned(
