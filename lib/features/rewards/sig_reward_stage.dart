@@ -20,8 +20,13 @@ class SigRewardStage extends StatelessWidget {
     this.collect = 0,
     this.intensity = RewardIntensity.standard,
     this.time = 0,
+    this.plate = false,
     super.key,
   });
+
+  /// Sets each count on a surface plate, for stages over busy art (the
+  /// Power Spin's rotor).
+  final bool plate;
 
   final SignaturePalette palette;
   final List<RewardLine> lines;
@@ -81,6 +86,7 @@ class SigRewardStage extends StatelessWidget {
                 rays: intensity.rays,
                 gold: intensity == RewardIntensity.milestone,
                 time: time + i * 0.7,
+                plate: plate,
               ),
           ],
         );
@@ -99,6 +105,7 @@ class _Item extends StatelessWidget {
     required this.rays,
     required this.gold,
     required this.time,
+    required this.plate,
   });
 
   final SignaturePalette palette;
@@ -109,6 +116,7 @@ class _Item extends StatelessWidget {
   final bool rays;
   final bool gold;
   final double time;
+  final bool plate;
 
   @override
   Widget build(BuildContext context) {
@@ -151,33 +159,56 @@ class _Item extends StatelessWidget {
                     ],
                   ),
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    count,
-                    maxLines: 1,
-                    style: SigType.headline.copyWith(
-                      color: p.text,
-                      fontSize: math.max(24, art * 0.3),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    RewardArt.label(line),
-                    maxLines: 1,
-                    style: SigType.label.copyWith(
-                      color: p.textMuted,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
+                _caption(p, count),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+extension on _Item {
+  Widget _caption(SignaturePalette p, String count) {
+    final column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            count,
+            maxLines: 1,
+            style: SigType.headline.copyWith(
+              color: p.text,
+              fontSize: math.max(24, art * 0.3),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            RewardArt.label(line),
+            maxLines: 1,
+            style: SigType.label.copyWith(
+              color: p.textMuted,
+              letterSpacing: 1.2,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (!plate) return column;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(SigRadii.chip),
+        border: Border.all(color: p.gold, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        child: column,
       ),
     );
   }

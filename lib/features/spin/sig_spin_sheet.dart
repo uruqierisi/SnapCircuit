@@ -263,6 +263,7 @@ class _SigSpinSheetState extends State<SigSpinSheet>
                         reveal: _revealed,
                         intensity: RewardIntensity.standard,
                         time: _clock,
+                        plate: true,
                       ),
                     ),
                 ],

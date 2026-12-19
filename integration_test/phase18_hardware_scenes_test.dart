@@ -29,14 +29,16 @@ void main() {
 
   void sceneTest(String name, Future<void> Function(WidgetTester) body) =>
       testWidgets(
-        'scene $name ($sceneTheme)',
+        'scene $name',
         (tester) async {
+          // One prebuilt APK serves every scene: `debug.snapqa.scene`
+          // (`<scene>:<theme>`) wins over the defines (Phase 18B).
+          if (await qaSceneChoice(scene) != name) return;
           step('start $name');
           await body(tester);
           step('end $name');
           await pause(tester, 1500);
         },
-        skip: scene != name,
         timeout: const Timeout(Duration(minutes: 9)),
       );
 
@@ -148,6 +150,16 @@ void main() {
     }
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 1600));
     await pause(tester, 2000);
+    // Phase 18B: the confirmation panel and the purchase celebration.
+    final pack = find.bySemanticsLabel(
+      RegExp(r'^Buy \d+ × \w+ for \d+ coins$'),
+    );
+    await tester.ensureVisible(pack.first);
+    await pause(tester, 800);
+    await tester.tap(pack.first);
+    await pause(tester, 2500);
+    await tester.tap(find.textContaining('BUY FOR'));
+    await pause(tester, 4000);
   });
 
   sceneTest('spin', (tester) async {
@@ -222,7 +234,10 @@ void main() {
     await until(tester, find.byType(SigJourneyScreen));
     await pause(tester, 2500);
     await tester.tap(find.textContaining('CLAIM ALL'));
-    await pause(tester, 5000);
+    await pause(tester, 4000);
+    // Phase 18B: one consolidated reveal of everything claimed.
+    await tester.tap(find.text('COLLECT'));
+    await pause(tester, 2500);
     await tester.tap(find.bySemanticsLabel('Back'));
     await until(tester, find.byType(SigHomeScreen));
     await pause(tester, 3000);
