@@ -14,6 +14,7 @@ import 'package:snap_circuit/game/solver/circuit_solver.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 
+import 'support/frame_stats.dart';
 import 'support/prod_support.dart';
 import 'support/scene_support.dart';
 
@@ -33,7 +34,10 @@ void main() {
         // (`<scene>:<theme>`) wins over the defines (Phase 18B).
         if (await qaSceneChoice(scene) != name) return;
         step('start $name');
+        final frames = FrameStats()..start();
         await body(tester);
+        frames.stop();
+        step('frames $name ${frames.summary()}');
         step('end $name');
         await pause(tester, 1500);
       }, timeout: const Timeout(Duration(minutes: 9)));
