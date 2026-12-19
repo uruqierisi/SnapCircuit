@@ -37,9 +37,16 @@ class SigMenuProgress extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  CampaignSectors.placeOf(progress.current),
-                  style: SigType.label.copyWith(color: p.textMuted),
+                // One line at every width and text size: the full
+                // World · Sector · Checkpoint place shrinks, never wraps.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    CampaignSectors.placeOf(progress.current),
+                    maxLines: 1,
+                    style: SigType.label.copyWith(color: p.textMuted),
+                  ),
                 ),
               ),
               SigArt(size: 18, draw: (c) => SigIcons.star(c, p)),
