@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/journey/journey_providers.dart';
 import 'package:snap_circuit/features/journey/sig_journey_screen.dart';
+import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
 import 'package:snap_circuit/features/spin/sig_spin_sheet.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 
@@ -57,6 +58,28 @@ void main() {
     expect(journey['through'], 30);
     expect(find.text('CLAIM ALL  ·  3 REWARDS'), findsNothing);
     expect(find.text('CLAIM'), findsNothing, reason: 'nothing left to claim');
+  });
+
+  testWidgets('Claim All shows one exact consolidated reveal', (tester) async {
+    final saves = seededSaves(101, bestStars: _completed(100));
+    await bootToMenu(tester, saves: saves);
+    await tester.tap(
+      find.bySemanticsLabel(RegExp(r'^Journey rewards\. 10 rewards')),
+    );
+    await _settle(tester);
+    final before = player(tester);
+    await tester.tap(find.text('CLAIM ALL  ·  10 REWARDS'));
+    await _settle(tester, 2500);
+    final after = player(tester);
+    expect(after.rewards.journey.through, 100);
+    expect(find.text('10 REWARDS CLAIMED'), findsOneWidget);
+    final gained = after.wallet.balance - before.wallet.balance;
+    expect(gained, greaterThan(0));
+    expect(find.text('+$gained'), findsOneWidget, reason: 'exact total');
+    await tester.tap(find.text('COLLECT'));
+    await _settle(tester, 1500);
+    expect(find.byType(SigRewardReveal), findsNothing);
+    expect(after.wallet.balance, player(tester).wallet.balance, reason: 'once');
   });
 
   testWidgets('the Power Spin draws once, saves first, and lands on it', (

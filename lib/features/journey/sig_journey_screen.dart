@@ -9,12 +9,15 @@ import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/journey/journey_providers.dart';
 import 'package:snap_circuit/features/journey/sig_journey_node.dart';
+import 'package:snap_circuit/features/rewards/reward_art.dart';
+import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/economy/journey_rewards.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/player_journey.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
@@ -54,39 +57,64 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
                 .clamp(0, double.infinity),
       );
 
+  /// Claims [levels] in one command and one save. A single node that
+  /// pays only coins flies them to the counter; anything more (Claim All,
+  /// boosters, lives) gets one consolidated reveal of exactly what the
+  /// save gained (Phase 18B).
   Future<void> _claim(List<int> levels) async {
     if (_busy || levels.isEmpty) return;
     _busy = true;
     try {
       final track = ref.read(journeyRewardsProvider);
-      final before = _balance();
+      final before = ref.read(playerControllerProvider).value?.player;
       final fromKey = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
       final from = fromKey == null ? null : SigRewardFlight.centreOf(fromKey);
-      // One command, one save, however many nodes are claimed.
       final outcome = await ref
           .read(playerControllerProvider.notifier)
           .command(
             (player, _, config, now) =>
                 player.claimJourneyAll(levels, track, config, nowMs: now),
           );
-      final paid = outcome is PlayerUpdated;
       if (!mounted) return;
-      ref.read(feedbackProvider).play(paid ? SigSound.coin : SigSound.invalid);
-      if (from != null && _balance() > before) {
-        SigRewardFlight.coins(
+      final feedback = ref.read(feedbackProvider);
+      if (outcome case PlayerUpdated(:final state) when before != null) {
+        final delta = RewardDelta.between(before, state);
+        final onlyCoins = delta.gains.every((l) => l is CoinsLine);
+        if (levels.length == 1 && onlyCoins) {
+          feedback.play(SigSound.coin);
+          if (from != null && delta.coins > 0) {
+            SigRewardFlight.coins(
+              context,
+              from: from,
+              to: _coinKey,
+              palette: SigNavigation.paletteOf(context),
+            );
+          }
+          return;
+        }
+        feedback.play(SigSound.coin);
+        await showRewardReveal(
           context,
-          from: from,
-          to: _coinKey,
-          palette: SigNavigation.paletteOf(context),
+          delta: delta,
+          title: levels.length == 1
+              ? 'REWARD CLAIMED'
+              : '${levels.length} REWARDS CLAIMED',
+          caption: levels.length == 1
+              ? 'Journey Rewards · level ${levels.first}'
+              : 'Journey Rewards · levels ${levels.first}–${levels.last}',
+          intensity: levels.length >= 5
+              ? RewardIntensity.major
+              : RewardIntensity.standard,
+          feedback: feedback,
+          coinTarget: _coinKey,
         );
+        return;
       }
+      feedback.play(SigSound.invalid);
     } finally {
       _busy = false;
     }
   }
-
-  int _balance() =>
-      ref.read(playerControllerProvider).value?.player.wallet.balance ?? 0;
 
   @override
   Widget build(BuildContext context) {
