@@ -60,6 +60,10 @@ class SigPlayLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = palette;
     final t = tray;
+    // Read outside the SafeArea: inside it the system insets are zero, and
+    // the result lift then thought the board had the status bar and the
+    // bottom inset to spare (Phase 18 emulator QA: stars over the board).
+    final insets = MediaQuery.paddingOf(context);
     return Stack(
       key: stackKey,
       children: [
@@ -76,8 +80,8 @@ class SigPlayLayout extends StatelessWidget {
                   Expanded(
                     child: _boardArea(
                       context,
-                      top:
-                          MediaQuery.paddingOf(context).top + SigHud.height * k,
+                      top: insets.top + SigHud.height * k,
+                      inset: insets.bottom,
                     ),
                   ),
                   if (t != null)
@@ -92,10 +96,13 @@ class SigPlayLayout extends StatelessWidget {
     );
   }
 
-  Widget _boardArea(BuildContext context, {required double top}) {
+  Widget _boardArea(
+    BuildContext context, {
+    required double top,
+    required double inset,
+  }) {
     final text = caption;
     final screen = MediaQuery.sizeOf(context).height;
-    final inset = MediaQuery.paddingOf(context).bottom;
     return Stack(
       children: [
         Positioned.fill(
