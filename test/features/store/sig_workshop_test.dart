@@ -234,9 +234,15 @@ void main() {
     expect(find.text('PURCHASE SUCCESSFUL'), findsOneWidget);
     expect(find.bySemanticsLabel('UNDO now 3'), findsOneWidget);
     await capturePng(tester, _shot, '20_store/delivery');
-    for (var t = 0; t < total; t += 16) {
+    // To the end of the run (the capture added no time).
+    for (var t = (total * 0.8).ceil(); t <= total + 32; t += 16) {
       await tester.pump(const Duration(milliseconds: 16));
     }
+    // The success moment holds before the delivery returns by itself.
+    expect(closed, 0, reason: 'PURCHASE SUCCESSFUL stays readable');
+    expect(find.text('TAP TO CONTINUE'), findsOneWidget);
+    await tester.pump(SigMotion.deliveryHold);
+    await tester.pump();
     expect(closed, 1, reason: 'closes once');
     // One cue per item landing.
     expect(sounds.where((s) => s == SigSound.rewardReveal), hasLength(3));

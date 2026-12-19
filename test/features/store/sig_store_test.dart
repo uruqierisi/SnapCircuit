@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/profile/sig_profile.dart';
 import 'package:snap_circuit/features/progression/sig_device_detail.dart';
 import 'package:snap_circuit/features/store/sig_confirm_sheet.dart';
@@ -45,6 +46,9 @@ void main() {
     expect(find.text('PURCHASE SUCCESSFUL'), findsOneWidget);
     expect(find.bySemanticsLabel('HINT now 3'), findsOneWidget);
     await pumpFrames(tester, total: const Duration(seconds: 2));
+    // PURCHASE SUCCESSFUL holds, then the delivery returns by itself.
+    expect(find.byType(SigPurchaseDelivery), findsOneWidget);
+    await pumpFrames(tester, total: SigMotion.deliveryHold);
     expect(find.byType(SigPurchaseDelivery), findsNothing);
     // Part 2: the delivery is the success message; no snackbar repeats
     // it, but screen readers still hear it.

@@ -150,6 +150,10 @@ abstract final class SigMotion {
   /// counter, which charges and shows what was gained.
   static const Duration movesGain = Duration(milliseconds: 1100);
 
+  /// How long PURCHASE SUCCESSFUL stays after the last item lands before
+  /// the delivery returns to the store by itself (a tap returns sooner).
+  static const Duration deliveryHold = Duration(milliseconds: 1400);
+
   /// The Journey pylon charging base to top before a Claim All bursts.
   static const Duration pylonCharge = Duration(milliseconds: 1000);
 

@@ -107,12 +107,20 @@ class _SigPurchaseDeliveryState extends State<SigPurchaseDelivery>
         _run.value = 1;
       }
       widget.feedback.play(SigSound.deliveryBelt);
-      unawaited(_run.forward().then((_) => _finish()));
+      unawaited(_run.forward().then((_) => _hold()));
     });
+  }
+
+  /// Lets the success moment read before returning on its own.
+  Timer? _holdTimer;
+  void _hold() {
+    if (_done || !mounted) return;
+    _holdTimer = Timer(SigMotion.deliveryHold, () => unawaited(_finish()));
   }
 
   @override
   void dispose() {
+    _holdTimer?.cancel();
     _run.dispose();
     super.dispose();
   }
@@ -130,6 +138,7 @@ class _SigPurchaseDeliveryState extends State<SigPurchaseDelivery>
   Future<void> _finish() async {
     if (_done || !mounted) return;
     _done = true;
+    _holdTimer?.cancel();
     widget.feedback.play(SigSound.collect);
     widget.onDone();
   }
