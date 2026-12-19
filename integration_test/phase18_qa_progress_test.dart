@@ -213,7 +213,7 @@ void main() {
       await tester.tap(crate);
       await pause(tester, 1800);
       await tester.tap(find.text('OPEN CRATE'));
-      await pause(tester, 3000);
+      await pause(tester, 5000);
       await shot(tester, 'crate_${m.target}_${m.crate.tier.name}');
       final p1 = playerOf(tester);
       final coins = p1.wallet.balance - p0.wallet.balance;
@@ -228,7 +228,7 @@ void main() {
         '+$coins coins, boosters $gained (crate holds ${m.crate.coins} '
             'coins, $boosters)',
       );
-      await tester.tap(find.text('DONE'));
+      await tester.tap(find.text('COLLECT'));
       await pause(tester, 1500);
       check(
         'crate.${m.target}.once',

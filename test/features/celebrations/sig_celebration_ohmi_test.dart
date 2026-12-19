@@ -9,7 +9,8 @@ import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_ohmi.dart';
-import 'package:snap_circuit/features/events/sig_crate_opening.dart';
+import 'package:snap_circuit/features/events/crate_layers.dart';
+import 'package:snap_circuit/features/events/sig_crate_layered.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
@@ -61,7 +62,7 @@ void main() {
     ),
   );
 
-  testWidgets('the crate opening uses the illustrated crates', (tester) async {
+  testWidgets('the crate opening uses the layered crate art', (tester) async {
     await tester.runAsync(loadArtRasters);
     addTearDown(resetArt);
     for (final art in CrateArt.values) {
@@ -82,18 +83,15 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final tier in CrateTier.values)
-                      SigCrateOpening(
-                        palette: SignaturePalette.light,
-                        tier: tier,
-                        k: 0.2,
-                        opened: true,
-                      ),
-                    const SigCrateOpening(
-                      palette: SignaturePalette.light,
-                      tier: CrateTier.surge,
-                      k: 1,
-                      opened: true,
-                    ),
+                      for (final open in const [0.0, 1.0])
+                        SigCrateLayered(
+                          layers: CrateLayers.of(tier),
+                          width: 90,
+                          colour: SignaturePalette.light.accent,
+                          hot: SignaturePalette.light.core,
+                          open: open,
+                          light: open,
+                        ),
                   ],
                 ),
               ),
@@ -103,11 +101,11 @@ void main() {
       ),
     );
     await tester.runAsync(() async {
-      for (final pose in MascotPose.values) {
-        await precacheImage(
-          ArtAssets.mascotImage(pose),
-          tester.element(find.byType(Row)),
-        );
+      for (final tier in CrateTier.values) {
+        final l = CrateLayers.of(tier);
+        for (final image in [l.base, l.lid]) {
+          await precacheImage(image, tester.element(find.byType(Row)));
+        }
       }
     });
     await tester.pump();

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/features/events/sig_crate_opening.dart';
 import 'package:snap_circuit/shared/signature/sig_reward_flight.dart';
 
 /// Phase 17.4: rewards travel and counters roll, but the real balance is
@@ -40,18 +39,5 @@ void main() {
     await tester.pumpWidget(host(260, still: true));
     await tester.pump();
     expect(find.text('260'), findsOneWidget);
-  });
-
-  test('crate contents rise in order after the lid bursts', () {
-    const n = 3;
-    for (var i = 0; i < n; i++) {
-      expect(SigCrateOpening.row(SigCrateOpening.burst, i, n), 0);
-      expect(SigCrateOpening.row(1, i, n), 1);
-    }
-    const k = 0.7;
-    expect(
-      SigCrateOpening.row(k, 0, n),
-      greaterThanOrEqualTo(SigCrateOpening.row(k, 2, n)),
-    );
   });
 }

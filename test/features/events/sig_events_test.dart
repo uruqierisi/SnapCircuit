@@ -85,7 +85,10 @@ void main() {
     final saved = jsonDecode(saves.primary!) as Map<String, Object?>;
     expect(((saved['events']! as Map)[_reactor] as Map)['claimed'], [0]);
 
-    await _tap(tester, find.text('DONE'));
+    // The opening cinematic, then back to the events sheet.
+    await pumpFrames(tester, total: const Duration(seconds: 4));
+    await _tap(tester, find.text('COLLECT'));
+    expect(find.byType(SigCrateSheet), findsNothing);
     expect(find.bySemanticsLabel('Energy crate at 8, opened'), findsOneWidget);
     await _tap(tester, find.text('CLOSE'));
     expect(
@@ -184,7 +187,8 @@ void main() {
           SigCrateSheet(
             palette: p,
             crate: _events.reactor.milestones.last.crate,
-            onOpen: () async => true,
+            onOpen: () async => null,
+            onOpened: (_) async {},
             onClose: () {},
           ),
         ]) {

@@ -75,11 +75,12 @@ void main() {
       final before = playerOf(tester).wallet.balance;
       await tester.tap(find.text('OPEN CRATE'));
       await run(tester, beat);
+      await run(tester, const Duration(seconds: 4));
       await shot('04_crate_opened');
       final opened = playerOf(tester);
       expect(opened.wallet.balance, before + 40);
       expect(opened.events.of(reactor).claimed, {0, 1});
-      await tester.tap(find.text('DONE'));
+      await tester.tap(find.text('COLLECT'));
       await run(tester, beat);
       await shot('05_events_after');
       await tester.tap(find.text('CLOSE'));

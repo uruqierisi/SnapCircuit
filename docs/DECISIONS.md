@@ -1781,3 +1781,22 @@ only; no paid artist.
   before the machine turns; SKIP and reduced motion land on the same
   saved section. Odds, prizes, weights and eligibility are unchanged.
 - Ten new sounds are original syntheses (`tool/audio/generate_sfx_18b.py`).
+
+## D-080: Phase 18B Energy Crate opening (2026-12-19)
+
+- OPEN CRATE still pays and saves first (`openCrate` through the player
+  controller); the cinematic then shows the saved `RewardDelta`, so an
+  overflowed booster paid as coins shows as coins. Closing or killing the
+  app mid-cinematic loses nothing; the crate is already collected.
+- The crate is two art layers (base and lid, `CrateLayers` geometry). The
+  lid lifts and tips away from a base that never warps; the light inside,
+  the seam glow and the arcs are drawn in code. No static open-crate
+  image is stretched or rotated.
+- Stages: entrance (520 ms drop and landing squash) → ready (350 ms) →
+  charging → unlocking (latch jolt) → opening → reveal → COLLECT. Charge
+  to open lasts 1.25 / 1.7 / 2.3 s for Spark / Charge / Surge; lead-in
+  2.1 / 2.6 / 3.2 s, inside the 1.5–4 s target. Each stage's sound plays
+  once; a tap skips to the settled reveal without replaying cues;
+  reduced motion shows it settled.
+- COLLECT closes the crate sheet too and returns to the events sheet
+  (the old in-sheet DONE step was redundant). On-device scripts updated.

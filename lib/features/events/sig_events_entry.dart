@@ -7,6 +7,7 @@ import 'package:snap_circuit/features/connectivity/require_online.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/daily/sig_rail_button.dart';
 import 'package:snap_circuit/features/events/event_providers.dart';
+import 'package:snap_circuit/features/events/sig_crate_cinematic.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
 import 'package:snap_circuit/features/events/sig_events_sheet.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
@@ -14,6 +15,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/events/event_definition.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 
@@ -145,15 +147,25 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
         palette: p,
         crate: event.template.milestones[index].crate,
         onOpen: () => _payCrate(id, index),
-        onBurst: () => ref.read(feedbackProvider).play(SigSound.star),
+        onOpened: (paid) => showCrateCinematic(
+          crateSheet,
+          tier: event.template.milestones[index].crate.tier,
+          title: SigCrateSheet.tierName(
+            event.template.milestones[index].crate.tier,
+          ),
+          lines: paid.gains,
+          feedback: ref.read(feedbackProvider),
+        ),
         onClose: () => Navigator.of(crateSheet).pop(),
       ),
     );
   }
 
-  Future<bool> _payCrate(String id, int index) async {
+  /// Pays and saves the crate; resolves to what the save gained.
+  Future<RewardDelta?> _payCrate(String id, int index) async {
     // Events need the internet like the rest of play (D-067).
-    if (!await requireOnline(context, ref, leaveLabel: 'CLOSE')) return false;
+    if (!await requireOnline(context, ref, leaveLabel: 'CLOSE')) return null;
+    final before = ref.read(playerControllerProvider).value?.player;
     final outcome = await ref
         .read(playerControllerProvider.notifier)
         .command(
@@ -166,9 +178,12 @@ class _SigEventsEntryState extends ConsumerState<SigEventsEntry> {
             nowMs: now,
           ),
         );
-    final paid = outcome is PlayerUpdated;
-    // Paid: the coin chime lands with the lid burst (onBurst), not here.
-    if (!paid) ref.read(feedbackProvider).play(SigSound.invalid);
-    return paid;
+    if (outcome case PlayerUpdated(:final state)) {
+      return before == null
+          ? RewardDelta()
+          : RewardDelta.between(before, state);
+    }
+    ref.read(feedbackProvider).play(SigSound.invalid);
+    return null;
   }
 }

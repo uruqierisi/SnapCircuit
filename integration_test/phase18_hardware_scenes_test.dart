@@ -183,7 +183,7 @@ void main() {
     await pause(tester, 2000);
     await tester.tap(find.text('OPEN CRATE'));
     await pause(tester, 5000);
-    await tester.tap(find.text('DONE'));
+    await tester.tap(find.text('COLLECT'));
     await pause(tester, 2000);
   });
 

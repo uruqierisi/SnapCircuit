@@ -301,7 +301,7 @@ original; no reference game asset was supplied to or copied by the model.
 | Folder / files | Pixels | Size | Source generation (manifest name) | Processing | Used by |
 |---|---|---|---|---|---|
 | `assets/art/spin/{rotor,reactor,pointer,pedestal}.webp` | 768², 512² | 164 KB | `spin_rotor`, `spin_parts` | `tool/art/split_gaps.py` (split at empty columns), `tool/art/dehalo.py` (colour-to-alpha from white + pale fringe) | Power Spin machine (`SigSpinMachine`): rotor turns, prizes drawn on its faces in code |
-| `assets/art/rewards/crate_{spark,charge,surge}_{base,lid}.webp` | 512 wide | 284 KB | `crate_spark_layers`, `crate_charge_layers`, `crate_surge_layers` | `tool/art/crate_layers.py` (base/lid split at one scale, seat geometry, generated interior haze removed) | Crate opening: the lid is a separate layer that lifts; the base never warps |
+| `assets/art/rewards/crate_{spark,charge,surge}_{base,lid}.webp` | 512 wide | 284 KB | `crate_spark_layers`, `crate_charge_layers`, `crate_surge_layers` | `tool/art/crate_layers.py` (base/lid split at one scale, seat geometry, generated interior haze removed); Spark base also `tool/art/darken_shadow.py` (the generated floor shadow was lit white; it becomes a dark soft shadow, alpha kept) | Crate opening: the lid is a separate layer that lifts; the base never warps |
 | `assets/art/achievements/{circuit_runner,perfectionist,star_collector,device_collector,world_powerer,spark_veteran,lucky_spinner,style_maker}.webp` | 384² | 204 KB | `achievement_sheet` | `split_gaps.py --share 0.12`, `dehalo.py --no-fringe` (keeps the white ceramic) | Profile achievement emblems |
 
 | File | Format | Use | Provenance |
