@@ -196,8 +196,13 @@ class _Bar extends StatelessWidget {
     ),
     padding: const EdgeInsets.all(2),
     alignment: Alignment.centerLeft,
+    // heightFactor 1: the Container's alignment loosens the constraints,
+    // and without it the fill had no height, so the bar looked empty
+    // (Phase 18B: "22 STARS TO GRID ARCHITECT" over an empty bar).
     child: FractionallySizedBox(
+      key: const ValueKey('sig-rank-fill'),
       widthFactor: share.clamp(0.04, 1.0),
+      heightFactor: 1,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(colors: [palette.energyOf(0), palette.core]),
