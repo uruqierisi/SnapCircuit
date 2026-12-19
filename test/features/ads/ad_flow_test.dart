@@ -21,6 +21,7 @@ import 'package:snap_circuit/services/ads/dev_ad_service.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
+import 'package:snap_circuit/shared/signature/sig_recovery_tile.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
@@ -294,10 +295,10 @@ void main() {
           lives: 3,
           time: 0,
           recovery: [
-            (label: 'UNDO', onPressed: () {}),
-            (label: 'FREE TURN', onPressed: () {}),
-            (label: '+5 MOVES · 75', onPressed: () {}),
-            (label: 'AD · +5 MOVES', onPressed: () {}),
+            SigRecovery(label: 'UNDO', onPressed: () {}),
+            SigRecovery(label: 'FREE TURN', onPressed: () {}),
+            SigRecovery(label: '+5 MOVES', coins: 75, onPressed: () {}),
+            SigRecovery(label: 'AD · +5 MOVES', onPressed: () {}),
           ],
         ),
         SigOutOfLives(

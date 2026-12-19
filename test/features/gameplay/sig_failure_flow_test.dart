@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
@@ -11,10 +12,12 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_life_row.dart';
+import 'package:snap_circuit/shared/signature/sig_recovery_tile.dart';
 
 import '../../game/board/board_fixtures.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
+import '../../helpers/render_png.dart';
 import '../../helpers/sig_app.dart';
 import '../../services/fake_save_store.dart';
 
@@ -115,9 +118,19 @@ void main() {
                   time: 0,
                   onRetry: () {},
                   recovery: [
-                    (label: 'UNDO', onPressed: () {}),
-                    (label: 'FREE TURN', onPressed: () {}),
-                    (label: '+5 MOVES · 90', onPressed: () {}),
+                    SigRecovery(
+                      label: 'UNDO',
+                      art: ArtAssets.reward('booster_undo'),
+                      badge: '×2',
+                      onPressed: () {},
+                    ),
+                    SigRecovery(
+                      label: 'FREE TURN',
+                      art: ArtAssets.reward('booster_freeTurn'),
+                      coins: 60,
+                      onPressed: null,
+                    ),
+                    SigRecovery(label: '+5 MOVES', coins: 90, onPressed: () {}),
                   ],
                 ),
               ),
@@ -125,13 +138,24 @@ void main() {
           ),
         ),
       );
+      await decodeAll(tester, find.byType(SigFailure), [
+        for (final name in const ['booster_undo', 'booster_freeTurn'])
+          ResizeImage(AssetImage(ArtAssets.reward(name)), width: 128),
+      ]);
       await pumpFrames(tester, total: const Duration(milliseconds: 600));
       expect(tester.takeException(), isNull);
+      expect(find.bySemanticsLabel('UNDO, ×2'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('FREE TURN, 60 coins, unavailable'),
+        findsOneWidget,
+      );
+      await capturePng(tester, key, '05_failure/out_of_moves_$theme');
       expect(
         find.text('Retry uses 1 life  ·  3 of 5 left afterwards'),
         findsOneWidget,
       );
-      expect(find.text('+5 MOVES · 90'), findsOneWidget);
+      expect(find.text('+5 MOVES'), findsOneWidget);
+      expect(find.text('90'), findsOneWidget);
       expect(tester.widget<SigLifeRow>(find.byType(SigLifeRow)).lives, 4);
       if (out.isEmpty) return;
       final boundary =

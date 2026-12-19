@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/features/ads/ad_flow.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
@@ -10,7 +11,7 @@ import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/progression/player_ads.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
-import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_recovery_tile.dart';
 
 /// Voluntary rewarded-ad recovery in a level (Phase 11, D-064; GDD
 /// §16): +moves when out of moves, +1 life when out of lives. Offered
@@ -85,29 +86,45 @@ mixin SigGameplayAds on SigGameplayBoosters {
     }
     final undo = player.access(BoosterType.undo, campaign, config);
     final free = player.access(BoosterType.freeTurn, campaign, config);
+    String? badge(BoosterAccess a) => switch (a) {
+      BoosterFree() => 'FREE',
+      BoosterOwned(:final count) => '×$count',
+      BoosterForCoins() || BoosterLocked() => null,
+    };
+    int? price(BoosterAccess a) => switch (a) {
+      BoosterForCoins(:final cost) => cost,
+      _ => null,
+    };
     return [
       if (undo is! BoosterLocked)
-        (
+        SigRecovery(
           label: 'UNDO',
+          art: ArtAssets.reward('booster_${BoosterType.undo.code}'),
+          badge: badge(undo),
+          coins: price(undo),
           onPressed: undo.usable && s.canUndo
               ? () => recoverWith(BoosterType.undo)
               : null,
         ),
       if (free is! BoosterLocked)
-        (
+        SigRecovery(
           label: 'FREE TURN',
+          art: ArtAssets.reward('booster_${BoosterType.freeTurn.code}'),
+          badge: badge(free),
+          coins: price(free),
           onPressed: free.usable
               ? () => recoverWith(BoosterType.freeTurn)
               : null,
         ),
-      (
-        label: '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}',
+      SigRecovery(
+        label: '+${config.extraMovesCount} MOVES',
+        coins: config.extraMovesCost,
         onPressed: player.wallet.balance >= config.extraMovesCost
             ? () => recoverWith(null)
             : null,
       ),
       if (adMovesOffered)
-        (
+        SigRecovery(
           label: 'AD · +${config.extraMovesCount}',
           onPressed: () => unawaited(recoverWithAd()),
         ),

@@ -8,11 +8,8 @@ import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_life_row.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_recovery_tile.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
-
-/// One way to continue the same attempt from Out of Moves (GDD §8):
-/// undo, a booster, or more moves. [onPressed] null = shown, unavailable.
-typedef SigRecovery = ({String label, VoidCallback? onPressed});
 
 /// Out of Moves (Phase 18.11): what is still unpowered, the ways to
 /// continue this attempt with their real costs, the player's hearts and
@@ -67,7 +64,7 @@ class SigFailure extends StatelessWidget {
   /// 0…1 crack of the life Retry spent; 0 until it is deducted.
   final double heartLoss;
 
-  static const double panelHeight = 330;
+  static const double panelHeight = 352;
 
   @override
   Widget build(BuildContext context) {
@@ -151,23 +148,15 @@ class SigFailure extends StatelessWidget {
           ),
           if (recovery.isNotEmpty) ...[
             const SizedBox(height: 4),
-            SizedBox(
-              height: 44,
-              child: Row(
-                children: [
-                  for (final (i, r) in recovery.indexed) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: SigButton.secondary(
-                        palette: p,
-                        label: r.label,
-                        height: 42,
-                        onPressed: r.onPressed,
-                      ),
-                    ),
-                  ],
+            Row(
+              children: [
+                for (final (i, r) in recovery.indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: SigRecoveryTile(palette: p, option: r),
+                  ),
                 ],
-              ),
+              ],
             ),
           ],
           const Spacer(),

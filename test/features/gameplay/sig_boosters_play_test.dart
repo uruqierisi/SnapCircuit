@@ -189,7 +189,7 @@ void main() {
     if (active(tester).phase is! OutOfMoves) return; // solved by chance
     await pumpUntil(tester, find.byType(SigFailure));
     await pumpFrames(tester, total: const Duration(seconds: 1));
-    final label = '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}';
+    final label = '+${config.extraMovesCount} MOVES';
     await tester.tap(find.text(label));
     await tester.tap(find.text(label), warnIfMissed: false);
     await pumpFrames(tester, total: const Duration(seconds: 1));

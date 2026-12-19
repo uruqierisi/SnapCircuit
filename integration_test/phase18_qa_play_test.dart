@@ -300,13 +300,7 @@ void main() {
 
     step('+5 moves');
     final coins1 = playerOf(tester).wallet.balance;
-    await tester.tap(
-      inPanel(
-        find.text(
-          '+${config.extraMovesCount} MOVES · ${config.extraMovesCost}',
-        ),
-      ),
-    );
+    await tester.tap(inPanel(find.text('+${config.extraMovesCount} MOVES')));
     await pause(tester, 1500);
     p = playerOf(tester);
     check(
