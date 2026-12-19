@@ -1737,7 +1737,24 @@ only; no paid artist.
   band under the bottom-left of the board, never over a tile. Left as
   is: lowering Ohmi or shrinking the board would change the approved
   composition. Owner decision.
-- Emulator QA scenes take the scene and theme at run time from a file in
-  the app's external files folder, so one prebuilt profile APK serves
-  every scene (no rebuild with the emulator running).
+- Emulator QA scenes take the scene and theme at run time from the
+  system property `debug.snapqa.scene` (set with `adb shell setprop`; the
+  app cannot read files the shell pushes), so one prebuilt profile APK
+  serves every scene (no rebuild with the emulator running).
+- Update (2026-12-19): the emulator QA ran in full once the host had
+  memory: 22 scenes, 120 checks passed, 0 failed, eight recordings.
+- The result lift reads the system insets outside the `SafeArea`
+  (`a424e07`). Inside it they are zero, and on phones with a status bar
+  and a bottom inset the board's last row ended under the victory stars.
+  Play-time board sizing is unchanged (the lift is identity in play).
+- With one life left, the failure panel says Retry spends the last life
+  and leads to a wait (`0776dcb`), as GDD §8 requires a life to start.
+- A celebration interrupted by a kill does not show its unseen cards
+  (D-065 saves milestones before showing them). Verified on the
+  emulator; left as an owner decision with Ohmi's hop.
+- Emulator QA tooling: one batch driver (`tool/qa/phase18_emulator_batch.sh`)
+  cold-boots every 5 scenes, keeps the screen on, and reruns a scene after
+  an emulator GPU fault or a System UI "not responding" dialog. Audio is
+  checked by logging what reaches the real SoundPool voices and music
+  loop, since `screenrecord` captures no sound.
 

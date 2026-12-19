@@ -265,8 +265,14 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   360 dp (`76d8bb5`); the test harness now reports the phone size to
   `MediaQuery` (`1e6588e`); QA suite and runner (`c454c60`). Emulator
   runs blocked by host memory (0.36–0.52 GB free with the 4 GB guest).
-  1,155 tests. Resume: free about 6 GB of host RAM, then follow
-  `docs/PHASE18_FINAL_EMULATOR_QA_REPORT.md` §5. Stopped for owner review.
+  1,155 tests.
+- **2026-12-19: Phase 18 final emulator QA completed.** With host memory
+  freed, 22 emulator scenes ran: 120 checks passed, 0 failed, eight
+  recordings. Fixed: victory stars over the board on phones with insets
+  (`a424e07`), last-life failure copy (`0776dcb`). QA tooling: audio,
+  lives timing, interrupted celebrations, batch driver (`99886e8`,
+  `a675e62`). 1,162 tests. APK `…phase18_qa_99886e8…`. Stopped for owner
+  review; nothing pushed.
 - **Resume point (18.11):** with the emulator closed, build once
   (`flutter build apk --profile`), then boot `Pixel_10_API_37` cold and run
   `bash build/art18/emu_scene.sh <scene> <light|dark>` one at a time:
