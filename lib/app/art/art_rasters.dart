@@ -94,11 +94,18 @@ final RasterSet<CrateArt> crateRasters = RasterSet(
 );
 
 /// The twenty world islands (world celebrations), by 0-based world.
+/// Decoded at the art's full 384 px (Phase 18B): a world unlock fills
+/// about 240 dp, and a 224 px decode upscaled it about 2.8x on a 2.6x
+/// phone, which read as blurry (World 2 report). 20 x 384² RGBA is
+/// about 11.8 MB.
 final RasterSet<int> worldRasters = RasterSet(
   ArtAssets.world,
   List.generate(CampaignStructure.worlds, (w) => w),
-  decodeSize: 224,
+  decodeSize: worldDecode,
 );
+
+/// Full width of the world island art (`assets/art/worlds/`).
+const int worldDecode = 384;
 
 /// Trophies and medals of the milestone celebrations.
 enum TrophyArt { trophy, star }

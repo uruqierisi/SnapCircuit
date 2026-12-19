@@ -1817,3 +1817,18 @@ only; no paid artist.
   collect: inside the 1.2–2.2 s target); a tap collects sooner. A failed
   command keeps "Nothing was charged." Real-money flows are unchanged
   (sandbox only; nothing presented as a verified payment).
+
+## D-082: Phase 18B Out of Moves tiles and world art resolution (2026-12-19)
+
+- Out of Moves recovery options are illustrated tiles: Undo and Free
+  Turn show the booster art with what the player holds (×n, FREE) or a
+  coin price chip; +5 Moves shows the coin icon and price. Unavailable
+  options stay visible, dimmed and announced as unavailable. Costs and
+  rules are unchanged (GDD §8).
+- World 2 "blurry" investigation: the world-unlock celebration draws the
+  island at about 0.92 × the stage width (≈240 dp ≈ 620 px on a 2.6×
+  phone) from a 224 px decode, a ≈2.8× upscale. World rasters now decode
+  at the art's full 384 px (+≈7.8 MB for all twenty). A 384 px source is
+  still upscaled ≈1.6× there; sharper still needs 768 px world art,
+  listed as missing artwork in the Phase 18B report. Not verified on a
+  physical phone in this phase (OPPO not used).
