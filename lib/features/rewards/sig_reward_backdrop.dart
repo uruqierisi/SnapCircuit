@@ -52,9 +52,11 @@ class _Backdrop extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
+    // Fully opaque once in: anything behind (the crate sheet, the store
+    // list) ghosted through at 94 % on the emulator.
     canvas.drawRect(
       rect,
-      Paint()..color = p.backgroundTop.withValues(alpha: 0.94 * k),
+      Paint()..color = p.backgroundTop.withValues(alpha: k.clamp(0.0, 1.0)),
     );
     final c = focus.alongSize(size);
     final r = size.longestSide * 0.62;
