@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
-import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/purchases/sig_power_deal_card.dart';
+import 'package:snap_circuit/features/rewards/reward_art.dart';
+import 'package:snap_circuit/features/store/sig_product_card.dart';
+import 'package:snap_circuit/features/store/sig_store.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
@@ -44,6 +47,48 @@ class SigStoreOffers extends StatelessWidget {
   final ValueChanged<PurchaseProduct> onBuy;
   final VoidCallback onRestore;
 
+  /// A coin pack's art by value: a pile, an open power canister, a
+  /// reinforced chest, an overflowing reactor (Phase 18C).
+  static String coinArt(int coins) => coins <= 600
+      ? ArtAssets.reward('coin_pile')
+      : coins <= 1500
+      ? ArtAssets.store('coin_canister')
+      : coins <= 3500
+      ? ArtAssets.store('coin_chest')
+      : ArtAssets.store('coin_reactor');
+
+  Widget _pack(SignaturePalette p, SigMoneyOffer o, bool isOwned) {
+    final product = o.product;
+    final title = product.removesAds ? 'Remove ads' : '${product.coins} coins';
+    return SigProductCard(
+      palette: p,
+      art: product.removesAds
+          ? SigArt(size: 56, draw: (c) => SigIcons.lock(c, p, p.accent))
+          : Image(
+              image: ResizeImage(
+                AssetImage(coinArt(product.coins)),
+                width: RewardArt.decode,
+              ),
+              width: 72,
+              height: 72,
+              filterQuality: FilterQuality.medium,
+            ),
+      title: title,
+      detail: product.removesAds
+          ? (isOwned
+                ? 'Owned · no automatic ads'
+                : 'Rewarded ads stay optional')
+          : 'Added at once',
+      price: o.store.price,
+      coinPrice: false,
+      buyLabel: 'Buy $title for ${o.store.price}',
+      action: isOwned ? 'OWNED' : null,
+      enabled: enabled && !isOwned,
+      highlight: product.coins >= 3000,
+      onTap: () => onBuy(product),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = palette;
@@ -62,16 +107,12 @@ class SigStoreOffers extends StatelessWidget {
         ],
         SigHeading(palette: p, text: 'ENERGY PACKS'),
         const SizedBox(height: 8),
-        for (final o in offers) ...[
-          _MoneyRow(
-            palette: p,
-            offer: o,
-            owned: owned.contains(o.product.id),
-            enabled: enabled,
-            onTap: () => onBuy(o.product),
-          ),
-          const SizedBox(height: 8),
-        ],
+        SigProductGrid(
+          children: [
+            for (final o in offers) _pack(p, o, owned.contains(o.product.id)),
+          ],
+        ),
+        const SizedBox(height: 10),
         Align(
           alignment: Alignment.centerRight,
           child: SizedBox(
@@ -85,97 +126,6 @@ class SigStoreOffers extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _MoneyRow extends StatelessWidget {
-  const _MoneyRow({
-    required this.palette,
-    required this.offer,
-    required this.owned,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  final SignaturePalette palette;
-  final SigMoneyOffer offer;
-  final bool owned;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = palette;
-    final product = offer.product;
-    final title = product.removesAds ? 'Remove ads' : '${product.coins} coins';
-    final detail = product.removesAds
-        ? (owned
-              ? 'Owned · no automatic ads'
-              : 'No automatic ads. Rewarded ads stay optional.')
-        : 'Added to your coins at once';
-    return Semantics(
-      container: true,
-      label: '$title. $detail',
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(SigRadii.panel),
-          border: Border.all(color: p.surfaceEdge, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: SigArt(
-                size: 44,
-                draw: (c) => product.removesAds
-                    ? SigIcons.lock(c, p, p.accent)
-                    : SigIcons.coin(c, p),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: SigType.body.copyWith(
-                        color: p.text,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      detail,
-                      style: SigType.label.copyWith(color: p.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 112,
-              child: Semantics(
-                container: true,
-                button: true,
-                enabled: enabled && !owned,
-                label: owned
-                    ? '$title owned'
-                    : 'Buy $title for ${offer.store.price}',
-                excludeSemantics: true,
-                child: SigButton(
-                  palette: p,
-                  label: owned ? 'OWNED' : offer.store.price,
-                  height: 46,
-                  onPressed: enabled && !owned ? onTap : null,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

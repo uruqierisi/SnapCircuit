@@ -1,9 +1,7 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/store/sig_confirm_parts.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
@@ -25,8 +23,12 @@ class SigConfirmSheet extends StatefulWidget {
     required this.onConfirm,
     required this.onCancel,
     this.art,
+    this.onEarn,
     super.key,
   });
+
+  /// When short of coins: leave for Home to play and earn (Phase 18C).
+  final VoidCallback? onEarn;
 
   final SignaturePalette palette;
 
@@ -82,52 +84,44 @@ class _SigConfirmSheetState extends State<SigConfirmSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            _short ? 'NOT ENOUGH COINS' : 'CONFIRM PURCHASE',
-            style: SigType.label.copyWith(
-              color: _short ? p.danger : p.textMuted,
-            ),
+          SigConfirmStage(
+            palette: p,
+            art: w.art,
+            title: w.title,
+            tag: _short ? 'NOT ENOUGH COINS' : 'CONFIRM PURCHASE',
+            short: _short,
           ),
-          const SizedBox(height: 10),
-          Row(
+          const SizedBox(height: 8),
+          Text(
+            w.detail,
+            textAlign: TextAlign.center,
+            style: SigType.body.copyWith(color: p.textMuted, fontSize: 14),
+          ),
+          const SizedBox(height: 12),
+          SigReceipt(
+            palette: p,
             children: [
-              if (w.art case final art?) ...[
-                _Pedestal(palette: p, child: art),
-                const SizedBox(width: 16),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      w.title.toUpperCase(),
-                      style: SigType.headline.copyWith(color: p.text),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      w.detail,
-                      style: SigType.body.copyWith(
-                        color: p.textMuted,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
+              _Line(palette: p, label: 'YOUR BALANCE', amount: w.balance),
+              _Line(palette: p, label: 'PRICE', amount: w.price, minus: true),
+              Divider(color: p.surfaceEdge, height: 14, thickness: 1.5),
+              if (_short)
+                _Line(
+                  palette: p,
+                  label: 'STILL NEEDED',
+                  amount: w.price - w.balance,
+                  strong: true,
+                  colour: p.danger,
+                )
+              else
+                _Line(
+                  palette: p,
+                  label: 'BALANCE AFTER',
+                  amount: w.balance - w.price,
+                  strong: true,
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: 14),
-          _Line(palette: p, label: 'YOUR BALANCE', amount: w.balance),
-          _Line(palette: p, label: 'PRICE', amount: w.price, minus: true),
-          Divider(color: p.surfaceEdge, height: 14, thickness: 1.5),
           if (_short) ...[
-            _Line(
-              palette: p,
-              label: 'STILL NEEDED',
-              amount: w.price - w.balance,
-              strong: true,
-              colour: p.danger,
-            ),
             const SizedBox(height: 10),
             Text(
               'Earn coins by winning levels, from the Daily Power Spin '
@@ -136,19 +130,22 @@ class _SigConfirmSheetState extends State<SigConfirmSheet> {
               style: SigType.body.copyWith(color: p.textMuted, fontSize: 14),
             ),
             const SizedBox(height: 16),
-            SigButton(
+            if (w.onEarn case final earn?) ...[
+              SigButton(
+                palette: p,
+                label: 'PLAY TO EARN COINS',
+                colour: p.success,
+                onPressed: _decided ? null : () => _decide(earn),
+              ),
+              const SizedBox(height: 10),
+            ],
+            SigButton.secondary(
               palette: p,
               label: 'OK',
               onPressed: _decided ? null : () => _decide(w.onCancel),
             ),
           ] else ...[
-            _Line(
-              palette: p,
-              label: 'BALANCE AFTER',
-              amount: w.balance - w.price,
-              strong: true,
-            ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             SigButton(
               palette: p,
               label: 'BUY FOR ${w.price}',
@@ -216,76 +213,6 @@ class _Line extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The product on a lit energy pedestal: a soft disc of light under it
-/// and a slow bob, so the thing being bought is the hero of the panel.
-class _Pedestal extends StatefulWidget {
-  const _Pedestal({required this.palette, required this.child});
-
-  final SignaturePalette palette;
-  final Widget child;
-
-  @override
-  State<_Pedestal> createState() => _PedestalState();
-}
-
-class _PedestalState extends State<_Pedestal>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _bob = AnimationController(
-    vsync: this,
-    duration: SigMotion.spinIdle,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !MediaQuery.disableAnimationsOf(context)) {
-        unawaited(_bob.repeat());
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _bob.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = widget.palette;
-    return SizedBox.square(
-      dimension: 104,
-      child: AnimatedBuilder(
-        animation: _bob,
-        builder: (context, child) {
-          final y = math.sin(_bob.value * 2 * math.pi) * 3;
-          return Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        p.energyOf(0).withValues(alpha: 0.38),
-                        p.energyOf(0).withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Transform.translate(offset: Offset(0, y), child: child),
-            ],
-          );
-        },
-        child: widget.child,
       ),
     );
   }

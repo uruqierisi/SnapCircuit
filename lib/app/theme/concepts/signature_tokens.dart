@@ -127,6 +127,9 @@ abstract final class SigMotion {
   static const Duration storeSelect = Duration(milliseconds: 260);
   static const Duration purchaseCelebration = Duration(milliseconds: 1500);
 
+  /// The Workshop delivery after a purchase (Phase 18C, 1.5–2.5 s).
+  static const Duration purchaseDelivery = Duration(milliseconds: 2100);
+
   /// Crate timeline (charge → unlock → open), per tier, without the wait
   /// for the player's tap.
   static const Duration crateEntrance = Duration(milliseconds: 520);

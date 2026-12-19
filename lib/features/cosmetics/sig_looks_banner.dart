@@ -22,6 +22,7 @@ class SigLooksBanner extends StatelessWidget {
       CosmeticCatalog.palettes[0],
     ];
     return Semantics(
+      container: true,
       button: true,
       label: 'Looks shop, ${CosmeticCatalog.all.length} styles for coins',
       excludeSemantics: true,

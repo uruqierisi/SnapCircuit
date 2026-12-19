@@ -97,8 +97,12 @@ class SceneBackdrop extends StatelessWidget {
     this.bottom = 0.6,
     this.dim = 0,
     this.zoom = 1,
+    this.aspect = SceneFixtures.portraitAspect,
     super.key,
   });
+
+  /// The art's width / height.
+  final double aspect;
 
   /// As [SceneFrame.zoom]; use the same value for the scene's frame.
   final double zoom;
@@ -128,7 +132,7 @@ class SceneBackdrop extends StatelessWidget {
         ColoredBox(color: shade),
         LayoutBuilder(
           builder: (context, box) {
-            final r = SceneFrame(box.biggest, zoom: zoom).image;
+            final r = SceneFrame(box.biggest, zoom: zoom, aspect: aspect).image;
             return Stack(
               children: [
                 Positioned.fromRect(

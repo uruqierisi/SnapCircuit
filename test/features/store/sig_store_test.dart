@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/profile/sig_profile.dart';
 import 'package:snap_circuit/features/progression/sig_device_detail.dart';
 import 'package:snap_circuit/features/store/sig_confirm_sheet.dart';
+import 'package:snap_circuit/features/store/sig_purchase_delivery.dart';
 import 'package:snap_circuit/features/store/sig_store.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
@@ -38,7 +39,16 @@ void main() {
     expect(player(tester).wallet.balance, 95);
     expect(player(tester).inventory.count(BoosterType.hint), 3);
     expect(player(tester).profile.stats.purchases, 1);
+    // The Workshop delivery shows what arrived, then the inventory note.
+    expect(find.byType(SigPurchaseDelivery), findsOneWidget);
+    await pumpFrames(tester, total: const Duration(milliseconds: 500));
+    expect(find.text('PURCHASE SUCCESSFUL'), findsOneWidget);
+    expect(find.bySemanticsLabel('HINT now 3'), findsOneWidget);
+    await pumpFrames(tester, total: const Duration(seconds: 2));
+    expect(find.byType(SigPurchaseDelivery), findsNothing);
     expect(find.text('3 × Hint added to your boosters.'), findsOneWidget);
+    expect(player(tester).wallet.balance, 95, reason: 'charged once');
+    expect(player(tester).inventory.count(BoosterType.hint), 3);
   });
 
   testWidgets('cancel charges nothing; locked and full say why', (

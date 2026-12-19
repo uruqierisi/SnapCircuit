@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/purchases/sig_store_offers.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// The featured Power Deal (Phase 17, D-072): what it contains, the
@@ -26,6 +25,13 @@ class SigPowerDealCard extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
+  /// The bundle's art: the Surge Bundle has its own; any other deal
+  /// shows the coin art for its size, so no bundle looks like another.
+  static String art(String productId, int coins) =>
+      productId == 'deal_surge_bundle'
+      ? ArtAssets.store('surge_bundle')
+      : SigStoreOffers.coinArt(coins);
+
   /// "2D 05H" or "05H 12M": coarse, so the card never ticks anxiously.
   static String left(Duration d) {
     String two(int v) => v.toString().padLeft(2, '0');
@@ -39,93 +45,135 @@ class SigPowerDealCard extends StatelessWidget {
     final coins = deal.offer.product.coins;
     final price = deal.offer.store.price;
     final ends = left(deal.endsIn);
+    // The banner is a lit night display in both themes.
+    const ink = SignaturePalette.darkMode;
     return Semantics(
       container: true,
       label:
           'Power deal${testStore ? ', test store' : ''}. ${deal.title}: '
           '$coins coins. Offer ends in $ends.',
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 12, 14),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(SigRadii.panel),
-          border: Border.all(color: p.gold, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: p.shadow,
-              blurRadius: 8,
-              offset: const Offset(0, 3),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(SigRadii.panel),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [ink.surfaceHigh, ink.backgroundTop],
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ExcludeSemantics(
-              child: Row(
-                children: [
-                  Text(
-                    'POWER DEAL',
-                    style: SigType.label.copyWith(color: p.text),
-                  ),
-                  if (testStore) ...[
-                    const SizedBox(width: 8),
-                    _Tag(palette: p, text: 'TEST STORE'),
-                  ],
-                  const Spacer(),
-                  Text(
-                    'ENDS IN $ends',
-                    style: SigType.label.copyWith(color: p.textMuted),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                ExcludeSemantics(
-                  child: SigArt(size: 56, draw: (c) => SigIcons.coin(c, p)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          deal.title.toUpperCase(),
-                          style: SigType.headline.copyWith(
-                            color: p.text,
-                            fontSize: 22,
-                          ),
-                        ),
-                        Text(
-                          '$coins coins · added at once',
-                          style: SigType.label.copyWith(color: p.textMuted),
-                        ),
+            borderRadius: BorderRadius.circular(SigRadii.panel),
+            border: Border.all(color: ink.gold, width: 2),
+          ),
+          child: Stack(
+            children: [
+              // A gold light behind the bundle.
+              Positioned(
+                left: -40,
+                top: -30,
+                width: 200,
+                height: 200,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        ink.gold.withValues(alpha: 0.35),
+                        ink.gold.withValues(alpha: 0),
                       ],
                     ),
                   ),
                 ),
-                SizedBox(
-                  width: 112,
-                  child: Semantics(
-                    container: true,
-                    button: true,
-                    enabled: enabled,
-                    label: 'Buy ${deal.title} for $price',
-                    excludeSemantics: true,
-                    child: SigButton(
-                      palette: p,
-                      label: price,
-                      height: 46,
-                      onPressed: enabled ? onTap : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 10, 12, 12),
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: Image(
+                        image: ResizeImage(
+                          AssetImage(art(deal.offer.product.id, coins)),
+                          width: 320,
+                        ),
+                        width: 104,
+                        height: 104,
+                        filterQuality: FilterQuality.medium,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ExcludeSemantics(
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  'POWER DEAL',
+                                  style: SigType.label.copyWith(
+                                    color: ink.gold,
+                                    letterSpacing: 1.5,
+                                  ),
+                                ),
+                                if (testStore)
+                                  _Tag(palette: p, text: 'TEST STORE'),
+                              ],
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                deal.title.toUpperCase(),
+                                style: SigType.headline.copyWith(
+                                  color: ink.text,
+                                  fontSize: 24,
+                                ),
+                              ),
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: Text(
+                              '$coins coins · added at once',
+                              style: SigType.label.copyWith(
+                                color: ink.textMuted,
+                              ),
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: Text(
+                              'ENDS IN $ends',
+                              style: SigType.label.copyWith(
+                                color: ink.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Semantics(
+                            container: true,
+                            button: true,
+                            enabled: enabled,
+                            label: 'Buy ${deal.title} for $price',
+                            excludeSemantics: true,
+                            child: SigButton(
+                              palette: ink,
+                              label: price,
+                              height: 44,
+                              colour: ink.success,
+                              onPressed: enabled ? onTap : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

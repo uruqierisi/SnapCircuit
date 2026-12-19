@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
-import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/cosmetics/sig_looks_screen.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
@@ -13,9 +13,9 @@ import 'package:snap_circuit/features/purchases/purchase_flow.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/features/purchases/sig_store_offers.dart';
 import 'package:snap_circuit/features/rewards/reward_art.dart';
-import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/store/sig_confirm_sheet.dart';
+import 'package:snap_circuit/features/store/sig_purchase_delivery.dart';
 import 'package:snap_circuit/features/store/sig_store.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -23,6 +23,7 @@ import 'package:snap_circuit/game/progression/player_store.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
+import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
 /// The Store destination bound to the real save. Every purchase is
 /// confirmed first, then saved before the UI shows it (D-059).
@@ -60,6 +61,9 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
   /// True from the first tap until the purchase is settled, so a second
   /// tap cannot open another confirmation or charge twice.
   bool _busy = false;
+
+  /// Ohmi presents while a delivery plays.
+  bool _presenting = false;
 
   @override
   void initState() {
@@ -174,6 +178,7 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
     return SigStore(
       palette: p,
       data: data,
+      ohmiAct: _presenting ? OhmiAct.present : OhmiAct.idle,
       realMoney: _offers(p, player),
       onLooks: () {
         ref.read(feedbackProvider).play(SigSound.ui);
@@ -230,6 +235,10 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
         balance: balance,
         onConfirm: () => Navigator.of(sheet).pop(true),
         onCancel: () => Navigator.of(sheet).pop(false),
+        onEarn: () {
+          Navigator.of(sheet).pop(false);
+          ref.read(hubTabProvider.notifier).select(SigHubTab.levels);
+        },
       ),
     );
     if (ok != true || !mounted) return;
@@ -239,16 +248,37 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
         .command((player, _, config, now) => buy(player, config, now));
     if (!mounted) return;
     if (outcome case PlayerUpdated(:final state) when before != null) {
-      // Saved: celebrate exactly what arrived.
+      // Saved and charged: the workshop meter counts the balance down,
+      // and the delivery shows exactly what arrived (Phase 18C).
       final feedback = ref.read(feedbackProvider)..play(SigSound.purchase);
-      await showRewardReveal(
-        context,
-        delta: RewardDelta.between(before, state),
-        title: 'PURCHASE COMPLETE',
-        caption: done,
-        feedback: feedback,
-        autoCollect: SigMotion.purchaseCelebration,
-      );
+      final config = ref.read(economyConfigProvider);
+      final now = ref.read(clockProvider)();
+      int held(PlayerState s, RewardLine line) => switch (line) {
+        LivesLine() => s.refreshLives(config, nowMs: now).lives.count,
+        BoosterLine(:final booster) => s.inventory.count(booster),
+        CoinsLine() => s.wallet.balance,
+      };
+      final lines = RewardDelta.between(before, state).gains;
+      setState(() => _presenting = true);
+      try {
+        await showPurchaseDelivery(
+          context,
+          lines: lines,
+          counts: deliveryCounts(
+            lines,
+            before: (l) => held(before, l),
+            after: (l) => held(state, l),
+          ),
+          feedback: feedback,
+        );
+      } finally {
+        if (mounted) setState(() => _presenting = false);
+      }
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(done)));
+      }
       return;
     }
     ref.read(feedbackProvider).play(SigSound.invalid);
