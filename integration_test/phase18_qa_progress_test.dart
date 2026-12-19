@@ -354,6 +354,73 @@ void main() {
     await pause(tester, 90000);
   });
 
+  // A celebration interrupted by `am force-stop` (D-065: milestones are
+  // saved as presented before they show, so none repeats after a kill).
+  qaScene('interrupt_a', (tester) async {
+    final profile = await ProdProfile.fresh('qa_interrupt');
+    await profile.seedSeen(seededAt(10));
+    await launchScene(tester, profile);
+    await playFromHome(tester);
+    await solveLevel(tester, gapMs: 300);
+    await until(
+      tester,
+      find.byType(SigCelebrationOverlay),
+      limit: const Duration(seconds: 40),
+    );
+    await pause(tester, 1500);
+    await shot(tester, 'interrupt_card_before_kill');
+    final p = playerOf(tester);
+    final expected = {
+      'celebrated': p.celebrated.length,
+      'coins': p.wallet.balance,
+      'level': p.progress.unlockedLevel,
+    };
+    File('${profile.dir.path}/interrupt.json')
+        .writeAsStringSync(jsonEncode(expected));
+    note('interrupt.expected', jsonEncode(expected));
+    await profile.release();
+    step('ready for force-stop');
+    await pause(tester, 90000);
+  });
+
+  qaScene('interrupt_b', (tester) async {
+    final profile = await ProdProfile.reopen('qa_interrupt');
+    addTearDown(profile.dispose);
+    final expected = jsonDecode(
+      File('${profile.dir.path}/interrupt.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    await profile.launch(tester);
+    await until(
+      tester,
+      find.byType(SigHomeScreen),
+      limit: const Duration(seconds: 15),
+    );
+    // Give Home its natural break, where pending celebrations would show.
+    var reshown = false;
+    for (var t = 0; t < 8000; t += 200) {
+      if (find.byType(SigCelebrationOverlay).evaluate().isNotEmpty) {
+        reshown = true;
+      }
+      await pause(tester, 200);
+    }
+    await shot(tester, 'interrupt_home_after_relaunch');
+    final p = playerOf(tester);
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    check(
+      'interrupt.no_repeat',
+      !reshown && p.pendingCelebrations(campaign, EventConfig.standard).isEmpty,
+      'after a kill mid-celebration no card repeats and none is pending',
+    );
+    check(
+      'interrupt.saved',
+      p.celebrated.length == expected['celebrated'] &&
+          p.wallet.balance == expected['coins'] &&
+          p.progress.unlockedLevel == expected['level'],
+      'celebrated ${p.celebrated.length}, coins ${p.wallet.balance}, '
+          'level ${p.progress.unlockedLevel} as before the kill',
+    );
+  });
+
   // Phase B: a new process after `am force-stop`.
   qaScene('persist_b', (tester) async {
     final profile = await ProdProfile.reopen('qa_persist');

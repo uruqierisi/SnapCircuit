@@ -29,6 +29,8 @@ progress journey light
 progress crates light
 progress persist_a light
 progress persist_b light
+progress interrupt_a light
+progress interrupt_b light
 progress audio light
 play nav dark
 play victories dark
