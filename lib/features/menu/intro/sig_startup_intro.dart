@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/features/menu/intro/intro_painter.dart';
@@ -38,11 +39,7 @@ class SigStartupIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     // System bars match the native launch window (navy, light icons).
-    value: SystemUiOverlayStyle.light.copyWith(
-      statusBarColor: palette.backgroundTop,
-      systemNavigationBarColor: palette.backgroundTop,
-      systemNavigationBarIconBrightness: Brightness.light,
-    ),
+    value: SigSystemBars.onDark,
     child: Semantics(
       label:
           '${AppConstants.developerName} presents ${AppConstants.displayName}',

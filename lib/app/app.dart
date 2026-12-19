@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/app_theme.dart';
+import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/core/constants/app_constants.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/analytics/analytics_providers.dart';
@@ -98,6 +99,10 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
+      // Status and navigation bar icons follow the theme; dark overlays
+      // override it while they are on screen (Phase 18B).
+      builder: (context, child) =>
+          SigSystemBarsRegion.theme(context, child ?? const SizedBox.shrink()),
       home: const SigLaunchScreen(),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/features/connectivity/connection_lost_painter.dart';
 import 'package:snap_circuit/features/connectivity/connectivity_controller.dart';
 import 'package:snap_circuit/game/connectivity/connection_monitor.dart';
@@ -93,94 +94,97 @@ class _SigConnectionOverlayState extends ConsumerState<SigConnectionOverlay>
     };
     return PopScope(
       canPop: false,
-      child: Material(
-        type: MaterialType.transparency,
-        child: ColoredBox(
-          color: p.scrim,
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
-                    decoration: BoxDecoration(
-                      color: p.surface,
-                      borderRadius: BorderRadius.circular(SigRadii.panel),
-                      border: Border.all(color: p.danger, width: 2),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'CONNECTION LOST',
-                          textAlign: TextAlign.center,
-                          style: SigType.headline.copyWith(color: p.text),
-                        ),
-                        const SizedBox(height: 12),
-                        ExcludeSemantics(
-                          child: AspectRatio(
-                            aspectRatio: 2.2,
-                            child: ValueListenableBuilder<double>(
-                              valueListenable: _time,
-                              builder: (_, t, _) => CustomPaint(
-                                painter: ConnectionLostPainter(
-                                  palette: p,
-                                  time: t,
-                                  still: widget.still,
+      child: SigSystemBarsRegion(
+        dark: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ColoredBox(
+            color: p.scrim,
+            child: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+                      decoration: BoxDecoration(
+                        color: p.surface,
+                        borderRadius: BorderRadius.circular(SigRadii.panel),
+                        border: Border.all(color: p.danger, width: 2),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'CONNECTION LOST',
+                            textAlign: TextAlign.center,
+                            style: SigType.headline.copyWith(color: p.text),
+                          ),
+                          const SizedBox(height: 12),
+                          ExcludeSemantics(
+                            child: AspectRatio(
+                              aspectRatio: 2.2,
+                              child: ValueListenableBuilder<double>(
+                                valueListenable: _time,
+                                builder: (_, t, _) => CustomPaint(
+                                  painter: ConnectionLostPainter(
+                                    palette: p,
+                                    time: t,
+                                    still: widget.still,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Internet connection required.',
-                          textAlign: TextAlign.center,
-                          style: SigType.body.copyWith(
-                            color: p.text,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Connect to Wi-Fi or mobile data to continue playing.',
-                          textAlign: TextAlign.center,
-                          style: SigType.body.copyWith(color: p.textMuted),
-                        ),
-                        const SizedBox(height: 12),
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            line,
+                          const SizedBox(height: 12),
+                          Text(
+                            'Internet connection required.',
                             textAlign: TextAlign.center,
-                            style: SigType.label.copyWith(color: colour),
+                            style: SigType.body.copyWith(
+                              color: p.text,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        SigButton(
-                          palette: p,
-                          label: online
-                              ? 'CONTINUE'
-                              : _checking
-                              ? 'CHECKING…'
-                              : 'RECONNECT',
-                          colour: online ? p.success : p.accent,
-                          onPressed: online
-                              ? () => _exit(true)
-                              : _checking
-                              ? null
-                              : () => unawaited(_reconnect()),
-                        ),
-                        const SizedBox(height: 8),
-                        SigButton.secondary(
-                          palette: p,
-                          label: widget.leaveLabel,
-                          onPressed: () => _exit(false),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            'Connect to Wi-Fi or mobile data to continue playing.',
+                            textAlign: TextAlign.center,
+                            style: SigType.body.copyWith(color: p.textMuted),
+                          ),
+                          const SizedBox(height: 12),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              line,
+                              textAlign: TextAlign.center,
+                              style: SigType.label.copyWith(color: colour),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          SigButton(
+                            palette: p,
+                            label: online
+                                ? 'CONTINUE'
+                                : _checking
+                                ? 'CHECKING…'
+                                : 'RECONNECT',
+                            colour: online ? p.success : p.accent,
+                            onPressed: online
+                                ? () => _exit(true)
+                                : _checking
+                                ? null
+                                : () => unawaited(_reconnect()),
+                          ),
+                          const SizedBox(height: 8),
+                          SigButton.secondary(
+                            palette: p,
+                            label: widget.leaveLabel,
+                            onPressed: () => _exit(false),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

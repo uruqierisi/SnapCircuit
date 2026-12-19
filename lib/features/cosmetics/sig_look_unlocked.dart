@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/features/cosmetics/sig_cosmetic_preview.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
@@ -59,103 +60,106 @@ class _SigLookUnlockedState extends State<SigLookUnlocked>
     return Semantics(
       liveRegion: true,
       label: 'New look unlocked: ${widget.item.name}. Equipped.',
-      child: GestureDetector(
-        onTap: widget.onDone,
-        child: ColoredBox(
-          color: p.scrim,
-          child: SafeArea(
-            child: SigClock(
-              builder: (context, time) => AnimatedBuilder(
-                animation: _in,
-                builder: (context, _) {
-                  final k = _in.value;
-                  final pop = SigMotion.popCurve.transform(
-                    (k / 0.6).clamp(0.0, 1.0),
-                  );
-                  final text = ((k - 0.45) / 0.4).clamp(0.0, 1.0);
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox.square(
-                        dimension: 260,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Positioned.fill(
-                              child: CustomPaint(
-                                painter: _Rays(
-                                  colour: p.gold,
-                                  turn: still ? 0 : time * 0.35,
-                                  strength: k,
-                                ),
-                              ),
-                            ),
-                            Transform.scale(
-                              scale: 0.3 + 0.7 * pop,
-                              child: Container(
-                                width: 170,
-                                height: 170,
-                                decoration: BoxDecoration(
-                                  color: p.surface,
-                                  borderRadius: BorderRadius.circular(
-                                    SigRadii.panel,
+      child: SigSystemBarsRegion(
+        dark: true,
+        child: GestureDetector(
+          onTap: widget.onDone,
+          child: ColoredBox(
+            color: p.scrim,
+            child: SafeArea(
+              child: SigClock(
+                builder: (context, time) => AnimatedBuilder(
+                  animation: _in,
+                  builder: (context, _) {
+                    final k = _in.value;
+                    final pop = SigMotion.popCurve.transform(
+                      (k / 0.6).clamp(0.0, 1.0),
+                    );
+                    final text = ((k - 0.45) / 0.4).clamp(0.0, 1.0);
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox.square(
+                          dimension: 260,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: _Rays(
+                                    colour: p.gold,
+                                    turn: still ? 0 : time * 0.35,
+                                    strength: k,
                                   ),
-                                  border: Border.all(color: p.gold, width: 3),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: p.gold.withValues(alpha: 0.5),
-                                      blurRadius: 24,
+                                ),
+                              ),
+                              Transform.scale(
+                                scale: 0.3 + 0.7 * pop,
+                                child: Container(
+                                  width: 170,
+                                  height: 170,
+                                  decoration: BoxDecoration(
+                                    color: p.surface,
+                                    borderRadius: BorderRadius.circular(
+                                      SigRadii.panel,
                                     ),
-                                  ],
+                                    border: Border.all(color: p.gold, width: 3),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: p.gold.withValues(alpha: 0.5),
+                                        blurRadius: 24,
+                                      ),
+                                    ],
+                                  ),
+                                  padding: const EdgeInsets.all(10),
+                                  child: SigCosmeticPreview(
+                                    palette: p,
+                                    item: widget.item,
+                                    t: still ? 0.6 : time,
+                                  ),
                                 ),
-                                padding: const EdgeInsets.all(10),
-                                child: SigCosmeticPreview(
+                              ),
+                            ],
+                          ),
+                        ),
+                        Opacity(
+                          opacity: text,
+                          child: Column(
+                            children: [
+                              Text(
+                                'NEW LOOK UNLOCKED',
+                                style: SigType.label.copyWith(color: p.gold),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.item.name.toUpperCase(),
+                                style: SigType.headline.copyWith(
+                                  color: p.textOnTray,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'EQUIPPED',
+                                style: SigType.label.copyWith(
+                                  color: p.textOnTray,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              SizedBox(
+                                width: 220,
+                                child: SigButton(
                                   palette: p,
-                                  item: widget.item,
-                                  t: still ? 0.6 : time,
+                                  label: 'GREAT',
+                                  onPressed: widget.onDone,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      Opacity(
-                        opacity: text,
-                        child: Column(
-                          children: [
-                            Text(
-                              'NEW LOOK UNLOCKED',
-                              style: SigType.label.copyWith(color: p.gold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              widget.item.name.toUpperCase(),
-                              style: SigType.headline.copyWith(
-                                color: p.textOnTray,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'EQUIPPED',
-                              style: SigType.label.copyWith(
-                                color: p.textOnTray,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            SizedBox(
-                              width: 220,
-                              child: SigButton(
-                                palette: p,
-                                label: 'GREAT',
-                                onPressed: widget.onDone,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

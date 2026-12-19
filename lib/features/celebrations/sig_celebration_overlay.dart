@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/app/theme/system_bars.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
@@ -151,36 +152,39 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
   Widget build(BuildContext context) {
     final p = widget.palette;
     final count = widget.milestones.length;
-    return Material(
-      color: p.scrim,
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Space.lg),
-            child: GestureDetector(
-              onTap: _skip,
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_reveal, _ambient]),
-                builder: (context, _) {
-                  final t = _reveal.value;
-                  final time =
-                      t * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
-                      _ambient.value * 60;
-                  return SigCelebrationCard(
-                    key: ValueKey(_current.key),
-                    palette: p,
-                    milestone: _current,
-                    t: t,
-                    time: time,
-                    position: count > 1 ? '${_index + 1} OF $count' : null,
-                    still: widget.still,
-                    onContinue: _continue,
-                    onViewCollection: _current is DeviceMilestone
-                        ? () => _leave(CelebrationExit.viewCollection)
-                        : null,
-                  );
-                },
+    return SigSystemBarsRegion(
+      dark: true,
+      child: Material(
+        color: p.scrim,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(Space.lg),
+              child: GestureDetector(
+                onTap: _skip,
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_reveal, _ambient]),
+                  builder: (context, _) {
+                    final t = _reveal.value;
+                    final time =
+                        t * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
+                        _ambient.value * 60;
+                    return SigCelebrationCard(
+                      key: ValueKey(_current.key),
+                      palette: p,
+                      milestone: _current,
+                      t: t,
+                      time: time,
+                      position: count > 1 ? '${_index + 1} OF $count' : null,
+                      still: widget.still,
+                      onContinue: _continue,
+                      onViewCollection: _current is DeviceMilestone
+                          ? () => _leave(CelebrationExit.viewCollection)
+                          : null,
+                    );
+                  },
+                ),
               ),
             ),
           ),
