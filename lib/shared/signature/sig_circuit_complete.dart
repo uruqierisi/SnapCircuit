@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
@@ -107,6 +108,7 @@ class SigCircuitComplete extends StatelessWidget {
                       palette: p,
                       accent: _accent(p),
                       ribbon: ribbon,
+                      crest: prestige == LevelPrestige.superHard,
                     ),
                   ),
                 ),
@@ -140,7 +142,15 @@ class SigCircuitComplete extends StatelessWidget {
 }
 
 class _Plate extends StatelessWidget {
-  const _Plate({required this.palette, required this.accent, this.ribbon});
+  const _Plate({
+    required this.palette,
+    required this.accent,
+    this.ribbon,
+    this.crest = false,
+  });
+
+  /// Super Hard wins carry the violet lightning crest (Part 2 §7).
+  final bool crest;
 
   final SignaturePalette palette;
   final Color accent;
@@ -173,11 +183,19 @@ class _Plate extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SigArt(
-                  size: 28,
-                  draw: (c) =>
-                      c.drawPath(SigIcons.bolt(0.9), Paint()..color = accent),
-                ),
+                if (crest)
+                  Image(
+                    image: ArtAssets.superHardCrest,
+                    width: 44,
+                    height: 44,
+                    filterQuality: FilterQuality.medium,
+                  )
+                else
+                  SigArt(
+                    size: 28,
+                    draw: (c) =>
+                        c.drawPath(SigIcons.bolt(0.9), Paint()..color = accent),
+                  ),
                 const SizedBox(width: 8),
                 Text(
                   'CIRCUIT COMPLETE',

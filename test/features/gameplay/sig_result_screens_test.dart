@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
@@ -23,6 +24,7 @@ import '../../game/board/board_fixtures.dart';
 import '../../helpers/fake_settings_storage.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
+import '../../helpers/render_png.dart';
 import '../../helpers/sig_app.dart';
 import '../../services/fake_save_store.dart';
 
@@ -153,6 +155,9 @@ void main() {
   ) async {
     const size = Size(320, 568);
     await boot(tester, 95, true, 5, size: size);
+    await decodeAll(tester, find.byType(SigGameplayScreen), [
+      ArtAssets.superHardCrest,
+    ]);
     for (final cell in witnessTaps(active(tester), 95)) {
       await tapCell(tester, cell);
     }

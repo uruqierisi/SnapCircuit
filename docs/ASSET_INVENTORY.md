@@ -340,9 +340,11 @@ One more generation within the included credits (node `6:2`, manifest
 | File | Pixels | Size | Manifest name | Processing | Used by |
 |---|---|---|---|---|---|
 | `assets/art/store/remove_ads.webp` | 384² | 20 KB | `milestone_store_18c2` | `tool/art/split_sheet.py` | Remove Ads card |
-| `assets/art/badges/trophy_world.webp` | 384² | 22 KB | same | same | World complete celebration |
-| `assets/art/badges/crest_super_hard.webp` | 384² | 29 KB | same | same | Super Hard victory |
-| `assets/art/badges/sector_gate.webp` | 384² | 29 KB | same | same | Sector milestone |
+| `assets/art/badges/crest_super_hard.webp` | 384² | 29 KB | same | same | Super Hard CIRCUIT COMPLETE plate |
+
+The sheet's world trophy and sector gate are **not bundled**: the world
+and sector cards already show the next island and the sector network
+(the owner's concept), so they stay in `build/art18/part2/out/` only.
 
 ### Phase 18C Part 2 sounds (D-089)
 

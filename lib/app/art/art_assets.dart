@@ -81,9 +81,15 @@ abstract final class ArtAssets {
       AssetImage(dark ? skyNight : skyDay),
       const AssetImage(island),
       for (final pose in MascotPose.values) mascotImage(pose),
+      // Small, and shown the instant a Super Hard level is won.
+      superHardCrest,
     ];
     return Future.wait([for (final i in images) precacheImage(i, context)]);
   }
+
+  /// The Super Hard victory crest, decoded small (Phase 18C Part 2).
+  static ImageProvider get superHardCrest =>
+      ResizeImage(AssetImage(badge('crest_super_hard')), width: 160);
 
   /// Decoded width of every mascot pose: sharp up to about 150 dp tall on
   /// a 2.6× screen, and one shared cache entry per pose at any size.
