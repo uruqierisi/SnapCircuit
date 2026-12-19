@@ -67,6 +67,11 @@ class SigVictory extends StatelessWidget {
   /// Height of Ohmi cheering behind the panel's top-left edge.
   static const double mascotHeight = 124;
 
+  /// Ohmi's resting top, below the stars' top by its largest hop, so its
+  /// whole animation envelope stays inside the area the board is lifted
+  /// clear of (Phase 18B: Ohmi never covers a tile, device or source).
+  static const double mascotTop = mascotHeight * SigVictoryOhmi.travel;
+
   /// Sequence progress 0…1.
   final double t;
   final int level;
@@ -111,7 +116,7 @@ class SigVictory extends StatelessWidget {
           children: [
             Positioned(
               left: 0,
-              top: starOverhang - mascotHeight * 0.74,
+              top: mascotTop,
               child: ExcludeSemantics(
                 child: SigVictoryOhmi(
                   prestige: prestige,

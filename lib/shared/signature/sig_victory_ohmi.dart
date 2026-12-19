@@ -20,6 +20,12 @@ class SigVictoryOhmi extends StatelessWidget {
 
   final LevelPrestige prestige;
   final double time;
+
+  /// Largest upward travel of Ohmi's box (the super hard hop plus the
+  /// idle hover), as a fraction of its height. The victory panel places
+  /// Ohmi this far below the stars' top, so at the top of its hop it
+  /// still never rises over the board (Phase 18B).
+  static const double travel = 0.08 + 0.012;
   final bool still;
   final double arrive;
 

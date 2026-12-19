@@ -8,8 +8,10 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
 
 import '../../game/board/board_fixtures.dart';
 import '../../helpers/pump_app.dart';
@@ -74,6 +76,15 @@ void main() {
         await pumpUntil(tester, find.byType(SigVictory));
         await pumpFrames(tester, total: const Duration(seconds: 3));
         final stars = tester.getRect(find.byType(SigVictory)).top;
+        // Phase 18B: Ohmi's whole hop envelope stays below the board.
+        final ohmi = tester.getRect(
+          find.descendant(
+            of: find.byType(SigVictory),
+            matching: find.byType(SigMascot),
+          ),
+        );
+        const travel = SigVictory.mascotHeight * SigVictoryOhmi.travel;
+        expect(ohmi.top - travel, greaterThanOrEqualTo(board(tester).bottom));
         expect(
           board(tester).bottom,
           lessThanOrEqualTo(stars - SigResultLift.gap + 0.5),
@@ -97,6 +108,16 @@ void main() {
         board(tester).bottom,
         lessThanOrEqualTo(panel - SigResultLift.gap + 0.5),
       );
+      // Phase 18B (L140): the worried Ohmi, at the top of its hover, stays
+      // off every tile and device.
+      final ohmi = tester.getRect(
+        find.descendant(
+          of: find.byType(SigFailure),
+          matching: find.byType(SigMascot),
+        ),
+      );
+      const hover = SigFailure.mascotHeight * 0.012;
+      expect(ohmi.top - hover, greaterThanOrEqualTo(board(tester).bottom));
     });
   }
 }

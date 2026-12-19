@@ -47,7 +47,7 @@ abstract final class SigResultLift {
       area.height,
     ).assembly;
     final panel = failure
-        ? SigFailure.panelHeight
+        ? SigFailure.liftHeight
         : SigVictory.panelHeight + SigVictory.starOverhang;
     return transform(assembly, target(assembly, below - panel - inset), k);
   }
