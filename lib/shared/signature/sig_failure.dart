@@ -183,11 +183,16 @@ class SigFailure extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            lives > 0
-                // The hearts show the lives now; this is after the retry.
-                ? 'Retry uses 1 life  ·  ${lives - 1} of $maxLives left '
-                      'afterwards'
-                : 'No lives left',
+            switch (lives) {
+              // A level needs a life to start (GDD §8): the last one buys
+              // the wait for a refill, not a new attempt (emulator QA).
+              1 => 'Retry uses your last life  ·  then wait for a refill',
+              // The hearts show the lives now; this is after the retry.
+              > 1 =>
+                'Retry uses 1 life  ·  ${lives - 1} of $maxLives left '
+                    'afterwards',
+              _ => 'No lives left',
+            },
             textAlign: TextAlign.center,
             style: SigType.body.copyWith(
               color: p.text,

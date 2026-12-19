@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_life_row.dart';
 
@@ -12,6 +16,7 @@ import '../../game/board/board_fixtures.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
 import '../../helpers/sig_app.dart';
+import '../../services/fake_save_store.dart';
 
 /// Phase 18.11 failure experience. With `--dart-define=FAILURE_OUT=<dir>`
 /// the panel is also written as PNGs (host render, a design aid).
@@ -45,6 +50,30 @@ void main() {
     await pumpFrames(tester, total: const Duration(seconds: 2));
     expect(player(tester).lives.count, lives - 1, reason: 'never twice');
     expect(find.byType(SigFailure), findsNothing);
+  });
+
+  // Phase 18 emulator QA: with one life the panel promised a retry the
+  // player cannot have (a level needs a life to start, GDD §8).
+  testWidgets('the last life says Retry leads to a wait', (tester) async {
+    final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
+    await bootToGame(
+      tester,
+      saves: FakeSaveStore()
+        ..primary = SaveCodec.encodeText(
+          fresh.copyWith(lives: LivesState(count: 1, regenAnchorMs: testNowMs)),
+        ),
+    );
+    await exhaust(tester);
+    await pumpUntil(tester, find.byType(SigFailure));
+    await pumpFrames(tester);
+    expect(
+      find.text('Retry uses your last life  ·  then wait for a refill'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('0 of 5 left'), findsNothing);
+    await tester.tap(find.text('RETRY'));
+    await pumpUntil(tester, find.text('OUT OF LIVES'));
+    expect(player(tester).lives.count, 0);
   });
 
   testWidgets('the heart cracks only once the life is spent', (tester) async {
