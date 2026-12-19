@@ -1875,3 +1875,17 @@ purchase. Prices, packs and the purchase flow are unchanged.
 The Devices tab badge draws only its count ("11", capped at "99+") in the
 tab corner so it never covers the icon at 320 dp; the semantics label is
 still "DEVICES tab, 11 NEW".
+
+## D-088: Part 2 store and delivery (2026-12-19)
+
+The purchase delivery is now a full-screen workshop scene: the delivery
+machine stands on the workshop counter (from `store_workshop`), its belt
+runs and each item lands separately, so a pack of 3 ticks its counter
+0 → 1 → 2 → 3 (`deliveryUnits`, at most 5 per line and 8 in all). The
+success snackbar after a coin purchase is gone; the delivery is the
+confirmation and the text is still announced to screen readers. Remove
+Ads is a full-width card with its own art and Restore Purchases beneath
+it. Pack strings use plurals ("Adds 3 Hints"). Host renders use the
+debug test store's own TEST prices (`DevPurchaseService.testPrice`). The
+catalog (500 / 1,200 / 3,000 coins) and prices are unchanged; no "600"
+pack exists in the code (600 is only an art threshold).

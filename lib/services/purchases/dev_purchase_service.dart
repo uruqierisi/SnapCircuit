@@ -40,6 +40,10 @@ final class DevPurchaseService implements PurchaseService {
     'deal_surge_bundle': 'TEST 9.99',
   };
 
+  /// The labelled test price of [id] (host renders use the same text the
+  /// emulator's test store shows).
+  static String testPrice(String id) => _testPrices[id] ?? 'TEST';
+
   @override
   bool get isLive => true;
 
@@ -52,7 +56,7 @@ final class DevPurchaseService implements PurchaseService {
       StoreProduct(
         id: id,
         title: id.replaceAll('_', ' ').toUpperCase(),
-        price: _testPrices[id] ?? 'TEST',
+        price: testPrice(id),
       ),
   ];
 

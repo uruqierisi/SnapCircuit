@@ -38,7 +38,7 @@ Future<void> _pumpSheet(
           child: SigConfirmSheet(
             palette: p,
             title: '3 × Undo',
-            detail: 'Adds 3 Undo to your boosters.',
+            detail: 'Adds 3 Undos to your boosters.',
             price: 40,
             balance: 200,
             onConfirm: onConfirm ?? () {},
@@ -93,7 +93,7 @@ void main() {
           await _pumpSheet(tester, p, size);
           expect(tester.takeException(), isNull, reason: 'no overflow');
           expect(find.text('3 × UNDO'), findsOneWidget);
-          expect(find.text('Adds 3 Undo to your boosters.'), findsOneWidget);
+          expect(find.text('Adds 3 Undos to your boosters.'), findsOneWidget);
           expect(find.bySemanticsLabel('PRICE 40 coins'), findsOneWidget);
           expect(
             find.bySemanticsLabel('YOUR BALANCE 200 coins'),

@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/features/purchases/sig_power_deal_card.dart';
+import 'package:snap_circuit/features/purchases/sig_remove_ads_card.dart';
 import 'package:snap_circuit/features/rewards/reward_art.dart';
 import 'package:snap_circuit/features/store/sig_product_card.dart';
 import 'package:snap_circuit/features/store/sig_store.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// One real-money offer: what the game delivers, and the store's price.
@@ -59,26 +58,20 @@ class SigStoreOffers extends StatelessWidget {
 
   Widget _pack(SignaturePalette p, SigMoneyOffer o, bool isOwned) {
     final product = o.product;
-    final title = product.removesAds ? 'Remove ads' : '${product.coins} coins';
+    final title = '${product.coins} coins';
     return SigProductCard(
       palette: p,
-      art: product.removesAds
-          ? SigArt(size: 56, draw: (c) => SigIcons.lock(c, p, p.accent))
-          : Image(
-              image: ResizeImage(
-                AssetImage(coinArt(product.coins)),
-                width: RewardArt.decode,
-              ),
-              width: 72,
-              height: 72,
-              filterQuality: FilterQuality.medium,
-            ),
+      art: Image(
+        image: ResizeImage(
+          AssetImage(coinArt(product.coins)),
+          width: RewardArt.decode,
+        ),
+        width: 72,
+        height: 72,
+        filterQuality: FilterQuality.medium,
+      ),
       title: title,
-      detail: product.removesAds
-          ? (isOwned
-                ? 'Owned · no automatic ads'
-                : 'Rewarded ads stay optional')
-          : 'Added at once',
+      detail: 'Added at once',
       price: o.store.price,
       coinPrice: false,
       buyLabel: 'Buy $title for ${o.store.price}',
@@ -109,22 +102,31 @@ class SigStoreOffers extends StatelessWidget {
         const SizedBox(height: 8),
         SigProductGrid(
           children: [
-            for (final o in offers) _pack(p, o, owned.contains(o.product.id)),
+            for (final o in offers)
+              if (!o.product.removesAds)
+                _pack(p, o, owned.contains(o.product.id)),
           ],
         ),
-        const SizedBox(height: 10),
-        Align(
-          alignment: Alignment.centerRight,
-          child: SizedBox(
-            width: 220,
-            child: SigButton.secondary(
-              palette: p,
-              label: 'RESTORE PURCHASES',
-              height: 44,
-              onPressed: enabled ? onRestore : null,
-            ),
+        const SizedBox(height: 12),
+        // Remove Ads gets a full-width card with Restore beneath it; with
+        // no such product on sale, Restore stands alone.
+        if (offers.where((o) => o.product.removesAds).firstOrNull
+            case final ads?)
+          SigRemoveAdsCard(
+            palette: p,
+            price: ads.store.price,
+            owned: owned.contains(ads.product.id),
+            enabled: enabled,
+            onBuy: () => onBuy(ads.product),
+            onRestore: onRestore,
+          )
+        else
+          SigButton.secondary(
+            palette: p,
+            label: 'RESTORE PURCHASES',
+            height: 44,
+            onPressed: enabled ? onRestore : null,
           ),
-        ),
       ],
     );
   }

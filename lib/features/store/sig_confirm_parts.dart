@@ -43,6 +43,13 @@ class SigConfirmStage extends StatelessWidget {
                 dim: 0.35,
               ),
             ),
+            // A spotlight from the workshop lamp onto the product, the
+            // rest of the room pulled into shadow (Part 2 §6B).
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _Spotlight(light: ink.gold, shade: ink.backgroundTop),
+              ),
+            ),
             Positioned(
               left: 10,
               top: 8,
@@ -100,6 +107,50 @@ class SigConfirmStage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Spotlight extends CustomPainter {
+  const _Spotlight({required this.light, required this.shade});
+
+  final Color light;
+  final Color shade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0, -0.2),
+          radius: 0.95,
+          colors: [shade.withValues(alpha: 0), shade.withValues(alpha: 0.6)],
+          stops: const [0.35, 1],
+        ).createShader(rect),
+    );
+    final cone = Path()
+      ..moveTo(w * 0.44, 0)
+      ..lineTo(w * 0.56, 0)
+      ..lineTo(w * 0.72, h * 0.78)
+      ..lineTo(w * 0.28, h * 0.78)
+      ..close();
+    canvas.drawPath(
+      cone,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [light.withValues(alpha: 0.22), light.withValues(alpha: 0)],
+        ).createShader(rect)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Spotlight old) =>
+      old.light != light || old.shade != shade;
 }
 
 /// The transaction, set apart like a receipt.
@@ -182,6 +233,25 @@ class _PedestalState extends State<SigConfirmPedestal>
                         p.energyOf(0).withValues(alpha: 0),
                       ],
                     ),
+                  ),
+                ),
+              ),
+              // Contact shadow on the counter: tighter as the product dips.
+              Positioned(
+                bottom: 8,
+                child: Container(
+                  width: 70 + y * 2,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(
+                      Radius.elliptical(40, 6),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: p.shadow.withValues(alpha: 0.7),
+                        blurRadius: 8,
+                      ),
+                    ],
                   ),
                 ),
               ),

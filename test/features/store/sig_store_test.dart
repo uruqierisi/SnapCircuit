@@ -46,7 +46,13 @@ void main() {
     expect(find.bySemanticsLabel('HINT now 3'), findsOneWidget);
     await pumpFrames(tester, total: const Duration(seconds: 2));
     expect(find.byType(SigPurchaseDelivery), findsNothing);
-    expect(find.text('3 × Hint added to your boosters.'), findsOneWidget);
+    // Part 2: the delivery is the success message; no snackbar repeats
+    // it, but screen readers still hear it.
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      tester.takeAnnouncements().map((a) => a.message),
+      contains('3 Hints added to your boosters.'),
+    );
     expect(player(tester).wallet.balance, 95, reason: 'charged once');
     expect(player(tester).inventory.count(BoosterType.hint), 3);
   });

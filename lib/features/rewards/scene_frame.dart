@@ -54,6 +54,11 @@ abstract final class SceneFixtures {
   /// Portrait backdrops are 1024 × 1536.
   static const double portraitAspect = 1024 / 1536;
 
+  /// The store workshop is 1200 × 800; its marble counter top runs from
+  /// 0.68 (back edge) to 0.79 (front edge) of the height.
+  static const double workshopAspect = 1.5;
+  static const double workshopCounter = 0.735;
+
   /// Spin chamber: the ring recess in the back wall (centre, inner and
   /// outer radius as width fractions), the prize plinth top, and the two
   /// glowing conduits down the side walls.

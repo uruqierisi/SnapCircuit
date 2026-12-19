@@ -14,6 +14,7 @@ import 'package:snap_circuit/game/progression/player_store.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/game/purchases/purchase_catalog.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/services/purchases/dev_purchase_service.dart';
 import 'package:snap_circuit/services/purchases/purchase_service.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 
@@ -116,7 +117,11 @@ void main() {
     await size(tester, 360, 740);
     SigMoneyOffer offer(String id) => (
       product: PurchaseCatalog.standard.byId(id)!,
-      store: StoreProduct(id: id, title: id, price: 'TEST 1.99'),
+      store: StoreProduct(
+        id: id,
+        title: id,
+        price: DevPurchaseService.testPrice(id),
+      ),
     );
     final bought = <String>[];
     const p = SignaturePalette.darkMode;
@@ -205,14 +210,27 @@ void main() {
     );
     await decodeAll(tester, find.byType(SigPurchaseDelivery), [
       ResizeImage(AssetImage(ArtAssets.store('delivery_machine')), width: 384),
+      SceneBackdrop.image('store_workshop'),
       for (final l in lines) RewardArt.image(l),
       for (final pose in MascotPose.values) ArtAssets.mascotImage(pose),
     ]);
     final total = SigMotion.purchaseDelivery.inMilliseconds;
     expect(total, inInclusiveRange(1500, 2500));
-    for (var t = 0; t < total * 0.8; t += 16) {
+    // Part 2: the three Undos land one by one, ticking the counter.
+    final seen = <String>{};
+    for (var t = 0; t < total * 0.42; t += 16) {
       await tester.pump(const Duration(milliseconds: 16));
+      for (final n in ['1', '2', '3']) {
+        if (find.text(n).evaluate().isNotEmpty) seen.add(n);
+      }
     }
+    for (var t = (total * 0.42).ceil(); t < total * 0.8; t += 16) {
+      await tester.pump(const Duration(milliseconds: 16));
+      for (final n in ['1', '2', '3']) {
+        if (find.text(n).evaluate().isNotEmpty) seen.add(n);
+      }
+    }
+    expect(seen, containsAll(['1', '2', '3']));
     expect(find.text('PURCHASE SUCCESSFUL'), findsOneWidget);
     expect(find.bySemanticsLabel('UNDO now 3'), findsOneWidget);
     await capturePng(tester, _shot, '20_store/delivery');
@@ -220,7 +238,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(closed, 1, reason: 'closes once');
-    expect(sounds.where((s) => s == SigSound.rewardReveal), hasLength(1));
+    // One cue per item landing.
+    expect(sounds.where((s) => s == SigSound.rewardReveal), hasLength(3));
     // A late tap does not close twice.
     await tester.tap(find.byType(SigPurchaseDelivery));
     await tester.pump();

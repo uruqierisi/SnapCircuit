@@ -330,3 +330,16 @@ the app.
 | `assets/art/store/{coin_reactor,booster_toolkit}.webp` | 384² | 57 KB | `store_products` | same | **Bundled, not yet used** (no product of that size; booster toolkit header not built) |
 | `assets/art/badges/journey_pylon.webp` | 384² | 17 KB | `badges_18c` | same | Journey Claim All source |
 | `assets/art/badges/{badge_discovery,badge_collection,medal_bronze,medal_silver,medal_gold}.webp` | 384² | 91 KB | `badges_18c` | same | **Bundled, not yet used** (achievement medals and Home badges are remaining work) |
+
+### Phase 18C Part 2 additions (D-088)
+
+One more generation within the included credits (node `6:2`, manifest
+`milestone_store_18c2`), split with `tool/art/split_sheet.py --cols 2
+--rows 2 --size 384`. Raw sheet: `build/art18/part2/` (gitignored).
+
+| File | Pixels | Size | Manifest name | Processing | Used by |
+|---|---|---|---|---|---|
+| `assets/art/store/remove_ads.webp` | 384² | 20 KB | `milestone_store_18c2` | `tool/art/split_sheet.py` | Remove Ads card |
+| `assets/art/badges/trophy_world.webp` | 384² | 22 KB | same | same | World complete celebration |
+| `assets/art/badges/crest_super_hard.webp` | 384² | 29 KB | same | same | Super Hard victory |
+| `assets/art/badges/sector_gate.webp` | 384² | 29 KB | same | same | Sector milestone |

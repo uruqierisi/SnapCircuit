@@ -41,7 +41,7 @@ void main() {
               child: SigConfirmSheet(
                 palette: p,
                 title: '3 × Hint',
-                detail: 'Adds 3 Hint to your boosters.',
+                detail: 'Adds 3 Hints to your boosters.',
                 price: 105,
                 balance: balance,
                 art: Image(

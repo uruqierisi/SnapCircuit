@@ -35,7 +35,7 @@ class SigConfirmSheet extends StatefulWidget {
   /// The product, e.g. "3 × Undo".
   final String title;
 
-  /// What the player receives, e.g. "Adds 3 Undo to your boosters."
+  /// What the player receives, e.g. "Adds 3 Undos to your boosters."
   final String detail;
   final int price;
 

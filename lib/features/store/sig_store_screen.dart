@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
@@ -191,11 +192,11 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
       onBuy: (pack) => unawaited(
         confirm(
           '${pack.count} × ${pack.booster.label}',
-          'Adds ${pack.count} ${pack.booster.label} to your boosters.',
+          'Adds ${_items(pack.count, pack.booster.label)} to your boosters.',
           _productArt(ArtAssets.reward('booster_${pack.booster.code}')),
           pack.price,
           (player, config, now) => player.buyPack(pack, config, nowMs: now),
-          '${pack.count} × ${pack.booster.label} added to your boosters.',
+          '${_items(pack.count, pack.booster.label)} added to your boosters.',
         ),
       ),
       onRefill: () => unawaited(
@@ -274,10 +275,16 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
       } finally {
         if (mounted) setState(() => _presenting = false);
       }
+      // The delivery itself shows success; screen readers hear it too
+      // (Part 2: no redundant success snackbar).
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(done)));
+        unawaited(
+          SemanticsService.sendAnnouncement(
+            View.of(context),
+            done,
+            Directionality.of(context),
+          ),
+        );
       }
       return;
     }
@@ -286,6 +293,10 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
       ?..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('Nothing was charged.')));
   }
+
+  /// "1 Hint", "3 Hints", "2 Free Turns".
+  static String _items(int count, String label) =>
+      count == 1 ? '1 $label' : '$count ${label}s';
 
   /// The product's own illustration for the confirmation panel.
   static Widget _productArt(String asset) => Image(

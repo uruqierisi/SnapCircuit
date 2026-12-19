@@ -136,6 +136,18 @@ abstract final class SigIcons {
     );
   }
 
+  /// A solid arrow pointing right, in the unit square (drawn, so it never
+  /// depends on the Material icon font).
+  static Path arrowRight() => SigInk.poly(const [
+    Offset(-0.9, -0.22),
+    Offset(0.15, -0.22),
+    Offset(0.15, -0.65),
+    Offset(0.95, 0),
+    Offset(0.15, 0.65),
+    Offset(0.15, 0.22),
+    Offset(-0.9, 0.22),
+  ]);
+
   /// The lightning bolt, centred, scaled to [k].
   static Path bolt(double k) => SigInk.poly([
     Offset(0.12 * k, -1.0 * k),
