@@ -160,6 +160,29 @@ void main() {
       );
     });
 
+    test('the owner validation case: 26 rewards, 1500 to 1860 coins', () {
+      // Phase 18C §7: levels 1–260 done, 1,500 coins, nothing claimed.
+      final p = player(260);
+      final start = PlayerState(
+        progress: p.progress,
+        wallet: Wallet(balance: 1500),
+        lives: p.lives,
+        rewards: p.rewards,
+      );
+      final levels = start.claimableJourney(track);
+      expect(levels, hasLength(26));
+      final after = updated(
+        start.claimJourneyAll(levels, track, config, nowMs: 1),
+      );
+      expect(after.wallet.balance, 1860);
+      expect(after.inventory.count(BoosterType.hammer), 1);
+      expect(after.inventory.count(BoosterType.hint), 2);
+      expect(after.inventory.count(BoosterType.undo), 1);
+      expect(after.inventory.count(BoosterType.freeTurn), 1);
+      expect(after.inventory.count(BoosterType.shuffle), 0);
+      expect(after.claimableJourney(track), isEmpty);
+    });
+
     test('claim all skips nodes that are not claimable', () {
       final p = updated(
         player(20).claimJourneyAll([10, 20, 30], track, config, nowMs: 1),

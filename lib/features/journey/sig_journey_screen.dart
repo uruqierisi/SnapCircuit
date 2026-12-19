@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
@@ -107,6 +108,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
               : RewardIntensity.standard,
           feedback: feedback,
           coinTarget: _coinKey,
+          source: ArtAssets.badge('journey_pylon'),
         );
         return;
       }

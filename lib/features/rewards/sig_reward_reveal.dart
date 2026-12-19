@@ -12,6 +12,7 @@ import 'package:snap_circuit/features/rewards/sig_reward_stage.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 import 'package:snap_circuit/shared/signature/sig_reward_flight.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
@@ -31,6 +32,7 @@ Future<void> showRewardReveal(
   GlobalKey? coinTarget,
   SignaturePalette? palette,
   Duration? autoCollect,
+  String? source,
 }) async {
   final lines = delta.gains;
   if (lines.isEmpty) return;
@@ -49,6 +51,7 @@ Future<void> showRewardReveal(
       feedback: feedback,
       coinTarget: coinTarget,
       autoCollect: autoCollect,
+      source: source,
       onDone: () => Navigator.of(context).pop(),
     ),
     transitionBuilder: (context, a, _, child) =>
@@ -67,8 +70,13 @@ class SigRewardReveal extends StatefulWidget {
     this.feedback = const SigFeedbackSilent(),
     this.coinTarget,
     this.autoCollect,
+    this.source,
     super.key,
   });
+
+  /// Art of where the rewards come from (the Journey pylon), shown lit
+  /// on its base with Ohmi beside it, larger than the usual cheer.
+  final String? source;
 
   final SignaturePalette palette;
   final List<RewardLine> lines;
@@ -254,7 +262,19 @@ class _SigRewardRevealState extends State<SigRewardReveal>
             ),
           ),
           const SizedBox(height: 12),
-          if (major)
+          if (widget.source case final art?)
+            Opacity(
+              opacity: fade,
+              child: ExcludeSemantics(
+                child: _Source(
+                  art: art,
+                  lit: t,
+                  time: time,
+                  still: MediaQuery.disableAnimationsOf(context),
+                ),
+              ),
+            )
+          else if (major)
             Opacity(
               opacity: fade,
               child: ExcludeSemantics(
@@ -275,6 +295,70 @@ class _SigRewardRevealState extends State<SigRewardReveal>
               colour: p.success,
               onPressed: settled ? () => unawaited(_tap()) : null,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The rewards' source on a glowing base, with Ohmi presenting it.
+class _Source extends StatelessWidget {
+  const _Source({
+    required this.art,
+    required this.lit,
+    required this.time,
+    required this.still,
+  });
+
+  final String art;
+  final double lit;
+  final double time;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) {
+    const p = SignaturePalette.darkMode;
+    // Short screens keep room for the rewards and COLLECT.
+    final h = MediaQuery.sizeOf(context).height < 640 ? 60.0 : 124.0;
+    return SizedBox(
+      height: h + 8,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          SigOhmiActor(
+            act: lit < 1 ? OhmiAct.present : OhmiAct.celebrate,
+            height: h,
+            time: time,
+            look: const Offset(0.9, -0.2),
+            still: still,
+          ),
+          const SizedBox(width: 8),
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              Container(
+                width: h,
+                height: h * 0.22,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(
+                    Radius.elliptical(h / 2, h * 0.11),
+                  ),
+                  gradient: RadialGradient(
+                    colors: [
+                      p.energyOf(0).withValues(alpha: 0.6 * lit),
+                      p.energyOf(0).withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+              Image(
+                image: ResizeImage(AssetImage(art), width: 384),
+                height: h,
+                filterQuality: FilterQuality.medium,
+              ),
+            ],
           ),
         ],
       ),
