@@ -79,6 +79,8 @@ class SigOhmiActor extends StatelessWidget {
     OhmiAct.operate => MascotEmote.focused,
     OhmiAct.think => MascotEmote.thinking,
     OhmiAct.sad => MascotEmote.sad,
+    // The device switching on in front of Ohmi (Part 2 §9).
+    OhmiAct.discover => MascotEmote.surprised,
     OhmiAct.celebrate => MascotEmote.starstruck,
     OhmiAct.proud => MascotEmote.proud,
     _ => MascotEmote.happy,

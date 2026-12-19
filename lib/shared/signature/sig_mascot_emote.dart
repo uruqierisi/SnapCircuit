@@ -24,6 +24,10 @@ enum MascotEmote {
 
   /// One eye squinting, gaze up and aside, a flat mouth (thinking).
   thinking,
+
+  /// Wide eyes under raised brows and a small round mouth (Part 2: the
+  /// moment a device switches on).
+  surprised,
 }
 
 /// The emote drawing on Ohmi's visor, shared by the eye painter.

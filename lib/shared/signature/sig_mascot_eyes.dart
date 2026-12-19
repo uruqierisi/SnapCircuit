@@ -66,6 +66,10 @@ class MascotEyePainter extends CustomPainter {
         case MascotPose.cheer:
           _happy(canvas, c, eyeW, eyeH, fill, glow);
         case MascotPose.idle || MascotPose.point || MascotPose.worried
+            when emote == MascotEmote.surprised:
+          _round(canvas, c, eyeW * 1.12, eyeH * 1.1, 0, fill, glow, core);
+          _brow(canvas, c - Offset(0, eyeH * 0.18), side, eyeW, eyeH, 0, fill);
+        case MascotPose.idle || MascotPose.point || MascotPose.worried
             when emote == MascotEmote.sad:
           _sad(canvas, c, side, eyeW, eyeH, e.lid, fill, glow, core);
         case MascotPose.worried:
@@ -105,6 +109,12 @@ class MascotEyePainter extends CustomPainter {
     switch (emote) {
       case MascotEmote.sad when pose != MascotPose.cheer:
         _arc(canvas, mouth, visor.width * 0.09, -0.5, fill);
+      case MascotEmote.surprised when pose != MascotPose.cheer:
+        canvas.drawCircle(
+          mouth,
+          visor.width * 0.04,
+          _stroke(fill, visor.width * 0.025),
+        );
       case MascotEmote.thinking when pose != MascotPose.cheer:
         canvas.drawLine(
           mouth + Offset(-visor.width * 0.05, 0),
