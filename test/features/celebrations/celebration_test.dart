@@ -90,10 +90,15 @@ void main() {
     expect(find.text('DEVICE COLLECTION · 1 / 10'), findsOneWidget);
     await tester.tap(find.text('CONTINUE'));
     await pumpFrames(tester, total: const Duration(seconds: 3));
-    expect(find.text('SECTOR UNLOCKED'), findsOneWidget);
+    // Phase 18B: levels 1–100 are World 1 · Sector 1; its ten named
+    // units are checkpoints.
+    expect(find.text('CHECKPOINT REACHED'), findsOneWidget);
     expect(find.text('RELAY YARD'), findsOneWidget);
-    expect(find.text('SECTOR 2 OF 10 · LEVELS 11–20'), findsOneWidget);
-    await tester.tap(find.text('ENTER SECTOR'));
+    expect(
+      find.text('SECTOR 1 · CHECKPOINT 2 OF 10 · LEVELS 11–20'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('CONTINUE'));
     await pumpFrames(tester, total: const Duration(seconds: 1));
     expect(find.byType(SigCelebrationOverlay), findsNothing);
     expect(find.text('NEXT LEVEL'), findsOneWidget, reason: 'victory stays');
@@ -135,8 +140,8 @@ void main() {
     expect(find.text('DEVICE COLLECTION · 1 / 10'), findsOneWidget);
     await tester.tap(find.text('CONTINUE'));
     await tester.pump();
-    expect(find.text('ENTER SECTOR'), findsOneWidget);
-    await tester.tap(find.text('ENTER SECTOR'));
+    expect(find.text('CHECKPOINT REACHED'), findsOneWidget);
+    await tester.tap(find.text('CONTINUE'));
     await pumpFrames(tester);
     expect(find.byType(SigCelebrationOverlay), findsNothing);
   });
@@ -217,7 +222,7 @@ void main() {
           expect(tester.takeException(), isNull);
           await tester.pump(const Duration(milliseconds: 1400));
           expect(tester.takeException(), isNull);
-          await tester.tap(find.text(i == 1 ? 'ENTER SECTOR' : 'CONTINUE'));
+          await tester.tap(find.text('CONTINUE'));
           await tester.pump();
         }
         expect(exits, [CelebrationExit.continued]);

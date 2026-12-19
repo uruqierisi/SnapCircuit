@@ -62,6 +62,7 @@ void main() {
         final tag = [
           'NEW DEVICE UNLOCKED',
           'SECTOR UNLOCKED',
+          'CHECKPOINT REACHED',
           'NEW WORLD UNLOCKED',
         ].where((s) => find.text(s).evaluate().isNotEmpty).firstOrNull;
         seen.add(tag ?? 'other');

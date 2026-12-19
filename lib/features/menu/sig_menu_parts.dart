@@ -27,7 +27,8 @@ class SigMenuProgress extends StatelessWidget {
     const size = CampaignSectors.size;
     return Semantics(
       label:
-          'Sector ${sector + 1}, ${progress.sectorCompleted(sector)} of '
+          'Checkpoint ${CampaignSectors.checkpointOf(current)}, '
+          '${progress.sectorCompleted(sector)} of '
           '$size levels complete, ${progress.totalStars} stars',
       excludeSemantics: true,
       child: Column(

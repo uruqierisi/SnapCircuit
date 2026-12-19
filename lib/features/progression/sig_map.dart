@@ -310,7 +310,7 @@ class _Header extends StatelessWidget {
                 ),
                 Text(
                   progress.current <= CampaignStructure.levelsPerSector
-                      ? 'NOW IN SECTOR ${sector + 1} · '
+                      ? 'NOW AT CHECKPOINT ${sector + 1} · '
                             '${CampaignSectors.nameOf(sector).toUpperCase()}'
                       : 'NOW AT LEVEL ${progress.current}',
                   style: SigType.label.copyWith(color: p.textMuted),

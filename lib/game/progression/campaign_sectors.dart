@@ -35,22 +35,31 @@ abstract final class CampaignSectors {
       ? names[sector]
       : 'Checkpoint ${sector % names.length + 1}';
 
-  /// Where [level] sits, for labels: "SECTOR 3 · COPPER FLATS" in the
-  /// original 100 levels, "WORLD 11 · SECTOR 3 · CHECKPOINT 4" after them.
+  /// 1-based checkpoint (10-level unit) of [level] within its 100-level
+  /// sector.
+  static int checkpointOf(int level) =>
+      sectorOf(level) % (CampaignStructure.levelsPerSector ~/ size) + 1;
+
+  /// Where [level] sits, for every label (Phase 18B: one hierarchy,
+  /// World › Sector › Checkpoint › Level, D-070). The original 100 levels
+  /// are World 1 · Sector 1; their ten named units are its checkpoints:
+  /// "WORLD 1 · SECTOR 1 · CHECKPOINT 3 · COPPER FLATS", then
+  /// "WORLD 1 · SECTOR 2 · CHECKPOINT 4" for level 140.
   static String placeOf(int level) {
     final sector = sectorOf(level);
-    if (sector < names.length) {
-      return 'SECTOR ${sector + 1} · ${nameOf(sector).toUpperCase()}';
-    }
-    return 'WORLD ${CampaignStructure.worldOf(level) + 1} · '
+    final place =
+        'WORLD ${CampaignStructure.worldOf(level) + 1} · '
         'SECTOR ${CampaignStructure.sectorInWorld(level) + 1} · '
-        'CHECKPOINT ${sector % names.length + 1}';
+        'CHECKPOINT ${checkpointOf(level)}';
+    return sector < names.length
+        ? '$place · ${nameOf(sector).toUpperCase()}'
+        : place;
   }
 
-  /// Plate title of [sector]: "SECTOR 3" for the original ten, the level
-  /// range after them.
+  /// Plate title of [sector] (a 10-level unit) on the map: "CHECKPOINT 3"
+  /// for the original ten, the level range after them.
   static String titleOf(int sector) => sector < names.length
-      ? 'SECTOR ${sector + 1}'
+      ? 'CHECKPOINT ${sector + 1}'
       : 'LEVELS ${sector * size + 1}–${(sector + 1) * size}';
 
   /// Whether [level] closes its sector.

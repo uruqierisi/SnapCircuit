@@ -137,6 +137,6 @@ void main() {
       SignaturePalette.light,
     );
     expect(find.text('WORLDS'), findsNothing);
-    expect(find.textContaining('NOW IN SECTOR 5'), findsOneWidget);
+    expect(find.textContaining('NOW AT CHECKPOINT 5'), findsOneWidget);
   });
 }

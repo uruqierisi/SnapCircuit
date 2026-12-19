@@ -84,7 +84,7 @@ void main() {
       await shot('05_sector_unlocked');
       expect(find.text('RELAY YARD'), findsOneWidget);
 
-      await tester.tap(find.text('ENTER SECTOR'));
+      await tester.tap(find.text('CONTINUE'));
       await run(tester, beat);
       expect(find.byType(SigCelebrationCard), findsNothing);
       await shot('06_back_to_victory');

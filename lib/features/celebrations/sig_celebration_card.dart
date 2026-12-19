@@ -52,12 +52,14 @@ class SigCelebrationCard extends StatelessWidget {
       line: SigDeviceDetail.describe(device),
       action: 'CONTINUE',
     ),
+    // The original 100 levels' ten named units are checkpoints of
+    // World 1 · Sector 1 (Phase 18B, one hierarchy with level 101 on).
     SectorMilestone(:final sector) => (
-      tag: 'SECTOR UNLOCKED',
+      tag: 'CHECKPOINT REACHED',
       tone: p.accent,
       name: CampaignSectors.nameOf(sector).toUpperCase(),
       line: 'A new part of the network is live.',
-      action: 'ENTER SECTOR',
+      action: 'CONTINUE',
     ),
     ZoneMilestone(:final world, :final inWorld, :final firstLevel) => (
       tag: 'SECTOR UNLOCKED',
@@ -115,7 +117,7 @@ class SigCelebrationCard extends StatelessWidget {
         ) =>
           (
             label:
-                'SECTOR ${sector + 1} OF $sectors · '
+                'SECTOR 1 · CHECKPOINT ${sector + 1} OF $sectors · '
                 'LEVELS $firstLevel–$lastLevel',
             from: sector / sectors,
             to: (sector + 1) / sectors,
