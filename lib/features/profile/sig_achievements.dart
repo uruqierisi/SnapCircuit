@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/medal_colors.dart';
 import 'package:snap_circuit/game/progression/achievements.dart';
-import 'package:snap_circuit/shared/signature/sig_icons.dart';
-import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
 /// Achievement medals (Phase 17.7): a metal medal per achievement whose
 /// tier shows in its metal, with a ring filling toward the next goal and
@@ -75,21 +74,23 @@ class _Medal extends StatelessWidget {
             child: CustomPaint(
               painter: _MedalPainter(p, s.tier, share),
               child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: SigArt(
-                  size: 40,
-                  draw: (c) => _icon(c, p, a.metric, s.tier),
-                ),
+                padding: const EdgeInsets.all(12),
+                child: _Emblem(metric: a.metric, earned: s.tier.index > 0),
               ),
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            a.title,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            style: SigType.label.copyWith(color: p.text, fontSize: 11),
-          ),
+          // One word per line, each shrinking to fit rather than breaking
+          // mid-word on narrow phones ("Perfectionist" at 320 dp).
+          for (final word in a.title.split(' '))
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                word,
+                maxLines: 1,
+                style: SigType.label.copyWith(color: p.text, fontSize: 11),
+              ),
+            ),
           Text(
             next == null ? '${s.value}' : '${s.value} / $next',
             style: SigType.label.copyWith(color: p.textMuted, fontSize: 11),
@@ -98,26 +99,53 @@ class _Medal extends StatelessWidget {
       ),
     );
   }
+}
 
-  static void _icon(
-    Canvas c,
-    SignaturePalette p,
-    AchievementMetric metric,
-    AchievementTier tier,
-  ) {
-    final ink = tier == AchievementTier.none ? p.textMuted : p.casing;
-    if (tier == AchievementTier.none && metric == AchievementMetric.spins) {
-      c.drawPath(SigIcons.bolt(0.85), Paint()..color = ink);
-      return;
-    }
-    switch (metric) {
-      case AchievementMetric.stars || AchievementMetric.perfect:
-        SigIcons.star(c, p, fill: tier == AchievementTier.none ? 0 : 1);
-      case AchievementMetric.spins:
-        SigIcons.coin(c, p);
-      case _:
-        c.drawPath(SigIcons.bolt(0.85), Paint()..color = ink);
-    }
+/// The achievement's own illustration (Phase 18B). Not earned yet: the
+/// same emblem without colour, so the goal is visible but clearly locked.
+class _Emblem extends StatelessWidget {
+  const _Emblem({required this.metric, required this.earned});
+
+  final AchievementMetric metric;
+  final bool earned;
+
+  static String nameOf(AchievementMetric metric) => switch (metric) {
+    AchievementMetric.levels => 'circuit_runner',
+    AchievementMetric.perfect => 'perfectionist',
+    AchievementMetric.stars => 'star_collector',
+    AchievementMetric.devices => 'device_collector',
+    AchievementMetric.emblems => 'world_powerer',
+    AchievementMetric.wins => 'spark_veteran',
+    AchievementMetric.spins => 'lucky_spinner',
+    AchievementMetric.looks => 'style_maker',
+  };
+
+  /// Luminance weights (Rec. 709): colour to grey.
+  static const List<double> _grey = [
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0.2126, 0.7152, 0.0722, 0, 0, //
+    0, 0, 0, 1, 0,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image(
+      image: ResizeImage(
+        AssetImage(ArtAssets.achievement(nameOf(metric))),
+        width: 192,
+      ),
+      filterQuality: FilterQuality.medium,
+      gaplessPlayback: true,
+    );
+    if (earned) return image;
+    return Opacity(
+      opacity: 0.55,
+      child: ColorFiltered(
+        colorFilter: const ColorFilter.matrix(_grey),
+        child: image,
+      ),
+    );
   }
 }
 
