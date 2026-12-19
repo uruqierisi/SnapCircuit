@@ -287,3 +287,13 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   then `flutter drive --profile` `phase5_5_perf_test` for frame timing
   (`docs/PHASE18_PERFORMANCE_REPORT.md` §3.4). Runner scripts live in
   the gitignored `build/art18/`.
+- **Phase 18B (2026-12-19):** implemented on `feature/phase-18-premium-quality`
+  (`docs/PHASE18B_REPORT.md`), last code commit `d559b98`; not pushed, Phase 19
+  not started. Emulator scenes: build once with the emulator closed
+  (`flutter build apk --profile -P snapTestId=true -t
+  integration_test/phase18_hardware_scenes_test.dart`, copy to
+  `build/qa_apk/qa_scenes18b.apk`), stop the Gradle daemon (≈2 GB), boot
+  `Pixel_10_API_37`, then `bash build/art18/emu_scene_18b.sh <scene>
+  <light|dark>`; the scene is chosen at run time through
+  `debug.snapqa.scene`. **Resume point:** owner review on a phone (checkpoint
+  in the report §8), then the art and audio in `docs/PHASE18B_MISSING_ASSETS.md`.
