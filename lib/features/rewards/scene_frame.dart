@@ -15,6 +15,10 @@ class SceneFrame {
     double zoom = 1,
   }) : image = _zoomed(_cover(screen, aspect), zoom);
 
+  /// A backdrop placed at [image] (screen rectangle), for scenes that
+  /// lay the art out around their own reserved regions.
+  const SceneFrame.fromRect(this.image);
+
   /// [zoom] > 1 enlarges the art about its top centre, pushing the lower
   /// fixtures down and cropping the empty floor (crate bay).
   static Rect _zoomed(Rect r, double zoom) => Rect.fromLTWH(
@@ -98,8 +102,13 @@ class SceneBackdrop extends StatelessWidget {
     this.dim = 0,
     this.zoom = 1,
     this.aspect = SceneFixtures.portraitAspect,
+    this.placed,
     super.key,
   });
+
+  /// Where the art goes, when the scene placed it itself
+  /// ([SceneFrame.fromRect]); otherwise it covers the screen.
+  final Rect? placed;
 
   /// The art's width / height.
   final double aspect;
@@ -132,7 +141,9 @@ class SceneBackdrop extends StatelessWidget {
         ColoredBox(color: shade),
         LayoutBuilder(
           builder: (context, box) {
-            final r = SceneFrame(box.biggest, zoom: zoom, aspect: aspect).image;
+            final r =
+                placed ??
+                SceneFrame(box.biggest, zoom: zoom, aspect: aspect).image;
             return Stack(
               children: [
                 Positioned.fromRect(
@@ -144,6 +155,47 @@ class SceneBackdrop extends StatelessWidget {
                     gaplessPlayback: true,
                   ),
                 ),
+                // A placed backdrop narrower than the screen fades out
+                // at its sides.
+                if (placed != null && r.left > 0)
+                  for (final left in [true, false])
+                    Positioned(
+                      left: left ? r.left - 1 : r.right - r.width * 0.12,
+                      width: r.width * 0.12 + 1,
+                      top: r.top,
+                      height: r.height,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: left
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight,
+                            end: left
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft,
+                            colors: [shade, shade.withValues(alpha: 0)],
+                          ),
+                        ),
+                      ),
+                    ),
+                // A placed backdrop may end above the screen's foot: it
+                // fades into the shade instead of stopping on an edge.
+                if (placed != null && r.bottom < box.maxHeight)
+                  Positioned(
+                    left: r.left,
+                    width: r.width,
+                    top: r.bottom - r.height * 0.18,
+                    height: r.height * 0.18 + 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [shade.withValues(alpha: 0), shade],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             );
           },

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
@@ -32,7 +33,11 @@ class DiscoveryLabPainter extends CustomPainter {
     required this.style,
     required this.colour,
     required this.warm,
+    this.extentFraction = 0.18,
   });
+
+  /// The device's half-size as a fraction of the art's width.
+  final double extentFraction;
 
   final SceneFrame frame;
 
@@ -50,7 +55,7 @@ class DiscoveryLabPainter extends CustomPainter {
 
   /// Where the device stands: centred a little above the platform top.
   Offset get centre => frame.at(0.5, SceneFixtures.labPlatform.dy - 0.09);
-  double get extent => frame.w(0.18);
+  double get extent => frame.w(extentFraction);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -162,12 +167,30 @@ class DiscoveryLabPainter extends CustomPainter {
   }
 
   void _device(Canvas canvas, double lit) {
-    final hop = style == DeviceKind.robot && lit >= 1
-        ? -math.max(0, math.sin(time * 3.2)) * extent * 0.12
-        : 0.0;
+    final s = since;
+    var dx = 0.0;
+    var dy = 0.0;
+    var scale = 1.0;
+    if (lit > 0) {
+      switch (style) {
+        case DeviceKind.robot:
+          // Wakes with a stretch, then hops now and then.
+          if (s < 0.5) scale += 0.08 * math.sin(math.pi * s / 0.5);
+          if (s > 0.8) {
+            dy = -math.max(0, math.sin((s - 0.8) * 3.2)) * extent * 0.12;
+          }
+        case DeviceKind.fan:
+          // A fine hum once at speed.
+          final hum = math.min(1.0, s / 1.2);
+          dx = math.sin(time * 70) * extent * 0.008 * hum;
+        case DeviceKind.lamp || DeviceKind.battery:
+          break;
+      }
+    }
     canvas
       ..save()
-      ..translate(centre.dx, centre.dy + hop);
+      ..translate(centre.dx + dx, centre.dy + dy)
+      ..scale(scale);
     art(canvas, extent, lit, time);
     canvas.restore();
   }
@@ -190,30 +213,7 @@ class DiscoveryLabPainter extends CustomPainter {
             ).createShader(Rect.fromCircle(center: c, radius: r * 1.7)),
         );
       case DeviceKind.fan:
-        final air = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = r * 0.05
-          ..color = colour.withValues(alpha: 0.5 * lit);
-        for (var i = 0; i < 3; i++) {
-          final k = (time * 0.6 + i / 3) % 1;
-          final rad = r * (1.1 + 0.7 * k);
-          final start = -math.pi * 0.25 + i * 0.3;
-          canvas.drawArc(
-            Rect.fromCircle(center: c, radius: rad),
-            start,
-            0.9,
-            false,
-            air..color = colour.withValues(alpha: 0.55 * lit * (1 - k)),
-          );
-          canvas.drawArc(
-            Rect.fromCircle(center: c, radius: rad),
-            start + math.pi,
-            0.9,
-            false,
-            air,
-          );
-        }
+        _fan(canvas, c, r, lit);
       case DeviceKind.robot:
         final sweep = math.sin(time * 1.4) * 0.5;
         final beam = Path()
@@ -226,18 +226,87 @@ class DiscoveryLabPainter extends CustomPainter {
           Paint()..color = colour.withValues(alpha: 0.16 * lit),
         );
       case DeviceKind.battery:
-        for (var i = 0; i < 3; i++) {
-          final k = (time * 0.45 + i / 3) % 1;
-          canvas.drawCircle(
-            c,
-            r * (1.05 + 0.75 * k),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = r * 0.04
-              ..color = colour.withValues(alpha: 0.5 * lit * (1 - k)),
-          );
-        }
+        _charge(canvas, c, r, lit);
     }
+  }
+
+  /// Seconds since the device switched on (the reveal is 2.6 s long).
+  double get since => math.max(0, time - CelebrationTimeline.ignite * 2.6);
+
+  /// Fans spin up: blurred blade sweeps whose speed eases in over 1.2 s,
+  /// then hold, with air pushed outwards.
+  void _fan(Canvas canvas, Offset c, double r, double lit) {
+    const spinUp = 1.2;
+    const top = 9.0; // rad/s at full speed
+    final s = since;
+    final angle = s < spinUp
+        ? top * s * s / (2 * spinUp)
+        : top * (spinUp / 2 + (s - spinUp));
+    final speed = math.min(1.0, s / spinUp);
+    final blur = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = r * 0.22
+      ..color = colour.withValues(alpha: 0.16 * lit * speed);
+    for (var i = 0; i < 3; i++) {
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: r * 0.55),
+        angle + i * math.pi * 2 / 3,
+        0.9 * speed + 0.2,
+        false,
+        blur,
+      );
+    }
+    final air = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = r * 0.05;
+    for (var i = 0; i < 3; i++) {
+      final k = (s * 0.6 * (0.5 + speed) + i / 3) % 1;
+      final rad = r * (1.15 + 0.7 * k);
+      air.color = colour.withValues(alpha: 0.5 * lit * speed * (1 - k));
+      for (final side in [0.0, math.pi]) {
+        canvas.drawArc(
+          Rect.fromCircle(center: c, radius: rad),
+          -math.pi * 0.25 + i * 0.3 + side,
+          0.9,
+          false,
+          air,
+        );
+      }
+    }
+  }
+
+  /// Cells and generators charge to full over 1.4 s, then breathe down
+  /// and back up (discharge and recharge), shown as a ring that fills.
+  void _charge(Canvas canvas, Offset c, double r, double lit) {
+    final s = since;
+    final level = s < 1.4
+        ? Curves.easeOut.transform(s / 1.4)
+        : 0.8 + 0.2 * math.cos((s - 1.4) * 1.3);
+    final rect = Rect.fromCircle(center: c, radius: r * 1.5);
+    canvas
+      ..drawArc(
+        rect,
+        0,
+        math.pi * 2,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.07
+          ..color = colour.withValues(alpha: 0.15 * lit),
+      )
+      ..drawArc(
+        rect,
+        -math.pi / 2,
+        math.pi * 2 * level,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = r * 0.07
+          ..color = colour.withValues(alpha: 0.75 * lit),
+      );
   }
 
   void _burst(Canvas canvas, double flash, double burst) {
