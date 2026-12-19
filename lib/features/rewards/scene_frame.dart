@@ -9,8 +9,20 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 /// Nothing is placed at fixed coordinates for one resolution.
 @immutable
 class SceneFrame {
-  SceneFrame(Size screen, {double aspect = SceneFixtures.portraitAspect})
-    : image = _cover(screen, aspect);
+  SceneFrame(
+    Size screen, {
+    double aspect = SceneFixtures.portraitAspect,
+    double zoom = 1,
+  }) : image = _zoomed(_cover(screen, aspect), zoom);
+
+  /// [zoom] > 1 enlarges the art about its top centre, pushing the lower
+  /// fixtures down and cropping the empty floor (crate bay).
+  static Rect _zoomed(Rect r, double zoom) => Rect.fromLTWH(
+    r.center.dx - r.width * zoom / 2,
+    r.top,
+    r.width * zoom,
+    r.height * zoom,
+  );
 
   /// The backdrop's rectangle on screen (may extend past the edges).
   final Rect image;
@@ -84,8 +96,12 @@ class SceneBackdrop extends StatelessWidget {
     this.top = 0.5,
     this.bottom = 0.6,
     this.dim = 0,
+    this.zoom = 1,
     super.key,
   });
+
+  /// As [SceneFrame.zoom]; use the same value for the scene's frame.
+  final double zoom;
 
   /// File name under `assets/art/scenes/`.
   final String scene;
@@ -110,11 +126,23 @@ class SceneBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ColoredBox(color: shade),
-        Image(
-          image: image(scene),
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.medium,
-          gaplessPlayback: true,
+        LayoutBuilder(
+          builder: (context, box) {
+            final r = SceneFrame(box.biggest, zoom: zoom).image;
+            return Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: r,
+                  child: Image(
+                    image: image(scene),
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.medium,
+                    gaplessPlayback: true,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
         DecoratedBox(
           decoration: BoxDecoration(

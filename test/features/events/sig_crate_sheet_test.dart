@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/events/crate_layers.dart';
 import 'package:snap_circuit/features/events/sig_crate_cinematic.dart';
 import 'package:snap_circuit/features/events/sig_events_sheet.dart';
 import 'package:snap_circuit/features/rewards/reward_art.dart';
+import 'package:snap_circuit/features/rewards/scene_frame.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/daily_reward.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
@@ -65,6 +66,7 @@ void main() {
       l.lid,
       for (final line in paid.gains) RewardArt.image(line),
       for (final pose in MascotPose.values) ArtAssets.mascotImage(pose),
+      SceneBackdrop.image('crate_bay'),
     ]);
   }
 

@@ -3,21 +3,22 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/system_bars.dart';
+import 'package:snap_circuit/features/events/crate_bay_painter.dart';
 import 'package:snap_circuit/features/events/crate_layers.dart';
+import 'package:snap_circuit/features/events/crate_motion.dart';
 import 'package:snap_circuit/features/events/sig_crate_layered.dart';
 import 'package:snap_circuit/features/events/sig_event_icons.dart';
-import 'package:snap_circuit/features/rewards/reward_art.dart';
-import 'package:snap_circuit/features/rewards/sig_reward_backdrop.dart';
+import 'package:snap_circuit/features/rewards/scene_frame.dart';
+import 'package:snap_circuit/features/rewards/sig_reward_fan.dart';
 import 'package:snap_circuit/features/rewards/sig_reward_stage.dart';
 import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
-import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
 /// Shows the crate opening cinematic for a crate that is already paid
 /// and saved (Phase 18B). Closing it at any moment loses nothing.
@@ -172,7 +173,7 @@ class _SigCrateCinematicState extends State<SigCrateCinematic>
     final n = widget.lines.length;
     while (s == CrateStage.reveal &&
         _announced < n &&
-        SigRewardStage.itemProgress(_reveal, _announced, n) > 0) {
+        SigRewardFan.itemK(_reveal, _announced, n) > 0) {
       _announced++;
       widget.feedback.play(SigSound.rewardReveal);
     }
@@ -213,22 +214,11 @@ class _SigCrateCinematicState extends State<SigCrateCinematic>
           behavior: HitTestBehavior.opaque,
           onTap: () => unawaited(_tap()),
           child: Material(
-            type: MaterialType.transparency,
+            color: p.backgroundTop,
             child: AnimatedBuilder(
               animation: _collect,
-              builder: (context, _) => Stack(
-                children: [
-                  Positioned.fill(
-                    child: SigRewardBackdrop(
-                      strength: 1 - _collect.value,
-                      time: _clock,
-                      focus: const Alignment(0, 0.05),
-                      rays: stage.index >= CrateStage.opening.index,
-                      gold: widget.tier == CrateTier.surge,
-                    ),
-                  ),
-                  SafeArea(child: _layout(p, colour)),
-                ],
+              builder: (context, _) => LayoutBuilder(
+                builder: (context, box) => _scene(p, colour, box.biggest),
               ),
             ),
           ),
@@ -237,130 +227,170 @@ class _SigCrateCinematicState extends State<SigCrateCinematic>
     );
   }
 
-  Widget _layout(SignaturePalette p, Color colour) {
-    final s = stage;
-    final revealed = s == CrateStage.reveal;
+  /// Light and kick of the lid burst, by tier.
+  double get _power => switch (widget.tier) {
+    CrateTier.spark => 0.55,
+    CrateTier.charge => 0.8,
+    CrateTier.surge => 1.0,
+  };
+
+  double get _openStart =>
+      _entrance + _ready + _main * SigCrateCinematic.openAt;
+
+  /// The bay is shown larger, top-anchored, so the platform sits in the
+  /// lower half and the empty floor is cropped.
+  static const double _zoom = 1.16;
+
+  OhmiAct get _act => switch (stage) {
+    CrateStage.entrance || CrateStage.ready => OhmiAct.watch,
+    CrateStage.charging => OhmiAct.operate,
+    CrateStage.unlocking => OhmiAct.watch,
+    CrateStage.opening || CrateStage.reveal =>
+      widget.tier == CrateTier.surge ? OhmiAct.celebrate : OhmiAct.cheer,
+  };
+
+  Widget _scene(SignaturePalette p, Color colour, Size size) {
+    final f = SceneFrame(size, zoom: _zoom);
+    final still = MediaQuery.disableAnimationsOf(context);
+    final pad = MediaQuery.paddingOf(context);
     final settled = _reveal >= 1 && !_collecting;
     final fade = 1 - _collect.value;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final crateW = math.min(220.0, box.maxWidth * 0.56);
-        return Column(
-          children: [
-            const SizedBox(height: 18),
-            Opacity(
-              opacity: fade,
-              child: Text(
-                widget.title,
-                style: SigType.headline.copyWith(color: p.text, fontSize: 28),
+    final platform = f.point(SceneFixtures.bayPlatform);
+    final crateW = math.min(
+      f.w(SceneFixtures.bayPlatformWidth) * 0.56,
+      size.width * 0.52,
+    );
+    final l = CrateLayers.of(widget.tier);
+    final crateH = SigCrateLayered.heightFor(l, crateW);
+    final mouth = Offset(
+      platform.dx,
+      platform.dy - crateW * l.baseAspect + crateW * l.mouth,
+    );
+    final burst = ((_t - _openStart) / 0.7).clamp(0.0, 1.0);
+    final kick = widget.tier == CrateTier.surge && burst > 0 && burst < 0.3
+        ? math.sin(burst * 60) * 3 * (1 - burst / 0.3)
+        : 0.0;
+    final k = _mainK;
+    final titleBottom = pad.top + 86;
+    final ohmi = math.min(160.0, size.width * 0.38);
+    return Transform.translate(
+      offset: Offset(kick, 0),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: SceneBackdrop(scene: 'crate_bay', zoom: _zoom),
+          ),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: CrateBayPainter(
+                frame: f,
+                colour: colour,
+                crateWidth: crateW,
+                landed: (_t / _entrance).clamp(0.0, 1.0),
+                charge: (k / SigCrateCinematic.unlockAt).clamp(0.0, 1.0),
+                unlock: stage == CrateStage.unlocking ? 1 : 0,
+                open: _t >= _openStart ? 1 : 0,
+                burst: burst,
+                power: _power,
+                time: _clock,
               ),
             ),
-            Expanded(
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
+          ),
+          Positioned(
+            left: platform.dx - crateW / 2,
+            top: platform.dy - crateH + crateW * 0.02,
+            child: Opacity(opacity: fade, child: _crate(crateW, colour)),
+          ),
+          Positioned(
+            left: -ohmi * 0.05,
+            top: f.at(0, 0.64).dy - ohmi * 0.92,
+            child: Opacity(
+              opacity: fade,
+              child: ExcludeSemantics(
+                child: SigOhmiActor(
+                  act: _act,
+                  height: ohmi,
+                  time: _clock,
+                  look: stage == CrateStage.reveal
+                      ? const Offset(0.6, -0.9)
+                      : const Offset(0.9, 0.1),
+                  still: still,
+                ),
+              ),
+            ),
+          ),
+          if (stage == CrateStage.reveal)
+            Positioned.fill(
+              child: SigRewardFan(
+                lines: widget.lines,
+                origin: mouth,
+                area: Rect.fromLTRB(
+                  16,
+                  titleBottom,
+                  size.width - 16,
+                  math.max(titleBottom + 120, mouth.dy - crateW * 0.55),
+                ),
+                k: _reveal,
+                gone: _collect.value,
+                time: _clock,
+                accent: colour,
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: pad.top + 18,
+            child: Opacity(
+              opacity: fade,
+              child: Column(
                 children: [
-                  Align(
-                    alignment: const Alignment(0, 0.55),
-                    child: Opacity(
-                      opacity: fade * (revealed ? 1 - 0.35 * _reveal : 1),
-                      child: _crate(crateW, colour),
+                  Text(
+                    'ENERGY CRATE',
+                    style: SigType.label.copyWith(
+                      color: colour,
+                      letterSpacing: 2,
                     ),
                   ),
-                  if (revealed)
-                    Align(
-                      alignment: const Alignment(0, -0.45),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: SigRewardStage(
-                          palette: p,
-                          lines: widget.lines,
-                          reveal: _reveal,
-                          collect: _collect.value,
-                          intensity: widget.tier == CrateTier.spark
-                              ? RewardIntensity.standard
-                              : RewardIntensity.major,
-                          time: _clock,
-                        ),
-                      ),
-                    ),
-                  Positioned(
-                    left: 8,
-                    bottom: 0,
-                    child: Opacity(
-                      opacity: fade,
-                      child: ExcludeSemantics(
-                        child: SigMascot(
-                          height: 88,
-                          still: MediaQuery.disableAnimationsOf(context),
-                          pose: s.index >= CrateStage.opening.index
-                              ? MascotPose.cheer
-                              : MascotPose.point,
-                        ),
-                      ),
+                  Text(
+                    widget.title,
+                    style: SigType.headline.copyWith(
+                      color: p.text,
+                      fontSize: 30,
+                      shadows: [Shadow(color: colour, blurRadius: 14)],
                     ),
                   ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: AnimatedOpacity(
-                opacity: settled ? 1 : 0,
-                duration: SigMotion.panelIn,
-                child: SigButton(
-                  palette: p,
-                  label: 'COLLECT',
-                  colour: p.success,
-                  onPressed: settled ? () => unawaited(_tap()) : null,
-                ),
+          ),
+          Positioned(
+            left: 20,
+            right: 20,
+            bottom: pad.bottom + 16,
+            child: AnimatedOpacity(
+              opacity: settled ? 1 : 0,
+              duration: SigMotion.panelIn,
+              child: SigButton(
+                palette: p,
+                label: 'COLLECT',
+                colour: p.success,
+                onPressed: settled ? () => unawaited(_tap()) : null,
               ),
             ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _crate(double width, Color colour) {
-    final l = CrateLayers.of(widget.tier);
-    final k = _mainK;
-    final charge = (k / SigCrateCinematic.unlockAt).clamp(0.0, 1.0);
-    final unlock =
-        ((k - SigCrateCinematic.unlockAt) /
-                (SigCrateCinematic.openAt - SigCrateCinematic.unlockAt))
-            .clamp(0.0, 1.0);
-    final open =
-        ((k - SigCrateCinematic.openAt) / (1 - SigCrateCinematic.openAt)).clamp(
-          0.0,
-          1.0,
-        );
-    // Entrance: falls in, lands with a squash that springs back.
-    final fall = (_t / _entrance).clamp(0.0, 1.0);
-    final drop = (1 - Curves.easeInCubic.transform(fall)) * 420;
-    final sinceLand = _t - _entrance;
-    final squash = sinceLand < 0
-        ? 0.0
-        : math.exp(-sinceLand * 9) * math.cos(sinceLand * 26);
-    final shake = charge > 0 && open == 0
-        ? math.sin(_clock * 70) * 0.035 * charge * (1 - unlock)
-        : 0.0;
-    final jolt = unlock > 0 && unlock < 1 ? math.sin(unlock * math.pi) : 0.0;
-    return Transform.translate(
-      offset: Offset(0, -drop),
-      child: SigCrateLayered(
-        layers: l,
-        width: width,
-        colour: colour,
-        hot: SignaturePalette.darkMode.core,
-        seam: math.max(charge * charge, jolt),
-        arcs: open > 0 ? 0 : charge,
-        open: open == 0 ? jolt * 0.04 : open,
-        light: _t >= _lead ? 1 : open,
-        squash: squash,
-        rattle: shake,
-        time: _clock,
+          ),
+        ],
       ),
     );
   }
+
+  Widget _crate(double width, Color colour) => CrateMotion.build(
+    tier: widget.tier,
+    width: width,
+    colour: colour,
+    t: _t,
+    entrance: _entrance,
+    k: _mainK,
+    lead: _lead,
+    clock: _clock,
+  );
 }
