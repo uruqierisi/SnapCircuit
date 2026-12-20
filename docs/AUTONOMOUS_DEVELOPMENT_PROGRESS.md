@@ -329,3 +329,15 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   physical work is deferred by the owner; scripts in `build/p2/`
   (`pipeline.sh`, `pipeline_b.sh`, `matrix3.sh`) and the checklist in
   `docs/PHASE18D_PART2_DEVICE_VALIDATION.md`.
+- **Phase 18E (2026-12-20):** implemented on
+  `feature/phase-18-premium-quality` (`docs/PHASE18E_REPORT.md`, D-093–D-097);
+  not pushed, Phase 19 not started, the OPPO not used. Showcase: build
+  `build/qa_apk/qa_scenes18e.apk` (profile, `-P snapTestId=true`, target
+  `integration_test/phase18e_showcase_test.dart`), then
+  `bash build/phase18e/tools/run_all.sh`; cut with
+  `python build/phase18e/tools/cut_clips.py build/evidence/phase18e/showcase`
+  and combine with `python build/phase18e/tools/combine.py
+  build/evidence/phase18e/showcase`. The scrcpy log is timestamped: its
+  "Recording started" line is the video's time zero. Resume point: the
+  deferred OPPO checklist in the report §13, then a real ad provider
+  (owner account, consent) before POWER CHARGE can ship.
