@@ -383,5 +383,16 @@ with a 0.89 peak limit, low-passed so none is sharp. Played only through
 | `assets/audio/sfx/moves_last.wav` | 0.62 s | 53 KB | `tool/audio/generate_sfx_18d.py` | Last move: gentle two-note fall |
 | `assets/audio/sfx/sector_complete.wav` | 1.75 s | 151 KB | `tool/audio/generate_sfx_18d.py` | Sector Complete: module locks, rising arpeggio |
 | `assets/audio/sfx/world_complete.wav` | 2.90 s | 250 KB | `tool/audio/generate_sfx_18d.py` | World Complete and campaign finale: reactor swell, burst, wide chord |
+| `assets/audio/sfx/connect_blue.wav` | 0.37 s | 32 KB | `tool/audio/generate_sfx_18e.py` | Electric Blue connection: crisp zap with a bright click |
+| `assets/audio/sfx/connect_orange.wav` | 0.57 s | 49 KB | `tool/audio/generate_sfx_18e.py` | Solar Orange connection: warm, lower, rounder |
+| `assets/audio/sfx/connect_green.wav` | 0.53 s | 46 KB | `tool/audio/generate_sfx_18e.py` | Plasma Green connection: smooth sine sweep |
+| `assets/audio/sfx/connect_purple.wav` | 0.80 s | 69 KB | `tool/audio/generate_sfx_18e.py` | Quantum Purple connection: zap ringing into a fifth |
+| `assets/audio/sfx/connect_red.wav` | 0.47 s | 41 KB | `tool/audio/generate_sfx_18e.py` | Reactor Red connection: deeper sweep with a sub body (no error buzz) |
+| `assets/audio/sfx/connect_cyan.wav` | 0.57 s | 49 KB | `tool/audio/generate_sfx_18e.py` | Cryo Cyan connection: zap with a shimmering glint |
+| `assets/audio/sfx/connect_gold.wav` | 0.83 s | 72 KB | `tool/audio/generate_sfx_18e.py` | Golden Energy connection: harmonic bell chime (no coin jingle) |
+| `assets/audio/sfx/connect_pink.wav` | 0.50 s | 43 KB | `tool/audio/generate_sfx_18e.py` | Fusion Pink connection: rising sweep that bends up |
+| `assets/audio/sfx/charge_fill.wav` | 1.40 s | 121 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE chamber filling: rising hum with bubbles |
+| `assets/audio/sfx/charge_milestone.wav` | 0.92 s | 79 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE milestone light: three-note chime |
+| `assets/audio/sfx/charge_complete.wav` | 2.10 s | 181 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE fully charged: swell, burst, held chord |
 
 Mix pass (Phase 18D): `snap.wav` and `junction.wav`, heard on almost every move, are low-passed at 5 kHz at the same loudness by `soften()` in the same script (energy above 4 kHz 30 % → 9 % and 54 % → 30 %).

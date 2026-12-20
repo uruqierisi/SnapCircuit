@@ -273,7 +273,7 @@ mixin SigGameplayFlow
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
       reducedMotion: calm,
       tapCue: true,
-      onCue: (c) => feedback.play(soundOfCue(c)),
+      onCue: (c) => feedback.play(energy.soundOf(c, game?.connectChannel ?? 0)),
     );
   }
 

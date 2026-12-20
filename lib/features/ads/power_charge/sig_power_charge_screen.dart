@@ -165,7 +165,7 @@ class _SigPowerChargeScreenState extends State<SigPowerChargeScreen>
       _charging = index;
       _milestoneSounded = false;
     });
-    widget.feedback?.play(SigSound.crateCharge);
+    widget.feedback?.play(SigSound.chargeFill);
     _charge.duration = _still
         ? SigPowerChargeScreen.chargeStill
         : SigPowerChargeScreen.charge;
@@ -180,7 +180,7 @@ class _SigPowerChargeScreenState extends State<SigPowerChargeScreen>
     });
     widget.feedback?.play(SigSound.coin);
     if (last) {
-      widget.feedback?.play(SigSound.pylonBurst);
+      widget.feedback?.play(SigSound.chargeComplete);
       if (!_still) unawaited(_surge.forward(from: 0));
     }
   }
@@ -190,7 +190,7 @@ class _SigPowerChargeScreenState extends State<SigPowerChargeScreen>
     if (!_ticker.isActive) setState(() {});
     if (!_milestoneSounded && _charge.value >= 0.72) {
       _milestoneSounded = true;
-      widget.feedback?.play(SigSound.star);
+      widget.feedback?.play(SigSound.chargeMilestone);
     }
   }
 

@@ -2059,3 +2059,16 @@ charges the next chamber: 15 coins, 25 coins, then 40 coins and a Hint
 - The Home icon shows each chamber's charge and a dot while charges remain;
   it does not animate continuously, to keep Home's measured frame rate
   (D-092).
+
+## D-095: Energy identity sounds and break discharge (2026-12-20)
+
+Owner brief §6 and §11. A connection now plays its energy identity's
+voice (eight synthesised variants of `connect`, `tool/audio/
+generate_sfx_18e.py`), RMS-normalised to the same −20.9 dBFS as `connect`:
+the colour of the sound changes, its level does not (no blanket gain).
+Red stays a clean sweep, never the error buzz; Gold is a bell, never the
+coin. A move that lights several networks speaks for the one nearest its
+source. Breaking a circuit adds at most three discharge sparks, 40 ms
+apart, while the light falls; nothing when the board is shown settled.
+POWER CHARGE has its own fill, milestone and completion sounds. None of
+these were heard on a phone yet (physical audio checks are deferred).

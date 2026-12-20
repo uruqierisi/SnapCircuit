@@ -61,6 +61,20 @@ enum SigSound {
   sectorComplete('sector_complete'),
   worldComplete('world_complete'),
 
+  // Phase 18E: the connection in each energy identity's voice (same
+  // loudness as [connect]), and POWER CHARGE.
+  connectBlue('connect_blue'),
+  connectOrange('connect_orange'),
+  connectGreen('connect_green'),
+  connectPurple('connect_purple'),
+  connectRed('connect_red'),
+  connectCyan('connect_cyan'),
+  connectGold('connect_gold'),
+  connectPink('connect_pink'),
+  chargeFill('charge_fill'),
+  chargeMilestone('charge_milestone'),
+  chargeComplete('charge_complete'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -110,6 +124,7 @@ enum SigSound {
     wheelTick ||
     wheelCharge ||
     deliveryBelt ||
+    chargeFill ||
     pylonCharge => SigHaptic.none,
     snap || junction || coin || collect || lockRelease => SigHaptic.selection,
     wheelLand || crateOpen || purchase => SigHaptic.medium,
@@ -120,6 +135,7 @@ enum SigSound {
     victorySuperHard ||
     pylonBurst ||
     worldComplete ||
+    chargeComplete ||
     heartLoss => SigHaptic.heavy,
     sectorComplete => SigHaptic.medium,
     movesLow => SigHaptic.selection,

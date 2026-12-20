@@ -1,10 +1,13 @@
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
+import 'package:snap_circuit/features/gameplay/sig_cue_sound.dart';
+import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/energy/energy_assignment.dart';
 import 'package:snap_circuit/game/energy/energy_kind.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 
 /// The gameplay palette of the level on screen (Phase 18E): the theme,
 /// restyled by the equipped looks, showing the level's energy identities.
@@ -60,6 +63,13 @@ class SigLevelEnergy {
     final owned = looks.equippedIn(CosmeticCategory.palette) != null;
     return _memo = _kinds.isEmpty || owned ? styled : styled.withEnergy(_kinds);
   }
+
+  /// The sound of board [cue]; a connection on [channel] speaks in that
+  /// channel's identity.
+  SigSound soundOf(SigCue cue, int channel) => soundOfCue(
+    cue,
+    kind: _kinds.isEmpty ? null : _kinds[channel % _kinds.length],
+  );
 
   /// Channels `0…n-1` a puzzle uses (its highest channel id plus one).
   static int channelCount(CircuitPuzzle puzzle) {

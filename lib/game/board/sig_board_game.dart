@@ -75,6 +75,9 @@ class SigBoardGame extends FlameGame {
         align: SigGeometry.boardAlign,
       );
 
+  /// Channel of the most recent connection (Phase 18E sound identity).
+  int get connectChannel => _energy.connectChannel;
+
   /// Seconds until the energy currently travelling has fully arrived.
   double get settleIn => _energy.settleIn(_time);
 

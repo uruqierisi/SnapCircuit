@@ -59,9 +59,16 @@ final class SigEnergy {
   final List<SigSpark> sparks = [];
   final List<(double, SigCue)> _cues = [];
 
+  /// Channel of the most recent connection (its sound's identity).
+  int connectChannel = 0;
+
   /// Fade-in of one tile, fade-out on disconnection.
   static const double rise = 0.12;
   static const double fall = 0.22;
+
+  /// Discharge sparks when a move breaks a circuit, and their spacing.
+  static const int maxDischarges = 3;
+  static const double dischargeGap = 0.04;
 
   /// Least gap between two device notes of one move (seconds).
   static const double chainGap = 0.09;
@@ -82,6 +89,7 @@ final class SigEnergy {
     final a = scene.analysis;
     final fresh = <GridPosition, (int, int, bool)>{};
     var lost = false;
+    var discharges = 0;
     for (final pos in scene.board.positions) {
       final channels = a.channelsAt(pos);
       final old = _tiles[pos];
@@ -90,6 +98,17 @@ final class SigEnergy {
         if (live) {
           _tiles[pos] = old.switchedOff(now);
           lost = true;
+          // A short discharge where the power drops (a few sparks, a
+          // beat apart), while the light falls; input is never held.
+          if (!instant && discharges < maxDischarges) {
+            sparks.add(
+              SigSpark(
+                at: now + discharges++ * dischargeGap,
+                channel: old.channel,
+                cell: pos,
+              ),
+            );
+          }
         }
         continue;
       }
@@ -149,7 +168,12 @@ final class SigEnergy {
         _cues.add((cueAt, chainCue(i)));
       }
     }
-    if (!instant && fresh.isNotEmpty) _cues.add((now, SigCue.connect));
+    if (!instant && fresh.isNotEmpty) {
+      // The connection speaks for the channel nearest its source.
+      final first = fresh.values.reduce((a, b) => a.$2 <= b.$2 ? a : b);
+      connectChannel = first.$1;
+      _cues.add((now, SigCue.connect));
+    }
     if (!instant && lost) _cues.add((now, SigCue.disconnect));
     sparks.removeWhere((s) => now - s.at > _sparkLife);
   }
