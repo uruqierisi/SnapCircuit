@@ -74,9 +74,12 @@ mixin SigGameplayResults on SigGameplayFlow {
     if (!isChallenge) {
       _breaking = true;
       try {
-        await beforeBreak();
+        final opened = await beforeBreak();
         if (!mounted) return;
-        await interstitialAtBreak(ref, completedLevel: levelNumber);
+        // A screen just opened at this break (Power Charge): no ad too.
+        if (!opened) {
+          await interstitialAtBreak(ref, completedLevel: levelNumber);
+        }
       } finally {
         _breaking = false;
       }

@@ -9,6 +9,7 @@ final class AdState {
     this.lastRewardedMs,
     this.lastInterstitialMs,
     this.completions = 0,
+    this.presentedDay,
   });
 
   static const AdState empty = AdState();
@@ -28,6 +29,10 @@ final class AdState {
   /// Levels completed since the last interstitial.
   final int completions;
 
+  /// The local day Power Charge last opened by itself (Phase 18E): at
+  /// most once a day. Null in saves from before Phase 18E.
+  final int? presentedDay;
+
   int watchedOn(int today) => day == today ? watched : 0;
 
   bool used(String token) => tokens.containsKey(token);
@@ -46,6 +51,7 @@ final class AdState {
     int? lastRewardedMs,
     int? lastInterstitialMs,
     int? completions,
+    int? presentedDay,
   }) => AdState(
     day: day ?? this.day,
     watched: watched ?? this.watched,
@@ -53,6 +59,7 @@ final class AdState {
     lastRewardedMs: lastRewardedMs ?? this.lastRewardedMs,
     lastInterstitialMs: lastInterstitialMs ?? this.lastInterstitialMs,
     completions: completions ?? this.completions,
+    presentedDay: presentedDay ?? this.presentedDay,
   );
 
   Map<String, Object?> toJson() => {
@@ -62,6 +69,8 @@ final class AdState {
     'lastRewardedMs': lastRewardedMs,
     'lastInterstitialMs': lastInterstitialMs,
     'completions': completions,
+    // Only once set, so saves written without Power Charge are unchanged.
+    'presentedDay': ?presentedDay,
   };
 
   static AdState fromJson(Object? json) {
@@ -89,6 +98,7 @@ final class AdState {
       lastRewardedMs: optional('lastRewardedMs'),
       lastInterstitialMs: optional('lastInterstitialMs'),
       completions: natural('completions'),
+      presentedDay: optional('presentedDay'),
     );
   }
 
@@ -100,6 +110,7 @@ final class AdState {
       other.lastRewardedMs == lastRewardedMs &&
       other.lastInterstitialMs == lastInterstitialMs &&
       other.completions == completions &&
+      other.presentedDay == presentedDay &&
       other.tokens.length == tokens.length &&
       tokens.entries.every((e) => other.tokens[e.key] == e.value);
 
@@ -110,6 +121,7 @@ final class AdState {
     lastRewardedMs,
     lastInterstitialMs,
     completions,
+    presentedDay,
     Object.hashAllUnordered(
       tokens.entries.map((e) => Object.hash(e.key, e.value)),
     ),

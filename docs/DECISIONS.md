@@ -2018,3 +2018,44 @@ campaign, puzzles, seeds, move limits and stars are untouched
   identities.
 - The gameplay palette is memoised per (theme, looks, level), so the
   board keeps its settled raster (D-092) across rebuilds.
+
+## D-094: POWER CHARGE supersedes Watch & Earn on Home (2026-12-20)
+
+Owner brief §10. POWER CHARGE is the optional daily rewarded-video event:
+a generator lab (new original backdrop, `power_charge_lab`, Figma AI
+within included credits) with three chambers. A video watched to the end
+charges the next chamber: 15 coins, 25 coins, then 40 coins and a Hint
+(`PowerChargeConfig`; 80 coins and a Hint a day at most).
+
+- **One voluntary placement, not two.** Phase 11 already had Watch & Earn
+  (three voluntary videos a day: 30 coins, 30 coins, a Hint). Running both
+  would have doubled the daily voluntary ad load. POWER CHARGE replaces
+  the Watch & Earn entry on Home and shares its daily counter and token
+  ledger (`AdState.watched`, `tokens`), so a day still has at most three
+  voluntary videos. Switching `powerCharge.enabled` off restores Watch &
+  Earn exactly; its rules and rewards are unchanged. Reversible, and the
+  owner may prefer otherwise.
+- **Economy:** the voluntary-video ceiling moves from 60 coins and a Hint
+  a day to 80 coins and a Hint (+20 coins). No price, booster cost, level
+  reward, purchase or Power Spin probability changes.
+- **Reward safety:** paid only for `AdCompleted` with a token never paid
+  before; the payment, token and chamber count are one saved state.
+  Closing early, interruptions, failures, no fill and offline pay nothing.
+  Rapid taps request one video; the next video never starts by itself.
+- **Automatic presentation:** only at the natural break after a won
+  campaign level (NEXT, after the victory and any milestone celebration,
+  before the next level), after three wins this app session, at most once
+  a local day (`AdState.presentedDay`, saved before it shows; old saves
+  load without it and are written unchanged until it is set). Never during
+  play, after a failure, during a retry, over purchases or another modal,
+  or in a challenge. That break skips its interstitial.
+- **Ad integration status:** no real provider exists. Release builds use
+  `NoAdService`, so POWER CHARGE (like every ad placement) is hidden.
+  The development fake (`DevAdService`, `--dart-define=SNAP_DEV_ADS=true`,
+  never in release) drives QA builds, and the screen labels them
+  "QA BUILD · SIMULATED VIDEOS · NOT REAL ADS". A production provider needs
+  the owner's ad account, unit ids, consent (UMP/ATT) and age settings
+  first.
+- The Home icon shows each chamber's charge and a dot while charges remain;
+  it does not animate continuously, to keep Home's measured frame rate
+  (D-092).

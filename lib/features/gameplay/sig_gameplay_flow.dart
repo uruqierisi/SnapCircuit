@@ -216,8 +216,8 @@ mixin SigGameplayFlow
   /// The victory sequence finished or was skipped (celebrations).
   void onVictoryShown() {}
 
-  /// Runs before NEXT leaves a won level (celebrations, then ads).
-  Future<void> beforeBreak() async {}
+  /// Before NEXT leaves a won level: true when a screen opened (no ad).
+  Future<bool> beforeBreak() async => false;
 
   /// Gate before every start, retry, next and replay: true to proceed.
   Future<bool> ensureOnline() async => true;

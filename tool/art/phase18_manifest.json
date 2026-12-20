@@ -192,6 +192,14 @@
     "prompt": "Phase 18C: Ohmi poses sheet v2 (lever, present, think, disappointed, excited, proud), blank visor"
   },
   {
+    "name": "power_charge_lab",
+    "source": "Figma AI image generation (gpt-image-2.5-flare)",
+    "figma_file": "UIgPoCtGFusyCksEfN26Cw",
+    "figma_node": "7:2",
+    "generated": "2026-12-20",
+    "prompt": "Phase 18E: Power Charge generator lab backdrop, portrait, three empty charge chambers under a dim core"
+  },
+  {
     "name": "rewards_sheet_1",
     "source": "Figma AI image generation (gpt-image-2.5-flare)",
     "figma_file": "UIgPoCtGFusyCksEfN26Cw",

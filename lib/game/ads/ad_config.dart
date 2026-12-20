@@ -1,3 +1,4 @@
+import 'package:snap_circuit/game/ads/power_charge.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/daily_reward.dart';
 
@@ -21,7 +22,12 @@ final class AdConfig {
     this.interstitialSessionCap = 4,
     this.quietAfterRewardedMs = 120000,
     this.quietAfterLaunchMs = 120000,
+    this.powerCharge = PowerChargeConfig.standard,
   });
+
+  /// POWER CHARGE, the voluntary daily rewarded event (Phase 18E). When
+  /// enabled it replaces Watch & Earn and shares its daily counter.
+  final PowerChargeConfig powerCharge;
 
   /// Master switch: false disables every ad placement.
   final bool enabled;

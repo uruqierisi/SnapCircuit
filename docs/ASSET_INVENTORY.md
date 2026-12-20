@@ -324,6 +324,7 @@ the app.
 | `assets/art/scenes/crate_bay.webp` | 1024×1536 | 97 KB | `crate_bay` | resized, WebP q84 | Energy Crate charging bay |
 | `assets/art/scenes/discovery_lab.webp` | 1024×1536 | 74 KB | `discovery_lab` | resized, WebP q84 | Device Discovery Lab |
 | `assets/art/scenes/store_workshop.webp` | 1200×800 | 109 KB | `store_workshop` | resized, WebP q84 | Workshop header, confirmation stage |
+| `assets/art/scenes/power_charge_lab.webp` | 1024×1536 | 123 KB | `power_charge_lab` (Phase 18E, Figma node 7:2, same file and model, 2026-12-20) | WebP q84 | POWER CHARGE generator lab: three empty charge chambers and a dim core; fills, currents and lights are drawn in code |
 | `assets/art/store/{coin_canister,coin_chest}.webp` | 384² | 57 KB | `store_products` | `tool/art/split_sheet.py` | Coin packs (1200, 3000) |
 | `assets/art/store/surge_bundle.webp` | 384² | 27 KB | `store_products` | same | Surge Bundle banner |
 | `assets/art/store/delivery_machine.webp` | 384² | 23 KB | `store_products` | same | Purchase delivery |

@@ -10,6 +10,7 @@ import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/game/ads/ad_config.dart';
 import 'package:snap_circuit/game/ads/ad_state.dart';
+import 'package:snap_circuit/game/ads/power_charge.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
@@ -124,10 +125,19 @@ void main() {
     );
   });
 
+  // Watch & Earn is the Home placement while Power Charge is switched off.
+  const watchEarnOnly = AdConfig(
+    powerCharge: PowerChargeConfig(enabled: false),
+  );
+
   testWidgets('without an ad provider, Home offers no Watch & Earn', (
     tester,
   ) async {
-    await bootToMenu(tester, saves: _saves());
+    await bootToMenu(
+      tester,
+      saves: _saves(),
+      extra: [adConfigProvider.overrideWithValue(watchEarnOnly)],
+    );
     expect(find.byType(SigWatchEarnEntry), findsOneWidget);
     expect(find.text('ENERGY'), findsNothing);
   });
@@ -147,7 +157,10 @@ void main() {
     await bootToMenu(
       tester,
       saves: saves,
-      extra: [adServiceProvider.overrideWithValue(ads)],
+      extra: [
+        adServiceProvider.overrideWithValue(ads),
+        adConfigProvider.overrideWithValue(watchEarnOnly),
+      ],
     );
     final start = player(tester).wallet.balance;
     await _tap(tester, find.text('ENERGY'));

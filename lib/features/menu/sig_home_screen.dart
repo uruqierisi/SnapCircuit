@@ -8,7 +8,7 @@ import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
-import 'package:snap_circuit/features/ads/sig_watch_earn.dart';
+import 'package:snap_circuit/features/ads/power_charge/sig_power_charge_entry.dart';
 import 'package:snap_circuit/features/celebrations/celebrations.dart';
 import 'package:snap_circuit/features/connectivity/require_online.dart';
 import 'package:snap_circuit/features/daily/sig_daily_entry.dart';
@@ -185,7 +185,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
           SigEventsEntry(palette: p),
           const SizedBox(height: 10),
           SigSpinEntry(palette: p),
-          SigWatchEarnEntry(palette: p),
+          SigPowerChargeEntry(palette: p),
         ],
       ),
     );
