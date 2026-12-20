@@ -18,6 +18,7 @@ import 'package:snap_circuit/game/events/energy_crate.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
+import 'package:snap_circuit/shared/signature/sig_cinematic_transition.dart';
 import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
 /// Shows the crate opening cinematic for a crate that is already paid
@@ -28,20 +29,15 @@ Future<void> showCrateCinematic(
   required String title,
   required List<RewardLine> lines,
   SigFeedback feedback = const SigFeedbackSilent(),
-}) => showGeneralDialog<void>(
-  context: context,
-  barrierDismissible: false,
-  barrierColor: Colors.transparent,
-  transitionDuration: SigMotion.panelIn,
-  pageBuilder: (dialog, _, _) => SigCrateCinematic(
+}) => SigCinematicTransition.show<void>(
+  context,
+  builder: (dialog) => SigCrateCinematic(
     tier: tier,
     title: title,
     lines: lines,
     feedback: feedback,
     onDone: () => Navigator.of(dialog).pop(),
   ),
-  transitionBuilder: (_, a, _, child) =>
-      FadeTransition(opacity: a, child: child),
 );
 
 /// The stages of the crate opening, in order.

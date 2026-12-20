@@ -15,6 +15,7 @@ import 'package:snap_circuit/game/progression/player_spin.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_cinematic_transition.dart';
 
 /// The Daily Power Spin entry on Home (Phase 17, D-072): a rail button
 /// with a dot while today's free spin waits, and the spin sheet.
@@ -62,7 +63,9 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
       final today = _today;
       await Navigator.of(context).push(
         PageRouteBuilder<void>(
-          transitionDuration: SigMotion.panelIn,
+          transitionDuration: SigCinematicTransition.duration(
+            fromLight: !widget.palette.dark,
+          ),
           reverseTransitionDuration: SigMotion.panelIn,
           pageBuilder: (route, _, _) => SigSpinGenerator(
             wheel: ref.read(powerSpinProvider),
@@ -79,15 +82,20 @@ class _SigSpinEntryState extends ConsumerState<SigSpinEntry> {
             feedback: ref.read(feedbackProvider),
             onClose: () => Navigator.of(route).maybePop(),
           ),
-          transitionsBuilder: (_, animation, _, child) => FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween(begin: 1.04, end: 1.0).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          transitionsBuilder: (_, animation, _, child) =>
+              SigCinematicTransition.build(
+                animation: animation,
+                fromLight: !widget.palette.dark,
+                child: ScaleTransition(
+                  scale: Tween(begin: 1.04, end: 1.0).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                  child: child,
+                ),
               ),
-              child: child,
-            ),
-          ),
         ),
       );
     } finally {

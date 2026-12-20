@@ -259,6 +259,10 @@ class SignaturePalette {
     scrim: Color(0x99080F1E),
   );
 
+  /// The night tone a light screen dims to on its way into a cinematic
+  /// scene that stays dark in both themes (Midnight Navy, Phase 18D Part 2).
+  static const Color cinematicVeil = Color(0xFF0A1226);
+
   static const SignaturePalette darkMode = SignaturePalette(
     dark: true,
     // Midnight Navy, the brand foundation (and the opaque logo's ground).

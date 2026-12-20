@@ -13,6 +13,7 @@ import 'package:snap_circuit/features/store/delivery_stage.dart';
 import 'package:snap_circuit/features/store/delivery_units.dart';
 import 'package:snap_circuit/game/progression/reward_delta.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/signature/sig_cinematic_transition.dart';
 import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
 export 'package:snap_circuit/features/store/delivery_units.dart';
@@ -28,19 +29,15 @@ Future<void> showPurchaseDelivery(
   required List<RewardLine> lines,
   required List<DeliveryCount> counts,
   SigFeedback feedback = const SigFeedbackSilent(),
-}) => showGeneralDialog<void>(
-  context: context,
-  barrierDismissible: false,
+}) => SigCinematicTransition.show<void>(
+  context,
   barrierColor: SignaturePalette.darkMode.scrim,
-  transitionDuration: SigMotion.panelIn,
-  pageBuilder: (dialog, _, _) => SigPurchaseDelivery(
+  builder: (dialog) => SigPurchaseDelivery(
     lines: lines,
     counts: counts,
     feedback: feedback,
     onDone: () => Navigator.of(dialog).pop(),
   ),
-  transitionBuilder: (_, a, _, child) =>
-      FadeTransition(opacity: a, child: child),
 );
 
 class SigPurchaseDelivery extends StatefulWidget {

@@ -91,6 +91,10 @@ abstract final class SigMotion {
   static const Duration coinFlight = Duration(milliseconds: 760);
   static const Duration panelIn = Duration(milliseconds: 320);
 
+  /// From Light Mode into a dark cinematic scene: the light screen dims
+  /// under a navy veil, then the scene fades in (Phase 18D Part 2).
+  static const Duration cinematicIn = Duration(milliseconds: 620);
+
   /// Coin counter rolling up to a new balance after a reward lands.
   static const Duration coinRoll = Duration(milliseconds: 620);
 

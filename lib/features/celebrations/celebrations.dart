@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
-import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_overlay.dart';
 import 'package:snap_circuit/features/events/event_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
@@ -13,6 +12,7 @@ import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/shared/signature/sig_cinematic_transition.dart';
 
 bool _presenting = false;
 
@@ -39,13 +39,10 @@ Future<void> celebratePending(BuildContext context, WidgetRef ref) async {
     final still =
         ref.read(preferencesControllerProvider).reducedMotion ||
         MediaQuery.disableAnimationsOf(context);
-    final exit = await showGeneralDialog<CelebrationExit>(
-      context: context,
-      barrierColor: Colors.transparent,
-      transitionDuration: still ? Duration.zero : SigMotion.panelIn,
-      transitionBuilder: (_, animation, _, child) =>
-          FadeTransition(opacity: animation, child: child),
-      pageBuilder: (dialog, _, _) => SigCelebrationOverlay(
+    final exit = await SigCinematicTransition.show<CelebrationExit>(
+      context,
+      still: still,
+      builder: (dialog) => SigCelebrationOverlay(
         palette: palette,
         milestones: pending,
         still: still,
