@@ -366,3 +366,19 @@ fixed seed (`python tool/audio/generate_sfx_18c2.py`); 16-bit mono
 | `assets/audio/sfx/lab_fan.wav` | 1.10 s | 94 KB | `tool/audio/generate_sfx_18c2.py` | Lab: fans spin up |
 | `assets/audio/sfx/lab_generator.wav` | 1.20 s | 103 KB | `tool/audio/generate_sfx_18c2.py` | Lab: generators and cells charge |
 | `assets/audio/sfx/lab_robot.wav` | 0.72 s | 62 KB | `tool/audio/generate_sfx_18c2.py` | Lab: robots wake |
+
+### Phase 18D sounds (D-090)
+
+Original, synthesised from the same primitives (`python
+tool/audio/generate_sfx_18d.py`); 16-bit mono 44.1 kHz, RMS-normalised
+with a 0.89 peak limit, low-passed so none is sharp. Played only through
+`SigFeedback`.
+
+| File | Length | Size | Source | Cue |
+|---|---|---|---|---|
+| `assets/audio/sfx/device_chain.wav` | 0.82 s | 71 KB | `tool/audio/generate_sfx_18d.py` | Second device lit by one move (device_on a major third up) |
+| `assets/audio/sfx/device_chain_high.wav` | 0.82 s | 71 KB | `tool/audio/generate_sfx_18d.py` | Third and later devices of one move (a fifth up, faint sparkle) |
+| `assets/audio/sfx/moves_low.wav` | 0.14 s | 12 KB | `tool/audio/generate_sfx_18d.py` | Three or two moves left: soft low-passed tock |
+| `assets/audio/sfx/moves_last.wav` | 0.62 s | 53 KB | `tool/audio/generate_sfx_18d.py` | Last move: gentle two-note fall |
+| `assets/audio/sfx/sector_complete.wav` | 1.75 s | 151 KB | `tool/audio/generate_sfx_18d.py` | Sector Complete: module locks, rising arpeggio |
+| `assets/audio/sfx/world_complete.wav` | 2.90 s | 250 KB | `tool/audio/generate_sfx_18d.py` | World Complete and campaign finale: reactor swell, burst, wide chord |

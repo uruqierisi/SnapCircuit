@@ -52,6 +52,15 @@ enum SigSound {
   labGenerator('lab_generator'),
   labRobot('lab_robot'),
 
+  // Phase 18D: chained device activations, low-moves cues and the sector
+  // and world milestones.
+  deviceChain('device_chain'),
+  deviceChainHigh('device_chain_high'),
+  movesLow('moves_low'),
+  movesLast('moves_last'),
+  sectorComplete('sector_complete'),
+  worldComplete('world_complete'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -110,7 +119,10 @@ enum SigSound {
     victoryHard ||
     victorySuperHard ||
     pylonBurst ||
+    worldComplete ||
     heartLoss => SigHaptic.heavy,
+    sectorComplete => SigHaptic.medium,
+    movesLow => SigHaptic.selection,
     _ => SigHaptic.light,
   };
 
