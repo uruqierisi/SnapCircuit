@@ -20,6 +20,31 @@ abstract final class SigVictoryTimeline {
   static const double panelEnd = 0.13;
   static double starStart(int i) => 0.16 + i * 0.085;
   static const double starLength = 0.13;
+
+  /// The moment star [i] lands (its chime and its impact).
+  static double starLands(int i) => starStart(i) + starLength * 0.6;
+
+  /// Length of a star's impact (shock ring and sparks).
+  static const double impactLength = 0.1;
+
+  /// Length of the Super Hard overcharge after the last earned star.
+  static const double surgeLength = 0.22;
+
+  /// Impact progress 0…1 of star [i] at [t]; 0 when not playing.
+  static double impact(double t, int i) {
+    final k = phase(t, starLands(i), starLands(i) + impactLength);
+    return k >= 1 ? 0 : k;
+  }
+
+  /// Super Hard overcharge progress 0…1 at [t] for [stars] earned stars;
+  /// 0 for other prestiges, without stars, or when not playing.
+  static double surge(double t, int stars, LevelPrestige prestige) {
+    if (prestige != LevelPrestige.superHard || stars <= 0) return 0;
+    final from = starLands(stars.clamp(1, 3) - 1) + 0.02;
+    final k = phase(t, from, from + surgeLength);
+    return k >= 1 ? 0 : k;
+  }
+
   static const double coinStart = 0.5;
   static const double coinEnd = 0.8;
   static const double nextStart = 0.82;
@@ -184,6 +209,14 @@ class SigVictory extends StatelessWidget {
                 time: time,
                 twinkle: prestige == LevelPrestige.superHard,
                 still: still,
+                prestige: prestige,
+                impacts: still
+                    ? const [0, 0, 0]
+                    : [
+                        for (var i = 0; i < 3; i++)
+                          i < stars ? SigVictoryTimeline.impact(t, i) : 0.0,
+                      ],
+                surge: still ? 0 : SigVictoryTimeline.surge(t, stars, prestige),
                 progress: [
                   for (var i = 0; i < 3; i++)
                     SigVictoryTimeline.phase(

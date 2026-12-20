@@ -5,9 +5,11 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/victory_tones.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_impact.dart';
 
 /// The victory title on its illustrated ribbon (Phase 18.11). The ribbon
 /// colour is the prestige's: blue, orange or violet; the title stays on
@@ -90,12 +92,24 @@ class SigVictoryStars extends StatelessWidget {
     required this.time,
     this.twinkle = false,
     this.still = false,
+    this.prestige = LevelPrestige.normal,
+    this.impacts = const [0, 0, 0],
+    this.surge = 0,
     super.key,
   });
 
   final SignaturePalette palette;
   final VictoryTone tone;
   final int stars;
+
+  /// Prestige of the win (spark count and the Super Hard overcharge).
+  final LevelPrestige prestige;
+
+  /// Impact progress 0…1 of each star (see [SigVictoryImpact]).
+  final List<double> impacts;
+
+  /// Super Hard overcharge progress 0…1.
+  final double surge;
 
   /// Landing progress of each of the three stars.
   final List<double> progress;
@@ -107,29 +121,45 @@ class SigVictoryStars extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: '$stars of 3 stars',
     excludeSemantics: true,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.end,
+    child: Stack(
+      clipBehavior: Clip.none,
       children: [
-        for (var i = 0; i < 3; i++)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: i == 1 ? 18 : 0,
-              left: 2,
-              right: 2,
-            ),
-            child: _Star(
-              palette: palette,
-              tone: tone,
-              earned: i < stars,
-              k: progress[i],
-              size: i == 1 ? 80 : 64,
-              time: time + i * 0.4,
-              twinkle: twinkle && !still,
+        _row(),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: SigVictoryImpact(
+                tone: tone,
+                prestige: prestige,
+                impacts: impacts,
+                surge: surge,
+                time: time,
+              ),
             ),
           ),
+        ),
       ],
     ),
+  );
+
+  Widget _row() => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (var i = 0; i < 3; i++)
+        Padding(
+          padding: EdgeInsets.only(bottom: i == 1 ? 18 : 0, left: 2, right: 2),
+          child: _Star(
+            palette: palette,
+            tone: tone,
+            earned: i < stars,
+            k: progress[i],
+            size: i == 1 ? 80 : 64,
+            time: time + i * 0.4,
+            twinkle: twinkle && !still,
+          ),
+        ),
+    ],
   );
 }
 

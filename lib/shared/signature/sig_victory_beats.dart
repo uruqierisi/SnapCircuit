@@ -37,10 +37,7 @@ abstract final class SigVictoryBeats {
           LevelPrestige.superHard => SigSound.victorySuperHard,
         },
       for (var i = 0; i < stars; i++)
-        if (crossed(
-          SigVictoryTimeline.starStart(i) + SigVictoryTimeline.starLength * 0.6,
-        ))
-          SigSound.star,
+        if (crossed(SigVictoryTimeline.starLands(i))) SigSound.star,
       if (reward > 0 && flown(to) > flown(from)) SigSound.coin,
     ];
   }
