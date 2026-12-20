@@ -71,9 +71,13 @@ class SigPowerChargeChrome extends StatelessWidget {
             if (simulated)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: _Tag(
-                  text: 'QA BUILD · SIMULATED VIDEOS · NOT REAL ADS',
-                  colour: p.warning,
+                // One line on the narrowest phones.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _Tag(
+                    text: 'QA BUILD · SIMULATED VIDEOS · NOT REAL ADS',
+                    colour: p.warning,
+                  ),
                 ),
               ),
             const Spacer(),

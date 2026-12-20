@@ -62,7 +62,12 @@ void main() {
     await tester.pump();
   }
 
-  for (final size in const [Size(320, 568), Size(390, 844)]) {
+  for (final size in const [
+    Size(320, 568),
+    Size(360, 740),
+    Size(390, 844),
+    Size(412, 915),
+  ]) {
     final tag = '${size.width.toInt()}x${size.height.toInt()}';
 
     testWidgets('$tag ready, part charged and complete', (tester) async {
