@@ -140,6 +140,8 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
     SigCue.connect => SigSound.connect,
     SigCue.junction => SigSound.junction,
     SigCue.deviceOn => SigSound.deviceOn,
+    SigCue.deviceChain => SigSound.deviceChain,
+    SigCue.deviceChainHigh => SigSound.deviceChainHigh,
     SigCue.disconnect => SigSound.disconnect,
     SigCue.wrong => SigSound.wrong,
   });

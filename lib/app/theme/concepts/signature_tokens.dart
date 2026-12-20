@@ -157,6 +157,9 @@ abstract final class SigMotion {
   /// The Journey pylon charging base to top before a Claim All bursts.
   static const Duration pylonCharge = Duration(milliseconds: 1000);
 
+  /// One low-moves warning ring (3, 2, 1 moves left, Phase 18D).
+  static const Duration countdownPulse = Duration(milliseconds: 560);
+
   /// Tiles turning back to the start on retry, and their stagger.
   static const Duration reset = Duration(milliseconds: 320);
   static const Duration resetStagger = Duration(milliseconds: 14);
@@ -184,6 +187,9 @@ abstract final class SigMotion {
   static const Duration mascotPoint = Duration(milliseconds: 2200);
   static const Duration mascotCheer = Duration(milliseconds: 1600);
   static const Duration mascotHover = Duration(milliseconds: 2400);
+
+  /// Home left alone this long and Ohmi dozes off (Phase 18D).
+  static const Duration mascotDrowsy = Duration(seconds: 45);
 
   /// Charge-bar fill of the design lab's legacy splash (not in production).
   static const Duration splash = Duration(milliseconds: 900);

@@ -26,6 +26,9 @@ class SigMovesEmblem extends StatelessWidget {
   final double charge;
   final int gained;
 
+  /// Moves left from which each spent move rolls a warning ring.
+  static const int countdown = 3;
+
   final SignaturePalette palette;
   final int left;
   final int budget;
@@ -40,9 +43,10 @@ class SigMovesEmblem extends StatelessWidget {
       SigMovesLevel.low => p.warning,
       SigMovesLevel.critical || SigMovesLevel.zero => p.danger,
     };
+    // The last move breathes gently; no continuous flashing (Phase 18D).
     final pulse =
         (level == SigMovesLevel.critical
-            ? 1 + 0.06 * math.sin(time * 8)
+            ? 1 + 0.025 * math.sin(time * 4)
             : 1.0) +
         0.18 * charge;
     return Semantics(
@@ -71,6 +75,21 @@ class SigMovesEmblem extends StatelessWidget {
                             spreadRadius: 4 * charge,
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                // Three, two, one: one ring rolls out each time a move
+                // is spent, then the counter is calm again.
+                if (left > 0 && left <= countdown)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: TweenAnimationBuilder<double>(
+                        key: ValueKey('countdown$left'),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: SigMotion.countdownPulse,
+                        builder: (context, k, _) => k >= 1
+                            ? const SizedBox.shrink()
+                            : CustomPaint(painter: _Countdown(colour, k)),
                       ),
                     ),
                   ),
@@ -242,4 +261,28 @@ class _ChargeRing extends CustomPainter {
   @override
   bool shouldRepaint(_ChargeRing old) =>
       old.fraction != fraction || old.colour != colour;
+}
+
+/// A warning ring rolling out of the counter ([k] 0…1).
+class _Countdown extends CustomPainter {
+  _Countdown(this.colour, this.k);
+
+  final Color colour;
+  final double k;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ease = Curves.easeOutCubic.transform(k);
+    canvas.drawCircle(
+      size.center(Offset.zero),
+      size.shortestSide / 2 * (0.92 + 0.42 * ease),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4 * (1 - ease) + 1
+        ..color = colour.withValues(alpha: 0.8 * (1 - k)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Countdown old) => old.k != k || old.colour != colour;
 }

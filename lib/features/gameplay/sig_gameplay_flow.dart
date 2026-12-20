@@ -10,13 +10,13 @@ import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/gameplay/sig_cue_sound.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
-import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
@@ -264,13 +264,7 @@ mixin SigGameplayFlow
       pixelRatio: MediaQuery.devicePixelRatioOf(context),
       reducedMotion: calm,
       tapCue: true,
-      onCue: (c) => feedback.play(switch (c) {
-        SigCue.connect => SigSound.connect,
-        SigCue.junction => SigSound.junction,
-        SigCue.deviceOn => SigSound.deviceOn,
-        SigCue.disconnect => SigSound.disconnect,
-        SigCue.wrong => SigSound.wrong,
-      }),
+      onCue: (c) => feedback.play(soundOfCue(c)),
     );
   }
 
@@ -368,9 +362,12 @@ mixin SigGameplayFlow
     );
     turning = null;
     switch (result) {
-      case PlayerUpdated():
+      case PlayerUpdated(:final state):
         feedback.play(SigSound.rotate);
         later(SigMotion.rotate * 0.8, () => feedback.play(SigSound.snap));
+        if (lowMovesCue(state.active) case final cue?) {
+          later(SigMotion.rotate, () => feedback.play(cue));
+        }
       case PlayerRejected(:final reason):
         g
           ..release()

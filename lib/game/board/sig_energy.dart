@@ -6,7 +6,19 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 
 /// A feedback moment the board reports (sound, haptics) when it happens on
 /// screen, not when the engine computes it.
-enum SigCue { connect, junction, deviceOn, disconnect, wrong }
+enum SigCue {
+  connect,
+  junction,
+  deviceOn,
+
+  /// The second device one move switches on (Phase 18D): a brighter note.
+  deviceChain,
+
+  /// The third and later devices of the same move: the brightest note.
+  deviceChainHigh,
+  disconnect,
+  wrong,
+}
 
 /// Light of one tile or device: which channel, when it switched on, when
 /// it switched off (if it did).
@@ -50,6 +62,16 @@ final class SigEnergy {
   /// Fade-in of one tile, fade-out on disconnection.
   static const double rise = 0.12;
   static const double fall = 0.22;
+
+  /// Least gap between two device notes of one move (seconds).
+  static const double chainGap = 0.09;
+
+  /// The note of the [index]th device (0-based) one move switches on.
+  static SigCue chainCue(int index) => switch (index) {
+    0 => SigCue.deviceOn,
+    1 => SigCue.deviceChain,
+    _ => SigCue.deviceChainHigh,
+  };
 
   static double get _step => SigMotion.perTile.inMicroseconds / 1e6;
   static double get _sparkLife => SigMotion.spark.inMicroseconds / 1e6;
@@ -112,12 +134,19 @@ final class SigEnergy {
       }
       if (!instant && shorted) _cues.add((at, SigCue.wrong));
     }
-    for (final MapEntry(key: id, value: (ch, depth)) in newDevices.entries) {
+    // Devices switch on in flow order; when one move lights several, each
+    // later one answers a step higher and a beat apart, never stacked.
+    final order = newDevices.entries.toList()
+      ..sort((a, b) => a.value.$2.compareTo(b.value.$2));
+    var heard = double.negativeInfinity;
+    for (final (i, MapEntry(key: id, value: (ch, depth))) in order.indexed) {
       final at = onset(depth);
       _devices[id] = SigFlow(ch, at);
       if (!instant) {
         sparks.add(SigSpark(at: at, channel: ch, device: id));
-        _cues.add((at, SigCue.deviceOn));
+        final cueAt = math.max(at, heard + chainGap);
+        heard = cueAt;
+        _cues.add((cueAt, chainCue(i)));
       }
     }
     if (!instant && fresh.isNotEmpty) _cues.add((now, SigCue.connect));
