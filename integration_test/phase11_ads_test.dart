@@ -4,6 +4,8 @@ import 'package:snap_circuit/features/ads/ad_providers.dart';
 import 'package:snap_circuit/features/ads/sig_dev_ad_sheet.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/game/ads/ad_config.dart';
+import 'package:snap_circuit/game/ads/power_charge.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -52,7 +54,14 @@ void main() {
       await binding.convertFlutterSurfaceToImage();
       await profile.launch(
         tester,
-        extra: [adServiceProvider.overrideWithValue(ads)],
+        extra: [
+          adServiceProvider.overrideWithValue(ads),
+          // Watch & Earn is the Home entry only with POWER CHARGE off
+          // (D-094); POWER CHARGE has its own scenes (Phase 18E).
+          adConfigProvider.overrideWithValue(
+            const AdConfig(powerCharge: PowerChargeConfig(enabled: false)),
+          ),
+        ],
       );
       await until(tester, find.byType(SigHomeScreen));
       await run(tester, beat);

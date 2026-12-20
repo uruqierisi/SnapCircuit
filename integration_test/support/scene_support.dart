@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/shell/hub_tab.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
@@ -78,6 +79,7 @@ Future<void> launchScene(
   bool sound = true,
   MusicPlayer? music,
   SigVoiceLoader? voices,
+  List<Override> extra = const [],
 }) async {
   await profile.prefs.setString('settings.theme_mode', sceneTheme);
   // Preferences are stored as strings (SettingsStorage).
@@ -96,6 +98,7 @@ Future<void> launchScene(
         ),
       ),
       acceptSandboxProvider.overrideWithValue(true),
+      ...extra,
     ],
   );
   await until(
