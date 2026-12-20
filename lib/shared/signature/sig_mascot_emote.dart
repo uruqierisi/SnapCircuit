@@ -28,6 +28,12 @@ enum MascotEmote {
   /// Wide eyes under raised brows and a small round mouth (Part 2: the
   /// moment a device switches on).
   surprised,
+
+  /// Heavy lids and drifting "z"s: Home left alone for a while (18D).
+  sleepy,
+
+  /// A wink and a warm smile: cheering the player on after a miss (18D).
+  encouraging,
 }
 
 /// The emote drawing on Ohmi's visor, shared by the eye painter.

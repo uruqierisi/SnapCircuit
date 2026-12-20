@@ -289,7 +289,11 @@ class _Ohmi extends StatelessWidget {
               child: SigMascot(
                 height: h * 0.88,
                 pose: MascotPose.worried,
-                emote: heartLoss > 0 ? MascotEmote.sad : MascotEmote.thinking,
+                // Phase 18D: a wink while the player can still recover; sad
+                // only as a heart is actually spent.
+                emote: heartLoss > 0
+                    ? MascotEmote.sad
+                    : MascotEmote.encouraging,
                 still: still,
               ),
             ),

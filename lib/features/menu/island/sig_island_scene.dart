@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
+import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/menu/island/island_clouds.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
@@ -228,7 +229,12 @@ class _SigIslandSceneState extends State<SigIslandScene>
       width: mh,
       height: mh,
       child: _graded(
-        SigMascot(height: mh, still: widget.still, onTap: widget.onMascotTap),
+        SigMascot(
+          height: mh,
+          still: widget.still,
+          onTap: widget.onMascotTap,
+          drowsyAfter: SigMotion.mascotDrowsy,
+        ),
       ),
     );
   }

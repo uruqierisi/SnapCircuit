@@ -6,7 +6,12 @@ import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 /// Ohmi's eye state for one frame (drawn by [MascotEyePainter]).
 @immutable
 class MascotEyes {
-  const MascotEyes({this.look = Offset.zero, this.lid = 0, this.hover = 0});
+  const MascotEyes({
+    this.look = Offset.zero,
+    this.lid = 0,
+    this.hover = 0,
+    this.sway = 0,
+  });
 
   /// Where the eyes look, each axis −1…1.
   final Offset look;
@@ -16,6 +21,10 @@ class MascotEyes {
 
   /// Hover phase, −1…1.
   final double hover;
+
+  /// Slow side-to-side lean of the whole body (radians), out of step with
+  /// the hover so idle never loops visibly (Phase 18D).
+  final double sway;
 }
 
 /// The visor of each pose, as fractions of the 640 px pose image: centre
@@ -70,6 +79,26 @@ class MascotEyePainter extends CustomPainter {
           _round(canvas, c, eyeW * 1.12, eyeH * 1.1, 0, fill, glow, core);
           _brow(canvas, c - Offset(0, eyeH * 0.18), side, eyeW, eyeH, 0, fill);
         case MascotPose.idle || MascotPose.point || MascotPose.worried
+            when emote == MascotEmote.sleepy:
+          // Lids nearly shut, breathing slowly with the hover.
+          _round(
+            canvas,
+            c,
+            eyeW,
+            eyeH,
+            0.84 + 0.06 * e.hover,
+            fill,
+            glow,
+            core,
+          );
+        case MascotPose.idle || MascotPose.point || MascotPose.worried
+            when emote == MascotEmote.encouraging:
+          if (side < 0) {
+            _happy(canvas, c, eyeW * 0.9, eyeH, fill, glow);
+          } else {
+            _round(canvas, c, eyeW, eyeH, e.lid, fill, glow, core);
+          }
+        case MascotPose.idle || MascotPose.point || MascotPose.worried
             when emote == MascotEmote.sad:
           _sad(canvas, c, side, eyeW, eyeH, e.lid, fill, glow, core);
         case MascotPose.worried:
@@ -115,6 +144,11 @@ class MascotEyePainter extends CustomPainter {
           visor.width * 0.04,
           _stroke(fill, visor.width * 0.025),
         );
+      case MascotEmote.encouraging when pose != MascotPose.cheer:
+        _arc(canvas, mouth, visor.width * 0.1, 0.55, fill);
+      case MascotEmote.sleepy when pose != MascotPose.cheer:
+        _arc(canvas, mouth, visor.width * 0.05, 0.2, fill);
+        _snooze(canvas, visor, e.hover, fill);
       case MascotEmote.thinking when pose != MascotPose.cheer:
         canvas.drawLine(
           mouth + Offset(-visor.width * 0.05, 0),
@@ -275,6 +309,32 @@ class MascotEyePainter extends CustomPainter {
       ..moveTo(c.dx - w, c.dy)
       ..quadraticBezierTo(c.dx, c.dy + w * bend * 1.6, c.dx + w, c.dy);
     canvas.drawPath(path, _stroke(fill, w * 0.32));
+  }
+
+  /// Two small "z"s drifting up from the visor's top right.
+  void _snooze(Canvas canvas, Rect visor, double hover, Paint fill) {
+    for (final (i, size) in const [(0, 0.17), (1, 0.12)].indexed) {
+      final (_, k) = size;
+      final drift = ((hover + 1) / 2 + i * 0.5) % 1;
+      final s = visor.width * k;
+      final o =
+          visor.topRight +
+          Offset(
+            visor.width * (0.02 + i * 0.12),
+            -visor.height * (0.1 + 0.35 * drift + i * 0.3),
+          );
+      final z = Path()
+        ..moveTo(o.dx, o.dy)
+        ..lineTo(o.dx + s, o.dy)
+        ..lineTo(o.dx, o.dy + s)
+        ..lineTo(o.dx + s, o.dy + s);
+      canvas.drawPath(
+        z,
+        _stroke(fill, s * 0.24)
+          ..strokeJoin = StrokeJoin.round
+          ..color = fill.color.withValues(alpha: 1 - drift * 0.7),
+      );
+    }
   }
 
   static Paint _stroke(Paint fill, double width) => Paint()

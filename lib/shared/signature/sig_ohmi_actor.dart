@@ -42,6 +42,12 @@ enum OhmiAct {
 
   /// Chest out, twinkles (a collection milestone).
   proud,
+
+  /// Dozing, heavy lids and drifting "z"s (Phase 18D).
+  sleepy,
+
+  /// A wink and a nod: "you've got this" (Phase 18D).
+  encourage,
 }
 
 /// Ohmi performing an [OhmiAct]. [time] (seconds) drives the body motion
@@ -68,7 +74,11 @@ class SigOhmiActor extends StatelessWidget {
   final bool still;
 
   static MascotPose poseOf(OhmiAct act) => switch (act) {
-    OhmiAct.idle || OhmiAct.watch || OhmiAct.think => MascotPose.idle,
+    OhmiAct.idle ||
+    OhmiAct.watch ||
+    OhmiAct.think ||
+    OhmiAct.sleepy ||
+    OhmiAct.encourage => MascotPose.idle,
     OhmiAct.operate || OhmiAct.discover => MascotPose.point,
     OhmiAct.cheer || OhmiAct.celebrate || OhmiAct.present => MascotPose.cheer,
     OhmiAct.proud => MascotPose.cheer,
@@ -83,6 +93,8 @@ class SigOhmiActor extends StatelessWidget {
     OhmiAct.discover => MascotEmote.surprised,
     OhmiAct.celebrate => MascotEmote.starstruck,
     OhmiAct.proud => MascotEmote.proud,
+    OhmiAct.sleepy => MascotEmote.sleepy,
+    OhmiAct.encourage => MascotEmote.encouraging,
     _ => MascotEmote.happy,
   };
 
@@ -131,6 +143,16 @@ class SigOhmiActor extends StatelessWidget {
     ),
     OhmiAct.proud => (shift: const Offset(0, -0.015), lean: -0.03, scale: 1.05),
     OhmiAct.idle => (shift: Offset.zero, lean: 0.0, scale: 1.0),
+    OhmiAct.sleepy => (
+      shift: Offset(0, 0.03 + 0.01 * math.sin(t * 1.3)),
+      lean: 0.05,
+      scale: 0.99,
+    ),
+    OhmiAct.encourage => (
+      shift: Offset(0, -0.015 * math.sin(t * 4.2).abs()),
+      lean: -0.03,
+      scale: 1.0,
+    ),
   };
 
   @override
