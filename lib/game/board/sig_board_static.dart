@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_painter.dart';
@@ -22,10 +24,40 @@ final class SigBoardStill {
 abstract final class SigBoardStatic {
   /// Seconds the victory surge flash lasts on one tile, either side of its
   /// moment (see `SigBoardPainter._surge`).
-  static const double surgeHalf = 0.2;
+  static const double surgeHalf = 0.12;
 
-  /// Seconds between the surge reaching two successive flow depths.
+  /// Most seconds between the surge reaching two successive flow depths.
   static const double surgeStep = 0.05;
+
+  /// Most seconds the wave takes from the source to the deepest tile, so
+  /// the whole surge stays within 250–450 ms on any board (Phase 18E).
+  static const double surgeSpread = 0.2;
+
+  /// Seconds the whole surge lasts on [scene].
+  static double surgeLength(BoardScene scene) =>
+      deepestOf(scene) * surgeStepOf(scene) + 2 * surgeHalf;
+
+  /// The surge's step on [scene]: deep circuits run faster.
+  static double surgeStepOf(BoardScene scene) {
+    final deepest = deepestOf(scene);
+    if (deepest == 0) return surgeStep;
+    return math.min(surgeStep, surgeSpread / deepest);
+  }
+
+  static BoardScene? _deepScene;
+  static int _deepest = 0;
+
+  /// The deepest flow depth on [scene] (memoised for the last scene).
+  static int deepestOf(BoardScene scene) {
+    if (identical(scene, _deepScene)) return _deepest;
+    var deepest = 0;
+    for (final pos in scene.board.positions) {
+      final d = scene.analysis.flowDepthAt(pos) ?? 0;
+      if (d > deepest) deepest = d;
+    }
+    _deepScene = scene;
+    return _deepest = deepest;
+  }
 
   /// The static part of the tiles, or null while the victory surge runs
   /// over all of them.
@@ -74,12 +106,7 @@ abstract final class SigBoardStatic {
   static bool _surging(BoardScene scene, SigFrame f) {
     final at = f.celebrateAt;
     if (at == null || f.now < at - surgeHalf) return false;
-    var deepest = 0;
-    for (final pos in scene.board.positions) {
-      final d = scene.analysis.flowDepthAt(pos) ?? 0;
-      if (d > deepest) deepest = d;
-    }
-    return f.now <= at + deepest * surgeStep + surgeHalf;
+    return f.now <= at - surgeHalf + surgeLength(scene);
   }
 }
 

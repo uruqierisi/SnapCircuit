@@ -2072,3 +2072,13 @@ source. Breaking a circuit adds at most three discharge sparks, 40 ms
 apart, while the light falls; nothing when the board is shown settled.
 POWER CHARGE has its own fill, milestone and completion sounds. None of
 these were heard on a phone yet (physical audio checks are deferred).
+
+## D-096: Victory surge bounded to 250–450 ms (2026-12-20)
+
+Owner brief §6. The surge used a fixed 50 ms step per flow depth and a
+±200 ms flash, so deep boards surged for up to ~2 s and kept going under
+the victory panel (which opens 480 ms after the surge starts). The flash
+is now ±120 ms and the step shrinks on deep circuits so the wave crosses
+the board in at most 200 ms: 290–440 ms on every board, finished before
+the panel. Same colours and blend (identity colour, no white); off under
+reduced motion as before.

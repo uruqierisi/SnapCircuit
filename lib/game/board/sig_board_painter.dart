@@ -294,7 +294,7 @@ final class SigBoardPainter {
     final at = f.celebrateAt;
     if (at == null || flow.off != null) return;
     final depth = scene.analysis.flowDepthAt(pos) ?? 0;
-    final d = (f.now - at - depth * SigBoardStatic.surgeStep).abs();
+    final d = (f.now - at - depth * SigBoardStatic.surgeStepOf(scene)).abs();
     final flash = (1 - d / SigBoardStatic.surgeHalf).clamp(0.0, 1.0);
     if (flash <= 0) return;
     SigTileArt.blit(
