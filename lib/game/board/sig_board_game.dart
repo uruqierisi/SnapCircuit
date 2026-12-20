@@ -153,6 +153,13 @@ class SigBoardGame extends FlameGame {
 
   /// The angle (radians) tile [p] still has to turn before it shows the
   /// engine's orientation; 0 when it is at rest.
+  /// Draws without the static-board rasters (to compare against them).
+  @visibleForTesting
+  set rasterCache(bool on) => _painter.rasterCache = on;
+
+  @visibleForTesting
+  bool get tilesFromRaster => _painter.tilesFromRaster;
+
   @visibleForTesting
   double remainingAt(GridPosition p) {
     final t = _turns[p];

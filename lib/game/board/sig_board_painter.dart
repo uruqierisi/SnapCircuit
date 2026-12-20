@@ -5,12 +5,14 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_layers.dart';
+import 'package:snap_circuit/game/board/sig_board_static.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/board/sig_effects.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
 import 'package:snap_circuit/game/board/sig_feel.dart';
 import 'package:snap_circuit/game/board/sig_layout.dart';
 import 'package:snap_circuit/game/board/sig_pulses.dart';
+import 'package:snap_circuit/game/board/sig_raster_cache.dart';
 import 'package:snap_circuit/game/board/sig_tile_art.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 
@@ -59,7 +61,9 @@ final class SigFrame {
 final class SigBoardPainter {
   SigBoardPainter(this.p, {required double pixelRatio})
     : tiles = SigTileArt(p, pixelRatio: pixelRatio),
-      devices = SigDeviceArt(p, pixelRatio: pixelRatio);
+      devices = SigDeviceArt(p, pixelRatio: pixelRatio),
+      _trayRaster = SigRasterCache(pixelRatio: pixelRatio),
+      _tileRaster = SigRasterCache(pixelRatio: pixelRatio);
 
   final SignaturePalette p;
   final SigTileArt tiles;
@@ -68,6 +72,17 @@ final class SigBoardPainter {
 
   Picture? _tray;
   Rect? _trayFrame;
+
+  /// Static parts drawn from one raster each (Phase 18D Part 2): the tray
+  /// always, the tiles while none moves (see [SigBoardStatic]).
+  final SigRasterCache _trayRaster;
+  final SigRasterCache _tileRaster;
+
+  /// Off in tests that compare against direct drawing.
+  bool rasterCache = true;
+
+  /// Whether the static tiles are held as one raster.
+  bool get tilesFromRaster => _tileRaster.holdsImage;
 
   void paint(
     Canvas canvas,
@@ -83,11 +98,42 @@ final class SigBoardPainter {
       _trayFrame = l.frame;
     }
     final tray = _tray;
-    if (tray != null) canvas.drawPicture(tray);
+    if (tray != null) {
+      if (rasterCache) {
+        _trayRaster.draw(
+          canvas,
+          l.frame.inflate(l.tile * 0.6),
+          l.frame,
+          (c) => c.drawPicture(tray),
+        );
+      } else {
+        canvas.drawPicture(tray);
+      }
+    }
     SigBoardLayers.charge(canvas, p, l, scene, energy, f);
     SigBoardLayers.links(canvas, p, l, scene, energy, f);
-    for (final pos in scene.board.positions) {
-      _tile(canvas, l, scene, energy, f, pos);
+    final still = rasterCache ? SigBoardStatic.of(scene, l, energy, f) : null;
+    if (still == null) {
+      for (final pos in scene.board.positions) {
+        _tile(canvas, l, scene, energy, f, pos);
+      }
+    } else {
+      // The static tiles from one raster, then the changing ones on top.
+      _tileRaster.draw(
+        canvas,
+        l.frame.inflate(l.tile * (SigTileArt.margin + 0.1)),
+        still.key,
+        (c) {
+          for (final pos in scene.board.positions) {
+            if (!still.changing.contains(pos)) {
+              _tile(c, l, scene, energy, f, pos);
+            }
+          }
+        },
+      );
+      for (final pos in still.changing) {
+        _tile(canvas, l, scene, energy, f, pos);
+      }
     }
     if (f.pulses) _travel(canvas, l, scene, energy, f);
     for (final pos in scene.board.positions) {
@@ -247,8 +293,8 @@ final class SigBoardPainter {
     final at = f.celebrateAt;
     if (at == null || flow.off != null) return;
     final depth = scene.analysis.flowDepthAt(pos) ?? 0;
-    final d = (f.now - at - depth * 0.05).abs();
-    final flash = (1 - d / 0.2).clamp(0.0, 1.0);
+    final d = (f.now - at - depth * SigBoardStatic.surgeStep).abs();
+    final flash = (1 - d / SigBoardStatic.surgeHalf).clamp(0.0, 1.0);
     if (flash <= 0) return;
     SigTileArt.blit(
       canvas,
@@ -341,6 +387,8 @@ final class SigBoardPainter {
     devices.dispose();
     _tray?.dispose();
     _tray = null;
+    _trayRaster.dispose();
+    _tileRaster.dispose();
   }
 
   /// The quarter-turn remaining at progress [k] for a turn that started
