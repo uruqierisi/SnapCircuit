@@ -1945,3 +1945,34 @@ generated: the available tool takes no reference image and text-only
 results drift off-model. Instead, `design-references/phase18d/` holds
 per-pose and per-island regeneration packages (new files only; no
 existing reference was touched). Nothing was upscaled.
+
+## D-092: Phase 18D Part 2 rendering on Impeller (2026-12-20)
+
+Measured on the owner's OPPO A72 (Adreno 610, Impeller/Vulkan): the GPU,
+not the CPU, set the frame rate, and Impeller keeps no raster cache, so
+everything static was redrawn every frame. Static content is now drawn
+once into images and blitted, always behind exact invalidation so no
+animation changes:
+
+- **Home:** the Dark Mode night grade is baked into the island art
+  (`GradedImage`) instead of a full-screen `ColorFiltered` pass.
+- **Board:** settled tiles and the tray come from a pixel-aligned raster
+  (`SigRasterCache`, `SigBoardStatic`); turning, pressed, rising and
+  fading tiles are drawn live on top, and the whole board is live while
+  the victory surge runs.
+- **HUD, booster tray, victory panel body:** `SigStill` snapshots a quiet
+  subtree after six quiet frames and drops the image on any repaint
+  inside. It never freezes a subtree with its own repaint boundary, so
+  `SigArt` fades inside its paint (`opacity`) instead of an `Opacity`
+  layer, repaints only when its `look` changes, idle device icons ignore
+  time, and the device strip keeps one `LayoutBuilder` across time-only
+  rebuilds.
+- **Gameplay backdrop:** gradient, traces and glow form one cached image
+  (about 10 MB of texture), the moving pulses and motes stay live.
+- **Light Mode → dark scenes:** a dusk transition (`SigCinematicTransition`)
+  replaces the white-to-black cut.
+
+Not done, by reasoning rather than measurement: caching the backdrop's
+moving pulses and motes, or lit devices on the board, since both change
+every frame and a cache would be redrawn every frame.
+Approved art, effects, resolution and the 60 Hz target are unchanged.

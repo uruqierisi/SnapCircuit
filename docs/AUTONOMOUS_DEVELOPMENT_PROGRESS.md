@@ -323,3 +323,9 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   black. Resume point: connect the OPPO and follow
   `docs/PHASE18D_DEVICE_VALIDATION.md` (signature check, `install -r`,
   baseline, performance, 15–20 min session, audio and haptics).
+- **Phase 18D Part 2 (2026-12-20):** closed (`docs/PHASE18D_PART2_REPORT.md`).
+  Performance commits `c1e5d58`, `97b22dd`, `f9c6f13`, `36c510d`; device
+  tests `02f9c95`; release `02f9c95` installed by the owner. Remaining
+  physical work is deferred by the owner; scripts in `build/p2/`
+  (`pipeline.sh`, `pipeline_b.sh`, `matrix3.sh`) and the checklist in
+  `docs/PHASE18D_PART2_DEVICE_VALIDATION.md`.
