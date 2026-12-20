@@ -37,8 +37,9 @@ class SigMilestoneScene extends StatelessWidget {
 
   /// How long the reveal of [m] lasts: a world takes longer than a sector.
   static Duration revealOf(Milestone m) => switch (m) {
-    WorldMilestone() ||
-    CampaignMilestone() => const Duration(milliseconds: 3400),
+    // The campaign finale takes its time: it closes 10,000 levels.
+    CampaignMilestone() => const Duration(milliseconds: 4200),
+    WorldMilestone() => const Duration(milliseconds: 3400),
     _ => const Duration(milliseconds: 2800),
   };
 
@@ -144,6 +145,7 @@ class SigMilestoneScene extends StatelessWidget {
       tone: m is ZoneMilestone ? p.gold : p.coin,
       position: position,
       still: still,
+      finale: m is CampaignMilestone,
       onContinue: onContinue,
     );
   }

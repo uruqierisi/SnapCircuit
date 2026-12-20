@@ -5,6 +5,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
+import 'package:snap_circuit/features/celebrations/sig_finale_halo.dart';
 import 'package:snap_circuit/shared/signature/sig_button.dart';
 import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
@@ -40,6 +41,7 @@ class SigMilestoneStage extends StatelessWidget {
     this.tone,
     this.position,
     this.still = false,
+    this.finale = false,
     super.key,
   });
 
@@ -58,6 +60,10 @@ class SigMilestoneStage extends StatelessWidget {
   final String? position;
   final bool still;
 
+  /// The campaign finale: a warmer backdrop and a gold halo behind the
+  /// art (Phase 18E), so it reads above a World Complete.
+  final bool finale;
+
   @override
   Widget build(BuildContext context) {
     const p = SignaturePalette.darkMode;
@@ -73,7 +79,13 @@ class SigMilestoneStage extends StatelessWidget {
           gradient: RadialGradient(
             center: const Alignment(0, -0.1),
             radius: 0.9,
-            colors: [p.surface, p.backgroundTop],
+            colors: [
+              if (finale)
+                Color.lerp(p.surface, gold, 0.16 * enter) ?? p.surface
+              else
+                p.surface,
+              p.backgroundTop,
+            ],
           ),
         ),
         child: Padding(
@@ -96,6 +108,17 @@ class SigMilestoneStage extends StatelessWidget {
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
+                        if (finale)
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: SigFinaleHaloPainter(
+                                gold: gold,
+                                t: t,
+                                time: time,
+                                still: still,
+                              ),
+                            ),
+                          ),
                         Positioned.fill(
                           child: ExcludeSemantics(
                             child: CustomPaint(painter: painter),

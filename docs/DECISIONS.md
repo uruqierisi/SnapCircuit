@@ -2082,3 +2082,13 @@ is now ±120 ms and the step shrinks on deep circuits so the wave crosses
 the board in at most 200 ms: 290–440 ms on every board, finished before
 the panel. Same colours and blend (identity colour, no white); off under
 reduced motion as before.
+
+## D-097: Campaign Complete reads above World Complete (2026-12-20)
+
+Owner brief §9. The finale used the World Complete layout unchanged. It
+now adds, from the ignite moment, a warm gold backdrop, a gold halo ring
+and an orbit of 18 gold motes behind the Ultimate Circuit Core
+(`SigFinaleHaloPainter`, code only, no new art), and reveals over 4.2 s
+instead of 3.4 s. Copy, real level and star counts, trophy, Ohmi and
+flow are unchanged; held still under reduced motion. Checked at 320×568,
+360×740, 390×844 and 412×915 (text 1.0 and 1.3).

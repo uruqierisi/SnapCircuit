@@ -223,8 +223,9 @@ void main() {
           // Mid-animation and finished, then on to the next card.
           await tester.pump(const Duration(milliseconds: 1300));
           expect(tester.takeException(), isNull);
-          // Sector and world scenes reveal for longer (Phase 18D).
-          await tester.pump(const Duration(milliseconds: 2200));
+          // Sector and world scenes reveal for longer (Phase 18D), the
+          // campaign finale longest (4.2 s, Phase 18E).
+          await tester.pump(const Duration(milliseconds: 2900));
           expect(tester.takeException(), isNull);
           await tester.tap(
             find.textContaining(
