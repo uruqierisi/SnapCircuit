@@ -325,8 +325,10 @@ void main() {
         (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
       ),
     );
+    // Level 496 sits under the world gate, so drag toward the earlier
+    // levels (finger up); the Back pill then points up to level 496.
     for (var i = 0; i < 4; i++) {
-      await tester.drag(map.first, const Offset(0, 420));
+      await tester.drag(map.first, const Offset(0, -420));
       await pause(tester, 2600);
     }
     step('back to my level');
