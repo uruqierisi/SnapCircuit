@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/journey/sig_journey_screen.dart';
 import 'package:snap_circuit/features/menu/sig_home_screen.dart';
+import 'package:snap_circuit/features/progression/sig_map.dart';
 import 'package:snap_circuit/game/boosters/booster_planner.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/events/event_config.dart';
@@ -243,6 +244,60 @@ void main() {
     await pause(tester, 2500);
   });
 
+  // Phase 18D: a real win of level 300 completes World 1 · Sector 3,
+  // played as the full-screen Sector Complete.
+  sceneTest('sector', (tester) async {
+    await open(tester, 'sector', 300);
+    await playFromHome(tester);
+    await solveLevel(tester, gapMs: 300);
+    await waitThroughCelebrations(
+      tester,
+      find.text('NEXT LEVEL'),
+      watchMs: 5500,
+    );
+    await pause(tester, 2500);
+  });
+
+  // Phase 18D: a booster pack the wallet cannot pay for (isolated QA
+  // profile with 20 coins; nothing is charged).
+  sceneTest('insufficient', (tester) async {
+    final profile = await ProdProfile.fresh('p18hw_short');
+    addTearDown(profile.dispose);
+    await profile.seedSeen(seededAt(263, coins: 20));
+    await launchScene(tester, profile);
+    await selectTab(tester, SigHubTab.store, 3000);
+    final pack = find.bySemanticsLabel(
+      RegExp(r'^Buy \d+ × \w+ for \d+ coins$'),
+    );
+    await tester.ensureVisible(pack.first);
+    await pause(tester, 1200);
+    await tester.tap(pack.first);
+    step('not enough coins');
+    await pause(tester, 4500);
+    await tester.tap(find.text('OK'));
+    step('back to the store');
+    await pause(tester, 3000);
+  });
+
+  // Phase 18D: quick repeated taps on one tile (each a counted move),
+  // then the level solved at a brisk pace.
+  sceneTest('rapid', (tester) async {
+    await open(tester, 'rapid', 140);
+    await playFromHome(tester);
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    final session = playerOf(tester).active!;
+    final spare = idleCell(campaign, session);
+    // Four quick turns bring the tile back where it started.
+    for (var i = 0; i < 4; i++) {
+      await tapCell(tester, spare);
+      await pause(tester, 90);
+    }
+    step('rapid taps done');
+    await pause(tester, 1500);
+    await solveLevel(tester, gapMs: 160);
+    await pause(tester, 5000);
+  });
+
   sceneTest('journey', (tester) async {
     await open(tester, 'journey', 263);
     await tester.tap(find.byType(SigJourneyEntry));
@@ -262,8 +317,16 @@ void main() {
   sceneTest('map', (tester) async {
     await open(tester, 'map', 496);
     await selectTab(tester, SigHubTab.levels, 6000);
+    // Phase 18D: drag the map's own list (vertical, reversed), not the
+    // last Scrollable on screen, which was the sector bar.
+    final map = find.descendant(
+      of: find.byType(SigLevelMap),
+      matching: find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.up,
+      ),
+    );
     for (var i = 0; i < 4; i++) {
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, 420));
+      await tester.drag(map.first, const Offset(0, 420));
       await pause(tester, 2600);
     }
     step('back to my level');
