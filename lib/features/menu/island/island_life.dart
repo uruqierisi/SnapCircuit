@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/art/graded_image.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
 
@@ -55,7 +56,9 @@ class IslandLife extends StatelessWidget {
           if (prop == IslandProp.turbine)
             Positioned.fromRect(
               rect: propRect(prop, size),
-              child: RepaintBoundary(child: _Rotor(time: time)),
+              child: RepaintBoundary(
+                child: _Rotor(time: time, night: night),
+              ),
             ),
       ],
     ),
@@ -64,17 +67,21 @@ class IslandLife extends StatelessWidget {
 
 /// The turbine rotor, turned by [IslandRotorMath].
 class _Rotor extends StatelessWidget {
-  const _Rotor({required this.time});
+  const _Rotor({required this.time, required this.night});
 
   final ValueNotifier<double> time;
+  final bool night;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final side = box.maxWidth;
-      final image = Image.asset(
-        ArtAssets.propRotor,
-        cacheWidth: (side * 2).round(),
+      final rotor = ResizeImage(
+        const AssetImage(ArtAssets.propRotor),
+        width: (side * 2).round(),
+      );
+      final image = Image(
+        image: night ? GradedImage(rotor, ArtTones.night) : rotor,
         gaplessPlayback: true,
       );
       return ValueListenableBuilder<double>(
@@ -97,6 +104,11 @@ class _LifePainter extends CustomPainter {
   final List<IslandProp> built;
   final ValueNotifier<double> time;
   final bool night;
+
+  /// At night the island's lights are drawn in the night grade, as the
+  /// graded layer they used to sit under drew them (Phase 18D Part 2).
+  Color _tone(Color colour) =>
+      night ? ArtTones.grade(colour, ArtTones.night) : colour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,7 +134,7 @@ class _LifePainter extends CustomPainter {
               canvas,
               at(f),
               r * 0.07,
-              ArtTones.lamp,
+              _tone(ArtTones.lamp),
               (night ? 0.55 : 0.25) + 0.15 * math.sin(t * 1.3 + i * 2),
             );
           }
@@ -135,7 +147,7 @@ class _LifePainter extends CustomPainter {
             canvas,
             at(const Offset(0.5, 0.33)),
             r * 0.2,
-            ArtTones.energy,
+            _tone(ArtTones.energy),
             0.18 + 0.22 * breath,
           );
           _blink(canvas, at(const Offset(0.59, 0.63)), r * 0.035, t, 1.4, 3);
@@ -148,7 +160,7 @@ class _LifePainter extends CustomPainter {
               canvas,
               at(Offset(0.5, y)),
               r * 0.12,
-              ArtTones.energy,
+              _tone(ArtTones.energy),
               0.15 + 0.45 * k,
             );
           }
@@ -169,11 +181,12 @@ class _LifePainter extends CustomPainter {
   void _blink(Canvas c, Offset at, double r, double t, double period, int s) {
     final k = ((t / period) + s * 0.37) % 1;
     final on = k < 0.18 ? math.sin(k / 0.18 * math.pi) : 0.0;
-    _glow(c, at, r * 1.6, ArtTones.energy, 0.12 + 0.5 * on);
+    _glow(c, at, r * 1.6, _tone(ArtTones.energy), 0.12 + 0.5 * on);
     c.drawCircle(
       at,
       r * 0.45,
-      Paint()..color = ArtTones.eyeCore.withValues(alpha: 0.35 + 0.65 * on),
+      Paint()
+        ..color = _tone(ArtTones.eyeCore).withValues(alpha: 0.35 + 0.65 * on),
     );
   }
 
@@ -191,7 +204,7 @@ class _LifePainter extends CustomPainter {
     c.drawPath(
       band,
       Paint()
-        ..color = ArtTones.spark.withValues(alpha: night ? 0.12 : 0.35)
+        ..color = _tone(ArtTones.spark).withValues(alpha: night ? 0.12 : 0.35)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, rect.width * 0.04),
     );
   }
@@ -204,7 +217,7 @@ class _LifePainter extends CustomPainter {
       final x = fall.center.dx * w;
       final half = fall.width * w / 2;
       final streak = Paint()
-        ..color = ArtTones.eyeCore.withValues(alpha: night ? 0.35 : 0.6)
+        ..color = _tone(ArtTones.eyeCore).withValues(alpha: night ? 0.35 : 0.6)
         ..strokeWidth = math.max(1, half * 0.28)
         ..strokeCap = StrokeCap.round;
       for (var s = 0; s < 5; s++) {
@@ -222,7 +235,7 @@ class _LifePainter extends CustomPainter {
         c,
         Offset(x, bottom),
         half * 1.6,
-        ArtTones.eyeCore,
+        _tone(ArtTones.eyeCore),
         (night ? 0.15 : 0.3) + 0.15 * mist,
       );
     }

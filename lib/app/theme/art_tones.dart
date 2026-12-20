@@ -53,4 +53,20 @@ abstract final class ArtTones {
     0, 0, 0, 0, 78, //
     0, 0, 0, 0.92, 0, //
   ];
+
+  /// [colour] through the 4×5 colour [matrix] (offsets in 0…255, as for
+  /// `ColorFilter.matrix`): the colour a solid paint has under a
+  /// `ColorFiltered` grade, so painters can draw it graded directly.
+  static Color grade(Color colour, List<double> matrix) {
+    final channels = [colour.r, colour.g, colour.b, colour.a];
+    double row(int i) {
+      var v = matrix[i * 5 + 4] / 255;
+      for (var j = 0; j < 4; j++) {
+        v += matrix[i * 5 + j] * channels[j];
+      }
+      return v.clamp(0.0, 1.0);
+    }
+
+    return Color.from(alpha: row(3), red: row(0), green: row(1), blue: row(2));
+  }
 }

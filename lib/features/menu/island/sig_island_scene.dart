@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
+import 'package:snap_circuit/app/art/graded_image.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/menu/island/island_clouds.dart';
@@ -73,6 +74,11 @@ class _SigIslandSceneState extends State<SigIslandScene>
   void _onTick(Duration elapsed) =>
       _time.value = 4.2 + elapsed.inMicroseconds / 1e6;
 
+  /// Art in the night grade in Dark mode, graded once when decoded.
+  ImageProvider _art(ImageProvider image) =>
+      widget.dark ? GradedImage(image, ArtTones.night) : image;
+
+  /// Ohmi, animated with drawn eyes, keeps a small grading layer.
   Widget _graded(Widget child) => widget.dark
       ? ColorFiltered(
           colorFilter: const ColorFilter.matrix(ArtTones.night),
@@ -110,17 +116,17 @@ class _SigIslandSceneState extends State<SigIslandScene>
               // side buttons above and the Journey card below.
               left: w * 0.73,
               top: h * 0.615,
-              child: Opacity(
-                opacity: widget.dark ? 0.7 : 0.85,
-                child: RepaintBoundary(
-                  child: _graded(
-                    Image.asset(
-                      ArtAssets.world(widget.progress.world),
-                      width: w * 0.22,
-                      cacheWidth: (w * 0.22 * 2).round(),
-                      semanticLabel: null,
+              child: RepaintBoundary(
+                child: Image(
+                  image: _art(
+                    ResizeImage(
+                      AssetImage(ArtAssets.world(widget.progress.world)),
+                      width: (w * 0.22 * 2).round(),
                     ),
                   ),
+                  width: w * 0.22,
+                  opacity: AlwaysStoppedAnimation(widget.dark ? 0.7 : 0.85),
+                  gaplessPlayback: true,
                 ),
               ),
             ),
@@ -137,7 +143,7 @@ class _SigIslandSceneState extends State<SigIslandScene>
                   clipBehavior: Clip.none,
                   children: [
                     Positioned.fill(
-                      child: RepaintBoundary(child: _graded(_island(size))),
+                      child: RepaintBoundary(child: _island(size)),
                     ),
                     Positioned.fill(
                       child: IgnorePointer(
@@ -153,13 +159,11 @@ class _SigIslandSceneState extends State<SigIslandScene>
                       ),
                     ),
                     Positioned.fill(
-                      child: _graded(
-                        IslandLife(
-                          built: widget.progress.built,
-                          size: size,
-                          time: _time,
-                          night: widget.dark,
-                        ),
+                      child: IslandLife(
+                        built: widget.progress.built,
+                        size: size,
+                        time: _time,
+                        night: widget.dark,
                       ),
                     ),
                     _mascot(size),
@@ -195,8 +199,8 @@ class _SigIslandSceneState extends State<SigIslandScene>
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
-          child: Image.asset(
-            ArtAssets.island,
+          child: Image(
+            image: ArtAssets.islandImage(dark: widget.dark),
             // Source size (1024 px), the provider precached at launch.
             gaplessPlayback: true,
           ),
@@ -207,12 +211,18 @@ class _SigIslandSceneState extends State<SigIslandScene>
             top: prop.pad.centre.dy * size - propW * 0.78,
             width: propW,
             height: propW,
-            child: Image.asset(
-              // The turbine's rotor turns in the live layer.
-              prop == IslandProp.turbine
-                  ? ArtAssets.propTower
-                  : ArtAssets.prop(prop.name),
-              cacheWidth: (propW * 2).round(),
+            child: Image(
+              image: _art(
+                ResizeImage(
+                  // The turbine's rotor turns in the live layer.
+                  AssetImage(
+                    prop == IslandProp.turbine
+                        ? ArtAssets.propTower
+                        : ArtAssets.prop(prop.name),
+                  ),
+                  width: (propW * 2).round(),
+                ),
+              ),
               gaplessPlayback: true,
             ),
           ),

@@ -1,4 +1,6 @@
 import 'package:flutter/widgets.dart';
+import 'package:snap_circuit/app/art/graded_image.dart';
+import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
 /// The Phase 18 illustrated assets (D-074): AI-assisted raster art made
@@ -79,13 +81,19 @@ abstract final class ArtAssets {
     // decoded images are the ones Home and the panels show.
     final images = <ImageProvider>[
       AssetImage(dark ? skyNight : skyDay),
-      const AssetImage(island),
+      islandImage(dark: dark),
       for (final pose in MascotPose.values) mascotImage(pose),
       // Small, and shown the instant a Super Hard level is won.
       superHardCrest,
     ];
     return Future.wait([for (final i in images) precacheImage(i, context)]);
   }
+
+  /// The Home island at full source size, night-graded in Dark mode
+  /// (the grade is baked in once; Phase 18D Part 2).
+  static ImageProvider islandImage({required bool dark}) => dark
+      ? const GradedImage(AssetImage(island), ArtTones.night)
+      : const AssetImage(island);
 
   /// The Super Hard victory crest, decoded small (Phase 18C Part 2).
   static ImageProvider get superHardCrest =>

@@ -78,8 +78,17 @@ void main() {
         }
       });
       await pumpFrames(tester, total: const Duration(milliseconds: 400));
+      // Night-graded art is graded once on decode (real time).
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await pumpFrames(tester, total: const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
       expect(find.byType(IslandLife), findsOneWidget);
+      // Phase 18D Part 2: only Ohmi keeps a grading layer at night; the
+      // island, its buildings, its lights and the distant world are graded
+      // without per-frame offscreen layers.
+      expect(find.byType(ColorFiltered), findsNWidgets(dark ? 1 : 0));
       if (out.isEmpty) return;
       for (final moment in [0, 1]) {
         if (moment == 1) {
