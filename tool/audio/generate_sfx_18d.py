@@ -10,7 +10,11 @@ several devices in one move climb instead of stacking. The low-moves cues
 are soft and low-passed (no sharp beeps). Sector and world completion are
 the two largest milestone sounds after the victories.
 """
-from generate_sfx import LOUD, MID, QUIET, lowpass, mix, noise, room, save, sweep, tone
+import wave
+
+import numpy as np
+
+from generate_sfx import LOUD, MID, OUT, QUIET, lowpass, mix, noise, room, save, sweep, tone
 
 
 def _ping(low, high):
@@ -62,6 +66,15 @@ def world_complete():
     return room(lowpass(mix((swell, 0), (burst, 0.5), *arp, *chord, *sparkle), 7000), 0.6, 0.26)
 
 
+def soften(name, cutoff, loudness):
+    """Phase 18D mix pass: the snap and junction ticks play on almost
+    every move; a gentler top end keeps them crisp without sharpness.
+    Run generate_sfx.py first: this filters its snap and junction once."""
+    with wave.open(str(OUT / f"{name}.wav")) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float) / 32767
+    save(name, lowpass(x, cutoff), loudness)
+
+
 def main():
     save("device_chain", device_chain(), MID)
     save("device_chain_high", device_chain_high(), MID)
@@ -69,6 +82,8 @@ def main():
     save("moves_last", moves_last(), QUIET)
     save("sector_complete", sector_complete(), LOUD)
     save("world_complete", world_complete(), LOUD)
+    soften("snap", 5000, MID)
+    soften("junction", 5000, QUIET)
 
 
 if __name__ == "__main__":

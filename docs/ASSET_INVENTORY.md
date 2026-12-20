@@ -382,3 +382,5 @@ with a 0.89 peak limit, low-passed so none is sharp. Played only through
 | `assets/audio/sfx/moves_last.wav` | 0.62 s | 53 KB | `tool/audio/generate_sfx_18d.py` | Last move: gentle two-note fall |
 | `assets/audio/sfx/sector_complete.wav` | 1.75 s | 151 KB | `tool/audio/generate_sfx_18d.py` | Sector Complete: module locks, rising arpeggio |
 | `assets/audio/sfx/world_complete.wav` | 2.90 s | 250 KB | `tool/audio/generate_sfx_18d.py` | World Complete and campaign finale: reactor swell, burst, wide chord |
+
+Mix pass (Phase 18D): `snap.wav` and `junction.wav`, heard on almost every move, are low-passed at 5 kHz at the same loudness by `soften()` in the same script (energy above 4 kHz 30 % → 9 % and 54 % → 30 %).

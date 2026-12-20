@@ -23,4 +23,17 @@ Future<void> loadRealFonts() async {
     }
     await loader.load();
   }
+  // Phase 18D: Material icons (close, info) came out as boxes in host
+  // renders because the test font has no icon glyphs. The device build
+  // bundles MaterialIcons (uses-material-design); load the SDK's copy so
+  // host renders show the real glyphs too.
+  final sdk = Platform.environment['FLUTTER_ROOT'];
+  final icons = File(
+    '$sdk/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+  );
+  if (sdk != null && icons.existsSync()) {
+    final loader = FontLoader('MaterialIcons')
+      ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
+    await loader.load();
+  }
 }
