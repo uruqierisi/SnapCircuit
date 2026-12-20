@@ -27,6 +27,7 @@ import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_panels.dart';
 import 'package:snap_circuit/shared/signature/sig_play_layout.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
+import 'package:snap_circuit/shared/signature/sig_still.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_beats.dart';
 
@@ -151,15 +152,17 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
               );
       },
       caption: caption(),
-      hud: ValueListenableBuilder<double>(
-        valueListenable: clock,
-        builder: (_, t, _) => SigHud(
-          palette: p,
-          data: _hudData(player),
-          time: t,
-          coinKey: coinKey,
-          movesKey: movesKey,
-          onPause: _canPause ? _openPause : null,
+      hud: SigStill(
+        child: ValueListenableBuilder<double>(
+          valueListenable: clock,
+          builder: (_, t, _) => SigHud(
+            palette: p,
+            data: _hudData(player),
+            time: t,
+            coinKey: coinKey,
+            movesKey: movesKey,
+            onPause: _canPause ? _openPause : null,
+          ),
         ),
       ),
       board: Semantics(
@@ -172,7 +175,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
           child: GameWidget(key: ObjectKey(g), game: g),
         ),
       ),
-      tray: _tray(p),
+      tray: SigStill(child: _tray(p)),
       results: _results(p, player),
     );
   }

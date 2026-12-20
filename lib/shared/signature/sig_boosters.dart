@@ -166,6 +166,9 @@ class SigToolSlot extends StatelessWidget {
       SigToolState.pressed => 3.0,
       _ => 0.0,
     };
+    final active = s == SigToolState.activating || s == SigToolState.selected
+        ? 1.0
+        : 0.0;
     final dim =
         s == SigToolState.unavailable ||
         s == SigToolState.notYet ||
@@ -244,21 +247,21 @@ class SigToolSlot extends StatelessWidget {
                       ),
                     ),
                     Center(
-                      child: Opacity(
+                      child: SigArt(
+                        size: artSize,
                         opacity: dim ? 0.35 : 1,
-                        child: SigArt(
-                          size: artSize,
-                          draw: (c) => SigBoosterArt.paint(
-                            c,
-                            p,
-                            tool.booster,
-                            active:
-                                s == SigToolState.activating ||
-                                    s == SigToolState.selected
-                                ? 1
-                                : 0,
-                            time: time,
-                          ),
+                        look: SigBoosterArt.look(
+                          p,
+                          tool.booster,
+                          active: active,
+                          time: time,
+                        ),
+                        draw: (c) => SigBoosterArt.paint(
+                          c,
+                          p,
+                          tool.booster,
+                          active: active,
+                          time: time,
                         ),
                       ),
                     ),

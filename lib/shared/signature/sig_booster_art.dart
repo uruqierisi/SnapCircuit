@@ -20,6 +20,17 @@ abstract final class SigBoosterArt {
     BoosterType.shuffle => p.materials[3],
   };
 
+  /// What [paint] depends on (for `SigArt.look`): the illustrated tool
+  /// at rest does not move, so it repaints only when its state changes.
+  static Object look(
+    SignaturePalette p,
+    BoosterType b, {
+    double active = 0,
+    double time = 0,
+  }) => boosterRasters.of(b) != null && active == 0
+      ? (p, b, boosterRasters.of(b))
+      : (p, b, active, time);
+
   static void paint(
     Canvas c,
     SignaturePalette p,

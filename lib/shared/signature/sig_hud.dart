@@ -161,7 +161,11 @@ class _RoundButton extends StatelessWidget {
       boxShadow: [BoxShadow(color: palette.shadow, offset: const Offset(0, 2))],
     ),
     child: Center(
-      child: SigArt(size: 18, draw: (c) => SigIcons.pause(c, palette.text)),
+      child: SigArt(
+        size: 18,
+        look: palette.text,
+        draw: (c) => SigIcons.pause(c, palette.text),
+      ),
     ),
   );
 }
@@ -219,6 +223,7 @@ class _Hearts extends StatelessWidget {
         children: [
           SigArt(
             size: 30,
+            look: (losing, data.heartLoss, data.lives, palette),
             draw: (c) => losing
                 ? SigIcons.heart(c, palette, crack: data.heartLoss)
                 : SigIcons.heart(c, palette, empty: data.lives <= 0),

@@ -119,6 +119,8 @@ class SigArt extends StatelessWidget {
     required this.size,
     required this.draw,
     this.semantics,
+    this.look,
+    this.opacity = 1,
     super.key,
   });
 
@@ -126,11 +128,20 @@ class SigArt extends StatelessWidget {
   final void Function(Canvas canvas) draw;
   final String? semantics;
 
+  /// Everything [draw] depends on, when known: the art then repaints only
+  /// when it changes (Phase 18D Part 2). Without it, every rebuild
+  /// repaints, which a per-frame rebuild turns into a repaint per frame.
+  final Object? look;
+
+  /// Fades the art inside its own paint, so no `Opacity` layer (and no
+  /// repaint boundary) is needed around it.
+  final double opacity;
+
   @override
   Widget build(BuildContext context) {
     final art = SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _UnitPainter(draw)),
+      child: CustomPaint(painter: _UnitPainter(draw, look, opacity)),
     );
     final label = semantics;
     return label == null
@@ -140,20 +151,32 @@ class SigArt extends StatelessWidget {
 }
 
 class _UnitPainter extends CustomPainter {
-  _UnitPainter(this.draw);
+  _UnitPainter(this.draw, this.look, this.opacity);
 
   final void Function(Canvas canvas) draw;
+  final Object? look;
+  final double opacity;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (opacity <= 0) return;
+    final faded = opacity < 1;
+    if (faded) {
+      canvas.saveLayer(
+        (Offset.zero & size).inflate(size.shortestSide),
+        Paint()..color = Color.fromRGBO(0, 0, 0, opacity),
+      );
+    }
     canvas
       ..save()
       ..translate(size.width / 2, size.height / 2)
       ..scale(size.shortestSide / 2);
     draw(canvas);
     canvas.restore();
+    if (faded) canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_UnitPainter old) => true;
+  bool shouldRepaint(_UnitPainter old) =>
+      look == null || old.look != look || old.opacity != opacity;
 }

@@ -6,6 +6,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
+import 'package:snap_circuit/shared/signature/sig_still.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_aura.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
@@ -153,7 +154,9 @@ class SigVictory extends StatelessWidget {
             ),
             Positioned.fill(
               top: starOverhang,
-              child: _Panel(palette: p, prestige: prestige),
+              child: SigStill(
+                child: _Panel(palette: p, prestige: prestige),
+              ),
             ),
             Positioned.fill(
               child: IgnorePointer(

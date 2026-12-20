@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
@@ -11,7 +12,7 @@ import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 /// Moves. Every icon drawn is whole; devices that cannot be drawn at a
 /// readable size are grouped (×n) or counted in a +N chip, never clipped
 /// or dropped silently. See [SigDeviceStripPlan].
-class SigDeviceStrip extends StatelessWidget {
+class SigDeviceStrip extends StatefulWidget {
   const SigDeviceStrip({
     required this.palette,
     required this.goals,
@@ -57,18 +58,64 @@ class SigDeviceStrip extends StatelessWidget {
   static (Object, int, bool) keyOf(SigGoal g) =>
       (g.device, g.channel, g.powered);
 
+  /// Whether [a] and [b] lay out and draw the same apart from [time].
+  static bool sameLayout(SigDeviceStrip a, SigDeviceStrip b) =>
+      a.palette == b.palette &&
+      listEquals(a.goals, b.goals) &&
+      a.preferred == b.preferred &&
+      a.minimum == b.minimum &&
+      a.gap == b.gap &&
+      a.forceLit == b.forceLit &&
+      a.checks == b.checks &&
+      a.dimOff == b.dimOff &&
+      a.channelBadges == b.channelBadges &&
+      a.alignment == b.alignment;
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  State<SigDeviceStrip> createState() => _SigDeviceStripState();
+}
+
+/// Keeps one [LayoutBuilder] while only [SigDeviceStrip.time] changes
+/// (Phase 18D Part 2): a rebuilt `LayoutBuilder` always lays out and
+/// repaints again, which kept the HUD from ever being one still raster.
+/// The icons follow the time through a notifier instead.
+class _SigDeviceStripState extends State<SigDeviceStrip> {
+  late final ValueNotifier<double> _time = ValueNotifier(widget.time);
+  Widget? _strip;
+
+  SignaturePalette get palette => widget.palette;
+  List<SigGoal> get goals => widget.goals;
+  double get gap => widget.gap;
+  bool get forceLit => widget.forceLit;
+  bool get checks => widget.checks;
+  bool get dimOff => widget.dimOff;
+  bool get channelBadges => widget.channelBadges;
+
+  @override
+  void didUpdateWidget(SigDeviceStrip old) {
+    super.didUpdateWidget(old);
+    _time.value = widget.time;
+    if (!SigDeviceStrip.sameLayout(old, widget)) _strip = null;
+  }
+
+  @override
+  void dispose() {
+    _time.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _strip ??= LayoutBuilder(
     builder: (context, constraints) {
       final plan = SigDeviceStripPlan.fit(
-        keys: [for (final g in goals) keyOf(g)],
+        keys: [for (final g in goals) SigDeviceStrip.keyOf(g)],
         maxWidth: constraints.maxWidth,
-        preferred: preferred,
-        minimum: minimum,
+        preferred: widget.preferred,
+        minimum: widget.minimum,
         gap: gap,
       );
       return Row(
-        mainAxisAlignment: alignment,
+        mainAxisAlignment: widget.alignment,
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (i, e) in plan.groups.indexed) ...[
@@ -86,19 +133,22 @@ class SigDeviceStrip extends StatelessWidget {
 
   Widget _icon(int slot, SigGoal g, int count, double box) {
     final lit = forceLit || g.powered;
-    final view = SigDeviceView(
-      palette: palette,
-      size: box / 1.3,
-      state: SigDeviceState(
-        device: g.device,
-        channel: g.channel,
-        lit: lit ? 1 : 0,
-        time: time,
-        badge: channelBadges,
+    final view = ValueListenableBuilder<double>(
+      valueListenable: _time,
+      builder: (_, time, _) => SigDeviceView(
+        palette: palette,
+        size: box / 1.3,
+        state: SigDeviceState(
+          device: g.device,
+          channel: g.channel,
+          lit: lit ? 1 : 0,
+          time: time,
+          badge: channelBadges,
+        ),
       ),
     );
     return SizedBox.square(
-      key: ValueKey('$iconKeyPrefix$slot'),
+      key: ValueKey('${SigDeviceStrip.iconKeyPrefix}$slot'),
       dimension: box,
       child: Stack(
         children: [

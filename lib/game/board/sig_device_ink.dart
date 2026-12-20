@@ -47,6 +47,10 @@ final class SigDeviceState {
 
   bool get on => lit > 0.01;
 
+  /// Whether the drawing moves with [time]; otherwise it is the same at
+  /// every moment (and the art may come from a cached image).
+  bool get animated => on || wrong || highlight || celebrate;
+
   /// Seconds the device has been running, for steady animations.
   double get running => since ?? time + 10;
 }

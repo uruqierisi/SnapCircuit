@@ -22,19 +22,27 @@ class SigToolCorner extends StatelessWidget {
       Color ink,
     ) = switch (tool.state) {
       SigToolState.unavailable => (
-        SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
+        SigArt(
+          size: 10,
+          look: (p, #lock),
+          draw: (c) => SigIcons.lock(c, p, p.onAccent),
+        ),
         'LV ${tool.unlockLevel}',
         p.lockedBody,
         p.onAccent,
       ),
       SigToolState.notYet => (
-        SigArt(size: 10, draw: (c) => SigIcons.lock(c, p, p.onAccent)),
+        SigArt(
+          size: 10,
+          look: (p, #lock),
+          draw: (c) => SigIcons.lock(c, p, p.onAccent),
+        ),
         'SOON',
         p.lockedBody,
         p.onAccent,
       ),
       SigToolState.empty => (
-        SigArt(size: 12, draw: (c) => SigIcons.coin(c, p)),
+        SigArt(size: 12, look: (p, #coin), draw: (c) => SigIcons.coin(c, p)),
         '${tool.cost}',
         tool.affordable ? p.tray : p.danger,
         tool.affordable ? p.textOnTray : p.onAccent,

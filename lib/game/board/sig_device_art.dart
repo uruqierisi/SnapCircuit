@@ -42,8 +42,7 @@ final class SigDeviceArt {
     SigDeviceState s, {
     bool cache = true,
   }) {
-    final animated = s.on || s.wrong || s.highlight || s.celebrate;
-    if (!animated && cache) {
+    if (!s.animated && cache) {
       final key = (s.device, s.channel, s.badge, s.facing, extent.round());
       final img = _idle[key] ??= _record(extent, s);
       final full = extent * 2 * _pad;

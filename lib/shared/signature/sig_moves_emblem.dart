@@ -113,7 +113,15 @@ class SigMovesEmblem extends StatelessWidget {
                                 curve: Curves.easeOut,
                               ),
                             ),
-                            child: FadeTransition(opacity: anim, child: child),
+                            // A fade layer only while the number changes,
+                            // so the settled HUD can be one still raster.
+                            child: AnimatedBuilder(
+                              animation: anim,
+                              builder: (_, c) => anim.value >= 1
+                                  ? c!
+                                  : Opacity(opacity: anim.value, child: c),
+                              child: child,
+                            ),
                           ),
                           child: Text(
                             '${math.max(0, left)}',
@@ -156,6 +164,7 @@ class SigMovesEmblem extends StatelessWidget {
                 children: [
                   SigArt(
                     size: 16,
+                    look: (level, colour, p),
                     draw: (c) => switch (level) {
                       SigMovesLevel.zero => _cross(c, colour),
                       SigMovesLevel.low ||

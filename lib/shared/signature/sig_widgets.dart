@@ -59,10 +59,18 @@ class _DevicePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DevicePainter old) =>
-      old.s.time != s.time ||
+      // Time only matters while the device moves (Phase 18D Part 2: an
+      // idle HUD then stays one still raster).
+      ((s.animated || old.s.animated) && old.s.time != s.time) ||
       old.s.lit != s.lit ||
       old.p != p ||
-      old.s.device != s.device;
+      old.s.device != s.device ||
+      old.s.channel != s.channel ||
+      old.s.badge != s.badge ||
+      old.s.facing != s.facing ||
+      old.s.wrong != s.wrong ||
+      old.s.highlight != s.highlight ||
+      old.s.celebrate != s.celebrate;
 }
 
 /// A coin and an amount, without a container.
@@ -87,7 +95,11 @@ class SigCoinCount extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SigArt(size: size, draw: (c) => SigIcons.coin(c, palette)),
+        SigArt(
+          size: size,
+          look: palette,
+          draw: (c) => SigIcons.coin(c, palette),
+        ),
         const SizedBox(width: 5),
         Text(
           '$prefix$amount',
