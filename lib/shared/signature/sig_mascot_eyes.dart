@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot_antenna.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 
 /// Ohmi's eye state for one frame (drawn by [MascotEyePainter]).
@@ -46,6 +47,7 @@ class MascotEyePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final e = eyes.value;
+    MascotAntenna.paint(canvas, size, pose, emote, e.hover);
     final v = mascotVisor[pose] ?? mascotVisor[MascotPose.idle]!;
     final visor = Rect.fromLTRB(
       v.left * size.width,
