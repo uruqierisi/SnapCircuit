@@ -312,3 +312,14 @@ Resume point: the checkpoint table in `docs/DEVELOPMENT_ROADMAP.md`.
   0×0 max texture). Resume point: owner review of the release APK on a
   phone; reference-based Ohmi poses and 768 px worlds when a suitable
   generator or source files are available.
+- **Phase 18D (2026-12-20):** implemented on
+  `feature/phase-18-premium-quality` (`docs/PHASE18D_REPORT.md`), last code
+  commit `79b189b`, release APK at `5aec1ec`; not pushed, Phase 19 not
+  started. The OPPO was never connected, so no physical step ran.
+  Recording: `build/qa_apk/qa_scenes18d.apk`, then `bash
+  build/art18d/emu_scene_18d.sh <scene> <light|dark>` (`APK=` and `E=`
+  override the APK and output folder). Cold-restart the emulator about
+  every 10 launches, or as soon as a launch aborts or a capture goes
+  black. Resume point: connect the OPPO and follow
+  `docs/PHASE18D_DEVICE_VALIDATION.md` (signature check, `install -r`,
+  baseline, performance, 15–20 min session, audio and haptics).

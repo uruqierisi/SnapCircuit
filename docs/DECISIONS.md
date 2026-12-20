@@ -1931,3 +1931,17 @@ hover, and an occasional double blink. All faces are drawn on the four
 approved pose rasters; no new body art. Six new original sounds. No
 economy, level, save or reward rule changed.
 
+## D-091: Phase 18D sheets, Light Mode and art packages (2026-12-20)
+
+Coin confirmation sheets open through `SigConfirmSheet.show`, which is
+scroll-controlled: the default modal capped them at 9/16 of the
+screen and hid the short-of-coins OK under the gesture bar on a
+412×923 screen. The level sheet opens the same way. Light Mode's
+backdrop moves from flat grey to a cool blue tint, with a stronger
+board glow. The full-screen reward stages (Spin, Crate, Workshop,
+Sector and World Complete) stay dark in both themes, as since 18C; a
+light variant is left to the owner. No Ohmi poses or 768 px islands were
+generated: the available tool takes no reference image and text-only
+results drift off-model. Instead, `design-references/phase18d/` holds
+per-pose and per-island regeneration packages (new files only; no
+existing reference was touched). Nothing was upscaled.
