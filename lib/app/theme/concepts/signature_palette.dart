@@ -196,8 +196,8 @@ class SignaturePalette {
 
   static const SignaturePalette light = SignaturePalette(
     dark: false,
-    backgroundTop: Color(0xFFF3F5F9),
-    backgroundBottom: Color(0xFFE1E6EF),
+    backgroundTop: Color(0xFFEEF3FA),
+    backgroundBottom: Color(0xFFD7E2F3),
     surface: Color(0xFFFFFFFF),
     surfaceHigh: Color(0xFFF4F6FA),
     surfaceEdge: Color(0xFFD3DAE6),

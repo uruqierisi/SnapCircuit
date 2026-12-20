@@ -87,7 +87,7 @@ class _Glow extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            p.energyOf(0).withValues(alpha: p.dark ? 0.16 : 0.09),
+            p.energyOf(0).withValues(alpha: p.dark ? 0.16 : 0.13),
             p.energyOf(0).withValues(alpha: 0),
           ],
         ).createShader(Rect.fromCircle(center: centre, radius: r)),
