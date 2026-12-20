@@ -90,6 +90,20 @@ void main() {
     });
   }
 
+  // Phase 18D Part 2: the finished Super Hard victory held still, so the
+  // phone's cost of the resting victory screen can be measured alone.
+  sceneTest('victory_hold', (tester) async {
+    await open(tester, 'v_hold', 269);
+    await playFromHome(tester);
+    await solveLevel(tester, gapMs: 330);
+    await pause(tester, 4000);
+    step('hold');
+    final held = FrameStats()..start();
+    await pause(tester, 15000);
+    held.stop();
+    step('frames hold ${held.summary()}');
+  });
+
   sceneTest('failure', (tester) async {
     await open(tester, 'failure', 140);
     await playFromHome(tester);

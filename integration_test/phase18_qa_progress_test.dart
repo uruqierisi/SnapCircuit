@@ -627,6 +627,30 @@ void main() {
       heard('sound on', 'sfx rotate'),
       'Sound on again: the next rotation sounds',
     );
+    // Haptics (Part 2 §12): the host reads `dumpsys vibrator` after each
+    // of these steps; only requests that reached the vibrator service count.
+    at('haptics off');
+    prefs.setHaptics(false);
+    await pause(tester, 3000);
+    for (final cell in solutionTaps(
+      campaign,
+      playerOf(tester).active!,
+    ).take(3)) {
+      await tapCell(tester, cell);
+      await pause(tester, 700);
+    }
+    await pause(tester, 4000);
+    at('haptics on');
+    prefs.setHaptics(true);
+    await pause(tester, 3000);
+    for (final cell in solutionTaps(
+      campaign,
+      playerOf(tester).active!,
+    ).take(3)) {
+      await tapCell(tester, cell);
+      await pause(tester, 700);
+    }
+    await pause(tester, 4000);
     at('end');
     await pause(tester, 1000);
   });
