@@ -5,13 +5,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
-import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_cue_sound.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
+import 'package:snap_circuit/features/gameplay/sig_level_energy.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
@@ -79,11 +79,12 @@ mixin SigGameplayFlow
       ref.read(preferencesControllerProvider).reducedMotion ||
       MediaQuery.disableAnimationsOf(context);
 
-  /// The theme palette restyled by the equipped looks (Phase 17.9).
-  SignaturePalette get palette => CosmeticLooks.palette(
+  /// Theme + equipped looks + level energy identities, memoised.
+  SignaturePalette get palette => energy.palette(
     SignaturePalette.forBrightness(Theme.of(context).brightness),
     ref.read(equippedCosmeticsProvider),
   );
+  final SigLevelEnergy energy = SigLevelEnergy();
 
   @override
   void initState() {
@@ -226,6 +227,12 @@ mixin SigGameplayFlow
 
   void _present(GameSession session) {
     final def = ref.read(playCampaignProvider)?.byId(session.levelId);
+    energy.showLevel(
+      session.levelId,
+      session.puzzle,
+      number: def?.number,
+      unlockedLevel: _unlocked ?? 1,
+    );
     final next = PuzzleScene(session.puzzle, campaignLevel: def?.number);
     final fresh = shown?.attemptId != session.attemptId;
     final sameLevel = shown?.levelId == session.levelId;
@@ -257,6 +264,8 @@ mixin SigGameplayFlow
     });
   }
 
+  int? get _unlocked =>
+      ref.read(playerControllerProvider).value?.player.progress.unlockedLevel;
   void _createGame(BoardScene first) {
     game = SigBoardGame(
       scene: first,
@@ -327,12 +336,7 @@ mixin SigGameplayFlow
       return;
     }
     if (reason != PlayerRejection.levelLocked) return;
-    final unlocked = ref
-        .read(playerControllerProvider)
-        .value
-        ?.player
-        .progress
-        .unlockedLevel;
+    final unlocked = _unlocked;
     if (unlocked != null && unlocked != number) {
       scheduleMicrotask(() => start(unlocked));
     }

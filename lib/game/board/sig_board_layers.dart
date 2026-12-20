@@ -95,7 +95,7 @@ abstract final class SigBoardLayers {
         at,
         l.tile * 0.62,
         p.energyOf(s.channel),
-        p.core,
+        p.coreOf(s.channel),
         k,
         seed++,
       );

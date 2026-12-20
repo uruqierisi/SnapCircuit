@@ -212,7 +212,7 @@ abstract final class SigEffects {
           ..color = energy.withValues(alpha: lit),
       )
       ..drawPath(
-        ChannelSymbol.forChannel(channel).path(at, r.width * 0.07),
+        ChannelSymbol.of(p, channel).path(at, r.width * 0.07),
         Paint()..color = energy.withValues(alpha: lit),
       );
   }

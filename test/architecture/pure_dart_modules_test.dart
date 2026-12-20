@@ -20,6 +20,7 @@ const pureModules = [
   'cosmetics',
   'daily',
   'economy',
+  'energy',
   'events',
   'generation',
   'levels',

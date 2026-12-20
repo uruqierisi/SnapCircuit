@@ -335,7 +335,7 @@ final class SigDeviceArt {
       return;
     }
     c.drawPath(
-      ChannelSymbol.forChannel(x.s.channel).path(at, 0.13),
+      ChannelSymbol.of(x.p, x.s.channel).path(at, 0.13),
       x.fill(colour),
     );
   }

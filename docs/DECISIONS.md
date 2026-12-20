@@ -1976,3 +1976,45 @@ Not done, by reasoning rather than measurement: caching the backdrop's
 moving pulses and motes, or lit devices on the board, since both change
 every frame and a cache would be redrawn every frame.
 Approved art, effects, resolution and the 60 Hz target are unchanged.
+
+## D-093: Eight energy identities over logical channels (2026-12-20)
+
+Phase 18E owner brief §3–§5, §7. Colour on the board still means a
+logical channel (`ChannelId`, D-053): the engine never sees identities.
+Each level maps its channels `0, 1, 2…` one-to-one onto identities
+(`EnergyAssignment`, pure Dart, `lib/game/energy/`), so one continuous
+network always shows one identity and two channels never share one. The
+campaign, puzzles, seeds, move limits and stars are untouched
+(`generate_campaign --check` reproduces byte for byte).
+
+- **Identities** (`EnergyKind`): Electric Blue, Solar Orange (level 1),
+  Plasma Green (21), Quantum Purple (51), Reactor Red (101), Cryo Cyan
+  (201), Golden Energy (351), Fusion Pink (501). Each has a colour family
+  per theme (`EnergyTones`: light, powered face, tinted inner core), a
+  shape (the six pre-18E channel shapes plus a cross and a four-point
+  spark; Blue, Orange and Green keep the shapes channels 0–2 had) and a
+  pulse motion (`SigEnergyMotion`).
+- **Assignment:** deterministic per level number (daily challenges: per
+  id, within the player's unlocks). Level 1 is Electric Blue; a new
+  identity leads every other level for 30 levels after it unlocks;
+  otherwise world 1 cycles through everything unlocked and worlds 2–20
+  through their own three-identity palette. The lead never repeats on
+  consecutive levels. Further channels take the earliest set with no
+  confusable pair whenever the unlocks allow one.
+- **Tuning departures from the brief's primaries:** Reactor Red is
+  scarlet (#FF4A3A dark, #F43A2C light) to stay about 12° of hue from
+  the danger red; Golden Energy is lemon (#FFE93D / #FFDF1A) to stay 8°+
+  from coin gold; Quantum Purple is lighter (#C9A0FF / #BF8BFF) and
+  Electric Blue a little deeper so the pair survives deuteranopia.
+- **Colour blindness:** a Machado (2009) simulation in
+  `energy_tones_test.dart` checks that every pair not marked
+  `EnergyKind.confusable` keeps ΔE ≥ 17 under protan, deutan and tritan
+  vision. Confusable pairs (Blue/Cyan, Blue/Purple, Orange/Gold,
+  Orange/Red, Green/Red, Green/Cyan, Purple/Pink, Purple/Cyan) always
+  differ in shape and are avoided on one level when possible; world
+  palettes never contain one.
+- **Equipped energy palette cosmetics win:** a player who equipped a
+  bought or earned palette keeps its colours instead of the level's
+  identities.
+- The gameplay palette is memoised per (theme, looks, level), so the
+  board keeps its settled raster (D-092) across rebuilds.

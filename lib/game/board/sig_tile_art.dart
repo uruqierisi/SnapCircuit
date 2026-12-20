@@ -210,6 +210,7 @@ final class SigTileArt {
   Image trackLit(TileType type, Color energy, double size) =>
       _raster(('lit', type, energy, size.round()), size, (c, r) {
         final path = track(type, r);
+        final core = _coreFor(energy);
         c
           ..drawPath(
             path,
@@ -220,10 +221,17 @@ final class SigTileArt {
           )
           ..drawPath(path, _stroke(size * SigGeometry.litCasing, p.casing))
           ..drawPath(path, _stroke(size * SigGeometry.litBand, energy))
-          ..drawPath(path, _stroke(size * SigGeometry.litCore, p.core));
-        _fingers(c, type, r, size, energy, core: p.core);
-        if (junction(type)) _via(c, r.center, size, p.core, energy);
+          ..drawPath(path, _stroke(size * SigGeometry.litCore, core));
+        _fingers(c, type, r, size, energy, core: core);
+        if (junction(type)) _via(c, r.center, size, core, energy);
       });
+
+  /// The inner highlight that goes with light [energy] (its identity's
+  /// tinted core on a level, else the palette's white-hot core).
+  Color _coreFor(Color energy) {
+    final i = p.energy.indexOf(energy);
+    return i < 0 ? p.core : p.coreOf(i);
+  }
 
   static Paint _stroke(double w, Color col) => Paint()
     ..style = PaintingStyle.stroke

@@ -9,6 +9,7 @@ import 'package:snap_circuit/game/board/sig_board_static.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/board/sig_effects.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
+import 'package:snap_circuit/game/board/sig_energy_motion.dart';
 import 'package:snap_circuit/game/board/sig_feel.dart';
 import 'package:snap_circuit/game/board/sig_layout.dart';
 import 'package:snap_circuit/game/board/sig_pulses.dart';
@@ -152,7 +153,7 @@ final class SigBoardPainter {
           pos,
           f.now,
           p.energyOf(flow.channel),
-          p.core,
+          p.coreOf(flow.channel),
         );
       }
     }
@@ -321,15 +322,7 @@ final class SigBoardPainter {
       if (flow == null || flow.off != null || lit < 1) continue;
       final k = SigPulses.progress(leg.depth, f.now - flow.on, speed: fast);
       if (k == null) continue;
-      SigPulses.comet(
-        canvas,
-        leg,
-        k,
-        l.tile,
-        p.energyOf(leg.channel),
-        p.core,
-        0.95,
-      );
+      SigEnergyMotion.pulse(canvas, p, leg, k, l.tile, f.now);
     }
   }
 

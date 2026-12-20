@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:snap_circuit/app/theme/energy/energy_tones.dart';
+import 'package:snap_circuit/game/energy/energy_kind.dart';
 
 /// Concept D "SNAP CIRCUIT Signature" colours (design lab, D-053, refined
 /// in Phase 5.4, D-054).
@@ -56,6 +58,8 @@ class SignaturePalette {
     required this.glassOff,
     required this.shadow,
     required this.scrim,
+    this.energyKinds,
+    this.energyCore,
   });
 
   final bool dark;
@@ -126,7 +130,44 @@ class SignaturePalette {
   final Color shadow;
   final Color scrim;
 
+  /// The energy identity each channel shows on this level (Phase 18E);
+  /// null outside a level, where channels keep the default colours.
+  final List<EnergyKind>? energyKinds;
+
+  /// Per-channel inner conductor highlight; null: [core] for all.
+  final List<Color>? energyCore;
+
   Color energyOf(int channel) => energy[channel % energy.length];
+
+  /// The identity of [channel], if this palette carries a level's.
+  EnergyKind? kindOf(int channel) {
+    final kinds = energyKinds;
+    return kinds == null || kinds.isEmpty
+        ? null
+        : kinds[channel % kinds.length];
+  }
+
+  /// The inner highlight of [channel]'s conductor.
+  Color coreOf(int channel) {
+    final cores = energyCore;
+    return cores == null || cores.isEmpty
+        ? core
+        : cores[channel % cores.length];
+  }
+
+  /// This palette showing [kinds] on channels `0, 1, 2…` (Phase 18E):
+  /// light, powered face and inner highlight per identity, tuned for
+  /// this theme. Everything else is unchanged.
+  SignaturePalette withEnergy(List<EnergyKind> kinds) {
+    if (kinds.isEmpty) return this;
+    final tones = [for (final k in kinds) EnergyTones.of(k, dark: dark)];
+    return restyled(
+      energy: [for (final t in tones) t.light],
+      energyBody: [for (final t in tones) t.body],
+      energyCore: [for (final t in tones) t.core],
+      energyKinds: List.unmodifiable(kinds),
+    );
+  }
 
   Color energyBodyOf(int channel) => energyBody[channel % energyBody.length];
 
@@ -146,6 +187,8 @@ class SignaturePalette {
     List<Color>? energy,
     List<Color>? energyBody,
     Color? core,
+    List<Color>? energyCore,
+    List<EnergyKind>? energyKinds,
   }) => SignaturePalette(
     dark: dark,
     backgroundTop: backgroundTop ?? this.backgroundTop,
@@ -188,6 +231,8 @@ class SignaturePalette {
     glassOff: glassOff,
     shadow: shadow,
     scrim: scrim,
+    energyKinds: energyKinds ?? this.energyKinds,
+    energyCore: energyCore ?? this.energyCore,
   );
 
   /// The palette for a resolved theme brightness.
