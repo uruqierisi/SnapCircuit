@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
+import 'package:snap_circuit/game/board/sig_raster_cache.dart';
 import 'package:snap_circuit/shared/signature/sig_layers.dart';
 
 /// The gameplay backdrop (Phase 17.3): the calm circuit backdrop with a
@@ -49,10 +50,13 @@ class _SigPlayBackdropState extends State<SigPlayBackdrop>
     }
   }
 
+  SigRasterCache? _base;
+
   @override
   void dispose() {
     _ticker.dispose();
     _time.dispose();
+    _base?.dispose();
     super.dispose();
   }
 
@@ -62,13 +66,43 @@ class _SigPlayBackdropState extends State<SigPlayBackdrop>
     return Stack(
       fit: StackFit.expand,
       children: [
-        SigBackdrop(palette: p),
-        RepaintBoundary(child: CustomPaint(painter: _Glow(p))),
+        // The gradient, traces and glow as one image (Phase 18D Part 2):
+        // one full-screen blit instead of two full-screen shader passes
+        // under every gameplay frame.
+        RepaintBoundary(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _Base(
+              p,
+              _base ??= SigRasterCache(
+                pixelRatio: MediaQuery.devicePixelRatioOf(context),
+              ),
+            ),
+          ),
+        ),
         if (!widget.still)
           RepaintBoundary(child: CustomPaint(painter: _Live(p, _time))),
       ],
     );
   }
+}
+
+/// The static base: [SigBackdrop] and [_Glow], from one cached raster.
+class _Base extends CustomPainter {
+  _Base(this.p, this.cache);
+
+  final SignaturePalette p;
+  final SigRasterCache cache;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      cache.draw(canvas, Offset.zero & size, p, (c) {
+        SigBackdrop.paintOn(c, size, p);
+        _Glow(p).paint(c, size);
+      });
+
+  @override
+  bool shouldRepaint(_Base old) => old.p != p || old.cache != cache;
 }
 
 /// A soft energy-tinted glow where the board sits.

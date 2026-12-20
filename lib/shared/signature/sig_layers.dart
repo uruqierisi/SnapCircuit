@@ -75,6 +75,10 @@ class SigBackdrop extends StatelessWidget {
   Widget build(BuildContext context) => RepaintBoundary(
     child: CustomPaint(painter: _BackdropPainter(palette), size: Size.infinite),
   );
+
+  /// Paints the backdrop (gradient and dim traces) over [size].
+  static void paintOn(Canvas canvas, Size size, SignaturePalette p) =>
+      _BackdropPainter(p).paint(canvas, size);
 }
 
 class _BackdropPainter extends CustomPainter {
