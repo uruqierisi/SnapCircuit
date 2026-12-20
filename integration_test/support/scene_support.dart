@@ -142,12 +142,10 @@ Future<void> runOutOfMoves(WidgetTester tester) async {
   }
 }
 
-const List<String> _celebrationExits = [
-  'CONTINUE',
-  'ENTER SECTOR',
-  'ENTER WORLD',
-  'GREAT',
-];
+/// Celebration actions; Phase 18D numbers them ("ENTER SECTOR 3").
+final RegExp _celebrationExits = RegExp(
+  r'^(CONTINUE|ENTER SECTOR( \d+)?|ENTER WORLD( \d+)?|GREAT)$',
+);
 
 /// Lets any milestone celebration play, then dismisses it, until [target]
 /// shows with no celebration over it for a moment, or [limitMs] passes.
@@ -159,10 +157,8 @@ Future<void> waitThroughCelebrations(
 }) async {
   var clear = 0;
   for (var t = 0; t < limitMs; t += 200) {
-    final exit = _celebrationExits
-        .map(find.text)
-        .where((f) => f.evaluate().isNotEmpty)
-        .firstOrNull;
+    final found = find.textContaining(_celebrationExits);
+    final exit = found.evaluate().isEmpty ? null : found;
     if (exit != null) {
       clear = 0;
       await pause(tester, watchMs);

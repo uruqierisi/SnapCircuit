@@ -1904,3 +1904,30 @@ original devices (expansion devices keep their own voices). Eleven new
 original sounds; no economy, reward or timing rule changed. The store
 delivery holds PURCHASE SUCCESSFUL for `SigMotion.deliveryHold` (1.4 s)
 before returning by itself (a tap returns at once).
+
+## D-090: Phase 18D milestone scenes, board cues and Ohmi moods (2026-12-20)
+
+World sectors (`ZoneMilestone`) and worlds (`WorldMilestone`) now play
+full screen (`SigMilestoneScene`), after the owner's sector sketch: the
+world's five sectors stand as power modules on a rail over the island;
+energy lights the completed ones, the last locks with a burst, and the
+opened module switches on with its milestone device. A world completes
+on its own island: a feathered lighting mask spreads from the reactor
+over the real art (no warping), the trophy crest arrives above it and the
+next world's island glides in, dark; the campaign finale reuses it with
+no next world. The ten checkpoints of the first 100 levels keep their
+card, so checkpoints and sectors stay distinct. Reveals: 2.8 s (sector),
+3.4 s (world); a tap skips, reduced motion shows the end. Nothing is
+awarded; all copy comes from `CampaignStructure`.
+
+When one move lights several devices, each later one answers a step
+higher (`deviceChain`, `deviceChainHigh`) at least 90 ms apart, in flow
+order. At three, two and one moves left a single ring rolls out of the
+counter with a soft cue; the last move only breathes gently (the old
+continuous pulse is gone). Ohmi gains `sleepy` (Home, after 45 s without
+a tap; a tap startles it awake) and `encouraging` (a wink on Out of Moves
+until a heart is actually spent), a slow body sway out of step with the
+hover, and an occasional double blink. All faces are drawn on the four
+approved pose rasters; no new body art. Six new original sounds. No
+economy, level, save or reward rule changed.
+

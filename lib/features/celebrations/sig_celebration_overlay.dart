@@ -8,9 +8,11 @@ import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/celebrations/celebration_painters.dart';
 import 'package:snap_circuit/features/celebrations/celebration_timeline.dart';
 import 'package:snap_circuit/features/celebrations/discovery_lab_painter.dart';
+import 'package:snap_circuit/features/celebrations/milestone_sequence.dart';
 import 'package:snap_circuit/features/celebrations/sector_network_painter.dart';
 import 'package:snap_circuit/features/celebrations/sig_celebration_card.dart';
 import 'package:snap_circuit/features/celebrations/sig_discovery_lab.dart';
+import 'package:snap_circuit/features/celebrations/sig_milestone_scene.dart';
 import 'package:snap_circuit/game/circuit/receiver.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/milestones/milestone.dart';
@@ -99,6 +101,9 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
 
   void _start() {
     _last = 0;
+    _reveal.duration = SigMilestoneScene.handles(_current)
+        ? SigMilestoneScene.revealOf(_current)
+        : SigCelebrationOverlay.reveal;
     if (widget.still) {
       _reveal.value = 1;
       widget.feedback.play(_deviceSound);
@@ -118,12 +123,21 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
         _current is DeviceMilestone ? SigSound.labSwitch : SigSound.connect,
       );
     }
+    // Sector Complete: each completed module clicks as the current
+    // passes it (Phase 18D).
+    if (_current case ZoneMilestone(:final inWorld)) {
+      for (var i = 0; i < inWorld; i++) {
+        final at = MilestoneSequence.nodeTime(i, inWorld);
+        if (at != null && crossed(at)) widget.feedback.play(SigSound.junction);
+      }
+    }
     if (crossed(CelebrationTimeline.ignite)) {
-      widget.feedback.play(
-        _current is CampaignMilestone || _current is LandmarkMilestone
-            ? SigSound.victory
-            : _deviceSound,
-      );
+      widget.feedback.play(switch (_current) {
+        ZoneMilestone() => SigSound.sectorComplete,
+        WorldMilestone() || CampaignMilestone() => SigSound.worldComplete,
+        LandmarkMilestone() => SigSound.victory,
+        _ => _deviceSound,
+      });
     }
     if (crossed(CelebrationTimeline.barEnd)) {
       widget.feedback.play(SigSound.star);
@@ -133,7 +147,7 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
 
   /// Seconds into this reveal, continuing with the ambient loop after.
   double get _time =>
-      _reveal.value * SigCelebrationOverlay.reveal.inMilliseconds / 1000 +
+      _reveal.value * (_reveal.duration?.inMilliseconds ?? 0) / 1000 +
       _ambient.value * 60;
 
   void _skip() {
@@ -189,6 +203,28 @@ class _SigCelebrationOverlayState extends State<SigCelebrationOverlay>
               still: widget.still,
               onContinue: _continue,
               onViewCollection: () => _leave(CelebrationExit.viewCollection),
+            ),
+          ),
+        ),
+      );
+    }
+    // Sectors and worlds complete full screen (Phase 18D).
+    if (SigMilestoneScene.handles(_current)) {
+      return SigSystemBarsRegion(
+        dark: true,
+        child: GestureDetector(
+          onTap: _skip,
+          behavior: HitTestBehavior.opaque,
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_reveal, _ambient]),
+            builder: (context, _) => SigMilestoneScene(
+              key: ValueKey(_current.key),
+              milestone: _current,
+              t: _reveal.value,
+              time: _time,
+              position: position,
+              still: widget.still,
+              onContinue: _continue,
             ),
           ),
         ),

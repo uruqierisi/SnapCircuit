@@ -191,6 +191,8 @@ void main() {
       eventId: 'reactor-20440',
       title: 'Power Reactor',
     ),
+    const ZoneMilestone(sector: 7, featured: DeviceModel.teslaCoil),
+    const WorldMilestone(world: 1, worlds: 20),
     const CampaignMilestone(levels: 100, stars: 240),
   ];
   for (final dark in [false, true]) {
@@ -221,9 +223,14 @@ void main() {
           // Mid-animation and finished, then on to the next card.
           await tester.pump(const Duration(milliseconds: 1300));
           expect(tester.takeException(), isNull);
-          await tester.pump(const Duration(milliseconds: 1400));
+          // Sector and world scenes reveal for longer (Phase 18D).
+          await tester.pump(const Duration(milliseconds: 2200));
           expect(tester.takeException(), isNull);
-          await tester.tap(find.text('CONTINUE'));
+          await tester.tap(
+            find.textContaining(
+              RegExp(r'^(CONTINUE|ENTER (SECTOR|WORLD) \d+)$'),
+            ),
+          );
           await tester.pump();
         }
         expect(exits, [CelebrationExit.continued]);
