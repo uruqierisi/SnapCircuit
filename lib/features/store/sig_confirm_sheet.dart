@@ -47,6 +47,22 @@ class SigConfirmSheet extends StatefulWidget {
   /// The product's artwork.
   final Widget? art;
 
+  /// Opens [sheet] as a modal bottom sheet sized to its content. The
+  /// default modal caps a sheet at 9/16 of the screen, which cut off the
+  /// short-of-coins actions on phones (Phase 18D); on very small screens
+  /// the sheet scrolls instead.
+  static Future<bool?> show(
+    BuildContext context, {
+    required SignaturePalette palette,
+    required WidgetBuilder sheet,
+  }) => showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: palette.scrim,
+    builder: sheet,
+  );
+
   @override
   State<SigConfirmSheet> createState() => _SigConfirmSheetState();
 }
@@ -80,86 +96,88 @@ class _SigConfirmSheetState extends State<SigConfirmSheet> {
         ),
         border: Border(top: BorderSide(color: p.surfaceEdge, width: 2)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SigConfirmStage(
-            palette: p,
-            art: w.art,
-            title: w.title,
-            tag: _short ? 'NOT ENOUGH COINS' : 'CONFIRM PURCHASE',
-            short: _short,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            w.detail,
-            textAlign: TextAlign.center,
-            style: SigType.body.copyWith(color: p.textMuted, fontSize: 14),
-          ),
-          const SizedBox(height: 12),
-          SigReceipt(
-            palette: p,
-            children: [
-              _Line(palette: p, label: 'YOUR BALANCE', amount: w.balance),
-              _Line(palette: p, label: 'PRICE', amount: w.price, minus: true),
-              Divider(color: p.surfaceEdge, height: 14, thickness: 1.5),
-              if (_short)
-                _Line(
-                  palette: p,
-                  label: 'STILL NEEDED',
-                  amount: w.price - w.balance,
-                  strong: true,
-                  colour: p.danger,
-                )
-              else
-                _Line(
-                  palette: p,
-                  label: 'BALANCE AFTER',
-                  amount: w.balance - w.price,
-                  strong: true,
-                ),
-            ],
-          ),
-          if (_short) ...[
-            const SizedBox(height: 10),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SigConfirmStage(
+              palette: p,
+              art: w.art,
+              title: w.title,
+              tag: _short ? 'NOT ENOUGH COINS' : 'CONFIRM PURCHASE',
+              short: _short,
+            ),
+            const SizedBox(height: 8),
             Text(
-              'Earn coins by winning levels, from the Daily Power Spin '
-              'and from Journey Rewards.',
+              w.detail,
               textAlign: TextAlign.center,
               style: SigType.body.copyWith(color: p.textMuted, fontSize: 14),
             ),
-            const SizedBox(height: 16),
-            if (w.onEarn case final earn?) ...[
+            const SizedBox(height: 12),
+            SigReceipt(
+              palette: p,
+              children: [
+                _Line(palette: p, label: 'YOUR BALANCE', amount: w.balance),
+                _Line(palette: p, label: 'PRICE', amount: w.price, minus: true),
+                Divider(color: p.surfaceEdge, height: 14, thickness: 1.5),
+                if (_short)
+                  _Line(
+                    palette: p,
+                    label: 'STILL NEEDED',
+                    amount: w.price - w.balance,
+                    strong: true,
+                    colour: p.danger,
+                  )
+                else
+                  _Line(
+                    palette: p,
+                    label: 'BALANCE AFTER',
+                    amount: w.balance - w.price,
+                    strong: true,
+                  ),
+              ],
+            ),
+            if (_short) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Earn coins by winning levels, from the Daily Power Spin '
+                'and from Journey Rewards.',
+                textAlign: TextAlign.center,
+                style: SigType.body.copyWith(color: p.textMuted, fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              if (w.onEarn case final earn?) ...[
+                SigButton(
+                  palette: p,
+                  label: 'PLAY TO EARN COINS',
+                  colour: p.success,
+                  onPressed: _decided ? null : () => _decide(earn),
+                ),
+                const SizedBox(height: 10),
+              ],
+              SigButton.secondary(
+                palette: p,
+                label: 'OK',
+                onPressed: _decided ? null : () => _decide(w.onCancel),
+              ),
+            ] else ...[
+              const SizedBox(height: 16),
               SigButton(
                 palette: p,
-                label: 'PLAY TO EARN COINS',
+                label: 'BUY FOR ${w.price}',
+                onPressed: _decided ? null : () => _decide(w.onConfirm),
                 colour: p.success,
-                onPressed: _decided ? null : () => _decide(earn),
               ),
               const SizedBox(height: 10),
+              SigButton.secondary(
+                palette: p,
+                label: 'CANCEL',
+                onPressed: _decided ? null : () => _decide(w.onCancel),
+              ),
             ],
-            SigButton.secondary(
-              palette: p,
-              label: 'OK',
-              onPressed: _decided ? null : () => _decide(w.onCancel),
-            ),
-          ] else ...[
-            const SizedBox(height: 16),
-            SigButton(
-              palette: p,
-              label: 'BUY FOR ${w.price}',
-              onPressed: _decided ? null : () => _decide(w.onConfirm),
-              colour: p.success,
-            ),
-            const SizedBox(height: 10),
-            SigButton.secondary(
-              palette: p,
-              label: 'CANCEL',
-              onPressed: _decided ? null : () => _decide(w.onCancel),
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

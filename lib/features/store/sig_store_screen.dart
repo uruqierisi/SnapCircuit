@@ -223,11 +223,10 @@ class _SigStoreScreenState extends ConsumerState<SigStoreScreen> {
     String done,
   ) async {
     ref.read(feedbackProvider).play(SigSound.ui);
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: p.scrim,
-      builder: (sheet) => SigConfirmSheet(
+    final ok = await SigConfirmSheet.show(
+      context,
+      palette: p,
+      sheet: (sheet) => SigConfirmSheet(
         palette: p,
         title: title,
         detail: detail,

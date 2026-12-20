@@ -108,11 +108,10 @@ class _SigLooksScreenState extends ConsumerState<SigLooksScreen> {
   }
 
   Future<void> _buy(SignaturePalette p, CosmeticItem item, int balance) async {
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: p.scrim,
-      builder: (sheet) => SigConfirmSheet(
+    final ok = await SigConfirmSheet.show(
+      context,
+      palette: p,
+      sheet: (sheet) => SigConfirmSheet(
         palette: p,
         title: item.name,
         detail: '${SigLookSheet.describe(item)} Equipped at once.',

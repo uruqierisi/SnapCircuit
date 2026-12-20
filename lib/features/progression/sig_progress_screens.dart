@@ -81,6 +81,7 @@ class SigMapScreen extends ConsumerWidget {
     );
     return showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: p.scrim,
       builder: (sheet) => SigLevelSheet(
