@@ -48,7 +48,9 @@ final class SigLeg {
 /// only: a pulse enters a tile through a port whose neighbour is one hop
 /// nearer a source (or through the source's own anchor) and leaves through
 /// ports whose neighbour is one hop further (or into a powered receiver).
-/// Disconnected ports never carry a pulse.
+/// Where two flows meet with nowhere further to go (the far side of a
+/// loop), both pulses run to the middle of the track and meet there
+/// (Phase 18D Part 2). Disconnected ports never carry a pulse.
 final class SigPulses {
   BoardScene? _scene;
   Rect? _frame;
@@ -103,6 +105,22 @@ final class SigPulses {
         if (next == depth + 1) outs.add(d);
       }
       final r = l.tileRect(pos);
+      if (outs.isEmpty && ins.length > 1) {
+        // Two flows meet here (the far side of a loop): each pulse runs
+        // in to the middle of the track, where they meet.
+        for (final i in ins) {
+          final o = ins.firstWhere((d) => d != i);
+          out.add(
+            SigLeg(
+              pos,
+              meeting(SigTileArt.route(tile.type, r, i, o)),
+              depth,
+              channels.first.value,
+            ),
+          );
+        }
+        continue;
+      }
       for (final i in ins) {
         for (final o in outs) {
           out.add(
@@ -115,6 +133,25 @@ final class SigPulses {
           );
         }
       }
+    }
+    return out;
+  }
+
+  /// The first half of the [route] (by length): from its start port to
+  /// the point where two meeting pulses touch.
+  static List<Offset> meeting(List<Offset> route) {
+    final full = SigLeg(const GridPosition(0, 0), route, 0, 0);
+    final half = full.length / 2;
+    final out = <Offset>[route.first];
+    var run = 0.0;
+    for (var i = 1; i < route.length; i++) {
+      final seg = (route[i] - route[i - 1]).distance;
+      if (run + seg >= half) {
+        out.add(full.at(0.5));
+        break;
+      }
+      run += seg;
+      out.add(route[i]);
     }
     return out;
   }
