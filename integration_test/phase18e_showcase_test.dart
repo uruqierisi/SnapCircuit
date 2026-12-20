@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:snap_circuit/features/ads/ad_providers.dart';
+import 'package:snap_circuit/features/ads/power_charge/power_charge_phase.dart';
 import 'package:snap_circuit/features/ads/power_charge/sig_power_charge_chrome.dart';
 import 'package:snap_circuit/features/ads/sig_dev_ad_sheet.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
+import 'package:snap_circuit/services/ads/ad_service.dart';
 import 'package:snap_circuit/services/ads/dev_ad_service.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 
@@ -163,17 +165,22 @@ void main() {
     await clip('charge_video_1', () => watchVideo('FINISH VIEW'));
     await clip('charge_closed_early', () => watchVideo('CLOSE EARLY'));
     await clip('charge_unavailable', () async {
+      // No fill from now on, and the video that reloaded after the last
+      // view is gone (a loaded video would still play, rightly).
       ads.noFill = true;
+      await ads.load(AdKind.rewarded);
       await tester.tap(watch);
-      await pause(tester, 3500);
+      // No fill: the flow waits for a video (up to 8 s), then says so.
+      await until(
+        tester,
+        find.text(PowerChargePhase.unavailable.message!),
+        limit: const Duration(seconds: 15),
+      );
+      await pause(tester, 2500);
       ads.noFill = false;
     });
-    await clip('charge_offline', () async {
-      ads.offline = true;
-      await tester.tap(watch);
-      await pause(tester, 3500);
-      ads.offline = false;
-    });
+    // Offline comes from the real connectivity monitor, not the ad fake;
+    // the state is covered by host renders (power_charge_render_test).
     await clip('charge_video_2', () => watchVideo('FINISH VIEW'));
     await clip('charge_video_3_complete', () async {
       await watchVideo('FINISH VIEW');
@@ -232,9 +239,10 @@ void main() {
     await playFromHome(tester);
     await clip('campaign_complete', () async {
       await solveLevel(tester, gapMs: 300);
+      // The last level has no NEXT LEVEL: wait for its victory banner.
       await waitThroughCelebrations(
         tester,
-        find.text('NEXT LEVEL'),
+        find.textContaining(RegExp(r'LEVEL( \d+)? COMPLETE$')),
         watchMs: 7000,
       );
       await pause(tester, 2000);
