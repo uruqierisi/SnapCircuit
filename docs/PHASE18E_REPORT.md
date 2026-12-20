@@ -295,7 +295,7 @@ was touched. Every scene run passed.
   `integration_test/phase18_hardware_scenes_test.dart` (home, map,
   failure, boosters, store, spin, crate, journey; rebuilt from 18E code).
 - Output, in `build/evidence/phase18e/showcase/` (gitignored):
-  `phase18e_showcase.mp4` (original audio, 29:23),
+  `phase18e_showcase.mp4` (original audio, 29:33),
   `phase18e_showcase_listening_copy.mp4` (−16 LUFS, listening only),
   `MANIFEST.md` / `MANIFEST.json` (timestamps), `captioned/` (46 clips),
   `contact_sheets/` (one sheet per clip), `video/` and `logs/` (raw).
@@ -305,5 +305,7 @@ was touched. Every scene run passed.
   be forced on the emulator without cutting its network, so it is shown
   in host renders (`test/features/ads/power_charge_render_test.dart`)
   rather than footage. Emulator frame rates are not device performance.
-- Capture notes: two H.264 recordings of the light-theme victories were
-  corrupted by the emulator encoder; the kept one is H.265.
+- Capture notes: two recordings of the light-theme victories were
+  corrupted by the emulator's hardware H.264 encoder, and an H.265 retry
+  came out at 228×512. The kept recording uses the emulator's software
+  H.264 encoder at full 1080×2424.
