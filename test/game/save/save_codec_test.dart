@@ -36,6 +36,7 @@ void main() {
   const v8Path = 'test/fixtures/saves/v8_purchases_mid_attempt.json';
   const v9Path = 'test/fixtures/saves/v9_rewards_mid_attempt.json';
   const v10Path = 'test/fixtures/saves/v10_cosmetics_mid_attempt.json';
+  const v11Path = 'test/fixtures/saves/v11_reset_rewarded_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -181,7 +182,7 @@ void main() {
     expect(SaveCodec.encode(loaded.state), migrateSave(before));
   });
 
-  test('the committed v10 fixture decodes and re-encodes identically', () {
+  test('the committed v10 fixture decodes and re-encodes migrated', () {
     final text = File(v10Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
     expect(loaded.state.cosmetics.owned, {'frame.copper', 'world.1'});
@@ -189,7 +190,41 @@ void main() {
       loaded.state.cosmetics.equippedIn(CosmeticCategory.world),
       'world.1',
     );
+    expect(loaded.state.progress.rewardedStars, isEmpty);
+    final before = jsonDecode(text) as Map<String, Object?>;
+    expect(SaveCodec.encode(loaded.state), migrateSave(before));
+  });
+
+  test('the committed v11 fixture decodes and re-encodes identically', () {
+    final text = File(v11Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.state.progress.rewardedStars, {
+      'c001': 3,
+      'c002': 3,
+      'c003': 2,
+    });
+    expect(loaded.state.progress.rewardBaseline('c003'), 2);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('invalid rewarded stars are reported at their path', () {
+    final json =
+        jsonDecode(File(v11Path).readAsStringSync()) as Map<String, Object?>;
+    final progress = json['progress']! as Map<String, Object?>;
+    for (final bad in <Object?>[
+      null,
+      {'c001': 'x'},
+      {'c001': 4},
+    ]) {
+      expect(
+        () => SaveCodec.decode({
+          ...json,
+          'progress': {...progress, 'rewardedStars': bad},
+        }, campaign),
+        throwsA(isA<SaveFormatException>()),
+        reason: '$bad',
+      );
+    }
   });
 
   test('invalid cosmetics are reported at their path', () {

@@ -88,10 +88,12 @@ abstract final class SaveCodec {
       'unlockedLevel',
       'bestStars',
       'attemptCounter',
+      'rewardedStars',
     });
     final w = r.object('wallet', const {'balance', 'appliedIds'});
     final l = r.object('lives', const {'count', 'regenAnchorMs'});
     final stars = p.map('bestStars');
+    final rewarded = p.map('rewardedStars');
     final progress = _guard('save.progress', () {
       final unlocked = p.integer('unlockedLevel', min: 1);
       final best = {
@@ -102,6 +104,13 @@ abstract final class SaveCodec {
         unlockedLevel: _reachable(unlocked, best, campaign.length),
         bestStars: best,
         attemptCounter: p.integer('attemptCounter', min: 0),
+        rewardedStars: {
+          for (final key in rewarded.keys)
+            key: _Reader.toInt(
+              rewarded[key],
+              'save.progress.rewardedStars.$key',
+            ),
+        },
       );
     });
     final wallet = _guard(

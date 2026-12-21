@@ -5,10 +5,12 @@ final class ProgressState {
     required this.unlockedLevel,
     Map<String, int> bestStars = const {},
     this.attemptCounter = 0,
-  }) : bestStars = Map.unmodifiable(bestStars) {
+    Map<String, int> rewardedStars = const {},
+  }) : bestStars = Map.unmodifiable(bestStars),
+       rewardedStars = Map.unmodifiable(rewardedStars) {
     if (unlockedLevel < 1) throw ArgumentError.value(unlockedLevel);
     if (attemptCounter < 0) throw ArgumentError.value(attemptCounter);
-    for (final stars in bestStars.values) {
+    for (final stars in [...bestStars.values, ...rewardedStars.values]) {
       if (stars < 1 || stars > 3) throw ArgumentError.value(stars, 'stars');
     }
   }
@@ -25,7 +27,19 @@ final class ProgressState {
   /// Attempts started so far; the source of unique attempt ids.
   final int attemptCounter;
 
+  /// Best stars already paid for before a campaign reset (D-098), by level
+  /// id. A replay after the reset never pays those stars again.
+  final Map<String, int> rewardedStars;
+
   int starsFor(String levelId) => bestStars[levelId] ?? 0;
+
+  /// The stars a win on [levelId] has already been paid for: the best of
+  /// this campaign run and of any run before a reset.
+  int rewardBaseline(String levelId) {
+    final now = starsFor(levelId);
+    final before = rewardedStars[levelId] ?? 0;
+    return now > before ? now : before;
+  }
 
   int get totalStars => bestStars.values.fold(0, (sum, s) => sum + s);
 
@@ -62,6 +76,7 @@ final class ProgressState {
     unlockedLevel: unlockedLevel ?? this.unlockedLevel,
     bestStars: bestStars ?? this.bestStars,
     attemptCounter: attemptCounter ?? this.attemptCounter,
+    rewardedStars: rewardedStars,
   );
 
   Map<String, Object?> toJson() => {
@@ -70,6 +85,10 @@ final class ProgressState {
       for (final key in bestStars.keys.toList()..sort()) key: bestStars[key],
     },
     'attemptCounter': attemptCounter,
+    'rewardedStars': {
+      for (final key in rewardedStars.keys.toList()..sort())
+        key: rewardedStars[key],
+    },
   };
 
   @override
@@ -78,7 +97,9 @@ final class ProgressState {
       other.unlockedLevel == unlockedLevel &&
       other.attemptCounter == attemptCounter &&
       other.bestStars.length == bestStars.length &&
-      bestStars.entries.every((e) => other.bestStars[e.key] == e.value);
+      bestStars.entries.every((e) => other.bestStars[e.key] == e.value) &&
+      other.rewardedStars.length == rewardedStars.length &&
+      rewardedStars.entries.every((e) => other.rewardedStars[e.key] == e.value);
 
   @override
   int get hashCode => Object.hash(
@@ -86,6 +107,9 @@ final class ProgressState {
     attemptCounter,
     Object.hashAllUnordered(
       bestStars.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+    Object.hashAllUnordered(
+      rewardedStars.entries.map((e) => Object.hash(e.key, e.value)),
     ),
   );
 }

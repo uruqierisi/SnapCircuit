@@ -194,12 +194,14 @@ extension PlayerEvents on PlayerState {
       :final stars,
       :final coins,
       :final previousBest,
+      :final rewardedBefore,
     )) {
       final challenge = levelId != null && DailyIds.dayOf(levelId) != null;
       next = next.recordEventWin(config, today, (
         stars: stars,
         coins: coins,
-        newLevel: !challenge && previousBest == 0,
+        // A level cleared before a campaign reset is not new (D-098).
+        newLevel: !challenge && previousBest == 0 && rewardedBefore == 0,
       ), levels: levels);
     }
     return PlayerUpdated(next, outcome.settlement);

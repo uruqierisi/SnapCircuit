@@ -15,7 +15,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -84,6 +84,28 @@ void main() {
       CosmeticsState.fromJson(up['cosmetics']! as Map<String, Object?>),
       CosmeticsState.empty,
     );
+  });
+
+  test('v10 → v11 adds no rewarded stars and keeps everything else', () {
+    final before = {
+      'saveVersion': 10,
+      'progress': {
+        'unlockedLevel': 7,
+        'bestStars': {'c001': 3},
+        'attemptCounter': 9,
+      },
+      'wallet': {'balance': 4321, 'appliedIds': <Object?>[]},
+      'active': null,
+    };
+    final up = migrateSave(before, target: 11);
+    expect(up['saveVersion'], 11);
+    expect(up['wallet'], before['wallet']);
+    expect(up['progress'], {
+      'unlockedLevel': 7,
+      'bestStars': {'c001': 3},
+      'attemptCounter': 9,
+      'rewardedStars': <String, Object?>{},
+    });
   });
 
   test('migrations run in order and stamp each version', () {

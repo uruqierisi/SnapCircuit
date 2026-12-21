@@ -28,10 +28,14 @@ final class SettledWin extends Settlement {
     required this.stars,
     required this.previousBest,
     required this.coins,
+    this.rewardedBefore = 0,
   });
   final int stars;
   final int previousBest;
   final int coins;
+
+  /// Stars this level was paid for before a campaign reset (D-098).
+  final int rewardedBefore;
 }
 
 final class SettledFailure extends Settlement {
@@ -258,7 +262,11 @@ final class PlayerState {
       return const PlayerRejected(PlayerRejection.staleAttempt);
     }
     final previousBest = progress.starsFor(level.id);
-    final coins = config.winReward(stars: stars, previousBest: previousBest);
+    // Stars paid before a campaign reset are never paid again (D-098).
+    final coins = config.winReward(
+      stars: stars,
+      previousBest: progress.rewardBaseline(level.id),
+    );
     var nextWallet = wallet;
     if (coins > 0) {
       final outcome = wallet.apply(
@@ -284,7 +292,12 @@ final class PlayerState {
           lastLevel: campaign.length,
         ),
       ),
-      SettledWin(stars: stars, previousBest: previousBest, coins: coins),
+      SettledWin(
+        stars: stars,
+        previousBest: previousBest,
+        coins: coins,
+        rewardedBefore: progress.rewardedStars[level.id] ?? 0,
+      ),
     );
   }
 

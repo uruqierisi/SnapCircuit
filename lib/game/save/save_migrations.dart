@@ -4,7 +4,7 @@ import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 10;
+const int currentSaveVersion = 11;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -21,6 +21,7 @@ const Map<int, SaveMigration> saveMigrations = {
   7: _v7ToV8,
   8: _v8ToV9,
   9: _v9ToV10,
+  10: _v10ToV11,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -199,3 +200,15 @@ Map<String, Object?> _v9ToV10(Map<String, Object?> json) => {
     'equipped': <String, Object?>{},
   },
 };
+
+/// v11 (Phase 18E maintenance, D-098): stars already paid for before a
+/// campaign reset. No save before v11 was ever reset, so none.
+Map<String, Object?> _v10ToV11(Map<String, Object?> json) {
+  final progress = json['progress'];
+  return {
+    ...json,
+    'progress': progress is Map<String, Object?>
+        ? {...progress, 'rewardedStars': <String, Object?>{}}
+        : progress,
+  };
+}
