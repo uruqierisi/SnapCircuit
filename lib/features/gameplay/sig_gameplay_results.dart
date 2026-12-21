@@ -156,6 +156,7 @@ mixin SigGameplayResults on SigGameplayFlow {
           before: streakBefore,
           grant: w.streak?.grant,
           capped: w.streak?.capped,
+          world: worldStep,
           still: calm,
         ),
       ),

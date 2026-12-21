@@ -93,4 +93,19 @@ void main() {
     expect(find.text('3 / 3'), findsOneWidget);
     expect(player(tester).overcharge.streak, 1);
   });
+
+  testWidgets('a first clear that powers a world object says so, with the '
+      'accurate next objective (§12.3)', (tester) async {
+    await boot(tester, saves(5));
+    await win(tester, 5);
+    expect(find.text('REACTOR ONLINE!'), findsOneWidget);
+    expect(find.text('5 LEVELS TO DISTRICT ONLINE'), findsOneWidget);
+  });
+
+  testWidgets('ordinary wins show no world line', (tester) async {
+    await boot(tester, saves(6));
+    await win(tester, 6);
+    expect(find.text('REACTOR ONLINE!'), findsNothing);
+    expect(find.textContaining('LEVELS TO'), findsNothing);
+  });
 }

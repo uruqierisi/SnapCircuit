@@ -37,6 +37,19 @@ void main() {
     }
     expect(victoryVariant(null, p), isNull);
     expect(victoryVariant(MomentPick.none, p), isNull);
+    // A Living World milestone is the headline only when nothing else is.
+    expect(
+      victoryVariant(MomentPick.none, p, milestone: true)?.accent,
+      p.accent,
+    );
+    expect(
+      victoryVariant(
+        const MomentPick(SignatureMoment.perfect, []),
+        p,
+        milestone: true,
+      )?.accent,
+      p.gold,
+    );
   });
 
   testWidgets('Ohmi takes the variant emote and stays within its travel', (

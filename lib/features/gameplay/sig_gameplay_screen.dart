@@ -318,7 +318,11 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     newBest: w.previousBest > 0 && w.stars > w.previousBest,
                     time: clock.value,
                     prestige: prestige,
-                    variant: victoryVariant(moments, p),
+                    variant: victoryVariant(
+                      moments,
+                      p,
+                      milestone: worldStep != null,
+                    ),
                     onNext: next,
                     onReplay: replay,
                     still: calm,

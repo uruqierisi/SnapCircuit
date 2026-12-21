@@ -27,6 +27,7 @@ import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_world.dart';
 
 /// Where the screen is. Every rule lives in [PlayerController]; stages
 /// only sequence the presentation of what the engine decided.
@@ -70,6 +71,9 @@ mixin SigGameplayFlow
   bool attemptSurge = false;
   MomentPick? moments;
   int streakBefore = 0;
+
+  /// The Living World milestone this win reached (first clears only).
+  WorldStep? worldStep;
   bool paused = false;
   bool liftForFailure = false;
 
@@ -295,6 +299,7 @@ mixin SigGameplayFlow
     unawaited(lift.reverse());
     victory = null;
     moments = null;
+    worldStep = null;
     attemptSurge = false;
     coinHold.release();
     paused = false;

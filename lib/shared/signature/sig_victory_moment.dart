@@ -13,6 +13,7 @@ import 'package:snap_circuit/shared/signature/booster_label.dart';
 import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_world.dart';
 
 /// When the moment and the streak meter play on the victory timeline
 /// (fractions of the sequence, brief §10.1 steps 7 and 9).
@@ -53,23 +54,25 @@ Color momentColour(SignatureMoment m, SignaturePalette p) => switch (m) {
 /// win keeps its difficulty's look, so effects never stack.
 typedef VictoryVariant = ({Color accent, MascotEmote emote});
 
-VictoryVariant? victoryVariant(MomentPick? pick, SignaturePalette p) =>
-    switch (pick?.primary) {
-      SignatureMoment.perfect => (
-        accent: p.gold,
-        emote: MascotEmote.starstruck,
-      ),
-      SignatureMoment.overcharged => (
-        accent: p.materials[2],
-        emote: MascotEmote.starstruck,
-      ),
-      // Relief first: Ohmi is surprised it worked out.
-      SignatureMoment.clutch => (
-        accent: p.materials[1],
-        emote: MascotEmote.surprised,
-      ),
-      _ => null,
-    };
+VictoryVariant? victoryVariant(
+  MomentPick? pick,
+  SignaturePalette p, {
+  bool milestone = false,
+}) => switch (pick?.primary) {
+  SignatureMoment.perfect => (accent: p.gold, emote: MascotEmote.starstruck),
+  SignatureMoment.overcharged => (
+    accent: p.materials[2],
+    emote: MascotEmote.starstruck,
+  ),
+  // Relief first: Ohmi is surprised it worked out.
+  SignatureMoment.clutch => (
+    accent: p.materials[1],
+    emote: MascotEmote.surprised,
+  ),
+  // A Living World milestone with no other headline (§10.2).
+  null when milestone => (accent: p.accent, emote: MascotEmote.proud),
+  _ => null,
+};
 
 /// The achievement of a victory (one primary, short supporting details)
 /// and the OVERCHARGE meter, between the solved board and the panel. It
@@ -83,6 +86,7 @@ class SigVictoryMoment extends StatelessWidget {
     required this.before,
     this.grant,
     this.capped,
+    this.world,
     this.still = false,
     super.key,
   });
@@ -90,6 +94,9 @@ class SigVictoryMoment extends StatelessWidget {
   final SignaturePalette palette;
   final double t;
   final MomentPick pick;
+
+  /// A Living World milestone this win reached, if any.
+  final WorldStep? world;
 
   /// The streak after this win, and its stage before it (for the fill).
   final OverchargeState streak;
@@ -140,6 +147,14 @@ class SigVictoryMoment extends StatelessWidget {
                 ),
               ),
             ),
+          if (world case final step?) ...[
+            const SizedBox(height: Space.sm),
+            SigVictoryWorld(
+              palette: p,
+              step: step,
+              k: _k(SigVictoryWorld.start, SigVictoryWorld.length),
+            ),
+          ],
           if (streak.streak > 0 || before > 0) ...[
             const SizedBox(height: Space.sm),
             SigOverchargeMeter(
