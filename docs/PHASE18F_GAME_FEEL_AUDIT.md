@@ -56,3 +56,37 @@ new physical measurements were taken.
 | Victory sequence | 2.4 s (+0.15 s +0.48 s lead-in) |
 | NEXT available | 82 % of the sequence |
 | Coin flight | 50–80 % of the sequence |
+
+## First 20 levels as a new player (brief §15, FIRST-001…007)
+
+Data from `assets/levels/campaign_v1.json` (unchanged; no regeneration) and
+the after-recordings `build/evidence/phase18f/after/video/cmp_first_dark.mp4`
+(levels 1–2, emulator).
+
+| Levels | Boards | Devices | What the player meets (18F) |
+|---|---|---|---|
+| 1 | 3×3, 1 move | lamp (new) | Rotate one tile: the lamp lights within seconds; caption TAP A TILE TO ROTATE IT; Living World FIRST CIRCUIT LIVE! on the victory, island emblem lights at Home |
+| 2–3 | 3×3, 2–3 moves | fan (new on 3) | Living devices react (fan spins); 3 = PLAZA LIGHTS ON! (front lamps on Home) |
+| 4–5 | 3×3, 4–5 moves | robot (new on 5) | Short-term goal on Home: `… · N LEVELS TO …`; 5 = REACTOR ONLINE!; first PERFECT CIRCUIT possible (minimum ≥ 4, F-14) |
+| 6–10 | 3×3, 6–9 moves | battery (new on 6); first two-device boards (8 branch tee, 9, 10) | Multi-device connection tier, Ohmi delighted; OVERCHARGE meter introduced (F-14); 10 = DISTRICT ONLINE! |
+| 11–15 | 4×4 from 11 | 1–2 devices | Bigger board; boosters discovered by unlock (Undo 3, Hint 5, Free Turn 8, Hammer 12, Shuffle 15); 15 = MACHINERY ONLINE! |
+| 16–20 | 4×4, locked tiles from 16 | 2 devices | 20 = POWER RESTORED!; victory of 20 previews NEXT LEVEL · NEW ENERGY: PLASMA GREEN |
+| 21 | 4×4 | fan, robot | First play: caption NEW ENERGY · PLASMA GREEN above the board, Ohmi wide-eyed, discovery chime; the board flows green (identity motion `flow`) |
+
+**Blue/Orange repetition.** Levels 1–20 are all single-channel, so every
+board shows one identity (Electric Blue or Solar Orange, by
+`EnergyAssignment.forLevel`). Variety in this stretch comes from the device
+roster (4 kinds), board growth (3×3 → 4×4), junctions (8+), locked tiles
+(16+), the Living World milestones (1, 3, 5, 10, 15, 20) and the booster
+unlocks. Adding Plasma Green earlier would change the identity rules of
+Phase 18E (owner-approved unlock at 21), so it is not changed; the preview
+on 20 and the discovery on 21 make the change of identity an event instead.
+Every 18E identity unlock (51, 101, 201, 351, 501) gets the same discovery.
+
+**Restraint (F-14).** PERFECT CIRCUIT needs a verified minimum of ≥ 4 moves;
+the OVERCHARGE meter appears from level 6. Captions are the existing
+tutorial captions, shown only before the first move; no popups were added.
+
+**Not changed (FIRST-006).** No level layout, solution or budget changed;
+there was no case where a level prevented the desired early experience, so
+no QA prototype levels were needed.

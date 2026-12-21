@@ -47,6 +47,11 @@ final class OhmiSolved extends OhmiCue {
   final int movesLeft;
 }
 
+/// A new energy identity appears on the board for the first time.
+final class OhmiDiscovery extends OhmiCue {
+  const OhmiDiscovery();
+}
+
 /// Ohmi's state: a pure value, advanced with [react] and [at]. Reactions
 /// are short and spaced by cooldowns so Ohmi never interrupts play.
 final class OhmiState {
@@ -129,6 +134,8 @@ final class OhmiState {
       lastInput: now,
       worried: false,
     ),
+    // Wide-eyed at a new energy, then back to idle before the first move.
+    OhmiDiscovery() => _copy(mood: OhmiMood.surprised, until: now + reaction),
   };
 
   OhmiState _move(

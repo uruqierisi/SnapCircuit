@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
@@ -16,6 +17,8 @@ import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/economy/overcharge_config.dart';
+import 'package:snap_circuit/game/energy/energy_kind.dart';
+import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
@@ -172,6 +175,7 @@ mixin SigGameplayResults on SigGameplayFlow {
           capped: w.streak?.capped,
           world: worldStep,
           showStreak: streakShown,
+          preview: energyPreview,
           still: calm,
         ),
       ),
@@ -257,6 +261,30 @@ mixin SigGameplayResults on SigGameplayFlow {
   String? caption() {
     final s = shown;
     if (stage != PlayStage.play || s == null || s.movesUsed > 0) return null;
+    if (discovery case final kind?) return 'NEW ENERGY · ${kind.label}';
     return TutorialCaptions.forKey(level?.tutorial);
+  }
+
+  @override
+  void onFreshAttempt() {
+    if (discovery == null) return;
+    ohmi = ohmi.react(const OhmiDiscovery(), clock.value);
+    feedback.play(SigSound.momentAccent);
+  }
+
+  /// The identity this level shows for the first time, on its first
+  /// clear only (brief §15: Plasma Green on 21 is a discovery).
+  EnergyKind? get discovery {
+    if (isChallenge) return null;
+    final seen = ref.read(progressViewProvider)?.starsOf(levelNumber) ?? 0;
+    return seen > 0 ? null : EnergyKind.discoveredAt(levelNumber);
+  }
+
+  /// A preview on the first-clear victory of the level before a new
+  /// identity: the player learns what the next level brings.
+  String? get energyPreview {
+    if (isChallenge || (victory?.previousBest ?? 1) > 0) return null;
+    final next = EnergyKind.discoveredAfter(levelNumber);
+    return next == null ? null : 'NEXT LEVEL · NEW ENERGY: ${next.label}';
   }
 }

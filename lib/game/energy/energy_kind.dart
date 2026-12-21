@@ -39,6 +39,19 @@ enum EnergyKind {
       if (k.unlockLevel <= number) k,
   ];
 
+  /// The identity first shown on campaign level [number] (Plasma Green on
+  /// 21…), or null. Level 1 opens two at once and is no discovery.
+  static EnergyKind? discoveredAt(int number) {
+    if (number <= 1) return null;
+    for (final k in values) {
+      if (k.unlockLevel == number) return k;
+    }
+    return null;
+  }
+
+  /// The identity the level after [number] discovers, for a preview.
+  static EnergyKind? discoveredAfter(int number) => discoveredAt(number + 1);
+
   /// Pairs that read alike for many players: similar hue, or merged by a
   /// common colour-vision deficiency (simulated in
   /// `energy_tones_test.dart`). A level avoids showing both whenever it

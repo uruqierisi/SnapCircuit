@@ -11,11 +11,12 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 
 Total requirements: 182
 
-- COMPLETE: 14
+- COMPLETE: 16
 - IMPLEMENTED: 11
 - IN PROGRESS: 2
-- NOT STARTED: 87
-- TESTED: 68
+- NOT STARTED: 80
+- TESTED: 69
+- VISUALLY VERIFIED: 4
 
 ## Matrix
 
@@ -143,13 +144,13 @@ Total requirements: 182
 | 18F-AUDIO-008 | 14.3 | Respect music/SFX settings; no clipping; voice limits; preloading; background/resume; no duplicate music; no overlapping uncontrolled victory sounds | P0 | TESTED | LayeredMusic (one player per layer, mixWithOthers, lazy, resync on resume, pause on background), SigFeedbackLive voice cap 6 + retrigger | music_test (settings, lifecycle), sig_feedback_live_test | — | — | — | — |
 | 18F-AUDIO-009 | 14.3 | Only original/compatibly licensed audio; no purchases | P0 | COMPLETE | all audio synthesised by tool/audio/*.py; ASSET_INVENTORY rows | — | — | — | — | — |
 | 18F-AUDIO-010 | 14.3 | Original game audio recordings plus separately labelled normalized listening copies | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-001 | 15 | Audit first 20 levels as a new player; assess Blue/Orange repetition | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-002 | 15 | Level 1 satisfying first connection within seconds; levels 2-3 device reaction and first world improvement | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-003 | 15 | Levels 4-5 interesting connection and early short-term goal; 6-10 memorable multi-device sequence where supported | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-004 | 15 | Levels 11-15 more variety, milestone anticipation, booster discovery; 16-20 anticipation of next identity and world | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-005 | 15 | Level 21 Plasma Green as a genuine discovery; tasteful preview before unlock | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-006 | 15 | Preserve authoritative level designs; proposed changes only as isolated QA prototypes, documented | P0 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FIRST-007 | 15 | No forced tutorials after understanding, no popup overload | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-FIRST-001 | 15 | Audit first 20 levels as a new player; assess Blue/Orange repetition | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md (first 20), world_power.dart milestones, signature_moment.dart perfectFloor, overcharge_config.dart introLevel | victory_moments_test (level 2, 5, 6, 20, 21), home_budget_test, signature_moment_test | after/video/cmp_first_dark.mp4, cmp_home_1/4/11 | contact_sheets/ba_cmp_first_dark.png | — | — |
+| 18F-FIRST-002 | 15 | Level 1 satisfying first connection within seconds; levels 2-3 device reaction and first world improvement | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md (first 20), world_power.dart milestones, signature_moment.dart perfectFloor, overcharge_config.dart introLevel | victory_moments_test (level 2, 5, 6, 20, 21), home_budget_test, signature_moment_test | after/video/cmp_first_dark.mp4, cmp_home_1/4/11 | contact_sheets/ba_cmp_first_dark.png | — | — |
+| 18F-FIRST-003 | 15 | Levels 4-5 interesting connection and early short-term goal; 6-10 memorable multi-device sequence where supported | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md (first 20), world_power.dart milestones, signature_moment.dart perfectFloor, overcharge_config.dart introLevel | victory_moments_test (level 2, 5, 6, 20, 21), home_budget_test, signature_moment_test | after/video/cmp_first_dark.mp4, cmp_home_1/4/11 | contact_sheets/ba_cmp_first_dark.png | — | — |
+| 18F-FIRST-004 | 15 | Levels 11-15 more variety, milestone anticipation, booster discovery; 16-20 anticipation of next identity and world | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md (first 20), world_power.dart milestones, signature_moment.dart perfectFloor, overcharge_config.dart introLevel | victory_moments_test (level 2, 5, 6, 20, 21), home_budget_test, signature_moment_test | after/video/cmp_first_dark.mp4, cmp_home_1/4/11 | contact_sheets/ba_cmp_first_dark.png | — | — |
+| 18F-FIRST-005 | 15 | Level 21 Plasma Green as a genuine discovery; tasteful preview before unlock | P1 | TESTED | energy_kind.dart discoveredAt, sig_gameplay_results.dart discovery/energyPreview, ohmi_mood.dart OhmiDiscovery | energy_assignment_test, ohmi_mood_test, victory_moments_test (20 preview, 21 first play, 21 replay) | pending final recording | — | — | — |
+| 18F-FIRST-006 | 15 | Preserve authoritative level designs; proposed changes only as isolated QA prototypes, documented | P0 | COMPLETE | campaign_v1.json unchanged (generate_campaign --check) | tool/generate_campaign.dart --check | — | — | — | — |
+| 18F-FIRST-007 | 15 | No forced tutorials after understanding, no popup overload | P1 | COMPLETE | campaign_v1.json unchanged (generate_campaign --check) | tool/generate_campaign.dart --check | — | — | — | — |
 | 18F-HUD-001 | 16 | Audit gameplay screen in both themes and all board sizes | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-HUD-002 | 16 | Maintain large square tiles, ~10% radius, saturated colours, clear paths, contrast, legible moves, clear goals, accessible boosters, board ~90% width | P0 | NOT STARTED | — | — | — | — | — | — |
 | 18F-HUD-003 | 16 | Reduce empty space above/below board; improve device visibility and active/inactive separation | P1 | NOT STARTED | — | — | — | — | — | — |

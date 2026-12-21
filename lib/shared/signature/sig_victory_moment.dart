@@ -88,6 +88,7 @@ class SigVictoryMoment extends StatelessWidget {
     this.capped,
     this.world,
     this.showStreak = true,
+    this.preview,
     this.still = false,
     super.key,
   });
@@ -108,6 +109,9 @@ class SigVictoryMoment extends StatelessWidget {
 
   /// Whether the OVERCHARGE meter is introduced yet (from level 6).
   final bool showStreak;
+
+  /// A one-line look ahead (the next energy identity), if any.
+  final String? preview;
 
   double _k(double from, double length) =>
       still ? 1 : ((t - from) / length).clamp(0.0, 1.0);
@@ -143,6 +147,15 @@ class SigVictoryMoment extends StatelessWidget {
           palette: p,
           step: step,
           k: _k(SigVictoryWorld.start, SigVictoryWorld.length),
+        ),
+      if (preview case final line?)
+        Opacity(
+          opacity: appear,
+          child: Text(
+            line,
+            textAlign: TextAlign.center,
+            style: SigType.label.copyWith(color: p.accent),
+          ),
         ),
       if (showStreak && (streak.streak > 0 || before > 0))
         SigOverchargeMeter(

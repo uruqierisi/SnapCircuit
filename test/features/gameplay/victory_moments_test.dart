@@ -119,4 +119,35 @@ void main() {
     expect(find.textContaining('OVERCHARGE'), findsNothing);
     expect(find.text('PERFECT CIRCUIT!'), findsNothing, reason: 'trivial');
   });
+
+  testWidgets('level 20 previews the next energy; level 21 greets Plasma '
+      'Green on its first play, before the first move (§15)', (tester) async {
+    await boot(tester, saves(20));
+    await win(tester, 20);
+    expect(find.text('NEXT LEVEL · NEW ENERGY: PLASMA GREEN'), findsOneWidget);
+  });
+
+  testWidgets('a first play of level 21 names the new energy', (tester) async {
+    await boot(tester, saves(21));
+    expect(find.text('NEW ENERGY · PLASMA GREEN'), findsOneWidget);
+  });
+
+  testWidgets('a replay of level 21 does not announce it again', (
+    tester,
+  ) async {
+    // Level 21 already cleared, the player back on it (PLAY opens it).
+    final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
+    final store = FakeSaveStore()
+      ..primary = SaveCodec.encodeText(
+        fresh.copyWith(
+          progress: ProgressState(
+            unlockedLevel: 21,
+            bestStars: {for (var n = 1; n <= 21; n++) id(n): 2},
+          ),
+          lives: LivesState(count: 5, regenAnchorMs: testNowMs),
+        ),
+      );
+    await boot(tester, store);
+    expect(find.textContaining('NEW ENERGY'), findsNothing);
+  });
 }

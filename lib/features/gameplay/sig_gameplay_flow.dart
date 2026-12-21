@@ -272,6 +272,7 @@ mixin SigGameplayFlow
             ref.read(playerControllerProvider).value?.player.overcharge.stage ??
             0,
       );
+      onFreshAttempt();
     }
     game?.guide =
         boosterFocus(session) ??
@@ -322,6 +323,10 @@ mixin SigGameplayFlow
 
   /// Whether this screen plays the daily challenge (level 0, Phase 9).
   bool get isChallenge => levelNumber == 0;
+
+  /// Called once a new attempt is on screen (the results mixin greets a
+  /// new energy identity).
+  void onFreshAttempt() {}
 
   /// Starts (or restarts) campaign level [number], or the daily challenge
   /// being played for 0.

@@ -71,4 +71,10 @@ void main() {
       OhmiMood.energized,
     );
   });
+
+  test('a new energy identity makes Ohmi wide-eyed, briefly', () {
+    final s = OhmiState.start(0).react(const OhmiDiscovery(), 1);
+    expect(s.at(1.5).mood, OhmiMood.surprised);
+    expect(s.at(1 + OhmiState.reaction + 0.1).mood, OhmiMood.idle);
+  });
 }

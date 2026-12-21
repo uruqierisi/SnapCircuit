@@ -185,4 +185,14 @@ void main() {
       }
     });
   });
+
+  test('each identity is discovered on its unlock level, never on 1', () {
+    expect(EnergyKind.discoveredAt(1), isNull);
+    expect(EnergyKind.discoveredAt(20), isNull);
+    expect(EnergyKind.discoveredAt(21), EnergyKind.plasmaGreen);
+    expect(EnergyKind.discoveredAfter(20), EnergyKind.plasmaGreen);
+    for (final k in EnergyKind.values.where((k) => k.unlockLevel > 1)) {
+      expect(EnergyKind.discoveredAt(k.unlockLevel), k);
+    }
+  });
 }
