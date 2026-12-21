@@ -5,7 +5,7 @@ import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/progression/save_summary.dart';
 
 /// The owner's numbers, alone or before → after a reset (D-098). Each
-/// inventory row says whether it is unchanged.
+/// inventory row says whether it was kept.
 class MaintenanceSummaryTable extends StatelessWidget {
   const MaintenanceSummaryTable({required this.now, this.before, super.key});
 
@@ -57,7 +57,7 @@ class MaintenanceSummaryTable extends StatelessWidget {
 
   static String _verdict(bool kept, bool same) {
     if (!kept) return same ? '' : 'reset';
-    return same ? 'unchanged' : 'CHANGED';
+    return same ? 'kept' : 'CHANGED';
   }
 
   TableRow _row(
@@ -74,11 +74,14 @@ class MaintenanceSummaryTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Space.xs),
             child: Text(
               cell,
+              maxLines: i == 0 ? 2 : 1,
+              softWrap: i == 0,
+              overflow: TextOverflow.visible,
               textAlign: i == 0 ? TextAlign.start : TextAlign.end,
               style: text?.copyWith(
                 color: switch (cell) {
                   'CHANGED' => colors.danger,
-                  'unchanged' => colors.success,
+                  'kept' => colors.success,
                   _ when header || i == 0 => colors.textMuted,
                   _ => colors.textPrimary,
                 },

@@ -129,7 +129,7 @@ void main() {
     expect(find.text('BEFORE'), findsOneWidget);
     expect(find.text('AFTER'), findsOneWidget);
     // Coins, five boosters and lives.
-    expect(find.text('unchanged', skipOffstage: false), findsNWidgets(7));
+    expect(find.text('kept', skipOffstage: false), findsNWidgets(7));
     expect(find.text('CHANGED', skipOffstage: false), findsNothing);
     expect(
       find.text(MaintenanceScreen.resetLabel, skipOffstage: false),
