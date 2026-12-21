@@ -11,11 +11,11 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 
 Total requirements: 182
 
-- COMPLETE: 12
-- IMPLEMENTED: 8
+- COMPLETE: 13
+- IMPLEMENTED: 10
 - IN PROGRESS: 2
-- NOT STARTED: 102
-- TESTED: 58
+- NOT STARTED: 93
+- TESTED: 64
 
 ## Matrix
 
@@ -124,15 +124,15 @@ Total requirements: 182
 | 18F-WORLD-008 | 12.5 | Authored progression across all 20 worlds, world 1 most polished, no identical coordinates across incompatible art | P1 | TESTED | lib/features/menu/island/world_spots.dart (100 authored spots, 5 per world) | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | — | build/phase18f/work/world_spots_sheet.png reviewed | world art lights are glows on landmarks (KNOWN_ISSUES F-10) | — |
 | 18F-WORLD-009 | 12.5 | Document truthful art gaps; no false claims about upscaled or generic overlays | P1 | COMPLETE | docs/PHASE18F_KNOWN_ISSUES.md Living World art scope | — | — | — | — | — |
 | 18F-WORLD-010 | 12.5 | Progression recovers after reopening; derived from campaign data where possible | P0 | TESTED | WorldPower.of(completedIn) - no saved state | world_power_test 'derived from real campaign progress' | — | — | — | — |
-| 18F-OHMI-001 | 13 | Coherent emotional state system preserving the approved character design | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-002 | 13 | Idle: hover/breathing, blink, head movement, antenna | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-003 | 13 | Thinking: looks toward board after inactivity; never reveals the answer | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-004 | 13 | Good connection and multiple devices reactions | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-005 | 13 | Low moves concern and last-move-win surprise/relief | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-006 | 13 | Loss disappointment with encouraging retry reaction | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-007 | 13 | Win streak rising energy and distinct Overcharge reaction; world progression reaction | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-008 | 13 | No constant interruptions, never covers board elements, few text bubbles, cooldowns | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-OHMI-009 | 13 | Reference-conditioned pose generation if available; else layered animation from approved art; document missing poses; never misrepresent | P2 | NOT STARTED | — | — | — | — | — | — |
+| 18F-OHMI-001 | 13 | Coherent emotional state system preserving the approved character design | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
+| 18F-OHMI-002 | 13 | Idle: hover/breathing, blink, head movement, antenna | P1 | IMPLEMENTED | sig_mascot.dart idle cycle (hover, blink, glance, point) + antenna, unchanged | existing mascot tests | — | — | — | — |
+| 18F-OHMI-003 | 13 | Thinking: looks toward board after inactivity; never reveals the answer | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
+| 18F-OHMI-004 | 13 | Good connection and multiple devices reactions | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
+| 18F-OHMI-005 | 13 | Low moves concern and last-move-win surprise/relief | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
+| 18F-OHMI-006 | 13 | Loss disappointment with encouraging retry reaction | P1 | IMPLEMENTED | sig_failure.dart _Ohmi (worried -> sad on the spent life -> encouraging), unchanged from 18C | sig_failure_flow_test | — | — | — | — |
+| 18F-OHMI-007 | 13 | Win streak rising energy and distinct Overcharge reaction; world progression reaction | P1 | TESTED | OhmiState energized (stage>=3), victoryVariant OVERCHARGED/milestone Ohmi reactions | ohmi_mood_test, victory_variant_test | — | — | — | — |
+| 18F-OHMI-008 | 13 | No constant interruptions, never covers board elements, few text bubbles, cooldowns | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
+| 18F-OHMI-009 | 13 | Reference-conditioned pose generation if available; else layered animation from approved art; document missing poses; never misrepresent | P2 | COMPLETE | — | — | — | — | no reference-conditioned generator; approved poses + eyes; missing poses documented in KNOWN_ISSUES | — |
 | 18F-AUDIO-001 | 14 | Audit existing in-game audio | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-AUDIO-002 | 14.1 | Improved tile press, rotation, snap, connection, long connection, junction, device activation, multi-device, discharge | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-AUDIO-003 | 14.1 | Improved low moves, final move, booster, star impact, coin collection, victory, Perfect, Clutch | P1 | NOT STARTED | — | — | — | — | — | — |

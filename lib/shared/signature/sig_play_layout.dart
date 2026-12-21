@@ -22,6 +22,7 @@ class SigPlayLayout extends StatelessWidget {
     this.liftKey,
     this.caption,
     this.tray,
+    this.companion,
     this.still = true,
     super.key,
   });
@@ -43,6 +44,10 @@ class SigPlayLayout extends StatelessWidget {
 
   /// The booster tray; null hides it.
   final Widget? tray;
+
+  /// Drawn over the board area of the given size, under the results
+  /// (Ohmi beside play, Phase 18F); it places itself clear of the board.
+  final Widget Function(Size area)? companion;
 
   /// Reduced motion: the ambient backdrop holds still.
   final bool still;
@@ -105,6 +110,10 @@ class SigPlayLayout extends StatelessWidget {
     final screen = MediaQuery.sizeOf(context).height;
     return Stack(
       children: [
+        if (companion case final c?)
+          Positioned.fill(
+            child: LayoutBuilder(builder: (context, box) => c(box.biggest)),
+          ),
         Positioned.fill(
           child: LayoutBuilder(
             builder: (context, box) => AnimatedBuilder(

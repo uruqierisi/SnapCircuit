@@ -13,3 +13,14 @@
   existing art, not new illustrations of each world being rebuilt.
 - Outstanding art requirement for a fuller version: a powered and an
   unpowered variant (or masks) of each world's island at Home size.
+
+## Ohmi poses (F-12)
+
+- Ohmi uses the four approved poses (idle, cheer, worried, point) with
+  drawn, expressive eyes and the antenna. No new pose art was generated:
+  no reference-conditioned generator that preserves the approved
+  character exactly was available. Missing poses for a fuller version:
+  a "thinking" (hand on chin) and a "relieved" (exhale) pose.
+- On large boards on short phones there is no free band under the board,
+  so Ohmi is not shown during play there (it still appears in the
+  victory and failure panels).

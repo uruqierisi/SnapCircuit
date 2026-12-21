@@ -11,6 +11,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_connection.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_input.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_ohmi.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_recovery.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
@@ -155,6 +156,14 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
               );
       },
       caption: caption(),
+      companion: SigGameplayOhmi.builder(
+        scene: stage == PlayStage.play || stage == PlayStage.settling
+            ? scene
+            : null,
+        state: ohmi,
+        time: clock,
+        still: calm,
+      ),
       hud: SigStill(
         child: ValueListenableBuilder<double>(
           valueListenable: clock,

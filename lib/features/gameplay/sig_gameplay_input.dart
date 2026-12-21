@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/gameplay/sig_cue_sound.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/feel/connection_tier.dart';
+import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
@@ -40,7 +41,7 @@ mixin SigGameplayInput on SigGameplayFlow {
     turning = null;
     switch (result) {
       case PlayerUpdated(:final state):
-        _noteSurge(before, state.active);
+        _noteMove(before, state.active);
         feedback.play(SigSound.rotate);
         later(SigMotion.rotate * 0.8, () => feedback.play(SigSound.snap));
         if (lowMovesCue(state.active) case final cue?) {
@@ -57,15 +58,24 @@ mixin SigGameplayInput on SigGameplayFlow {
     }
   }
 
-  /// Remembers a POWER SURGE (three or more devices switched on by one
-  /// move) from the engine's analysis, for the victory moments.
-  void _noteSurge(GameSession? before, GameSession? after) {
-    if (attemptSurge || before == null || after == null) return;
+  /// What one accepted move connected, from the engine's analysis: a
+  /// POWER SURGE for the victory moments (three or more devices at once)
+  /// and Ohmi's reaction.
+  void _noteMove(GameSession? before, GameSession? after) {
+    if (before == null || after == null) return;
     final change = ConnectionChange.between(
       CircuitAnalyzer.analyze(before.puzzle),
       CircuitAnalyzer.analyze(after.puzzle),
       after.puzzle,
     );
     if (change.isSurge) attemptSurge = true;
+    ohmi = ohmi.react(
+      OhmiMove(
+        change.tier,
+        movesLeft: after.movesLeft,
+        budget: after.moveBudget,
+      ),
+      clock.value,
+    );
   }
 }

@@ -18,6 +18,7 @@ import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/balance_presentation.dart';
+import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
@@ -74,6 +75,9 @@ mixin SigGameplayFlow
 
   /// The Living World milestone this win reached (first clears only).
   WorldStep? worldStep;
+
+  /// Ohmi beside the board (Phase 18F §13).
+  OhmiState ohmi = const OhmiState();
   bool paused = false;
   bool liftForFailure = false;
 
@@ -260,7 +264,15 @@ mixin SigGameplayFlow
     }
     turning = null;
     reshuffled = false;
-    if (fresh) _resetResults(replay: shown != null && sameLevel);
+    if (fresh) {
+      _resetResults(replay: shown != null && sameLevel);
+      ohmi = OhmiState.start(
+        clock.value,
+        streakStage:
+            ref.read(playerControllerProvider).value?.player.overcharge.stage ??
+            0,
+      );
+    }
     game?.guide =
         boosterFocus(session) ??
         (def == null || session.movesUsed > 0

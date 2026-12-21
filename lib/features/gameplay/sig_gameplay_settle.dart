@@ -4,6 +4,7 @@ import 'package:snap_circuit/app/shell/progress_provider.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
+import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -31,6 +32,7 @@ mixin SigGameplaySettle on SigGameplayFlow {
     if (_settling == session.attemptId) return;
     _settling = session.attemptId;
     stage = PlayStage.settling;
+    ohmi = ohmi.react(OhmiSolved(movesLeft: session.movesLeft), clock.value);
     // The counter keeps what the player saw until the coins fly (P0).
     final player = ref.read(playerControllerProvider).value?.player;
     coinHold.hold(coinHold.shown(player?.wallet.balance ?? 0, 1));
