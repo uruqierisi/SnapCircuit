@@ -2092,3 +2092,48 @@ and an orbit of 18 gold motes behind the Ultimate Circuit Core
 instead of 3.4 s. Copy, real level and star counts, trophy, Ohmi and
 flow are unchanged; held still under reduced motion. Checked at 320×568,
 360×740, 390×844 and 412×915 (text 1.0 and 1.3).
+
+## D-098: One-time owner campaign reset, keeping inventory (2026-12-21)
+
+Owner request before Phase 19: restart the personal campaign at level 1
+on the installed app, keeping coins, inventory, purchases and settings.
+
+- **What resets** (`CampaignReset.apply`, pure Dart): current level,
+  best stars, campaign milestone celebrations (presentation only; they
+  pay nothing) and a campaign attempt in progress (leaving costs
+  nothing). World, sector, map position, unlocked levels, completion
+  flags and tutorial hints all derive from these, so they follow.
+- **What is kept exactly:** wallet and its applied transaction ids,
+  boosters, lives and their regeneration anchor, profile statistics,
+  daily rewards and challenge, events and crates, Watch & Earn and
+  POWER CHARGE state, purchases and entitlements, Journey Rewards claims,
+  Power Spin, album, cosmetics, event celebrations, a daily challenge
+  attempt, the attempt counter (so later transaction ids stay unique)
+  and every setting (SharedPreferences are not touched).
+  `CampaignReset.violations` checks each part before anything is
+  written.
+- **No duplicate rewards:** save v11 adds `progress.rewardedStars`, the
+  stars already paid for. A win pays from `rewardBaseline` (the best of
+  this run and of earlier runs), and a level cleared before the reset
+  does not count as a new level for events. Claimed Journey nodes stay
+  claimed. v10 saves migrate with no rewarded stars.
+- **Transaction** (`CampaignResetService`): the exact save text is
+  copied to `save.campaign_reset_backup.json`, read back and decoded,
+  and any mismatch aborts before the save is touched. A journal
+  (`campaign_reset.json`) marks the reset pending; the reset save is
+  written atomically, read back and checked, and the journal marks it
+  applied. An interrupted reset is resolved on the next open: the save
+  is either the original or the reset one. Restore writes the backup
+  back atomically and checks it byte for byte. A second reset is
+  refused until a restore; after the owner confirms, restore is no
+  longer offered (the backup file stays).
+- **Delivery:** a maintenance screen shown before the game loads the
+  save, compiled only with `--dart-define=SNAP_MAINTENANCE=true` (a
+  compile-time constant, so the normal release contains none of it).
+  Both APKs keep id `com.elevateurbox.snapcircuit`, the release
+  certificate and versionCode 1, so each installs over the other with
+  `adb install -r`.
+- **Effects of restarting, by existing rules:** boosters unlock at
+  levels 3–15 and store packs with them; cosmetics not yet owned and
+  level-gated events wait for their levels; device and star-based
+  album entries and achievements are earned again (they pay nothing).

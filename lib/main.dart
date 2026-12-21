@@ -14,6 +14,7 @@ import 'package:snap_circuit/features/ads/sig_dev_ad_sheet.dart';
 import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/connectivity/connectivity_controller.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
+import 'package:snap_circuit/features/maintenance/maintenance_app.dart';
 import 'package:snap_circuit/features/purchases/purchase_providers.dart';
 import 'package:snap_circuit/features/purchases/sig_dev_purchase_sheet.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
@@ -42,8 +43,9 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // Progress lives in one atomic JSON file in app support storage (D-041).
   final supportDir = await getApplicationSupportDirectory();
+  final saveStore = FileSaveStore(supportDir);
   final saves = SaveRepository(
-    FileSaveStore(supportDir),
+    saveStore,
     EconomyConfig.standard,
     () => DateTime.now().toUtc().millisecondsSinceEpoch,
   );
@@ -84,26 +86,35 @@ Future<void> main() async {
   // Loads the 17 original SFX in the background while the splash shows.
   unawaited(feedback.warmUp());
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        settingsStorageProvider.overrideWithValue(
-          SharedPreferencesSettingsStorage(prefs),
-        ),
-        saveRepositoryProvider.overrideWithValue(saves),
-        // One preloaded voice per sound for the app's lifetime (D-056).
-        feedbackOutputProvider.overrideWithValue(feedback),
-        // Optional original music (Phase 18.8), loaded on first play.
-        musicPlayerProvider.overrideWithValue(LoopMusic()),
-        adServiceProvider.overrideWithValue(ads),
-        // Internet is required to play (owner decision, D-067).
-        reachabilityProvider.overrideWithValue(HttpReachability()),
-        purchaseServiceProvider.overrideWithValue(purchases.service),
-        purchaseVerifierProvider.overrideWithValue(purchases.verifier),
-        acceptSandboxProvider.overrideWithValue(purchases.acceptSandbox),
-        analyticsProvider.overrideWithValue(analytics),
-      ],
-      child: const SnapCircuitApp(),
+  final overrides = [
+    settingsStorageProvider.overrideWithValue(
+      SharedPreferencesSettingsStorage(prefs),
     ),
+    saveRepositoryProvider.overrideWithValue(saves),
+    // One preloaded voice per sound for the app's lifetime (D-056).
+    feedbackOutputProvider.overrideWithValue(feedback),
+    // Optional original music (Phase 18.8), loaded on first play.
+    musicPlayerProvider.overrideWithValue(LoopMusic()),
+    adServiceProvider.overrideWithValue(ads),
+    // Internet is required to play (owner decision, D-067).
+    reachabilityProvider.overrideWithValue(HttpReachability()),
+    purchaseServiceProvider.overrideWithValue(purchases.service),
+    purchaseVerifierProvider.overrideWithValue(purchases.verifier),
+    acceptSandboxProvider.overrideWithValue(purchases.acceptSandbox),
+    analyticsProvider.overrideWithValue(analytics),
+  ];
+  void startGame() => runApp(
+    ProviderScope(overrides: overrides, child: const SnapCircuitApp()),
   );
+  // Temporary owner maintenance APK only (D-098): compiled out otherwise.
+  if (maintenanceRequested) {
+    runMaintenance(
+      overrides: overrides,
+      directory: supportDir,
+      store: saveStore,
+      startGame: startGame,
+    );
+  } else {
+    startGame();
+  }
 }
