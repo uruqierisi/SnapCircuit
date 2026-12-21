@@ -397,5 +397,8 @@ with a 0.89 peak limit, low-passed so none is sharp. Played only through
 | `assets/audio/sfx/connect_long.wav` | 0.65 s | 56 KB | `tool/audio/generate_sfx_18f.py` | Tier 2: a long run reaching its end; a zap a fifth up with a soft bell |
 | `assets/audio/sfx/power_surge.wav` | 1.06 s | 91 KB | `tool/audio/generate_sfx_18f.py` | Tier 3 / POWER SURGE: ascending C-E-G-C arpeggio over a filtered burst |
 | `assets/audio/sfx/circuit_complete.wav` | 1.58 s | 136 KB | `tool/audio/generate_sfx_18f.py` | Tier 4: the completing move; rising sweep resolving on a C major chord |
+| `assets/audio/sfx/moment_perfect.wav` | 1.76 s | 151 KB | `tool/audio/generate_sfx_18f.py` | PERFECT CIRCUIT! signature: gold bell fifth resolving up an octave |
+| `assets/audio/sfx/moment_overcharged.wav` | 1.95 s | 168 KB | `tool/audio/generate_sfx_18f.py` | OVERCHARGED! signature: electric rising zap into a held D major chord |
+| `assets/audio/sfx/moment_accent.wav` | 0.87 s | 74 KB | `tool/audio/generate_sfx_18f.py` | Other victory achievements: quick two-note lift |
 
 Mix pass (Phase 18D): `snap.wav` and `junction.wav`, heard on almost every move, are low-passed at 5 kHz at the same loudness by `soften()` in the same script (energy above 4 kHz 30 % → 9 % and 54 % → 30 %).

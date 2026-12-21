@@ -50,6 +50,9 @@ class SigSoundBoard extends StatelessWidget {
     SigSound.connectLong => 'Long connection arrives',
     SigSound.powerSurge => 'Power surge (several devices)',
     SigSound.circuitComplete => 'Circuit complete',
+    SigSound.momentPerfect => 'PERFECT CIRCUIT!',
+    SigSound.momentOvercharged => 'OVERCHARGED!',
+    SigSound.momentAccent => 'Victory achievement',
     _ => '${s.device?.label ?? 'Device'} voice',
   };
 

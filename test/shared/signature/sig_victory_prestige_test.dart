@@ -10,6 +10,7 @@ import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 
 import '../../helpers/pump_app.dart';

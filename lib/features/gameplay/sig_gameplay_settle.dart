@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
+import 'package:snap_circuit/game/feel/signature_moment.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -27,12 +29,9 @@ mixin SigGameplaySettle on SigGameplayFlow {
     _settling = session.attemptId;
     stage = PlayStage.settling;
     // The counter keeps what the player saw until the coins fly (P0).
-    coinHold.hold(
-      coinHold.shown(
-        ref.read(playerControllerProvider).value?.player.wallet.balance ?? 0,
-        1,
-      ),
-    );
+    final player = ref.read(playerControllerProvider).value?.player;
+    coinHold.hold(coinHold.shown(player?.wallet.balance ?? 0, 1));
+    streakBefore = player?.overcharge.stage ?? 0;
     // Saved at once; shown when the energy has arrived.
     final saved = controller.settle();
     _afterSettle(0.15, () {
@@ -47,6 +46,7 @@ mixin SigGameplaySettle on SigGameplayFlow {
           )) {
             coinHold.settled(state.wallet.balance);
             setState(() {
+              moments = SignatureMoments.pick(_factsOf(session, w));
               victory = w;
               stage = PlayStage.victory;
               liftForFailure = false;
@@ -65,6 +65,31 @@ mixin SigGameplaySettle on SigGameplayFlow {
         }
       });
     });
+  }
+
+  /// What this win earns as signature moments (brief §9): only claims
+  /// the engine and the level data can prove.
+  WinFacts _factsOf(GameSession s, SettledWin w) {
+    final solution = level?.solution;
+    final streak = w.streak;
+    return WinFacts(
+      stars: w.stars,
+      movesUsed: s.movesUsed,
+      movesLeft: s.movesLeft,
+      boostersUsed: s.boostersUsed,
+      undosUsed: s.undosUsed,
+      shufflesUsed: s.shufflesUsed,
+      minimumMoves: solution != null && solution.costIsProvenMinimum
+          ? solution.cost
+          : null,
+      difficult: switch (level) {
+        final def? => LevelPrestige.of(def.difficulty) != LevelPrestige.normal,
+        null => false,
+      },
+      surge: attemptSurge,
+      streakStage: streak?.state.stage ?? 0,
+      streakAdvanced: streak?.advanced ?? false,
+    );
   }
 
   @override

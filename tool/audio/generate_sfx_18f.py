@@ -42,10 +42,35 @@ def circuit_complete():
     return room(lowpass(mix((rise, 0), (low, 0.12), *chord), 7000), 0.5, 0.22)
 
 
+def moment_perfect():
+    # PERFECT CIRCUIT!: the gold signature, a bell fifth over a soft
+    # shimmer, resolving up an octave.
+    bell = [(tone(f, 1.0, 3.0, harmonics=(1, 0.5, 0.25, 0.12)) * 0.32, at) for f, at in ((783.99, 0), (1174.66, 0.07), (1567.98, 0.16))]
+    shimmer = tone(3135.96, 0.8, 5) * 0.1
+    return room(lowpass(mix(*bell, (shimmer, 0.1)), 8000), 0.6, 0.25)
+
+
+def moment_overcharged():
+    # OVERCHARGED!: an electric rising zap into a bright held major chord
+    # with a crackle (filtered noise, never harsh).
+    zap = tone(sweep(220, 1320, 0.3), 0.3, 3, harmonics=(1, 0.4, 0.2)) * 0.5
+    crackle = lowpass(noise(0.4, 6, 2), 5000) * 0.22
+    chord = [(tone(f, 1.0, 2.4, harmonics=(1, 0.3, 0.1)) * 0.28, 0.28 + i * 0.025) for i, f in enumerate((587.33, 739.99, 880.0, 1174.66))]
+    return room(lowpass(mix((zap, 0), (crackle, 0.05), *chord), 7500), 0.6, 0.25)
+
+
+def moment_accent():
+    # Other moments: a quick bright two-note lift.
+    return room(mix((tone(880, 0.35, 8, harmonics=(1, 0.3)) * 0.5, 0), (tone(1318.51, 0.45, 6, harmonics=(1, 0.25)) * 0.5, 0.07)), 0.35, 0.18)
+
+
 def main():
     save("connect_long", connect_long(), MID)
     save("power_surge", power_surge(), LOUD)
     save("circuit_complete", circuit_complete(), LOUD)
+    save("moment_perfect", moment_perfect(), LOUD)
+    save("moment_overcharged", moment_overcharged(), LOUD)
+    save("moment_accent", moment_accent(), MID)
 
 
 if __name__ == "__main__":

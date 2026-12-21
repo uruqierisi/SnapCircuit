@@ -260,7 +260,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
             // Catches taps only to skip a running victory sequence; then
             // the HUD (pause) stays reachable.
             child: IgnorePointer(
-              ignoring: !(showWin && win.value < 1),
+              // NEXT works the moment it appears (brief §10.1 step 10).
+              ignoring: !(showWin && win.value < SigVictoryTimeline.nextStart),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: skipVictory,
@@ -313,6 +314,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     moveBudget: s?.moveBudget ?? 0,
                     goals: goals(),
                     reward: w.coins,
+                    newBest: w.previousBest > 0 && w.stars > w.previousBest,
                     time: clock.value,
                     prestige: prestige,
                     onNext: next,
@@ -341,33 +343,14 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     heartLoss: stage == PlayStage.heartLoss ? heart.value : 0,
                   ),
           ),
-          if (showWin) Positioned.fill(child: _flight(p)),
+          if (showWin) ...[
+            victoryMoment(p, player),
+            Positioned.fill(child: coinFlight(p)),
+          ],
         ],
       );
     },
   );
-
-  Widget _flight(SignaturePalette p) {
-    final k = SigVictoryTimeline.phase(
-      win.value,
-      SigVictoryTimeline.coinStart,
-      SigVictoryTimeline.coinEnd,
-    );
-    final size = MediaQuery.sizeOf(context);
-    return SigCoinFlight(
-      palette: p,
-      k: k,
-      from: Offset(size.width / 2, size.height - SigVictory.panelHeight * 0.45),
-      to: _coinTarget() ?? Offset(size.width - 40, 40),
-    );
-  }
-
-  Offset? _coinTarget() {
-    final box = coinKey.currentContext?.findRenderObject();
-    final stack = stackKey.currentContext?.findRenderObject();
-    if (box is! RenderBox || stack is! RenderBox || !box.hasSize) return null;
-    return box.localToGlobal(Offset(13, box.size.height / 2), ancestor: stack);
-  }
 
   Widget _outOfLives(SignaturePalette p, PlayerState player) {
     final config = ref.read(economyConfigProvider);

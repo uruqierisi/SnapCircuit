@@ -1,8 +1,10 @@
 import 'dart:async';
-import 'dart:ui' show Color;
+
+import 'package:flutter/widgets.dart';
 
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/cosmetic_looks.dart';
+import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/features/ads/ad_flow.dart';
 import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
@@ -15,10 +17,14 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/signature/sig_hud.dart';
+import 'package:snap_circuit/shared/signature/sig_layers.dart';
+import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_beats.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 
 /// What the player does with a result: retry, leave, next, replay, and
 /// the victory sequence's sounds. Settling stays in [SigGameplayFlow].
@@ -116,7 +122,68 @@ mixin SigGameplayResults on SigGameplayFlow {
     )) {
       feedback.play(s);
     }
+    final primary = moments?.primary;
+    const at = SigMomentTimeline.momentStart;
+    if (primary != null && lastWin < at && t >= at) {
+      feedback.play(momentSound(primary));
+    }
     lastWin = t;
+  }
+
+  /// The win's signature moment and the OVERCHARGE meter (Phase 18F),
+  /// just above the victory panel, clear of its buttons.
+  Widget victoryMoment(SignaturePalette p, PlayerState player) {
+    final pick = moments;
+    final w = victory;
+    if (pick == null || w == null || isChallenge) {
+      // Positioned, so the results stack keeps its full size.
+      return const Positioned(left: 0, bottom: 0, child: SizedBox.shrink());
+    }
+    return Positioned(
+      left: Space.lg,
+      right: Space.lg,
+      bottom:
+          SigVictory.panelHeight +
+          SigVictory.starOverhang +
+          MediaQuery.paddingOf(context).bottom +
+          Space.sm,
+      child: Center(
+        child: SigVictoryMoment(
+          palette: p,
+          t: win.value,
+          pick: pick,
+          streak: player.overcharge,
+          before: streakBefore,
+          grant: w.streak?.grant,
+          capped: w.streak?.capped,
+          still: calm,
+        ),
+      ),
+    );
+  }
+
+  /// The coins flying from the panel to the HUD counter.
+  Widget coinFlight(SignaturePalette p) {
+    if ((victory?.coins ?? 0) == 0) return const SizedBox.shrink();
+    final k = SigVictoryTimeline.phase(
+      win.value,
+      SigVictoryTimeline.coinStart,
+      SigVictoryTimeline.coinEnd,
+    );
+    final size = MediaQuery.sizeOf(context);
+    return SigCoinFlight(
+      palette: p,
+      k: k,
+      from: Offset(size.width / 2, size.height - SigVictory.panelHeight * 0.45),
+      to: _coinTarget() ?? Offset(size.width - 40, 40),
+    );
+  }
+
+  Offset? _coinTarget() {
+    final box = coinKey.currentContext?.findRenderObject();
+    final stack = stackKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || stack is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset(13, box.size.height / 2), ancestor: stack);
   }
 
   /// How this win is presented: from the level's shipped difficulty.

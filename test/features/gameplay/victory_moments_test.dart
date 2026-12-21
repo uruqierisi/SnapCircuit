@@ -1,0 +1,96 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:snap_circuit/app/art/art_rasters.dart';
+import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
+import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/progression/progress_state.dart';
+import 'package:snap_circuit/game/save/save_codec.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
+
+import '../../game/board/board_fixtures.dart';
+import '../../helpers/pump_app.dart';
+import '../../helpers/real_fonts.dart';
+import '../../helpers/sig_app.dart';
+import '../../services/fake_save_store.dart';
+
+/// Phase 18F §9-§11 in the real game: the victory shows one earned
+/// moment with its details and the OVERCHARGE meter, from saved state.
+void main() {
+  setUpAll(loadRealFonts);
+  String id(int n) => 'c${'$n'.padLeft(3, '0')}';
+
+  FakeSaveStore saves(
+    int level, {
+    int streak = 0,
+    Map<String, int> paid = const {},
+  }) {
+    final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
+    return FakeSaveStore()
+      ..primary = SaveCodec.encodeText(
+        fresh.copyWith(
+          progress: ProgressState(
+            unlockedLevel: level,
+            bestStars: {for (var n = 1; n < level; n++) id(n): 2},
+            rewardedStars: paid,
+          ),
+          lives: LivesState(count: 5, regenAnchorMs: testNowMs),
+          overcharge: OverchargeState(streak: streak, best: streak),
+        ),
+      );
+  }
+
+  Future<void> boot(WidgetTester tester, FakeSaveStore store) async {
+    await tester.runAsync(loadArtRasters);
+    addTearDown(deviceRasters.reset);
+    addTearDown(crateRasters.reset);
+    addTearDown(boosterRasters.reset);
+    addTearDown(worldRasters.reset);
+    addTearDown(trophyRasters.reset);
+    addTearDown(iconRasters.reset);
+    await bootToGame(tester, size: const Size(393, 851), saves: store);
+  }
+
+  Future<void> win(WidgetTester tester, int n) async {
+    for (final cell in witnessTaps(active(tester), n)) {
+      await tapCell(tester, cell);
+    }
+    await pumpFrames(tester, total: const Duration(seconds: 6));
+  }
+
+  testWidgets('a minimum-move first clear on a streak: PERFECT CIRCUIT! '
+      'leads, ON FIRE! supports, the meter reaches ENERGIZED', (tester) async {
+    await boot(tester, saves(52, streak: 2));
+    await win(tester, 52);
+    expect(player(tester).overcharge.streak, 3);
+    expect(find.byType(SigVictoryMoment), findsOneWidget);
+    expect(find.text('PERFECT CIRCUIT!'), findsOneWidget);
+    expect(find.textContaining('ON FIRE!'), findsOneWidget);
+    expect(find.text('OVERCHARGE · ENERGIZED'), findsOneWidget);
+    // Grants are off by default: nothing claimed, nothing shown.
+    expect(find.text('+1'), findsNothing);
+  });
+
+  testWidgets('a first clear starts the streak at CHARGING', (tester) async {
+    await boot(tester, saves(52));
+    await win(tester, 52);
+    expect(player(tester).overcharge.streak, 1);
+    expect(find.text('OVERCHARGE · CHARGING'), findsOneWidget);
+    expect(find.textContaining('ON FIRE!'), findsNothing);
+  });
+
+  testWidgets('a private-reset replay that pays nothing shows no +0 and no '
+      'coin flight; the stars speak and the streak still counts', (
+    tester,
+  ) async {
+    await boot(tester, saves(52, paid: {id(52): 3}));
+    final before = player(tester).wallet.balance;
+    await win(tester, 52);
+    expect(player(tester).wallet.balance, before, reason: 'paid once only');
+    expect(find.text('+0'), findsNothing);
+    expect(find.text('STARS'), findsOneWidget);
+    expect(find.text('3 / 3'), findsOneWidget);
+    expect(player(tester).overcharge.streak, 1);
+  });
+}

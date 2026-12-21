@@ -3,6 +3,9 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/app/theme/victory_tones.dart';
+import 'package:snap_circuit/game/levels/level_prestige.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 
 /// The coin reward of a win (Phase 18.11): the illustrated coin pile on
 /// a glowing pedestal of the prestige colour, and the amount counting up
@@ -89,4 +92,16 @@ class SigVictoryReward extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The art the victory panel shows, decoded ahead of time with the board.
+abstract final class SigVictoryArt {
+  static List<ImageProvider> images(LevelPrestige prestige) => [
+    ResizeImage(AssetImage(prestige.ribbonArt), width: SigVictoryRibbon.decode),
+    ResizeImage(AssetImage(ArtAssets.reward('star')), width: 256),
+    ResizeImage(
+      AssetImage(ArtAssets.reward('coin_pile')),
+      width: SigVictoryReward.decode,
+    ),
+  ];
 }

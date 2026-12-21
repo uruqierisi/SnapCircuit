@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
@@ -72,6 +71,7 @@ class SigVictory extends StatelessWidget {
     required this.moveBudget,
     required this.goals,
     required this.reward,
+    this.newBest = false,
     required this.time,
     this.prestige = LevelPrestige.normal,
     this.onNext,
@@ -106,6 +106,9 @@ class SigVictory extends StatelessWidget {
   final int moveBudget;
   final List<SigGoal> goals;
   final int reward;
+
+  /// A replay that beat the level's previous best stars.
+  final bool newBest;
 
   /// Seconds, for the devices' and the rim's animation.
   final double time;
@@ -254,12 +257,21 @@ class SigVictory extends StatelessWidget {
                             value: '$movesUsed / $moveBudget',
                           ),
                           const SizedBox(width: 12),
-                          SigVictoryReward(
-                            palette: p,
-                            tone: tone,
-                            amount: reward,
-                            k: coins,
-                          ),
+                          // A replay paid nothing: no "+0", the stars
+                          // speak instead (brief §10.4).
+                          if (reward > 0)
+                            SigVictoryReward(
+                              palette: p,
+                              tone: tone,
+                              amount: reward,
+                              k: coins,
+                            )
+                          else
+                            SigVictoryStat(
+                              palette: p,
+                              label: newBest ? 'NEW BEST' : 'STARS',
+                              value: '$stars / 3',
+                            ),
                         ],
                       ),
                     ),
@@ -375,16 +387,4 @@ class _Rays extends CustomPainter {
   @override
   bool shouldRepaint(_Rays old) =>
       old.colour != colour || old.count != count || old.dark != dark;
-}
-
-/// The art the victory panel shows, decoded ahead of time with the board.
-abstract final class SigVictoryArt {
-  static List<ImageProvider> images(LevelPrestige prestige) => [
-    ResizeImage(AssetImage(prestige.ribbonArt), width: SigVictoryRibbon.decode),
-    ResizeImage(AssetImage(ArtAssets.reward('star')), width: 256),
-    ResizeImage(
-      AssetImage(ArtAssets.reward('coin_pile')),
-      width: SigVictoryReward.decode,
-    ),
-  ];
 }

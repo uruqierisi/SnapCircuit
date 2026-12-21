@@ -81,6 +81,12 @@ enum SigSound {
   powerSurge('power_surge'),
   circuitComplete('circuit_complete'),
 
+  // Phase 18F: signature moments (PERFECT has its own gold signature,
+  // OVERCHARGED its electric one, the others share a bright accent).
+  momentPerfect('moment_perfect'),
+  momentOvercharged('moment_overcharged'),
+  momentAccent('moment_accent'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -140,7 +146,11 @@ enum SigSound {
     star ||
     retry ||
     connectLong => SigHaptic.light,
-    powerSurge || circuitComplete => SigHaptic.medium,
+    powerSurge ||
+    circuitComplete ||
+    momentPerfect ||
+    momentOvercharged ||
+    momentAccent => SigHaptic.medium,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
     victory ||
     victoryHard ||

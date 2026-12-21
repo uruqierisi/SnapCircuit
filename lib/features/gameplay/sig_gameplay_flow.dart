@@ -18,6 +18,7 @@ import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/balance_presentation.dart';
+import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -25,6 +26,7 @@ import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
 
 /// Where the screen is. Every rule lives in [PlayerController]; stages
 /// only sequence the presentation of what the engine decided.
@@ -62,6 +64,12 @@ mixin SigGameplayFlow
 
   /// The coin counter while a reward is presented (never rolls back).
   final BalanceHold coinHold = BalanceHold();
+
+  /// Phase 18F: a move of this attempt lit three or more devices, the
+  /// moments of the shown victory and the streak stage before it.
+  bool attemptSurge = false;
+  MomentPick? moments;
+  int streakBefore = 0;
   bool paused = false;
   bool liftForFailure = false;
 
@@ -286,6 +294,8 @@ mixin SigGameplayFlow
     heart.value = 0;
     unawaited(lift.reverse());
     victory = null;
+    moments = null;
+    attemptSurge = false;
     coinHold.release();
     paused = false;
     stage = PlayStage.play;
