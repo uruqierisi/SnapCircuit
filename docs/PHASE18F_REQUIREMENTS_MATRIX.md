@@ -12,10 +12,10 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 Total requirements: 182
 
 - COMPLETE: 11
-- IMPLEMENTED: 6
+- IMPLEMENTED: 8
 - IN PROGRESS: 2
-- NOT STARTED: 119
-- TESTED: 44
+- NOT STARTED: 113
+- TESTED: 48
 
 ## Matrix
 
@@ -93,14 +93,14 @@ Total requirements: 182
 | 18F-VIC-002 | 10.1 | Sequence: final rotation lands, energy completes path, final devices react, solved moment, victory enters, stars land with impacts | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-VIC-003 | 10.1 | Sequence: achievement appears when earned, rewards fly to actual destinations, streak/world progress updates, NEXT usable promptly | P1 | IMPLEMENTED | sig_gameplay_screen.dart skip layer stops at nextStart so NEXT works as soon as visible; moment at 0.40; streak meter fills 0.78-0.94 | coin_counter_presentation_test, sig_daily_test | pending | — | — | — |
 | 18F-VIC-004 | 10.1 | Presentation skippable/acceleratable safely with correct monetary rewards | P0 | TESTED | balance_presentation.dart | coin_counter_presentation_test skip + double NEXT | — | — | — | — |
-| 18F-VIC-005 | 10.2 | Normal victory clean, quick and satisfying | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-VIC-006 | 10.2 | Hard victory: stronger electrical framing and richer musical response | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-VIC-007 | 10.2 | Super Hard victory: distinctive controlled lightning | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-VIC-008 | 10.2 | Perfect victory: gold-and-electric accent with signature sound | P1 | IMPLEMENTED | sig_victory_moment.dart gold banner, tool/audio/generate_sfx_18f.py moment_perfect | — | pending | — | — | — |
-| 18F-VIC-009 | 10.2 | Clutch victory: brief relief then strong reward moment | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-VIC-010 | 10.2 | Overcharge victory: energised board composition and expressive Ohmi | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-VIC-005 | 10.2 | Normal victory clean, quick and satisfying | P1 | IMPLEMENTED | sig_victory_style.dart prestige looks (18C), unchanged; moment banner added | sig_victory_prestige_test | pending after recording | — | — | — |
+| 18F-VIC-006 | 10.2 | Hard victory: stronger electrical framing and richer musical response | P1 | IMPLEMENTED | sig_victory_style.dart prestige looks (18C), unchanged; moment banner added | sig_victory_prestige_test | pending after recording | — | — | — |
+| 18F-VIC-007 | 10.2 | Super Hard victory: distinctive controlled lightning | P1 | IMPLEMENTED | sig_victory_style.dart prestige looks (18C), unchanged; moment banner added | sig_victory_prestige_test | pending after recording | — | — | — |
+| 18F-VIC-008 | 10.2 | Perfect victory: gold-and-electric accent with signature sound | P1 | TESTED | sig_victory_moment.dart victoryVariant (PERFECT gold, CLUTCH relief/surprised, OVERCHARGED electric), sig_victory.dart panel rim accent, sig_victory_ohmi.dart halo+emote+hop | test/shared/signature/victory_variant_test.dart, victory_moments_test | pending after recording | — | only the headline moment restyles; others stay small details (no stacking) | — |
+| 18F-VIC-009 | 10.2 | Clutch victory: brief relief then strong reward moment | P1 | TESTED | sig_victory_moment.dart victoryVariant (PERFECT gold, CLUTCH relief/surprised, OVERCHARGED electric), sig_victory.dart panel rim accent, sig_victory_ohmi.dart halo+emote+hop | test/shared/signature/victory_variant_test.dart, victory_moments_test | pending after recording | — | only the headline moment restyles; others stay small details (no stacking) | — |
+| 18F-VIC-010 | 10.2 | Overcharge victory: energised board composition and expressive Ohmi | P1 | TESTED | sig_victory_moment.dart victoryVariant (PERFECT gold, CLUTCH relief/surprised, OVERCHARGED electric), sig_victory.dart panel rim accent, sig_victory_ohmi.dart halo+emote+hop | test/shared/signature/victory_variant_test.dart, victory_moments_test | pending after recording | — | only the headline moment restyles; others stay small details (no stacking) | — |
 | 18F-VIC-011 | 10.2 | Milestone victory connects visually to the world being powered | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-VIC-012 | 10.2 | Avoid stacking all effects at once | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-VIC-012 | 10.2 | Avoid stacking all effects at once | P1 | TESTED | sig_victory_moment.dart victoryVariant (PERFECT gold, CLUTCH relief/surprised, OVERCHARGED electric), sig_victory.dart panel rim accent, sig_victory_ohmi.dart halo+emote+hop | test/shared/signature/victory_variant_test.dart, victory_moments_test | pending after recording | — | only the headline moment restyles; others stay small details (no stacking) | — |
 | 18F-VIC-013 | 10.3 | Ohmi visible in victory, reacts to the result, not awkwardly cropped, outside the interaction path | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-VIC-014 | 10.4 | Zero-coin replay: no fake coin reward, no +0 celebration; emphasise completion, stars, efficiency, discreet personal best; never feels like an error | P0 | TESTED | sig_victory.dart (no reward row when 0 coins: STARS or NEW BEST), sig_gameplay_results.dart (no coin flight at 0) | victory_moments_test 'private-reset replay that pays nothing' | — | — | — | — |
 | 18F-STREAK-001 | 11 | OVERCHARGE win streak with compact five-stage electrical indicator | P1 | TESTED | lib/game/progression/overcharge_state.dart, sig_victory_moment.dart SigOverchargeMeter, moment_text.dart stage names | overcharge_streak_test, victory_moments_test | — | — | — | — |

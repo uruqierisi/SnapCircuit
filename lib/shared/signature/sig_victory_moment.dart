@@ -12,6 +12,7 @@ import 'package:snap_circuit/shared/l10n/moment_text.dart';
 import 'package:snap_circuit/shared/signature/booster_label.dart';
 import 'package:snap_circuit/shared/signature/sig_booster_art.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
+import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 
 /// When the moment and the streak meter play on the victory timeline
 /// (fractions of the sequence, brief §10.1 steps 7 and 9).
@@ -45,6 +46,30 @@ Color momentColour(SignatureMoment m, SignaturePalette p) => switch (m) {
   SignatureMoment.onFire => p.materials[5],
   SignatureMoment.cleanCircuit => p.materials[3],
 };
+
+/// How a headline achievement restyles the victory (brief §10.2): the
+/// panel rim and Ohmi's halo take its colour and Ohmi reacts with its
+/// emote. Only PERFECT, CLUTCH and OVERCHARGED are variants; every other
+/// win keeps its difficulty's look, so effects never stack.
+typedef VictoryVariant = ({Color accent, MascotEmote emote});
+
+VictoryVariant? victoryVariant(MomentPick? pick, SignaturePalette p) =>
+    switch (pick?.primary) {
+      SignatureMoment.perfect => (
+        accent: p.gold,
+        emote: MascotEmote.starstruck,
+      ),
+      SignatureMoment.overcharged => (
+        accent: p.materials[2],
+        emote: MascotEmote.starstruck,
+      ),
+      // Relief first: Ohmi is surprised it worked out.
+      SignatureMoment.clutch => (
+        accent: p.materials[1],
+        emote: MascotEmote.surprised,
+      ),
+      _ => null,
+    };
 
 /// The achievement of a victory (one primary, short supporting details)
 /// and the OVERCHARGE meter, between the solved board and the panel. It

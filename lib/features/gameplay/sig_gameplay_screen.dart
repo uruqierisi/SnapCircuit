@@ -31,6 +31,7 @@ import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
 import 'package:snap_circuit/shared/signature/sig_still.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_beats.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 
 /// The production gameplay screen in the approved Signature design
 /// (D-055). It opens campaign [level], or resumes the saved attempt.
@@ -317,6 +318,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     newBest: w.previousBest > 0 && w.stars > w.previousBest,
                     time: clock.value,
                     prestige: prestige,
+                    variant: victoryVariant(moments, p),
                     onNext: next,
                     onReplay: replay,
                     still: calm,

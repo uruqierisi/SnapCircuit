@@ -5,6 +5,7 @@ import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 
 /// Ohmi behind the panel: cheering, hopping more for harder levels, with
@@ -12,6 +13,7 @@ import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
 class SigVictoryOhmi extends StatelessWidget {
   const SigVictoryOhmi({
     required this.prestige,
+    this.variant,
     required this.time,
     required this.still,
     required this.arrive,
@@ -19,6 +21,10 @@ class SigVictoryOhmi extends StatelessWidget {
   });
 
   final LevelPrestige prestige;
+
+  /// A headline achievement: its colour for the halo, its emote, and at
+  /// least the Hard hop (still within [travel]).
+  final VictoryVariant? variant;
   final double time;
 
   /// Largest upward travel of Ohmi's box (the super hard hop plus the
@@ -34,8 +40,12 @@ class SigVictoryOhmi extends StatelessWidget {
     const h = SigVictory.mascotHeight;
     final hop = still
         ? 0.0
-        : prestige.hop * h * math.sin(time * math.pi * 1.4).abs() * arrive;
-    final halo = prestige != LevelPrestige.normal;
+        : math.max(prestige.hop, variant == null ? 0 : 0.06) *
+              h *
+              math.sin(time * math.pi * 1.4).abs() *
+              arrive;
+    final halo = prestige != LevelPrestige.normal || variant != null;
+    final glow = variant?.accent ?? prestige.tone.bright;
     return Transform.translate(
       offset: Offset(0, -hop),
       child: Stack(
@@ -49,8 +59,8 @@ class SigVictoryOhmi extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    prestige.tone.bright.withValues(alpha: 0.45 * arrive),
-                    prestige.tone.bright.withValues(alpha: 0),
+                    glow.withValues(alpha: 0.45 * arrive),
+                    glow.withValues(alpha: 0),
                   ],
                 ),
               ),
@@ -58,7 +68,7 @@ class SigVictoryOhmi extends StatelessWidget {
           SigMascot(
             height: h,
             pose: MascotPose.cheer,
-            emote: prestige.emote,
+            emote: variant?.emote ?? prestige.emote,
             still: still,
           ),
         ],

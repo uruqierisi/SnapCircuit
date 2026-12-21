@@ -8,6 +8,7 @@ import 'package:snap_circuit/shared/signature/sig_hud.dart';
 import 'package:snap_circuit/shared/signature/sig_still.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_aura.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_parts.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
@@ -53,14 +54,12 @@ abstract final class SigVictoryTimeline {
       ((t - from) / (to - from)).clamp(0.0, 1.0);
 }
 
-/// Level Complete (Phase 18.11): a panel rises over the lower board (which
-/// never moves) with the level's prestige treatment: Normal blue and
-/// cyan, Hard orange and gold, Super Hard violet and crimson. Three
-/// illustrated stars land above its edge, the persistent title sits on a
-/// ribbon of the prestige colour, Ohmi celebrates (more for harder
-/// levels), energy runs along the rim, then devices, moves and the coin
-/// reward count up as coins fly to the HUD; then Next Level, or DONE on
-/// the campaign's last level ([isLast]). NEXT is live throughout.
+/// Level Complete (Phase 18.11): a panel rises over the lower board with
+/// the level's prestige look (Normal blue, Hard orange and gold, Super
+/// Hard violet and crimson) or a headline [variant]. Stars land above its
+/// edge, the title sits on a ribbon, Ohmi celebrates, energy runs along
+/// the rim, the reward counts up as coins fly to the HUD; then Next
+/// Level, or DONE on the campaign's last level ([isLast]).
 class SigVictory extends StatelessWidget {
   const SigVictory({
     required this.palette,
@@ -74,6 +73,7 @@ class SigVictory extends StatelessWidget {
     this.newBest = false,
     required this.time,
     this.prestige = LevelPrestige.normal,
+    this.variant,
     this.onNext,
     this.onReplay,
     this.isLast = false,
@@ -89,6 +89,9 @@ class SigVictory extends StatelessWidget {
 
   /// How the win is presented, from the level's shipped difficulty.
   final LevelPrestige prestige;
+
+  /// A headline achievement's accent (PERFECT, CLUTCH, OVERCHARGED).
+  final VictoryVariant? variant;
 
   /// Height of Ohmi cheering behind the panel's top-left edge.
   static const double mascotHeight = 124;
@@ -149,6 +152,7 @@ class SigVictory extends StatelessWidget {
               child: ExcludeSemantics(
                 child: SigVictoryOhmi(
                   prestige: prestige,
+                  variant: variant,
                   time: time,
                   still: still,
                   arrive: rise,
@@ -158,7 +162,11 @@ class SigVictory extends StatelessWidget {
             Positioned.fill(
               top: starOverhang,
               child: SigStill(
-                child: _Panel(palette: p, prestige: prestige),
+                child: _Panel(
+                  palette: p,
+                  prestige: prestige,
+                  accent: variant?.accent,
+                ),
               ),
             ),
             Positioned.fill(
@@ -310,10 +318,11 @@ class SigVictory extends StatelessWidget {
 }
 
 class _Panel extends StatelessWidget {
-  const _Panel({required this.palette, required this.prestige});
+  const _Panel({required this.palette, required this.prestige, this.accent});
 
   final SignaturePalette palette;
   final LevelPrestige prestige;
+  final Color? accent;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +334,7 @@ class _Panel extends StatelessWidget {
         color: Color.lerp(p.surface, tone.deep, tint) ?? p.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: tone.bright, width: prestige.rim),
+          top: BorderSide(color: accent ?? tone.bright, width: prestige.rim),
         ),
         boxShadow: [
           BoxShadow(
