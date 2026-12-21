@@ -46,6 +46,7 @@ class SigHomeHub extends StatelessWidget {
     this.onMascot,
     this.streak,
     this.still = false,
+    this.decor = true,
     super.key,
   });
 
@@ -84,6 +85,9 @@ class SigHomeHub extends StatelessWidget {
   /// Reduced motion: the island holds still.
   final bool still;
 
+  /// False while frames run long (PERF-004): the island holds still too.
+  final bool decor;
+
   /// Below this height Home uses its short layout.
   static const double shortHeight = 640;
 
@@ -108,7 +112,7 @@ class SigHomeHub extends StatelessWidget {
           SigIslandScene(
             progress: IslandProgress.of(d.progress),
             dark: p.dark,
-            still: still,
+            still: still || !decor,
             onMascotTap: onMascot,
           ),
           SafeArea(

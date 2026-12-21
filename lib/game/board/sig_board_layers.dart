@@ -31,7 +31,7 @@ abstract final class SigBoardLayers {
       l,
       p,
       lit / receivers.length,
-      f.pulses ? f.now : 0,
+      f.ambient ? f.now : 0,
       p.energyOf(scene.puzzle.sources.first.channel.value),
     );
   }

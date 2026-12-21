@@ -20,12 +20,14 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/balance_presentation.dart';
 import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
+import 'package:snap_circuit/game/feel/visual_quality.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
+import 'package:snap_circuit/shared/quality/visual_quality_provider.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_world.dart';
@@ -123,7 +125,11 @@ mixin SigGameplayFlow
       playerControllerProvider,
       (_, next) => _onPlayer(next.value),
     );
+    // Steady decoration yields while frames run long (PERF-004).
+    ref.listenManual(visualQualityProvider, (_, q) => game?.decor = _decor);
   }
+
+  bool get _decor => ref.read(visualQualityProvider) == VisualQuality.full;
 
   bool _opened = false;
 
@@ -301,7 +307,7 @@ mixin SigGameplayFlow
       reducedMotion: calm,
       tapCue: true,
       onCue: (c) => feedback.play(energy.soundOf(c, game?.connectChannel ?? 0)),
-    );
+    )..decor = _decor;
   }
 
   void _resetResults({required bool replay}) {

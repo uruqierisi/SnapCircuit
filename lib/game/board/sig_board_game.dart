@@ -35,6 +35,9 @@ class SigBoardGame extends FlameGame {
 
   final double pixelRatio;
   bool reducedMotion;
+
+  /// Steady decoration (PERF-004): false while frames run long.
+  bool decor = true;
   GridPosition? guide;
   GridPosition? selected;
   bool tapCue;
@@ -261,6 +264,7 @@ class SigBoardGame extends FlameGame {
             p: Curves.easeOut.transform(v.depth),
         },
         pulses: !reducedMotion,
+        decor: decor,
         landings: Map.of(_landed),
         selected: selected,
         guide: guide,

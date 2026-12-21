@@ -25,11 +25,13 @@ import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/economy/overcharge_config.dart';
+import 'package:snap_circuit/game/feel/visual_quality.dart';
 import 'package:snap_circuit/game/progression/player_album.dart';
 import 'package:snap_circuit/services/audio/music_scene.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/shared/audio/music_scope.dart';
+import 'package:snap_circuit/shared/quality/visual_quality_provider.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 
 /// The hub (Phase 7, D-058; Store D-059): Store, Home, Levels and Devices behind one bottom
@@ -165,6 +167,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       child: SigHomeHub(
         palette: p,
         still: calm,
+        decor: ref.watch(visualQualityProvider) == VisualQuality.full,
         data: (
           progress: progress,
           lives: lives.count,

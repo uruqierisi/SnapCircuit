@@ -13,6 +13,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
 import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/shared/quality/visual_quality_provider.dart';
 
 /// Root widget. Owns theming, stops sound when the app is hidden and
 /// plays the optional music only while the app is visible and Music is on;
@@ -32,6 +33,11 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   /// the OPPO A72 when the app was replaced); `ref` must not be used.
   bool _active = true;
 
+  /// Steady decoration yields when frames run long (Phase 18F, PERF-004).
+  late final VisualQualityMonitor _quality = VisualQualityMonitor(
+    () => ref.read(visualQualityProvider.notifier),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +54,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
     _syncMusic();
     // Local measurements (Phase 13); nothing leaves the device.
     ref.read(analyticsObserverProvider);
+    _quality.start();
   }
 
   void _silence() {
@@ -74,6 +81,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   @override
   void deactivate() {
     _active = false;
+    _quality.stop();
     super.deactivate();
   }
 
@@ -81,10 +89,12 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
   void activate() {
     super.activate();
     _active = true;
+    _quality.start();
   }
 
   @override
   void dispose() {
+    _quality.stop();
     _lifecycle.dispose();
     super.dispose();
   }

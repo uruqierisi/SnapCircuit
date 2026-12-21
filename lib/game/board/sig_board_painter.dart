@@ -28,6 +28,7 @@ final class SigFrame {
     this.tapCue = false,
     this.celebrateAt,
     this.pulses = true,
+    this.decor = true,
     this.landings = const {},
   });
 
@@ -51,6 +52,13 @@ final class SigFrame {
   /// Travelling pulses, crackles and breathing (off under reduced
   /// motion).
   final bool pulses;
+
+  /// Steady decoration on top of [pulses]: ambient travel, crackles,
+  /// waves and device idle loops. Off while the frame budget is missed
+  /// (PERF-004); the connection front and device power-up/down stay.
+  final bool decor;
+
+  bool get ambient => pulses && decor;
 
   /// Progress 0…1 of the snap flash of tiles that just landed a turn.
   final Map<GridPosition, double> landings;
@@ -135,11 +143,8 @@ final class SigBoardPainter {
         _tile(canvas, l, scene, energy, f, pos);
       }
     }
-    if (f.pulses) {
-      light
-        ..travel(canvas, l, scene, energy, f)
-        ..front(canvas, l, scene, energy, f);
-    }
+    if (f.ambient) light.travel(canvas, l, scene, energy, f);
+    if (f.pulses) light.front(canvas, l, scene, energy, f);
     for (final pos in scene.board.positions) {
       final (lit, flow) = energy.tile(pos, f.now);
       if (flow == null || lit <= 0) continue;
@@ -149,7 +154,7 @@ final class SigBoardPainter {
       } else if (scene.multiChannel) {
         SigEffects.chip(canvas, r, p, flow.channel, lit);
       }
-      if (f.pulses && !flow.shorted && lit >= 1 && !f.turns.containsKey(pos)) {
+      if (f.ambient && !flow.shorted && lit >= 1 && !f.turns.containsKey(pos)) {
         SigFeel.crackle(
           canvas,
           r,
@@ -274,7 +279,7 @@ final class SigBoardPainter {
         opacity: lit * flicker,
       );
       light.surge(canvas, scene, f, pos, r, angle, tile.type, colour, flow);
-      if (f.pulses) {
+      if (f.ambient) {
         light.wave(canvas, scene, energy, f, pos, r, angle, tile.type, colour);
       }
     }
@@ -329,7 +334,7 @@ final class SigBoardPainter {
           lit: lit,
           since: energy.deviceSince(r.id, f.now),
           offFor: f.pulses ? energy.deviceOffFor(r.id, f.now) : null,
-          calm: !f.pulses,
+          calm: !f.ambient,
           time: f.now,
           wrong: wrong,
           celebrate: f.celebrateAt != null && lit > 0.99,
