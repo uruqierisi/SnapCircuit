@@ -68,13 +68,14 @@ abstract final class IslandPowerSpots {
 /// The animated Living World layer of the Home island (Phase 18F §12):
 /// the objects [power] switched on (from real campaign progress) carry
 /// light and energy. The unpowered ones are dimmed by the static
-/// [IslandShadePainter] below it.
+/// [IslandShadePainter] below it. With nothing powered yet nothing
+/// animates, so it does not repaint on every tick.
 class IslandPowerPainter extends CustomPainter {
   IslandPowerPainter({
     required this.time,
     required this.power,
     required this.night,
-  }) : super(repaint: time);
+  }) : super(repaint: power.cleared > 0 ? time : null);
 
   final ValueListenable<double> time;
   final WorldPower power;

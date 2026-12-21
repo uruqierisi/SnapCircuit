@@ -189,7 +189,7 @@ class WorldSpotsPainter extends CustomPainter {
     required this.world,
     required this.power,
     required this.time,
-  }) : super(repaint: time);
+  }) : super(repaint: WorldSpots.litCount(power) > 0 ? time : null);
 
   final int world;
   final WorldPower power;
