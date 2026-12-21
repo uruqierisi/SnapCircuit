@@ -1,0 +1,183 @@
+# id|section|priority|requirement
+GEN-001|1|P1|Verify baseline assumptions (10,000 levels, 20 worlds, 5 sectors, 8 identities, save v11, ~1,688 tests) against the repository
+GEN-002|1|P2|Inspect Phase 18E showcase evidence (showcase mp4, listening copy, MANIFEST, contact sheets, captioned)
+GEN-003|3|P0|Use explicit emulator serials for every ADB operation; never target a physical device
+GEN-004|3|P0|Never connect to, install on or modify the owner's OPPO / personal app / save
+GEN-005|3|P1|Maintain docs/PHASE18F_PROGRESS.md (completed, active, remaining, files, tests, evidence, decisions, limitations)
+GEN-006|3|P1|Handle memory pressure by serialising work; never kill unrelated processes; never disable OS protections
+GEN-007|3|P0|Never fabricate evidence, measurements, screenshots, test results or functionality
+PRES-001|4|P0|Preserve application id com.elevateurbox.snapcircuit
+PRES-002|4|P0|Preserve application label "Snap Circuit" and icon
+PRES-003|4|P0|Preserve signing compatibility with the b03d404 release
+PRES-004|4|P0|Preserve campaign IDs, progression and level solutions (no regeneration)
+PRES-005|4|P0|Preserve existing saves: coins, boosters, lives+timers, purchases, Journey claims, event progress, daily, Power Spin, POWER CHARGE, cosmetics
+PRES-006|4|P0|Preserve settings: accessibility, reduced motion, sound, music, haptics, Light/Dark
+PRES-007|4|P0|Preserve private campaign-reset protections (rewardedStars, attemptCounter); do not reset the owner again
+PRES-008|4|P0|No public campaign-reset button; no maintenance tools in the normal release
+PRES-009|4|P0|Release keeps supporting v11 saves; any new schema has a tested forward migration from v11 and all prior formats
+PRES-010|4|P0|Never silently initialise a new player because of a failed migration
+PRES-011|4|P0|No unintended double rewards; anti-duplicate protections kept
+PRES-012|4|P1|Do not change unrelated files or overwrite owner changes (build.gradle.kts label, design-references)
+PRES-013|4|P0|No push, merge or Phase 19
+PRES-014|4|P1|Focused local commits per implementation group; no large videos/APKs/temp artifacts committed
+AUDIT-001|5|P1|Review runtime footage/code for Home, Map, early gameplay, levels 1-20, 52, 72, multi-device, 8 identities, Hard/Super Hard, victories, Out of Moves, boosters, Journey, Spin, Crates, POWER CHARGE, Sector/World/Campaign Complete
+AUDIT-002|5|P1|Inspect input latency, rotation timing, connection feedback, flow, device visibility/animation, readability, dead time, victory transitions, sound repetition, reward timing, hierarchy, composition, anticipation, goals, personality, first session
+AUDIT-003|5|P1|Write concise actionable docs/PHASE18F_GAME_FEEL_AUDIT.md
+COIN-001|6|P0|Determine the exact root cause of the level 52 victory coin counter rollback (1540/1580/1540/1580)
+COIN-002|6|P0|Reward committed safely exactly once, independent of animation timing
+COIN-003|6|P0|Visible balance stays at the pre-win value until the reward presentation begins
+COIN-004|6|P0|Flying coins travel to the balance; counter counts up naturally to the final value
+COIN-005|6|P0|Displayed balance never visually decreases during the reward sequence
+COIN-006|6|P0|Handle normal, Hard, Super Hard victories, zero-reward replay and partial star improvement
+COIN-007|6|P0|Handle fast NEXT taps, skipped animation, background/resume, app termination, interrupted animation
+COIN-008|6|P0|Handle reduced motion, screen disposal and multiple pending reward presentations
+COIN-009|6|P0|Automated regression tests for the coin presentation model
+COIN-010|6|P1|Before/after runtime evidence of the coin counter
+COIN-011|6|P1|Audit other reward screens for equivalent balance rollback problems and fix them
+ELEC-001|7|P0|Preserve the 8 saturated energy identities, their accessibility shapes and distinctions
+ELEC-002|7.1|P0|Rotation: immediate pressed feedback and very small depth compression
+ELEC-003|7.1|P0|Rotation: responsive 90-degree turn with controlled magnetic snap, tiny settle, stable final alignment, ~120-180 ms, no elastic wobble
+ELEC-004|7.1|P0|Quick consecutive inputs: no missed moves, no duplicate charges, no corrupted board; every accepted move processed exactly once
+ELEC-005|7.2|P0|Identify newly powered portions and propagate a travelling energy front from the source through actual connected paths
+ELEC-006|7.2|P0|Respect straights, corners, junctions, crossings and loops; branches lit per the real network; light carried around corners
+ELEC-007|7.2|P1|Restrained electrical detail at important junctions
+ELEC-008|7.2|P0|Device activation follows the arriving energy
+ELEC-009|7.2|P0|No uniform whole-board flash; no incorrect electrical paths; disconnected tiles stay visually clear
+ELEC-010|7.2|P0|No repeated pulse duplication on cycles; rapid rotations invalidate outdated visual events
+ELEC-011|7.2|P0|Authoritative state stays responsive; animations never block ordinary input
+ELEC-012|7.3|P1|Tier 1 small connection: precise snap, small directional pulse, subtle highlight, short sound
+ELEC-013|7.3|P1|Tier 2 longer connection: visible travelling energy, richer sound, junction glow, device reaction
+ELEC-014|7.3|P1|Tier 3 multiple devices: coordinated wave, ascending notes, individual reactions, localized burst, stronger optional haptic
+ELEC-015|7.3|P1|Tier 4 final completion: board-wide surge along the actual circuit, short readable solved moment, transition to victory
+ELEC-016|7.3|P2|No distracting text for small actions; tiers tuned by runtime observation
+ELEC-017|7.4|P1|Disconnection: power fades from the disconnected portion with a small discharge and device power-down; brief; no harsh sounds or screen shake
+ELEC-018|7.5|P1|Identity-specific motion for all 8 identities (arcs, sparks, flow, double pulse, waves, shimmer, motes, sweeps) readable on small/dense boards in both themes
+DEV-001|8|P1|Audit device size for every board size and placement
+DEV-002|8|P1|Increase visible device size ~25-35% where space allows, responsive to space, density and edge
+DEV-003|8|P0|No device overlap, clipping or interference with tile taps; devices supported on all four sides; board not reduced excessively
+DEV-004|8|P1|Individual power-up and power-down personality for every existing device type (robot, lamp, fan, battery, motor and all others)
+DEV-005|8|P2|Layered/articulated animation rather than whole-raster squash; no generic bounce for every device
+DEV-006|8|P1|Powered idle animations inexpensive and subtle; reduced motion respected
+SIG-001|9|P1|Recognise CLEAN CIRCUIT (no boosters)
+SIG-002|9|P1|Recognise CLUTCH! (won on the final available move)
+SIG-003|9|P1|Recognise POWER SURGE! (>=3 previously unpowered devices activated in one accepted move)
+SIG-004|9|P1|PERFECT CIRCUIT! only when the verified minimum legal move count is matched; otherwise an accurate efficiency achievement
+SIG-005|9|P2|BRILLIANT! for qualifying difficult puzzles solved with exceptional efficiency
+SIG-006|9|P1|ON FIRE! at 3 consecutive qualifying wins; OVERCHARGED! at 5
+SIG-007|9|P1|Priority system: one primary achievement, secondary as small details; never all at once
+SIG-008|9|P1|Short text, elegant animation, never obstructs the board during decisions, no praise for trivial actions
+SIG-009|9|P2|Localisation-ready strings architecture
+VIC-001|10|P0|Preserve the approved victory identity, ribbons, stars, colours and reward language
+VIC-002|10.1|P1|Sequence: final rotation lands, energy completes path, final devices react, solved moment, victory enters, stars land with impacts
+VIC-003|10.1|P1|Sequence: achievement appears when earned, rewards fly to actual destinations, streak/world progress updates, NEXT usable promptly
+VIC-004|10.1|P0|Presentation skippable/acceleratable safely with correct monetary rewards
+VIC-005|10.2|P1|Normal victory clean, quick and satisfying
+VIC-006|10.2|P1|Hard victory: stronger electrical framing and richer musical response
+VIC-007|10.2|P1|Super Hard victory: distinctive controlled lightning
+VIC-008|10.2|P1|Perfect victory: gold-and-electric accent with signature sound
+VIC-009|10.2|P1|Clutch victory: brief relief then strong reward moment
+VIC-010|10.2|P1|Overcharge victory: energised board composition and expressive Ohmi
+VIC-011|10.2|P1|Milestone victory connects visually to the world being powered
+VIC-012|10.2|P1|Avoid stacking all effects at once
+VIC-013|10.3|P1|Ohmi visible in victory, reacts to the result, not awkwardly cropped, outside the interaction path
+VIC-014|10.4|P0|Zero-coin replay: no fake coin reward, no +0 celebration; emphasise completion, stars, efficiency, discreet personal best; never feels like an error
+STREAK-001|11|P1|OVERCHARGE win streak with compact five-stage electrical indicator
+STREAK-002|11|P1|Integrated into Home and Victory; minimal gameplay indicator only if HUD not compromised; no large new panel
+STREAK-003|11.1|P1|Stages Charging / Building Power / Energized / High Voltage / Overcharged, each visually distinct
+STREAK-004|11.1|P1|At five: polished electrical celebration, distinctive Ohmi reaction, energised frame, signature audio, clear benefit communication
+STREAK-005|11.2|P1|Prototype rewards: 3 wins = 1 Free Turn, 5 wins = 1 Hint
+STREAK-006|11.2|P0|Economy evaluation: realistic sessions, booster prices, Journey/daily comparison, novice/average/expert, farming, daily caps, replay farming, historical protections
+STREAK-007|11.2|P0|If damaging, keep visuals and put grants behind a disabled configurable flag; no unrelated economy changes
+STREAK-008|11.3|P0|Explicit tested rules: first-time wins, historical replays, private-reset replays, failed attempts, boosters, +5 moves, undo
+STREAK-009|11.3|P0|Explicit tested rules: app close, background/resume, restarting unfinished level, interrupted rewards, daily boundaries, reaching 5, beyond 5
+STREAK-010|11.3|P0|Completed loss resets the streak; continuation before final loss consistent; background never penalises
+STREAK-011|11.3|P0|No paid streak protection, no forced ads, no manipulative countdowns; rewards never issued twice
+WORLD-001|12|P1|Campaign progression visibly restores power to the world using existing worlds/islands/sectors; no new currency, timers or city-building
+WORLD-002|12.1|P1|World evolution via registered overlays tied to visible objects (windows, structures, roads, paths, machinery, signs); no global brightness or random particles
+WORLD-003|12.2|P1|First sector milestones at levels 1, 3, 5, 10, 15, 20, 30, 50, 75, 100 adapted to the actual artwork; early changes
+WORLD-004|12.3|P1|Milestone victories show a small integrated world progression preview with accurate copy (e.g. DISTRICT ONLINE!, N LEVELS TO THE NEXT UPGRADE)
+WORLD-005|12.3|P1|Not every level interrupted; never forced through Home after ordinary victories
+WORLD-006|12.4|P1|Home communicates restored, currently powering, next milestone, and closeness; architecture recognisable; less clutter
+WORLD-007|12.5|P1|Reusable world progression architecture
+WORLD-008|12.5|P1|Authored progression across all 20 worlds, world 1 most polished, no identical coordinates across incompatible art
+WORLD-009|12.5|P1|Document truthful art gaps; no false claims about upscaled or generic overlays
+WORLD-010|12.5|P0|Progression recovers after reopening; derived from campaign data where possible
+OHMI-001|13|P1|Coherent emotional state system preserving the approved character design
+OHMI-002|13|P1|Idle: hover/breathing, blink, head movement, antenna
+OHMI-003|13|P1|Thinking: looks toward board after inactivity; never reveals the answer
+OHMI-004|13|P1|Good connection and multiple devices reactions
+OHMI-005|13|P1|Low moves concern and last-move-win surprise/relief
+OHMI-006|13|P1|Loss disappointment with encouraging retry reaction
+OHMI-007|13|P1|Win streak rising energy and distinct Overcharge reaction; world progression reaction
+OHMI-008|13|P1|No constant interruptions, never covers board elements, few text bubbles, cooldowns
+OHMI-009|13|P2|Reference-conditioned pose generation if available; else layered animation from approved art; document missing poses; never misrepresent
+AUDIO-001|14|P1|Audit existing in-game audio
+AUDIO-002|14.1|P1|Improved tile press, rotation, snap, connection, long connection, junction, device activation, multi-device, discharge
+AUDIO-003|14.1|P1|Improved low moves, final move, booster, star impact, coin collection, victory, Perfect, Clutch
+AUDIO-004|14.1|P1|Streak progression, Overcharge, building activation, sector/world restoration, campaign completion sounds
+AUDIO-005|14.1|P1|Multiple subtle variations for frequent sounds; no random pitch; identities distinguishable; musical intervals
+AUDIO-006|14.2|P1|Original music: Home (welcoming), Gameplay (calm loop), Difficult (tension layer), Low moves (restrained rhythm), Victory (resolution), World complete (richer)
+AUDIO-007|14.2|P1|Music not restarted every level; no abrupt cuts or loop seams; smooth transitions and ducking
+AUDIO-008|14.3|P0|Respect music/SFX settings; no clipping; voice limits; preloading; background/resume; no duplicate music; no overlapping uncontrolled victory sounds
+AUDIO-009|14.3|P0|Only original/compatibly licensed audio; no purchases
+AUDIO-010|14.3|P1|Original game audio recordings plus separately labelled normalized listening copies
+FIRST-001|15|P1|Audit first 20 levels as a new player; assess Blue/Orange repetition
+FIRST-002|15|P1|Level 1 satisfying first connection within seconds; levels 2-3 device reaction and first world improvement
+FIRST-003|15|P1|Levels 4-5 interesting connection and early short-term goal; 6-10 memorable multi-device sequence where supported
+FIRST-004|15|P1|Levels 11-15 more variety, milestone anticipation, booster discovery; 16-20 anticipation of next identity and world
+FIRST-005|15|P1|Level 21 Plasma Green as a genuine discovery; tasteful preview before unlock
+FIRST-006|15|P0|Preserve authoritative level designs; proposed changes only as isolated QA prototypes, documented
+FIRST-007|15|P1|No forced tutorials after understanding, no popup overload
+HUD-001|16|P1|Audit gameplay screen in both themes and all board sizes
+HUD-002|16|P0|Maintain large square tiles, ~10% radius, saturated colours, clear paths, contrast, legible moves, clear goals, accessible boosters, board ~90% width
+HUD-003|16|P1|Reduce empty space above/below board; improve device visibility and active/inactive separation
+HUD-004|16|P1|Improve dense readability, HUD hierarchy, balance, low-move feedback, booster readability, touch targets, device alignment, safe areas
+HUD-005|16|P1|No extra buttons, pills, pastels or gradients; keep blue/navy/gold/electric language
+FAIL-001|17|P1|Out of Moves in both themes: what happened, lives, retry cost, correct +5 moves price, unavailable boosters understandable
+FAIL-002|17|P1|Ohmi expressive on failure; retry responsive; next attempt starts smoothly
+FAIL-003|17|P1|Life consumption animation: heart contracts, small crack/energy release, remaining hearts settle, retry begins
+FAIL-004|17|P0|No duplicate lives, no double charge, +5 prices verified against the authoritative economy, no mandatory ads
+REWARD-001|18|P1|Consistent Journey, Power Spin, Crates, Discovery Lab, Store, insufficient coins, POWER CHARGE, Sector/World/Campaign Complete
+REWARD-002|18|P1|Consistent conventions: item art, quantity, coin counter, booster inventory, collect, flight, safe areas, themes, Ohmi, skippable
+REWARD-003|18|P0|Preserve reward calculations/eligibility; keep POWER CHARGE three-stage offer and safeguards
+REWARD-004|18|P0|No real ad network, no credentials, simulated ads QA-only, no new ad placements
+PERF-001|19|P1|Engineer new effects for 60 FPS; never present old OPPO numbers as 18F results
+PERF-002|19|P0|Preserve static board rendering, tile caching, SigStill, cached backdrop, HUD repaint control, audio preloading
+PERF-003|19|P1|Animate only changed regions, cache layers, avoid saveLayer/blur, bounded reusable particles, dispose images/controllers, no frame allocations, stop invisible animations
+PERF-004|19|P2|Automatic visual quality adaptation reducing decoration before essential feedback
+PERF-005|19|P0|No blanket 30 FPS cap; no silent removal of approved quality
+PERF-006|19|P1|Emulator profiling/host measurements/performance smoke tests, clearly separated from physical measurements
+A11Y-001|20|P1|Test Light and Dark at 320x568, 360x740, 390x844, 412x915 and more
+A11Y-002|20|P1|Text scale 1.0 and 1.3, gesture navigation, safe-area insets, dense and small boards
+A11Y-003|20|P1|Reduced motion, music off, sound off, haptics off
+A11Y-004|20|P0|Colour-blind support; power never conveyed by colour alone; no rapid full-screen flashing or aggressive shake
+TEST-001|21|P0|Run all existing tests; never weaken tests
+TEST-002|21|P1|Tests: rapid rotation, consecutive input, propagation, branches/loops, disconnection, multi-device, device states
+TEST-003|21|P0|Tests: victory sequence, coin presentation, interrupted rewards, zero-coin replay, reset-save compatibility, fresh saves
+TEST-004|21|P0|Tests: streak progression, interruption, daily caps, duplicate prevention, persistence
+TEST-005|21|P1|Tests: world progression and persistence, first-time celebrations, historical Journey claims
+TEST-006|21|P1|Tests: boosters, lives/retry, +5 moves, save migration, background/resume, reduced motion, themes, layouts, audio/haptic prefs, controller disposal
+TEST-007|21|P0|dart format, flutter analyze, flutter test, campaign reproducibility, release build exclusions
+TEST-008|21|P1|Relevant integration tests on the emulator
+CMP-001|22|P1|Profile A fresh player and Profile B private-reset player in isolated environments
+CMP-002|22|P1|Compare experiences, improve replay presentation without duplicate rewards, document differences
+REC-001|23|P1|Evidence folder structure build/evidence/phase18f/ with all listed subfolders
+REC-002|23.1|P1|Genuine continuous 10-15 min fresh-player session from level 1, legal input, real time, no save edits/debug skips
+REC-003|23.1|P2|Separately labelled QA recordings for features the session does not naturally reach
+REC-004|23.2|P1|3-5 min focused showcase covering all listed improvements with emulator/QA labels
+REC-005|23.3|P1|Before/after comparisons: gameplay, electricity, devices, victory, Home, Living World, sound
+REC-006|23.4|P1|Capture quality: native portrait, 1080p where feasible, real 60 or 30 FPS, clean audio, no debug banner, no interpolation
+REC-007|23.4|P1|Inspect exports for corruption, freezes, gaps, desync, cropping, missing assets, captions, jumps
+REC-008|23.4|P1|MANIFEST.md with timestamps, contact sheets from recordings, original audio plus labelled normalized copy
+APK-001|24|P0|Release APK: same id, label, icon, signing; compatible versionCode; v11 compatible
+APK-002|24|P0|Release APK: no reset UI, maintenance tools, debug banner, dev shortcuts, fake ads, test inventory or automatic reset; verified in the compiled artifact
+APK-003|24|P1|QA APK with isolated id, installs alongside, clearly marked; QA access for levels, identities, streak states, world states, devices, victory variants, simulated POWER CHARGE, theme previews, fresh player
+APK-004|24|P0|Both APKs in build/evidence/phase18f/final/ with commit in filenames; signing verified against b03d404
+APK-005|24|P0|Emulator in-place upgrade over a v11 private-reset save with continued progress: level, coins, boosters, lives, protections, Journey, settings, events survive; no maintenance UI
+APK-006|24|P1|PowerShell 5.1 commands for the owner using serial 97dc1f89 (printed only, not executed)
+DOC-001|25|P1|PHASE18F_REPORT, GAME_FEEL_AUDIT, PROGRESS, ELECTRICITY, LIVING_WORLD, OVERCHARGE_ECONOMY, AUDIO, PERFORMANCE, QA, DEVICE_CHECKLIST
+DOC-002|25|P1|Review archive SnapCircuit_18F_Review.zip with report, audit, screenshots, contact sheets, comparisons, manifests, economy summary, limitations
+REVIEW-001|26|P1|Final player self-review answering the 16 questions; refine anything cheap or unfinished
+REVIEW-002|protocol 5|P1|Three self-review passes: technical, art/game feel, player experience
+REVIEW-003|protocol 6|P2|Independent specialist subagent reviews where resources permit
+REVIEW-004|protocol 9|P0|Final reconciliation and docs/PHASE18F_FINAL_COMPLIANCE.md with exact counts

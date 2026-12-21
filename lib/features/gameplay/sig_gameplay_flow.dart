@@ -18,6 +18,7 @@ import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
+import 'package:snap_circuit/game/economy/balance_presentation.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
@@ -60,6 +61,9 @@ mixin SigGameplayFlow
   late int levelNumber = widget.level;
   PlayStage stage = PlayStage.loading;
   SettledWin? victory;
+
+  /// The coin counter during a reward presentation (never rolls back).
+  final BalanceHold coinHold = BalanceHold();
   bool paused = false;
   bool liftForFailure = false;
 
@@ -284,6 +288,7 @@ mixin SigGameplayFlow
     heart.value = 0;
     unawaited(lift.reverse());
     victory = null;
+    coinHold.release();
     paused = false;
     stage = PlayStage.play;
     onNewAttempt();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
+import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
@@ -25,6 +26,13 @@ mixin SigGameplaySettle on SigGameplayFlow {
     if (_settling == session.attemptId) return;
     _settling = session.attemptId;
     stage = PlayStage.settling;
+    // The counter keeps what the player saw until the coins fly (P0).
+    coinHold.hold(
+      coinHold.shown(
+        ref.read(playerControllerProvider).value?.player.wallet.balance ?? 0,
+        1,
+      ),
+    );
     // Saved at once; shown when the energy has arrived.
     final saved = controller.settle();
     _afterSettle(0.15, () {
@@ -33,7 +41,11 @@ mixin SigGameplaySettle on SigGameplayFlow {
         try {
           final outcome = await saved;
           if (!mounted) return;
-          if (outcome case PlayerUpdated(settlement: final SettledWin w)) {
+          if (outcome case PlayerUpdated(
+            :final state,
+            settlement: final SettledWin w,
+          )) {
+            coinHold.settled(state.wallet.balance);
             setState(() {
               victory = w;
               stage = PlayStage.victory;
@@ -43,9 +55,12 @@ mixin SigGameplaySettle on SigGameplayFlow {
             win.forward(from: 0).whenCompleteOrCancel(() {
               if (mounted && stage == PlayStage.victory) onVictoryShown();
             });
+          } else {
+            setState(coinHold.release);
           }
         } on Exception catch (e) {
           _settling = null;
+          if (mounted) setState(coinHold.release);
           report('Could not save your win', e);
         }
       });

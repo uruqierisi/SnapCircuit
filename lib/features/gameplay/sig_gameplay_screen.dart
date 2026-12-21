@@ -182,17 +182,16 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
 
   SigHudData _hudData(PlayerState player) {
     final config = ref.read(economyConfigProvider);
-    final w = victory;
-    final inFlight = w == null
-        ? 0
-        : (w.coins * (1 - SigVictoryBeats.flown(win.value))).round();
     final s = shown;
     return SigHudData(
       level: levelNumber,
       lives: _lives(player).count,
       maxLives: config.maxLives,
       heartLoss: stage == PlayStage.heartLoss ? heart.value : 0,
-      coins: player.wallet.balance - inFlight,
+      coins: coinHold.shown(
+        player.wallet.balance,
+        victory == null ? 0 : SigVictoryBeats.flown(win.value),
+      ),
       movesLeft: s?.movesLeft ?? 0,
       moveBudget: s?.moveBudget ?? 0,
       goals: goals(),
