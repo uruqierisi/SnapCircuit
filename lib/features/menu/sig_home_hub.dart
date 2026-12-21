@@ -87,6 +87,9 @@ class SigHomeHub extends StatelessWidget {
   /// Below this height Home uses its short layout.
   static const double shortHeight = 640;
 
+  /// The largest text scale Home uses on a short phone.
+  static const double shortTextScale = 1.15;
+
   @override
   Widget build(BuildContext context) {
     final p = palette;
@@ -94,79 +97,85 @@ class SigHomeHub extends StatelessWidget {
     // Short phones (320 × 568): tighter gaps, a lower PLAY, and the
     // OVERCHARGE meter only in the victory (Phase 18F §20).
     final short = MediaQuery.sizeOf(context).height < shortHeight;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        SigIslandScene(
-          progress: IslandProgress.of(d.progress),
-          dark: p.dark,
-          still: still,
-          onMascotTap: onMascot,
-        ),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                const SizedBox(height: 8),
-                SigHubTopBar(
-                  palette: p,
-                  lives: d.lives,
-                  millisUntilNext: d.millisUntilNext,
-                  coins: d.coins,
-                  onSettings: onSettings,
-                  onProfile: onProfile,
-                  badge: badge,
-                  frame: frame,
-                ),
-                const SizedBox(height: 10),
-                SigGlass(
-                  palette: p,
-                  child: SigMenuProgress(palette: p, progress: d.progress),
-                ),
-                SizedBox(height: short ? 6 : 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [?daily, const Spacer(), ?events],
-                ),
-                const Spacer(),
-                journey ??
-                    SigGlass(
-                      palette: p,
-                      child: SigNextDevice(palette: p, progress: d.progress),
-                    ),
-                if (streak case final s? when s.best > 0 && !short) ...[
-                  const SizedBox(height: 8),
+    // A short phone with large text: tighter gaps, and text capped at
+    // [shortTextScale] so every card still fits (Phase 18F §20, F-15).
+    final tight = short && MediaQuery.textScalerOf(context).scale(10) > 10.5;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: short ? shortTextScale : double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SigIslandScene(
+            progress: IslandProgress.of(d.progress),
+            dark: p.dark,
+            still: still,
+            onMascotTap: onMascot,
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  SizedBox(height: tight ? 4 : 8),
+                  SigHubTopBar(
+                    palette: p,
+                    lives: d.lives,
+                    millisUntilNext: d.millisUntilNext,
+                    coins: d.coins,
+                    onSettings: onSettings,
+                    onProfile: onProfile,
+                    badge: badge,
+                    frame: frame,
+                  ),
+                  SizedBox(height: tight ? 6 : 10),
                   SigGlass(
                     palette: p,
-                    child: Center(
-                      child: SigOverchargeMeter(
+                    child: SigMenuProgress(palette: p, progress: d.progress),
+                  ),
+                  SizedBox(height: short ? 6 : 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [?daily, const Spacer(), ?events],
+                  ),
+                  const Spacer(),
+                  journey ??
+                      SigGlass(
                         palette: p,
-                        stage: s.stage,
-                        compact: true,
+                        child: SigNextDevice(palette: p, progress: d.progress),
+                      ),
+                  if (streak case final s? when s.best > 0 && !short) ...[
+                    const SizedBox(height: 8),
+                    SigGlass(
+                      palette: p,
+                      child: Center(
+                        child: SigOverchargeMeter(
+                          palette: p,
+                          stage: s.stage,
+                          compact: true,
+                        ),
                       ),
                     ),
+                  ],
+                  SizedBox(height: short ? 6 : 10),
+                  SigShine(
+                    glint: p.core,
+                    enabled: !still && onPlay != null,
+                    child: SigButton(
+                      palette: p,
+                      label: 'PLAY  ·  LEVEL ${d.level}',
+                      onPressed: onPlay,
+                      height: short ? 56 : 64,
+                      colour: p.success,
+                    ),
                   ),
+                  SizedBox(height: tight ? 8 : 14),
                 ],
-                SizedBox(height: short ? 6 : 10),
-                SigShine(
-                  glint: p.core,
-                  enabled: !still && onPlay != null,
-                  child: SigButton(
-                    palette: p,
-                    label: 'PLAY  ·  LEVEL ${d.level}',
-                    onPressed: onPlay,
-                    height: short ? 56 : 64,
-                    colour: p.success,
-                  ),
-                ),
-                const SizedBox(height: 14),
-              ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

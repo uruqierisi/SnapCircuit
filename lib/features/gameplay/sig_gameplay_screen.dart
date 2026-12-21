@@ -240,7 +240,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const Flexible(child: SizedBox(height: 6)), // yields to big text
           ValueListenableBuilder<double>(
             valueListenable: clock,
             builder: (_, t, _) => SigToolbar(

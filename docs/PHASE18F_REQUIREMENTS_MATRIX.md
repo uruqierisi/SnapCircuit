@@ -12,11 +12,11 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 Total requirements: 182
 
 - COMPLETE: 16
-- IMPLEMENTED: 11
+- IMPLEMENTED: 12
 - IN PROGRESS: 2
-- NOT STARTED: 80
+- NOT STARTED: 73
 - TESTED: 69
-- VISUALLY VERIFIED: 4
+- VISUALLY VERIFIED: 10
 
 ## Matrix
 
@@ -151,11 +151,11 @@ Total requirements: 182
 | 18F-FIRST-005 | 15 | Level 21 Plasma Green as a genuine discovery; tasteful preview before unlock | P1 | TESTED | energy_kind.dart discoveredAt, sig_gameplay_results.dart discovery/energyPreview, ohmi_mood.dart OhmiDiscovery | energy_assignment_test, ohmi_mood_test, victory_moments_test (20 preview, 21 first play, 21 replay) | pending final recording | — | — | — |
 | 18F-FIRST-006 | 15 | Preserve authoritative level designs; proposed changes only as isolated QA prototypes, documented | P0 | COMPLETE | campaign_v1.json unchanged (generate_campaign --check) | tool/generate_campaign.dart --check | — | — | — | — |
 | 18F-FIRST-007 | 15 | No forced tutorials after understanding, no popup overload | P1 | COMPLETE | campaign_v1.json unchanged (generate_campaign --check) | tool/generate_campaign.dart --check | — | — | — | — |
-| 18F-HUD-001 | 16 | Audit gameplay screen in both themes and all board sizes | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-HUD-002 | 16 | Maintain large square tiles, ~10% radius, saturated colours, clear paths, contrast, legible moves, clear goals, accessible boosters, board ~90% width | P0 | NOT STARTED | — | — | — | — | — | — |
-| 18F-HUD-003 | 16 | Reduce empty space above/below board; improve device visibility and active/inactive separation | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-HUD-004 | 16 | Improve dense readability, HUD hierarchy, balance, low-move feedback, booster readability, touch targets, device alignment, safe areas | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-HUD-005 | 16 | No extra buttons, pills, pastels or gradients; keep blue/navy/gold/electric language | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-HUD-001 | 16 | Audit gameplay screen in both themes and all board sizes | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md | — | — | contact_sheets/hud_l*.png, ba_cmp_*.png | — | — |
+| 18F-HUD-002 | 16 | Maintain large square tiles, ~10% radius, saturated colours, clear paths, contrast, legible moves, clear goals, accessible boosters, board ~90% width | P0 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md | — | — | contact_sheets/hud_l*.png, ba_cmp_*.png | — | — |
+| 18F-HUD-003 | 16 | Reduce empty space above/below board; improve device visibility and active/inactive separation | P1 | IMPLEMENTED | sig_gameplay_ohmi.dart (companion band uses the space under the board) | — | — | — | board scale unchanged deliberately; Ohmi crowding note in KNOWN_ISSUES | — |
+| 18F-HUD-004 | 16 | Improve dense readability, HUD hierarchy, balance, low-move feedback, booster readability, touch targets, device alignment, safe areas | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md | — | — | contact_sheets/hud_l*.png, ba_cmp_*.png | — | — |
+| 18F-HUD-005 | 16 | No extra buttons, pills, pastels or gradients; keep blue/navy/gold/electric language | P1 | VISUALLY VERIFIED | docs/PHASE18F_GAME_FEEL_AUDIT.md | — | — | contact_sheets/hud_l*.png, ba_cmp_*.png | — | — |
 | 18F-FAIL-001 | 17 | Out of Moves in both themes: what happened, lives, retry cost, correct +5 moves price, unavailable boosters understandable | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FAIL-002 | 17 | Ohmi expressive on failure; retry responsive; next attempt starts smoothly | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FAIL-003 | 17 | Life consumption animation: heart contracts, small crack/energy release, remaining hearts settle, retry begins | P1 | TESTED | lib/shared/signature/sig_icons.dart (heartSqueeze/heartBreak, energy sparks), sig_life_row.dart (remaining hearts settle), HUD shares the timeline | test/shared/signature/heart_loss_test.dart, sig_failure_flow_test | pending after recording | — | — | — |
@@ -170,8 +170,8 @@ Total requirements: 182
 | 18F-PERF-004 | 19 | Automatic visual quality adaptation reducing decoration before essential feedback | P2 | NOT STARTED | — | — | — | — | — | — |
 | 18F-PERF-005 | 19 | No blanket 30 FPS cap; no silent removal of approved quality | P0 | NOT STARTED | — | — | — | — | — | — |
 | 18F-PERF-006 | 19 | Emulator profiling/host measurements/performance smoke tests, clearly separated from physical measurements | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-A11Y-001 | 20 | Test Light and Dark at 320x568, 360x740, 390x844, 412x915 and more | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-A11Y-002 | 20 | Text scale 1.0 and 1.3, gesture navigation, safe-area insets, dense and small boards | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-A11Y-001 | 20 | Test Light and Dark at 320x568, 360x740, 390x844, 412x915 and more | P1 | VISUALLY VERIFIED | sig_hud.dart, sig_gameplay_screen.dart tray, sig_home_hub.dart (F-15) | test/features/gameplay/large_text_layout_test.dart (8), home_budget_test (9) | host renders 48 configs | screenshots/hud/*.png, contact_sheets/hud_l*_scale*.png | gesture-nav/safe-area: emulator only (Pixel 10 gesture bar) - see after recordings | — |
+| 18F-A11Y-002 | 20 | Text scale 1.0 and 1.3, gesture navigation, safe-area insets, dense and small boards | P1 | VISUALLY VERIFIED | sig_hud.dart, sig_gameplay_screen.dart tray, sig_home_hub.dart (F-15) | test/features/gameplay/large_text_layout_test.dart (8), home_budget_test (9) | host renders 48 configs | screenshots/hud/*.png, contact_sheets/hud_l*_scale*.png | gesture-nav/safe-area: emulator only (Pixel 10 gesture bar) - see after recordings | — |
 | 18F-A11Y-003 | 20 | Reduced motion, music off, sound off, haptics off | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-A11Y-004 | 20 | Colour-blind support; power never conveyed by colour alone; no rapid full-screen flashing or aggressive shake | P0 | NOT STARTED | — | — | — | — | — | — |
 | 18F-TEST-001 | 21 | Run all existing tests; never weaken tests | P0 | NOT STARTED | — | — | — | — | — | — |

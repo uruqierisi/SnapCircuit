@@ -183,22 +183,28 @@ class _Level extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: _daily ? 'Daily challenge' : 'Level $level',
     excludeSemantics: true,
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _daily ? 'TODAY' : 'LEVEL',
-          style: SigType.label.copyWith(color: palette.textMuted, height: 1),
-        ),
-        Text(
-          _daily ? 'DAILY' : '$level',
-          style: SigType.counter.copyWith(
-            color: palette.text,
-            fontSize: _daily ? 22 : 28,
+    // Large text scales down to the HUD slot instead of overflowing it
+    // (Phase 18F §20, text scale 1.3).
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _daily ? 'TODAY' : 'LEVEL',
+            style: SigType.label.copyWith(color: palette.textMuted, height: 1),
           ),
-        ),
-      ],
+          Text(
+            _daily ? 'DAILY' : '$level',
+            style: SigType.counter.copyWith(
+              color: palette.text,
+              fontSize: _daily ? 22 : 28,
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }

@@ -24,3 +24,17 @@
 - On large boards on short phones there is no free band under the board,
   so Ohmi is not shown during play there (it still appears in the
   victory and failure panels).
+
+## Ohmi beside the board can sit close to a bottom-left device (cosmetic)
+
+Host renders at 360×740 (`contact_sheets/hud_l12_scale1.3.png`): Ohmi stands
+in the band under the board assembly, 6 dp clear of it, so a source device
+at the bottom-left edge reads crowded next to Ohmi. Nothing overlaps and the
+board stays fully tappable. A placement that avoids occupied columns is a
+possible later refinement.
+
+## Host-test campaign has 100 levels
+
+`test/helpers/pump_app.dart` loads only `campaign_v1.json` (levels 1–100), so
+host renders requested at levels 120/420 opened level 100 (8×8, the densest
+board there). Not a game defect: the app loads the full campaign.
