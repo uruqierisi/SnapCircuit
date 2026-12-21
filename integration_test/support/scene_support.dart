@@ -89,7 +89,7 @@ Future<void> launchScene(
     tester,
     voices: voices,
     extra: [
-      musicPlayerProvider.overrideWithValue(music ?? LoopMusic()),
+      musicPlayerProvider.overrideWithValue(music ?? LayeredMusic()),
       purchaseServiceProvider.overrideWithValue(
         DevPurchaseService(
           (_) async => DevPurchaseChoice.cancel,

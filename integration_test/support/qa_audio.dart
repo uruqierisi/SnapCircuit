@@ -1,4 +1,5 @@
 import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/services/audio/music_scene.dart';
 import 'package:snap_circuit/services/audio/sig_voice.dart';
 
 /// What the real audio path did during an emulator QA scene: every effect
@@ -47,7 +48,7 @@ final class QaLoggedMusic implements MusicPlayer {
   QaLoggedMusic(this.log);
 
   final QaAudioLog log;
-  final LoopMusic inner = LoopMusic();
+  final LayeredMusic inner = LayeredMusic();
 
   @override
   Future<void> play() async {
@@ -59,5 +60,14 @@ final class QaLoggedMusic implements MusicPlayer {
   Future<void> pause() async {
     log.add('music pause');
     await inner.pause();
+  }
+
+  @override
+  void setScene(MusicScene scene) {
+    log.add(
+      'music scene home=${scene.home} difficult=${scene.difficult} '
+      'low=${scene.lowMoves} ducked=${scene.ducked}',
+    );
+    inner.setScene(scene);
   }
 }
