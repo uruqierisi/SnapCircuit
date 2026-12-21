@@ -309,3 +309,32 @@ was touched. Every scene run passed.
   corrupted by the emulator's hardware H.264 encoder, and an H.265 retry
   came out at 228×512. The kept recording uses the emulator's software
   H.264 encoder at full 1080×2424.
+
+## 15. One-time owner campaign reset (D-098)
+
+A temporary maintenance APK restarts the owner's campaign at level 1 and
+keeps coins, all five boosters, lives and their timers, purchases,
+cosmetics, settings, daily rewards, Power Spin, POWER CHARGE, events,
+crates and Journey Rewards claims exactly.
+
+- **Save v11** adds `progress.rewardedStars`, so a replay never pays a
+  first-clear reward twice, and an old level never counts as new for
+  events. Claimed Journey nodes stay claimed.
+- **Backup:** the exact save is copied to
+  `save.campaign_reset_backup.json` and validated before anything
+  changes. A journal makes an interrupted reset recoverable, and restore
+  is byte for byte. A second reset is refused, and after the owner
+  confirms, restore is no longer offered.
+- **Maintenance screen:** shown only in the build made with
+  `--dart-define=SNAP_MAINTENANCE=true`. The normal release contains
+  none of it (checked in `libapp.so`).
+- **Version 0.1.1 (code 2):** older builds (code 1) cannot be reinstalled
+  over save v11 by accident.
+- **Tests:** 27 new (reset rules, backup and recovery, screen); the
+  suite is now 1688 passed.
+- **Emulator chain** (screenshots in `build/evidence/phase18e/maintenance/`):
+  1. 18D Part 2 at level 347.
+  2. Maintenance APK: reset, then restore, then reset again.
+  3. Game at level 1, coins and inventory kept.
+  4. Reset confirmed, then the normal release installed over it.
+  5. A reinstall of 18D Part 2 is refused.
