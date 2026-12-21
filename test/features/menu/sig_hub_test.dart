@@ -204,8 +204,10 @@ void main() {
   });
 
   for (final size in const [Size(320, 568), Size(393, 851)]) {
-    testWidgets('Home shows the OVERCHARGE stage once there was a streak, '
-        'without overflow at ${size.width.toInt()} dp', (tester) async {
+    testWidgets('Home shows the OVERCHARGE stage once there was a streak '
+        '(not on short phones), without overflow at ${size.width.toInt()} dp', (
+      tester,
+    ) async {
       tester.view
         ..physicalSize = size * 3
         ..devicePixelRatio = 3;
@@ -235,12 +237,17 @@ void main() {
       expect(find.byType(SigOverchargeMeter), findsNothing);
       await tester.pumpWidget(hub(const OverchargeState(streak: 3, best: 3)));
       await pumpFrames(tester);
-      expect(find.text('OVERCHARGE · ENERGIZED'), findsOneWidget);
+      // Short phones keep the meter for the victory only.
+      final shown = size.height >= SigHomeHub.shortHeight;
+      expect(
+        find.text('OVERCHARGE · ENERGIZED'),
+        shown ? findsOneWidget : findsNothing,
+      );
       expect(tester.takeException(), isNull);
       // A lost streak keeps the meter (empty) as the next short goal.
       await tester.pumpWidget(hub(const OverchargeState(best: 3)));
       await pumpFrames(tester);
-      expect(find.text('OVERCHARGE'), findsOneWidget);
+      expect(find.text('OVERCHARGE'), shown ? findsOneWidget : findsNothing);
     });
   }
 }

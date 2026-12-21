@@ -84,10 +84,16 @@ class SigHomeHub extends StatelessWidget {
   /// Reduced motion: the island holds still.
   final bool still;
 
+  /// Below this height Home uses its short layout.
+  static const double shortHeight = 640;
+
   @override
   Widget build(BuildContext context) {
     final p = palette;
     final d = data;
+    // Short phones (320 × 568): tighter gaps, a lower PLAY, and the
+    // OVERCHARGE meter only in the victory (Phase 18F §20).
+    final short = MediaQuery.sizeOf(context).height < shortHeight;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -119,7 +125,7 @@ class SigHomeHub extends StatelessWidget {
                   palette: p,
                   child: SigMenuProgress(palette: p, progress: d.progress),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: short ? 6 : 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [?daily, const Spacer(), ?events],
@@ -130,7 +136,7 @@ class SigHomeHub extends StatelessWidget {
                       palette: p,
                       child: SigNextDevice(palette: p, progress: d.progress),
                     ),
-                if (streak case final s? when s.best > 0) ...[
+                if (streak case final s? when s.best > 0 && !short) ...[
                   const SizedBox(height: 8),
                   SigGlass(
                     palette: p,
@@ -143,7 +149,7 @@ class SigHomeHub extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 10),
+                SizedBox(height: short ? 6 : 10),
                 SigShine(
                   glint: p.core,
                   enabled: !still && onPlay != null,
@@ -151,7 +157,7 @@ class SigHomeHub extends StatelessWidget {
                     palette: p,
                     label: 'PLAY  ·  LEVEL ${d.level}',
                     onPressed: onPlay,
-                    height: 64,
+                    height: short ? 56 : 64,
                     colour: p.success,
                   ),
                 ),
