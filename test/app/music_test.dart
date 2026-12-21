@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/services/audio/music_scene.dart';
 
 import '../helpers/fake_settings_storage.dart';
 import '../helpers/pump_app.dart';
@@ -20,6 +21,11 @@ final class _FakeMusic implements MusicPlayer {
 
   @override
   Future<void> pause() async => calls.add('pause');
+
+  final List<MusicScene> scenes = [];
+
+  @override
+  void setScene(MusicScene scene) => scenes.add(scene);
 }
 
 void main() {
@@ -106,6 +112,21 @@ void main() {
     );
     final prefs = container.read(preferencesControllerProvider);
     expect((prefs.music, prefs.sound), (false, true));
+  });
+
+  testWidgets('the music follows the player: Home, then play, never '
+      'restarted (Phase 18F)', (tester) async {
+    final music = _FakeMusic();
+    await bootToMenu(
+      tester,
+      extra: [musicPlayerProvider.overrideWithValue(music)],
+    );
+    expect(music.scenes.last, MusicScene.menu);
+    await tapPlay(tester);
+    expect(music.scenes.last.home, isFalse);
+    expect(music.scenes.last.ducked, isFalse);
+    // Changing scene only crossfades: play was asked for once.
+    expect(music.calls.where((c) => c == 'play'), hasLength(1));
   });
 }
 

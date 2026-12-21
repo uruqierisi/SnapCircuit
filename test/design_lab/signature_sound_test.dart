@@ -25,9 +25,11 @@ import 'package:snap_circuit/services/audio/sig_feedback.dart';
 void main() {
   test('every sound has its original asset on disk', () {
     for (final s in SigSound.values) {
-      final f = File('assets/audio/sfx/${s.file}.wav');
-      expect(f.existsSync(), isTrue, reason: s.file);
-      expect(f.lengthSync(), greaterThan(1000), reason: s.file);
+      for (var i = 0; i < s.variants; i++) {
+        final f = File('assets/audio/sfx/${s.fileOf(i)}.wav');
+        expect(f.existsSync(), isTrue, reason: s.fileOf(i));
+        expect(f.lengthSync(), greaterThan(1000), reason: s.fileOf(i));
+      }
     }
   });
 

@@ -94,7 +94,7 @@ Future<void> main() async {
     // One preloaded voice per sound for the app's lifetime (D-056).
     feedbackOutputProvider.overrideWithValue(feedback),
     // Optional original music (Phase 18.8), loaded on first play.
-    musicPlayerProvider.overrideWithValue(LoopMusic()),
+    musicPlayerProvider.overrideWithValue(LayeredMusic()),
     adServiceProvider.overrideWithValue(ads),
     // Internet is required to play (owner decision, D-067).
     reachabilityProvider.overrideWithValue(HttpReachability()),

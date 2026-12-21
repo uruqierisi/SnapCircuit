@@ -11,11 +11,11 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 
 Total requirements: 182
 
-- COMPLETE: 13
-- IMPLEMENTED: 10
+- COMPLETE: 14
+- IMPLEMENTED: 11
 - IN PROGRESS: 2
-- NOT STARTED: 93
-- TESTED: 64
+- NOT STARTED: 87
+- TESTED: 68
 
 ## Matrix
 
@@ -136,12 +136,12 @@ Total requirements: 182
 | 18F-AUDIO-001 | 14 | Audit existing in-game audio | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-AUDIO-002 | 14.1 | Improved tile press, rotation, snap, connection, long connection, junction, device activation, multi-device, discharge | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-AUDIO-003 | 14.1 | Improved low moves, final move, booster, star impact, coin collection, victory, Perfect, Clutch | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-004 | 14.1 | Streak progression, Overcharge, building activation, sector/world restoration, campaign completion sounds | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-005 | 14.1 | Multiple subtle variations for frequent sounds; no random pitch; identities distinguishable; musical intervals | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-006 | 14.2 | Original music: Home (welcoming), Gameplay (calm loop), Difficult (tension layer), Low moves (restrained rhythm), Victory (resolution), World complete (richer) | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-007 | 14.2 | Music not restarted every level; no abrupt cuts or loop seams; smooth transitions and ducking | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-008 | 14.3 | Respect music/SFX settings; no clipping; voice limits; preloading; background/resume; no duplicate music; no overlapping uncontrolled victory sounds | P0 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-009 | 14.3 | Only original/compatibly licensed audio; no purchases | P0 | NOT STARTED | — | — | — | — | — | — |
+| 18F-AUDIO-004 | 14.1 | Streak progression, Overcharge, building activation, sector/world restoration, campaign completion sounds | P1 | IMPLEMENTED | streak_step, world_light (new); moment_overcharged; sector_complete/world_complete (18D) | signature_sound_test | — | — | — | — |
+| 18F-AUDIO-005 | 14.1 | Multiple subtle variations for frequent sounds; no random pitch; identities distinguishable; musical intervals | P1 | TESTED | sig_feedback.dart variants + fixed rotation; generate_sfx_18f.py tap/rotate/snap _2/_3 (same RMS) | sig_feedback_live_test (rotation), signature_sound_test (all variant files) | — | — | — | — |
+| 18F-AUDIO-006 | 14.2 | Original music: Home (welcoming), Gameplay (calm loop), Difficult (tension layer), Low moves (restrained rhythm), Victory (resolution), World complete (richer) | P1 | TESTED | tool/audio/generate_music_18f.py, assets/audio/music/layer_*.ogg, lib/services/audio/music_scene.dart, music_player.dart LayeredMusic, lib/shared/audio/music_scope.dart, sig_gameplay_music.dart | test/services/music_scene_test.dart, test/app/music_test.dart | pending emulator audio capture | — | victory resolution = existing victory stings; world complete = existing world_complete sting | — |
+| 18F-AUDIO-007 | 14.2 | Music not restarted every level; no abrupt cuts or loop seams; smooth transitions and ducking | P1 | TESTED | tool/audio/generate_music_18f.py, assets/audio/music/layer_*.ogg, lib/services/audio/music_scene.dart, music_player.dart LayeredMusic, lib/shared/audio/music_scope.dart, sig_gameplay_music.dart | test/services/music_scene_test.dart, test/app/music_test.dart | pending emulator audio capture | — | victory resolution = existing victory stings; world complete = existing world_complete sting | — |
+| 18F-AUDIO-008 | 14.3 | Respect music/SFX settings; no clipping; voice limits; preloading; background/resume; no duplicate music; no overlapping uncontrolled victory sounds | P0 | TESTED | LayeredMusic (one player per layer, mixWithOthers, lazy, resync on resume, pause on background), SigFeedbackLive voice cap 6 + retrigger | music_test (settings, lifecycle), sig_feedback_live_test | — | — | — | — |
+| 18F-AUDIO-009 | 14.3 | Only original/compatibly licensed audio; no purchases | P0 | COMPLETE | all audio synthesised by tool/audio/*.py; ASSET_INVENTORY rows | — | — | — | — | — |
 | 18F-AUDIO-010 | 14.3 | Original game audio recordings plus separately labelled normalized listening copies | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FIRST-001 | 15 | Audit first 20 levels as a new player; assess Blue/Orange repetition | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FIRST-002 | 15 | Level 1 satisfying first connection within seconds; levels 2-3 device reaction and first world improvement | P1 | NOT STARTED | — | — | — | — | — | — |

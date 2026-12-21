@@ -12,7 +12,7 @@ musical (C major family) so they sit with the identity voices.
 """
 import numpy as np
 
-from generate_sfx import LOUD, MID, lowpass, mix, noise, room, save, sweep, tone
+from generate_sfx import LOUD, MID, QUIET, lowpass, mix, noise, room, save, sweep, tone
 
 
 def connect_long():
@@ -64,6 +64,45 @@ def moment_accent():
     return room(mix((tone(880, 0.35, 8, harmonics=(1, 0.3)) * 0.5, 0), (tone(1318.51, 0.45, 6, harmonics=(1, 0.25)) * 0.5, 0.07)), 0.35, 0.18)
 
 
+# Variations of the sounds heard on every move (brief section 14.1): the
+# same gesture with a slightly different body and texture, played in a
+# fixed rotation by the game (never a random pitch). The first version of
+# each stays the file generate_sfx.py wrote.
+def tap_variant(freq, cutoff):
+    return lowpass(mix((tone(freq, 0.025, 160), 0), (noise(0.012, 300, 2) * 0.3, 0)), cutoff)
+
+
+def rotate_variant(f0, f1, cutoff):
+    return mix(
+        (lowpass(noise(0.12, 26, 6), cutoff) * 0.6, 0),
+        (tone(sweep(f0, f1, 0.12), 0.12, 28) * 0.2, 0),
+    )
+
+
+def snap_variant(click, body):
+    x = mix(
+        (noise(0.025, 170, 1), 0),
+        (tone(click, 0.05, 80, harmonics=(1, 0.3)), 0.002),
+        (tone(body, 0.06, 60) * 0.6, 0),
+    )
+    return lowpass(x, 5000)  # the Phase 18D softening of the snap
+
+
+def streak_step():
+    # An OVERCHARGE cell fills: a short rising fourth on a soft bell.
+    a = tone(659.25, 0.3, 9, harmonics=(1, 0.25)) * 0.5
+    b = tone(880.0, 0.4, 7, harmonics=(1, 0.25)) * 0.5
+    return room(mix((a, 0), (b, 0.07)), 0.25, 0.14)
+
+
+def world_light():
+    # A Living World object comes on: a low hum swelling into a warm
+    # major sixth, like a building switching on.
+    hum = tone(sweep(110, 220, 0.45), 0.45, 5, harmonics=(1, 0.4, 0.15)) * 0.35
+    glow = [(tone(f, 0.8, 4, harmonics=(1, 0.2)) * 0.28, 0.18 + i * 0.05) for i, f in enumerate((392.0, 493.88, 659.25))]
+    return room(lowpass(mix((hum, 0), *glow), 5000), 0.45, 0.2)
+
+
 def main():
     save("connect_long", connect_long(), MID)
     save("power_surge", power_surge(), LOUD)
@@ -71,6 +110,15 @@ def main():
     save("moment_perfect", moment_perfect(), LOUD)
     save("moment_overcharged", moment_overcharged(), LOUD)
     save("moment_accent", moment_accent(), MID)
+    # Added after the sounds above, so their noise stays byte-identical.
+    save("tap_2", tap_variant(2280, 5600), QUIET)
+    save("tap_3", tap_variant(2520, 6400), QUIET)
+    save("rotate_2", rotate_variant(660, 1100, 3900), QUIET)
+    save("rotate_3", rotate_variant(740, 1210, 4500), QUIET)
+    save("snap_2", snap_variant(1620, 228), MID)
+    save("snap_3", snap_variant(1790, 252), MID)
+    save("streak_step", streak_step(), MID)
+    save("world_light", world_light(), MID)
 
 
 if __name__ == "__main__":

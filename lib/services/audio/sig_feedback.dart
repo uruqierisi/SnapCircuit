@@ -7,9 +7,10 @@ import 'package:snap_circuit/services/audio/sig_voice.dart';
 
 /// Every moment of Concept D that has sound and haptics.
 enum SigSound {
-  tap('tap'),
-  rotate('rotate'),
-  snap('snap'),
+  // Heard on every move: three subtle versions each, in rotation (18F).
+  tap('tap', null, 3),
+  rotate('rotate', null, 3),
+  snap('snap', null, 3),
   connect('connect'),
   junction('junction'),
   disconnect('disconnect'),
@@ -87,6 +88,10 @@ enum SigSound {
   momentOvercharged('moment_overcharged'),
   momentAccent('moment_accent'),
 
+  // An OVERCHARGE cell fills; a Living World object comes on (18F).
+  streakStep('streak_step'),
+  worldLight('world_light'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -110,10 +115,17 @@ enum SigSound {
   starShuttleVoice('dev_star_shuttle', DeviceModel.starShuttle),
   infinityCoreVoice('dev_infinity_core', DeviceModel.infinityCore);
 
-  const SigSound(this.file, [this.device]);
+  const SigSound(this.file, [this.device, this.variants = 1]);
 
   /// File in `assets/audio/sfx/` (original, synthesised; D-054).
   final String file;
+
+  /// How many versions the sound has (`tap`, `tap_2`, `tap_3`).
+  final int variants;
+
+  /// The file of version [i] (0-based).
+  String fileOf(int i) =>
+      i % variants == 0 ? file : '${file}_${i % variants + 1}';
 
   /// The expansion device this voice belongs to, if any.
   final DeviceModel? device;
@@ -151,6 +163,7 @@ enum SigSound {
     momentPerfect ||
     momentOvercharged ||
     momentAccent => SigHaptic.medium,
+    streakStep || worldLight => SigHaptic.light,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
     victory ||
     victoryHard ||
@@ -236,7 +249,10 @@ final class SigFeedbackLive implements SigFeedback {
   final Map<SigSound, Duration> _lastStart = {};
   final Set<Future<void>> _pending = {};
   final Set<SigSound> _starting = {};
-  final Map<SigSound, Future<SigVoice?>> _voices = {};
+  final Map<String, Future<SigVoice?>> _voices = {};
+
+  /// The next version of each varied sound (a fixed rotation).
+  final Map<SigSound, int> _turn = {};
 
   static final Stopwatch _watch = Stopwatch()..start();
   static Duration _monotonic() => _watch.elapsed;
@@ -283,34 +299,39 @@ final class SigFeedbackLive implements SigFeedback {
   /// Device voices are rare and load on first play.
   Future<void> warmUp() async {
     for (final s in SigSound.values.where((s) => s.device == null)) {
-      await _voice(s);
+      for (var i = 0; i < s.variants; i++) {
+        await _voice(s.fileOf(i));
+      }
     }
   }
 
-  Future<SigVoice?> _voice(SigSound s) async {
-    final voice = await (_voices[s] ??= _load(s));
+  Future<SigVoice?> _voice(String file) async {
+    final voice = await (_voices[file] ??= _load(file));
     // A failed load is retried on the next play: a slow first load (seen
     // on the emulator) must not silence the sound for the whole session.
-    if (voice == null) unawaited(_voices.remove(s));
+    if (voice == null) unawaited(_voices.remove(file));
     return voice;
   }
 
-  Future<SigVoice?> _load(SigSound s) async {
+  Future<SigVoice?> _load(String file) async {
     try {
-      return await _loader(s.file);
+      return await _loader(file);
     } on Exception catch (e) {
-      debugPrint('Audio unavailable: ${s.file} ($e)');
+      debugPrint('Audio unavailable: $file ($e)');
       return null;
     }
   }
 
   Future<void> _audio(SigSound s) async {
-    final voice = await _voice(s);
+    final turn = _turn[s] ?? 0;
+    _turn[s] = turn + 1;
+    final file = s.fileOf(turn);
+    final voice = await _voice(file);
     if (voice == null || !sound) return;
     try {
       await voice.start();
     } on Exception catch (e) {
-      debugPrint('Audio failed: ${s.file} ($e)');
+      debugPrint('Audio failed: $file ($e)');
     }
   }
 

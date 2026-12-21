@@ -71,9 +71,12 @@ void main() {
   test('warm-up loads every sound once; plays only restart it', () async {
     await sink.warmUp();
     // Device voices are rare and load on first play (Phase 17).
+    // Every version of every sound (Phase 18F variations), once each.
     expect(
       loader.loads.length,
-      SigSound.values.where((s) => s.device == null).length,
+      SigSound.values
+          .where((s) => s.device == null)
+          .fold(0, (n, s) => n + s.variants),
     );
     expect(loader.loads.values, everyElement(1));
 
@@ -83,7 +86,10 @@ void main() {
       now += const Duration(milliseconds: 120);
     }
     expect(loader.loads['rotate'], 1, reason: 'no reload per play');
-    expect(loader.voices['rotate']!.starts, 5);
+    // A fixed rotation over the three versions: 1, 2, 3, 1, 2.
+    expect(loader.voices['rotate']!.starts, 2);
+    expect(loader.voices['rotate_2']!.starts, 2);
+    expect(loader.voices['rotate_3']!.starts, 1);
   });
 
   test('a play during warm-up shares the one load', () async {
@@ -115,7 +121,13 @@ void main() {
     now += const Duration(milliseconds: 200);
     sink.play(SigSound.snap);
     await _settle();
-    expect(voice.starts, 2, reason: 'starts again once the first landed');
+    // Starts again once the first landed: the next version in rotation.
+    expect(voice.starts, 1);
+    expect(
+      loader.voices['snap_2']!.starts,
+      1,
+      reason: 'starts again once the first landed',
+    );
   });
 
   test('other sounds are not blocked by one that is starting', () async {

@@ -11,6 +11,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_connection.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_input.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_music.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_ohmi.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_recovery.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
@@ -56,7 +57,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         SigGameplayAds,
         SigGameplayCelebrations,
         SigGameplayConnection,
-        SigGameplayRecovery {
+        SigGameplayRecovery,
+        SigGameplayMusic {
   bool get _canPause =>
       stage == PlayStage.play ||
       stage == PlayStage.failure ||
@@ -110,7 +112,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         if (g == null)
           Positioned.fill(child: SigBackdrop(palette: p))
         else
-          Positioned.fill(child: _play(p, player, g)),
+          Positioned.fill(child: withMusic(_play(p, player, g))),
         if (paused)
           Positioned.fill(
             child: SigPause(

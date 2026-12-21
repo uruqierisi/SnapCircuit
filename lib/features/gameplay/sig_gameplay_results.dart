@@ -15,6 +15,7 @@ import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
+import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
@@ -25,6 +26,7 @@ import 'package:snap_circuit/shared/signature/sig_layers.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_beats.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_world.dart';
 
 /// What the player does with a result: retry, leave, next, replay, and
 /// the victory sequence's sounds. Settling stays in [SigGameplayFlow].
@@ -124,8 +126,18 @@ mixin SigGameplayResults on SigGameplayFlow {
     }
     final primary = moments?.primary;
     const at = SigMomentTimeline.momentStart;
-    if (primary != null && lastWin < at && t >= at) {
-      feedback.play(momentSound(primary));
+    bool crossed(double at) => lastWin < at && t >= at;
+    if (primary != null && crossed(at)) feedback.play(momentSound(primary));
+    if (worldStep != null && crossed(SigVictoryWorld.start)) {
+      feedback.play(SigSound.worldLight);
+    }
+    // A growing streak chimes as its cell fills (OVERCHARGED has its own).
+    final streak = w.streak;
+    if (streak != null &&
+        streak.advanced &&
+        primary != SignatureMoment.overcharged &&
+        crossed(SigMomentTimeline.streakStart)) {
+      feedback.play(SigSound.streakStep);
     }
     lastWin = t;
   }

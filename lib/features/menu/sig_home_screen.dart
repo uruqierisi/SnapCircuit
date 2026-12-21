@@ -25,8 +25,10 @@ import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
 import 'package:snap_circuit/game/progression/player_album.dart';
+import 'package:snap_circuit/services/audio/music_scene.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/shared/audio/music_scope.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
 
 /// The hub (Phase 7, D-058; Store D-059): Store, Home, Levels and Devices behind one bottom
@@ -157,37 +159,40 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       regen: config.lifeRegen,
     );
     _keepTicking(next != null);
-    return SigHomeHub(
-      palette: p,
-      still: calm,
-      data: (
-        progress: progress,
-        lives: lives.count,
-        millisUntilNext: next,
-        coins: player.wallet.balance,
-        level: level ?? progress.current,
-      ),
-      onPlay: level == null
-          ? null
-          : () => unawaited(SigNavigation.play(context, ref, level)),
-      onSettings: () => unawaited(SigNavigation.settings(context, ref)),
-      onProfile: () => unawaited(SigNavigation.profile(context, ref)),
-      badge: player.profile.badge,
-      streak: player.overcharge,
-      frame: CosmeticLooks.frame(
-        player.cosmetics.equippedIn(CosmeticCategory.frame),
-      ),
-      onMascot: () => ref.read(feedbackProvider).play(SigSound.star),
-      daily: SigDailyEntry(palette: p),
-      journey: SigJourneyEntry(palette: p),
-      events: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SigEventsEntry(palette: p),
-          const SizedBox(height: 10),
-          SigSpinEntry(palette: p),
-          SigPowerChargeEntry(palette: p),
-        ],
+    return MusicScope(
+      scene: MusicScene.menu,
+      child: SigHomeHub(
+        palette: p,
+        still: calm,
+        data: (
+          progress: progress,
+          lives: lives.count,
+          millisUntilNext: next,
+          coins: player.wallet.balance,
+          level: level ?? progress.current,
+        ),
+        onPlay: level == null
+            ? null
+            : () => unawaited(SigNavigation.play(context, ref, level)),
+        onSettings: () => unawaited(SigNavigation.settings(context, ref)),
+        onProfile: () => unawaited(SigNavigation.profile(context, ref)),
+        badge: player.profile.badge,
+        streak: player.overcharge,
+        frame: CosmeticLooks.frame(
+          player.cosmetics.equippedIn(CosmeticCategory.frame),
+        ),
+        onMascot: () => ref.read(feedbackProvider).play(SigSound.star),
+        daily: SigDailyEntry(palette: p),
+        journey: SigJourneyEntry(palette: p),
+        events: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SigEventsEntry(palette: p),
+            const SizedBox(height: 10),
+            SigSpinEntry(palette: p),
+            SigPowerChargeEntry(palette: p),
+          ],
+        ),
       ),
     );
   }

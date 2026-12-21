@@ -289,6 +289,9 @@ No new generations and no Figma credits were used for these files.
 | File | Format | Use | Provenance |
 |---|---|---|---|
 | `assets/audio/music/lab_loop.ogg` | Ogg Vorbis q4, stereo 44.1 kHz, 45.7 s seamless loop, 345 KB, peak −6 dBFS, about −20 dBFS RMS | Optional background music (Settings → Music) | **Original.** Synthesised from sine primitives by `tool/audio/generate_music.py` (deterministic; no samples, no third-party audio, no AI audio). 84 BPM, D major with Lydian colour: pads, sub bass, plucked arpeggio, glass bell, synthetic ping-pong echo. |
+| `assets/audio/music/layer_home.ogg` | Ogg Vorbis q3, stereo 44.1 kHz, 45.7 s seamless loop locked to `lab_loop.ogg`, 254 KB | Adaptive music layer for Home: warm slow lead melody over the Lab Loop chords (Phase 18F) | **Original.** Synthesised from sine and noise primitives by `tool/audio/generate_music_18f.py` (deterministic; no samples, no third-party or AI audio). Same 84 BPM, bars and chords as Lab Loop. |
+| `assets/audio/music/layer_tension.ogg` | Ogg Vorbis q3, stereo 44.1 kHz, 45.7 s seamless loop locked to `lab_loop.ogg`, 169 KB | Adaptive music layer for Hard/Super Hard puzzles: low root-and-fifth drone with slow tremolo and a quiet shimmer (Phase 18F) | **Original.** Synthesised from sine and noise primitives by `tool/audio/generate_music_18f.py` (deterministic; no samples, no third-party or AI audio). Same 84 BPM, bars and chords as Lab Loop. |
+| `assets/audio/music/layer_pulse.ogg` | Ogg Vorbis q3, stereo 44.1 kHz, 45.7 s seamless loop locked to `lab_loop.ogg`, 213 KB | Adaptive music layer for the last few moves: restrained heartbeat with soft off-beat ticks (Phase 18F) | **Original.** Synthesised from sine and noise primitives by `tool/audio/generate_music_18f.py` (deterministic; no samples, no third-party or AI audio). Same 84 BPM, bars and chords as Lab Loop. |
 
 ## Phase 18B reward machines (D-079)
 
@@ -400,5 +403,13 @@ with a 0.89 peak limit, low-passed so none is sharp. Played only through
 | `assets/audio/sfx/moment_perfect.wav` | 1.76 s | 151 KB | `tool/audio/generate_sfx_18f.py` | PERFECT CIRCUIT! signature: gold bell fifth resolving up an octave |
 | `assets/audio/sfx/moment_overcharged.wav` | 1.95 s | 168 KB | `tool/audio/generate_sfx_18f.py` | OVERCHARGED! signature: electric rising zap into a held D major chord |
 | `assets/audio/sfx/moment_accent.wav` | 0.87 s | 74 KB | `tool/audio/generate_sfx_18f.py` | Other victory achievements: quick two-note lift |
+| `assets/audio/sfx/tap_2.wav` | 0.02 s | 2 KB | `tool/audio/generate_sfx_18f.py` | Touch-down tick, version 2 (rotation) |
+| `assets/audio/sfx/tap_3.wav` | 0.02 s | 2 KB | `tool/audio/generate_sfx_18f.py` | Touch-down tick, version 3 (rotation) |
+| `assets/audio/sfx/rotate_2.wav` | 0.12 s | 10 KB | `tool/audio/generate_sfx_18f.py` | Tile rotation swish, version 2 |
+| `assets/audio/sfx/rotate_3.wav` | 0.12 s | 10 KB | `tool/audio/generate_sfx_18f.py` | Tile rotation swish, version 3 |
+| `assets/audio/sfx/snap_2.wav` | 0.06 s | 5 KB | `tool/audio/generate_sfx_18f.py` | Magnetic snap, version 2 |
+| `assets/audio/sfx/snap_3.wav` | 0.06 s | 5 KB | `tool/audio/generate_sfx_18f.py` | Magnetic snap, version 3 |
+| `assets/audio/sfx/streak_step.wav` | 0.72 s | 62 KB | `tool/audio/generate_sfx_18f.py` | An OVERCHARGE cell fills: rising fourth on a soft bell |
+| `assets/audio/sfx/world_light.wav` | 1.53 s | 131 KB | `tool/audio/generate_sfx_18f.py` | A Living World object comes on: low hum into a warm major sixth |
 
 Mix pass (Phase 18D): `snap.wav` and `junction.wav`, heard on almost every move, are low-passed at 5 kHz at the same loudness by `soften()` in the same script (energy above 4 kHz 30 % → 9 % and 54 % → 30 %).
