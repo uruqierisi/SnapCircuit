@@ -20,6 +20,10 @@ abstract final class ArtTones {
   /// Sparks and the celebration flare.
   static const Color spark = Color(0xFFFFF4C2);
 
+  /// A painted island light that has no power yet (Phase 18F Living
+  /// World): the deep navy of the island's rim, laid over the light.
+  static const Color unlit = Color(0xFF0C1C40);
+
   /// Drifting cloud wisps over the Home sky, by day and by night.
   static const Color cloudDay = Color(0xFFFFFFFF);
   static const Color cloudNight = Color(0xFF8FA6D6);

@@ -3,6 +3,7 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/progression/campaign_sectors.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/game/progression/world_power.dart';
 import 'package:snap_circuit/shared/signature/sig_icons.dart';
 import 'package:snap_circuit/shared/signature/sig_ink.dart';
 
@@ -77,6 +78,17 @@ class SigMenuProgress extends StatelessWidget {
                 if (i < size - 1) const SizedBox(width: 3),
               ],
             ],
+          ),
+          const SizedBox(height: 6),
+          // What the island shows, and the next visible change (Phase 18F).
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              WorldPower.of(progress.completedIn, current).status,
+              maxLines: 1,
+              style: SigType.label.copyWith(color: p.accent),
+            ),
           ),
         ],
       ),

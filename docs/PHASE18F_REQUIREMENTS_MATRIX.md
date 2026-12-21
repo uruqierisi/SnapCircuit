@@ -11,11 +11,11 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 
 Total requirements: 182
 
-- COMPLETE: 11
+- COMPLETE: 12
 - IMPLEMENTED: 8
 - IN PROGRESS: 2
-- NOT STARTED: 113
-- TESTED: 48
+- NOT STARTED: 105
+- TESTED: 55
 
 ## Matrix
 
@@ -114,16 +114,16 @@ Total requirements: 182
 | 18F-STREAK-009 | 11.3 | Explicit tested rules: app close, background/resume, restarting unfinished level, interrupted rewards, daily boundaries, reaching 5, beyond 5 | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
 | 18F-STREAK-010 | 11.3 | Completed loss resets the streak; continuation before final loss consistent; background never penalises | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
 | 18F-STREAK-011 | 11.3 | No paid streak protection, no forced ads, no manipulative countdowns; rewards never issued twice | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
-| 18F-WORLD-001 | 12 | Campaign progression visibly restores power to the world using existing worlds/islands/sectors; no new currency, timers or city-building | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-002 | 12.1 | World evolution via registered overlays tied to visible objects (windows, structures, roads, paths, machinery, signs); no global brightness or random particles | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-003 | 12.2 | First sector milestones at levels 1, 3, 5, 10, 15, 20, 30, 50, 75, 100 adapted to the actual artwork; early changes | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-WORLD-001 | 12 | Campaign progression visibly restores power to the world using existing worlds/islands/sectors; no new currency, timers or city-building | P1 | TESTED | lib/game/progression/world_power.dart, lib/features/menu/island/island_power.dart, island_effects.dart (gated), sig_island_scene.dart | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | pending after recording | build/phase18f/work/island_power_sheet.png (contact sheet reviewed) | — | — |
+| 18F-WORLD-002 | 12.1 | World evolution via registered overlays tied to visible objects (windows, structures, roads, paths, machinery, signs); no global brightness or random particles | P1 | TESTED | lib/game/progression/world_power.dart, lib/features/menu/island/island_power.dart, island_effects.dart (gated), sig_island_scene.dart | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | pending after recording | build/phase18f/work/island_power_sheet.png (contact sheet reviewed) | — | — |
+| 18F-WORLD-003 | 12.2 | First sector milestones at levels 1, 3, 5, 10, 15, 20, 30, 50, 75, 100 adapted to the actual artwork; early changes | P1 | TESTED | lib/game/progression/world_power.dart, lib/features/menu/island/island_power.dart, island_effects.dart (gated), sig_island_scene.dart | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | pending after recording | build/phase18f/work/island_power_sheet.png (contact sheet reviewed) | — | — |
 | 18F-WORLD-004 | 12.3 | Milestone victories show a small integrated world progression preview with accurate copy (e.g. DISTRICT ONLINE!, N LEVELS TO THE NEXT UPGRADE) | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-WORLD-005 | 12.3 | Not every level interrupted; never forced through Home after ordinary victories | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-006 | 12.4 | Home communicates restored, currently powering, next milestone, and closeness; architecture recognisable; less clutter | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-007 | 12.5 | Reusable world progression architecture | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-008 | 12.5 | Authored progression across all 20 worlds, world 1 most polished, no identical coordinates across incompatible art | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-009 | 12.5 | Document truthful art gaps; no false claims about upscaled or generic overlays | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-WORLD-010 | 12.5 | Progression recovers after reopening; derived from campaign data where possible | P0 | NOT STARTED | — | — | — | — | — | — |
+| 18F-WORLD-006 | 12.4 | Home communicates restored, currently powering, next milestone, and closeness; architecture recognisable; less clutter | P1 | TESTED | sig_menu_parts.dart status line (WorldPower.status) | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | — | — | — | — |
+| 18F-WORLD-007 | 12.5 | Reusable world progression architecture | P1 | TESTED | WorldPower (pure, campaign-derived), IslandPowerPainter, WorldSpots | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | — | — | — | — |
+| 18F-WORLD-008 | 12.5 | Authored progression across all 20 worlds, world 1 most polished, no identical coordinates across incompatible art | P1 | TESTED | lib/features/menu/island/world_spots.dart (100 authored spots, 5 per world) | test/game/progression/world_power_test.dart, test/features/menu/island_power_test.dart, sig_hub_test | — | build/phase18f/work/world_spots_sheet.png reviewed | world art lights are glows on landmarks (KNOWN_ISSUES F-10) | — |
+| 18F-WORLD-009 | 12.5 | Document truthful art gaps; no false claims about upscaled or generic overlays | P1 | COMPLETE | docs/PHASE18F_KNOWN_ISSUES.md Living World art scope | — | — | — | — | — |
+| 18F-WORLD-010 | 12.5 | Progression recovers after reopening; derived from campaign data where possible | P0 | TESTED | WorldPower.of(completedIn) - no saved state | world_power_test 'derived from real campaign progress' | — | — | — | — |
 | 18F-OHMI-001 | 13 | Coherent emotional state system preserving the approved character design | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-OHMI-002 | 13 | Idle: hover/breathing, blink, head movement, antenna | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-OHMI-003 | 13 | Thinking: looks toward board after inactivity; never reveals the answer | P1 | NOT STARTED | — | — | — | — | — | — |

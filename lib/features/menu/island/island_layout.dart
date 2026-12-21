@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
+import 'package:snap_circuit/game/progression/world_power.dart';
 
 /// A building the Home island earns with real campaign progress
 /// (Phase 18.2, D-074), on one of the island's four pads.
@@ -46,6 +47,7 @@ final class IslandProgress {
     required this.completed,
     required this.world,
     required this.worldCharge,
+    this.power = const WorldPower(0),
   });
 
   factory IslandProgress.of(ProgressView v) {
@@ -60,6 +62,7 @@ final class IslandProgress {
       completed: v.completedLevels,
       world: world,
       worldCharge: span <= 0 ? 0 : v.completedIn(first, last) / span,
+      power: WorldPower(v.completedIn(first, last)),
     );
   }
 
@@ -71,6 +74,9 @@ final class IslandProgress {
 
   /// Completed share of the current world, 0…1.
   final double worldCharge;
+
+  /// The current world's powered objects (Phase 18F Living World).
+  final WorldPower power;
 
   /// The buildings standing, one per pad, the latest earned on each pad.
   List<IslandProp> get built {
@@ -95,10 +101,11 @@ final class IslandProgress {
       other is IslandProgress &&
       other.completed == completed &&
       other.world == world &&
-      other.worldCharge == worldCharge;
+      other.worldCharge == worldCharge &&
+      other.power == power;
 
   @override
-  int get hashCode => Object.hash(completed, world, worldCharge);
+  int get hashCode => Object.hash(completed, world, worldCharge, power);
 }
 
 /// Fixed points of the island artwork, as fractions of the image.

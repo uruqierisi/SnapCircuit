@@ -12,6 +12,8 @@ import 'package:snap_circuit/features/menu/island/island_clouds.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
 import 'package:snap_circuit/features/menu/island/island_life.dart';
+import 'package:snap_circuit/features/menu/island/island_power.dart';
+import 'package:snap_circuit/features/menu/island/world_spots.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
 /// The living Home environment (Phase 18.2, D-074): a floating power
@@ -117,16 +119,24 @@ class _SigIslandSceneState extends State<SigIslandScene>
               left: w * 0.73,
               top: h * 0.615,
               child: RepaintBoundary(
-                child: Image(
-                  image: _art(
-                    ResizeImage(
-                      AssetImage(ArtAssets.world(widget.progress.world)),
-                      width: (w * 0.22 * 2).round(),
-                    ),
+                child: CustomPaint(
+                  // Each restored sector lights a landmark (Phase 18F).
+                  foregroundPainter: WorldSpotsPainter(
+                    world: widget.progress.world,
+                    power: widget.progress.power,
+                    time: _time,
                   ),
-                  width: w * 0.22,
-                  opacity: AlwaysStoppedAnimation(widget.dark ? 0.7 : 0.85),
-                  gaplessPlayback: true,
+                  child: Image(
+                    image: _art(
+                      ResizeImage(
+                        AssetImage(ArtAssets.world(widget.progress.world)),
+                        width: (w * 0.22 * 2).round(),
+                      ),
+                    ),
+                    width: w * 0.22,
+                    opacity: AlwaysStoppedAnimation(widget.dark ? 0.7 : 0.85),
+                    gaplessPlayback: true,
+                  ),
                 ),
               ),
             ),
@@ -149,10 +159,16 @@ class _SigIslandSceneState extends State<SigIslandScene>
                       child: IgnorePointer(
                         child: RepaintBoundary(
                           child: CustomPaint(
-                            painter: IslandEffectsPainter(
+                            painter: IslandPowerPainter(
+                              time: _time,
+                              power: widget.progress.power,
+                              night: widget.dark,
+                            ),
+                            foregroundPainter: IslandEffectsPainter(
                               time: _time,
                               charge: widget.progress.worldCharge,
                               night: widget.dark,
+                              power: widget.progress.power,
                             ),
                           ),
                         ),

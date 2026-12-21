@@ -194,7 +194,7 @@ void main() {
     expect(find.byType(SigMascot), findsOneWidget);
     final live = tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .map((c) => c.painter)
+        .map((c) => c.foregroundPainter)
         .whereType<IslandEffectsPainter>()
         .single;
     final before = live.time.value;
