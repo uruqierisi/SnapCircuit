@@ -108,4 +108,15 @@ void main() {
     expect(find.text('REACTOR ONLINE!'), findsNothing);
     expect(find.textContaining('LEVELS TO'), findsNothing);
   });
+
+  testWidgets('a new player meets the core loop first: no OVERCHARGE '
+      'meter before level 6, though the streak already counts (§15)', (
+    tester,
+  ) async {
+    await boot(tester, saves(2, streak: 1));
+    await win(tester, 2);
+    expect(player(tester).overcharge.streak, 2, reason: 'still counted');
+    expect(find.textContaining('OVERCHARGE'), findsNothing);
+    expect(find.text('PERFECT CIRCUIT!'), findsNothing, reason: 'trivial');
+  });
 }

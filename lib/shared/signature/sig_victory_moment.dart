@@ -87,6 +87,7 @@ class SigVictoryMoment extends StatelessWidget {
     this.grant,
     this.capped,
     this.world,
+    this.showStreak = true,
     this.still = false,
     super.key,
   });
@@ -104,6 +105,9 @@ class SigVictoryMoment extends StatelessWidget {
   final BoosterType? grant;
   final BoosterType? capped;
   final bool still;
+
+  /// Whether the OVERCHARGE meter is introduced yet (from level 6).
+  final bool showStreak;
 
   double _k(double from, double length) =>
       still ? 1 : ((t - from) / length).clamp(0.0, 1.0);
@@ -140,7 +144,7 @@ class SigVictoryMoment extends StatelessWidget {
           step: step,
           k: _k(SigVictoryWorld.start, SigVictoryWorld.length),
         ),
-      if (streak.streak > 0 || before > 0)
+      if (showStreak && (streak.streak > 0 || before > 0))
         SigOverchargeMeter(
           palette: p,
           stage: streak.stage,

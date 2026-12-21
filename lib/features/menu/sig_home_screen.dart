@@ -24,6 +24,7 @@ import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/spin/sig_spin_entry.dart';
 import 'package:snap_circuit/features/store/sig_store_screen.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
+import 'package:snap_circuit/game/economy/overcharge_config.dart';
 import 'package:snap_circuit/game/progression/player_album.dart';
 import 'package:snap_circuit/services/audio/music_scene.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
@@ -177,7 +178,9 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
         onSettings: () => unawaited(SigNavigation.settings(context, ref)),
         onProfile: () => unawaited(SigNavigation.profile(context, ref)),
         badge: player.profile.badge,
-        streak: player.overcharge,
+        streak: OverchargeConfig.standard.shows(progress.completedLevels)
+            ? player.overcharge
+            : null,
         frame: CosmeticLooks.frame(
           player.cosmetics.equippedIn(CosmeticCategory.frame),
         ),

@@ -10,6 +10,7 @@ final class OverchargeConfig {
     this.grantsEnabled = false,
     this.grants = const {3: BoosterType.freeTurn, 5: BoosterType.hint},
     this.dailyGrantCap = 2,
+    this.introLevel = 6,
   });
 
   static const OverchargeConfig standard = OverchargeConfig();
@@ -19,6 +20,15 @@ final class OverchargeConfig {
   /// Booster granted on reaching a stage (1…5) of each cycle.
   final Map<int, BoosterType> grants;
   final int dailyGrantCap;
+
+  /// The first level whose victory shows the OVERCHARGE meter, and the
+  /// number of cleared levels before Home shows it: a new player meets
+  /// the core loop first (brief §15). The streak itself counts from the
+  /// start, so nothing is lost by seeing it later.
+  final int introLevel;
+
+  /// Whether the meter is shown yet, after [cleared] levels.
+  bool shows(int cleared) => cleared >= introLevel - 1;
 
   BoosterType? grantAt(int stage) => grants[stage];
 }

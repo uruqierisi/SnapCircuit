@@ -15,6 +15,7 @@ import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
+import 'package:snap_circuit/game/economy/overcharge_config.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
@@ -135,6 +136,7 @@ mixin SigGameplayResults on SigGameplayFlow {
     final streak = w.streak;
     if (streak != null &&
         streak.advanced &&
+        streakShown &&
         primary != SignatureMoment.overcharged &&
         crossed(SigMomentTimeline.streakStart)) {
       feedback.play(SigSound.streakStep);
@@ -169,11 +171,15 @@ mixin SigGameplayResults on SigGameplayFlow {
           grant: w.streak?.grant,
           capped: w.streak?.capped,
           world: worldStep,
+          showStreak: streakShown,
           still: calm,
         ),
       ),
     );
   }
+
+  /// The meter is introduced from [OverchargeConfig.introLevel].
+  bool get streakShown => OverchargeConfig.standard.shows(levelNumber - 1);
 
   /// The coins flying from the panel to the HUD counter.
   Widget coinFlight(SignaturePalette p) {

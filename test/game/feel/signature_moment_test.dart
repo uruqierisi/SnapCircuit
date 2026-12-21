@@ -111,4 +111,21 @@ void main() {
     expect(p.secondary, [SignatureMoment.perfect, SignatureMoment.clutch]);
     expect(p.secondary.length, lessThanOrEqualTo(MomentPick.maxSecondary));
   });
+
+  test('PERFECT is no feat on a trivial board: the minimum must be at '
+      'least ${SignatureMoments.perfectFloor} moves', () {
+    final tiny = SignatureMoments.pick(facts(movesUsed: 1, minimum: 1));
+    expect(tiny.primary, isNull);
+    expect(tiny.secondary, [SignatureMoment.cleanCircuit]);
+    const floor = SignatureMoments.perfectFloor;
+    expect(
+      SignatureMoments.pick(facts(movesUsed: floor - 1, minimum: floor - 1))
+          .primary,
+      isNull,
+    );
+    expect(
+      SignatureMoments.pick(facts(movesUsed: floor, minimum: floor)).primary,
+      SignatureMoment.perfect,
+    );
+  });
 }

@@ -84,10 +84,16 @@ final class MomentPick {
 }
 
 abstract final class SignatureMoments {
+  /// The shortest verified minimum that earns PERFECT CIRCUIT: a one- to
+  /// three-move tutorial board is no feat (brief §9, no praise for
+  /// trivial actions).
+  static const int perfectFloor = 4;
+
   /// Every moment [facts] earns, in priority order.
   static List<SignatureMoment> earned(WinFacts f) => [
     if (f.streakAdvanced && f.streakStage == 5) SignatureMoment.overcharged,
-    if (f.minimumMoves case final min? when !f.helped && f.movesUsed == min)
+    if (f.minimumMoves case final min?
+        when !f.helped && f.movesUsed == min && min >= perfectFloor)
       SignatureMoment.perfect,
     if (f.movesLeft == 0) SignatureMoment.clutch,
     if (f.surge) SignatureMoment.powerSurge,

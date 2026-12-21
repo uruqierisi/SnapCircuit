@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
+import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/world_power.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/sig_app.dart';
@@ -46,7 +48,32 @@ void main() {
         await bootToMenu(tester, size: size, saves: store);
         expect(tester.takeException(), isNull);
         expect(find.text(const WorldPower(11).status), findsOneWidget);
+        final shown = streak > 0 && size.height >= SigHomeHub.shortHeight;
+        expect(
+          find.byType(SigOverchargeMeter),
+          shown ? findsOneWidget : findsNothing,
+        );
       });
     }
   }
+
+  testWidgets('a new player sees no OVERCHARGE meter on Home before '
+      'five clears, even with a streak (§15)', (tester) async {
+    await tester.runAsync(loadArtRasters);
+    addTearDown(deviceRasters.reset);
+    addTearDown(worldRasters.reset);
+    final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
+    final store = FakeSaveStore()
+      ..primary = SaveCodec.encodeText(
+        fresh.copyWith(
+          progress: ProgressState(
+            unlockedLevel: 4,
+            bestStars: {for (var n = 1; n < 4; n++) 'c00$n': 3},
+          ),
+          overcharge: const OverchargeState(streak: 3, best: 3),
+        ),
+      );
+    await bootToMenu(tester, size: const Size(412, 915), saves: store);
+    expect(find.byType(SigOverchargeMeter), findsNothing);
+  });
 }
