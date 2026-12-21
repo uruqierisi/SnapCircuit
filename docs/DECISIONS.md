@@ -2137,3 +2137,9 @@ on the installed app, keeping coins, inventory, purchases and settings.
   levels 3–15 and store packs with them; cosmetics not yet owned and
   level-gated events wait for their levels; device and star-based
   album entries and achievements are earned again (they pay nothing).
+- **Version 0.1.1 (versionCode 2):** save v11 cannot be read by older
+  builds, which would then start a new player and keep the save aside.
+  Raising the version code makes Android refuse an accidental
+  `adb install -r` of any earlier APK (all versionCode 1), while the
+  maintenance APK and the release (both versionCode 2) install over the
+  installed app and over each other.
