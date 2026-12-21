@@ -25,10 +25,10 @@ Decisions: `docs/PHASE18F_DECISIONS.md`. Known issues:
 
 | Group | Scope | State |
 |---|---|---|
-| A | Baseline audit, before recordings, matrix, save compatibility, coin counter | in progress |
-| B | Electricity 2.0, rotation, propagation, junctions/loops, multi-device, living devices | not started |
-| C | Victory 2.0, signature achievements, failure/retry, reward presentation | not started |
-| D | Overcharge, win streak, economy simulation, safeguards | not started |
+| A | Baseline audit, before recordings, matrix, save compatibility, coin counter | done (56506f7; before clips in build/evidence/phase18f/before/video) |
+| B | Electricity 2.0, rotation, propagation, junctions/loops, multi-device, living devices | implemented (25820a6, bc699e6); runtime review pending |
+| C | Victory 2.0, signature achievements, failure/retry, reward presentation | in progress (8f69ed7, 59e094f); failure heart, Ohmi staging, variants pending |
+| D | Overcharge, win streak, economy simulation, safeguards | rules + save v12 done; economy simulation and Home meter pending |
 | E | Living World, architecture, Home, 20 worlds, early milestones | not started |
 | F | Ohmi, animation, sound, adaptive music | not started |
 | G | First 20 levels, fresh player, reset replay, HUD, accessibility | not started |
@@ -42,6 +42,19 @@ Decisions: `docs/PHASE18F_DECISIONS.md`. Known issues:
 - Coin rollback confirmed in the 18E footage:
   `build/evidence/phase18f/before/coin_l52_rollback_strip.png`.
 
+- Group A: coin counter fixed (56506f7); audit written; 11 before clips
+  recorded with `build/qa_apk/qa_compare18f_before.apk` (worktree
+  `../SnapCircuit_before18f` at 37641f6). The emulator GPU broke once
+  under memory pressure (shader compile errors); a cold restart fixed it.
+- Group B: connection tiers + travelling front + cancellation (25820a6);
+  living devices (bc699e6). Note: 25820a6 alone does not compile (the
+  painter uses device fields added in bc699e6); history is not rewritten.
+- Groups C/D: signature moments, OVERCHARGE streak, save v12 (8f69ed7);
+  victory banner, meter, no +0, NEXT live at once (59e094f). Full suite:
+  1,753 passing before these two commits' last test additions.
+
 ## Next step
 
-Fix the coin presentation (COIN-*), then write the game-feel audit.
+Group D economy simulation (tool/economy) and the decision on
+`grantsEnabled`; Home OVERCHARGE meter; then Group C remainder (failure
+heart animation, Ohmi staging, victory variants) and Group E.
