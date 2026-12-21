@@ -38,3 +38,10 @@ possible later refinement.
 `test/helpers/pump_app.dart` loads only `campaign_v1.json` (levels 1–100), so
 host renders requested at levels 120/420 opened level 100 (8×8, the densest
 board there). Not a game defect: the app loads the full campaign.
+
+## Reward screens outside the victory not re-reviewed in 18F
+
+Phase 18F changed only the victory's reward presentation (coin counter,
+no +0, moment plate). Journey, Power Spin, Energy Crates, Store, POWER
+CHARGE and the Sector/World celebrations are unchanged from 18D/18E and were
+not given a new visual pass; REWARD-001/002 stay IMPLEMENTED, not verified.
