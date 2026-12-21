@@ -11,11 +11,11 @@ TESTED, VISUALLY VERIFIED, COMPLETE, BLOCKED, FAILED, NOT APPLICABLE.
 
 Total requirements: 182
 
-- COMPLETE: 9
+- COMPLETE: 11
 - IMPLEMENTED: 6
 - IN PROGRESS: 2
-- NOT STARTED: 123
-- TESTED: 42
+- NOT STARTED: 122
+- TESTED: 41
 
 ## Matrix
 
@@ -108,8 +108,8 @@ Total requirements: 182
 | 18F-STREAK-003 | 11.1 | Stages Charging / Building Power / Energized / High Voltage / Overcharged, each visually distinct | P1 | TESTED | lib/game/progression/overcharge_state.dart, sig_victory_moment.dart SigOverchargeMeter, moment_text.dart stage names | overcharge_streak_test, victory_moments_test | — | — | — | — |
 | 18F-STREAK-004 | 11.1 | At five: polished electrical celebration, distinctive Ohmi reaction, energised frame, signature audio, clear benefit communication | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-STREAK-005 | 11.2 | Prototype rewards: 3 wins = 1 Free Turn, 5 wins = 1 Hint | P1 | TESTED | lib/game/economy/overcharge_config.dart (grantsEnabled=false default, Free Turn at 3, Hint at 5, cap 2/day) | overcharge_streak_test 'grants are off by default', 'when enabled', 'daily cap' | — | — | enable decision pending Group D economy simulation | — |
-| 18F-STREAK-006 | 11.2 | Economy evaluation: realistic sessions, booster prices, Journey/daily comparison, novice/average/expert, farming, daily caps, replay farming, historical protections | P0 | NOT STARTED | — | — | — | — | — | — |
-| 18F-STREAK-007 | 11.2 | If damaging, keep visuals and put grants behind a disabled configurable flag; no unrelated economy changes | P0 | TESTED | lib/game/economy/overcharge_config.dart (grantsEnabled=false default, Free Turn at 3, Hint at 5, cap 2/day) | overcharge_streak_test 'grants are off by default', 'when enabled', 'daily cap' | — | — | enable decision pending Group D economy simulation | — |
+| 18F-STREAK-006 | 11.2 | Economy evaluation: realistic sessions, booster prices, Journey/daily comparison, novice/average/expert, farming, daily caps, replay farming, historical protections | P0 | COMPLETE | tool/economy/simulate_overcharge.dart, docs/PHASE18F_OVERCHARGE_ECONOMY.md | simulation (200 seeded runs x 5 archetypes x 30 days, proposal A and alternative B) | — | — | A adds 2-4x free booster supply: material; B (Hint at 5, cap 1/day) recommended for owner approval | — |
+| 18F-STREAK-007 | 11.2 | If damaging, keep visuals and put grants behind a disabled configurable flag; no unrelated economy changes | P0 | COMPLETE | lib/game/economy/overcharge_config.dart (grantsEnabled=false default, Free Turn at 3, Hint at 5, cap 2/day) | overcharge_streak_test 'grants are off by default', 'when enabled', 'daily cap' | — | — | grants stay behind grantsEnabled=false pending owner approval (F-08) | — |
 | 18F-STREAK-008 | 11.3 | Explicit tested rules: first-time wins, historical replays, private-reset replays, failed attempts, boosters, +5 moves, undo | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
 | 18F-STREAK-009 | 11.3 | Explicit tested rules: app close, background/resume, restarting unfinished level, interrupted rewards, daily boundaries, reaching 5, beyond 5 | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
 | 18F-STREAK-010 | 11.3 | Completed loss resets the streak; continuation before final loss consistent; background never penalises | P0 | TESTED | overcharge_state.dart StreakEvent rules, player_state.dart settle (atomic), save v12 (save_migrations _v11ToV12) | test/game/progression/overcharge_streak_test.dart (13 rules), save_codec_test v11->v12 and v12 fixtures | — | — | — | — |
