@@ -14,8 +14,8 @@ Total requirements: 182
 - COMPLETE: 11
 - IMPLEMENTED: 6
 - IN PROGRESS: 2
-- NOT STARTED: 121
-- TESTED: 42
+- NOT STARTED: 119
+- TESTED: 44
 
 ## Matrix
 
@@ -157,8 +157,8 @@ Total requirements: 182
 | 18F-HUD-005 | 16 | No extra buttons, pills, pastels or gradients; keep blue/navy/gold/electric language | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FAIL-001 | 17 | Out of Moves in both themes: what happened, lives, retry cost, correct +5 moves price, unavailable boosters understandable | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-FAIL-002 | 17 | Ohmi expressive on failure; retry responsive; next attempt starts smoothly | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FAIL-003 | 17 | Life consumption animation: heart contracts, small crack/energy release, remaining hearts settle, retry begins | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-FAIL-004 | 17 | No duplicate lives, no double charge, +5 prices verified against the authoritative economy, no mandatory ads | P0 | NOT STARTED | — | — | — | — | — | — |
+| 18F-FAIL-003 | 17 | Life consumption animation: heart contracts, small crack/energy release, remaining hearts settle, retry begins | P1 | TESTED | lib/shared/signature/sig_icons.dart (heartSqueeze/heartBreak, energy sparks), sig_life_row.dart (remaining hearts settle), HUD shares the timeline | test/shared/signature/heart_loss_test.dart, sig_failure_flow_test | pending after recording | — | — | — |
+| 18F-FAIL-004 | 17 | No duplicate lives, no double charge, +5 prices verified against the authoritative economy, no mandatory ads | P0 | TESTED | sig_gameplay_ads.dart and player_boosters.dart read EconomyConfig.extraMovesCost; refill reads refillLivesCost; no hardcoded prices in lib/features or lib/shared | sig_failure_flow_test (life saved once before the crack), player_boosters tests | — | — | — | — |
 | 18F-REWARD-001 | 18 | Consistent Journey, Power Spin, Crates, Discovery Lab, Store, insufficient coins, POWER CHARGE, Sector/World/Campaign Complete | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-REWARD-002 | 18 | Consistent conventions: item art, quantity, coin counter, booster inventory, collect, flight, safe areas, themes, Ohmi, skippable | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-REWARD-003 | 18 | Preserve reward calculations/eligibility; keep POWER CHARGE three-stage offer and safeguards | P0 | NOT STARTED | — | — | — | — | — | — |

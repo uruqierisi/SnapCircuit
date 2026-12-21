@@ -39,7 +39,42 @@ abstract final class SigIcons {
         );
       return;
     }
-    // Two halves drift apart and lose colour along a zigzag fracture.
+    // Phase 18F §17: the heart first contracts, then breaks with a short
+    // release of energy, and its halves drift apart and lose colour.
+    final squeeze = heartSqueeze(crack);
+    final k = heartBreak(crack);
+    c
+      ..save()
+      ..scale(squeeze);
+    if (k <= 0) {
+      ink.solid(shape, p.heart, outline: 0.08);
+      c.restore();
+      return;
+    }
+    _heartBreak(c, p, ink, shape, k);
+    c.restore();
+  }
+
+  /// When the heart's contraction ends, as a share of the heart-loss time.
+  static const double heartContract = 0.22;
+
+  /// Scale of a losing heart: it tightens to 86 % before it breaks, then
+  /// relaxes as the halves separate.
+  static double heartSqueeze(double t) => t < heartContract
+      ? 1 - 0.14 * math.sin(t / heartContract * math.pi / 2)
+      : 0.86 + 0.14 * heartBreak(t);
+
+  /// How far the break has gone (0 while the heart contracts, 1 at the end).
+  static double heartBreak(double t) =>
+      ((t - heartContract) / (1 - heartContract)).clamp(0.0, 1.0);
+
+  static void _heartBreak(
+    Canvas c,
+    SignaturePalette p,
+    SigInk ink,
+    Path shape,
+    double crack,
+  ) {
     final drain = Color.lerp(p.heart, p.shellShade, crack) ?? p.heart;
     final fracture = Path()
       ..moveTo(0, -0.5)
@@ -67,6 +102,21 @@ abstract final class SigIcons {
       c.restore();
     }
     c.drawPath(fracture, ink.line(p.core.withValues(alpha: 1 - crack), 0.06));
+    // The energy release: six short sparks fly out of the fracture.
+    const release = 0.6;
+    if (crack >= release) return;
+    final e = crack / release;
+    final spark = ink.line(p.core.withValues(alpha: 1 - e), 0.05);
+    for (var i = 0; i < 6; i++) {
+      final a = -math.pi / 2 + i * math.pi / 3 + 0.3;
+      final from = 0.25 + 0.75 * e;
+      final to = from + 0.28 * (1 - e);
+      c.drawLine(
+        Offset(math.cos(a) * from, 0.1 + math.sin(a) * from),
+        Offset(math.cos(a) * to, 0.1 + math.sin(a) * to),
+        spark,
+      );
+    }
   }
 
   static Path _side(Path fracture, double dir) {

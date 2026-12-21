@@ -54,13 +54,22 @@ class SigLifeRow extends StatelessWidget {
           ? SigIcons.heart(c, p, empty: true)
           : SigIcons.heart(c, p, crack: spent ? crack : 0),
     );
-    if (!spent) return art;
-    // Cracked: a short shake, then the halves sink and fade.
-    final shake = math.sin(crack * math.pi * 6) * (1 - crack) * 2.5;
+    // The hearts that remain settle with one small bounce once the spent
+    // heart has broken (Phase 18F §17).
+    if (!spent) {
+      if (crack <= 0 || i >= lives) return art;
+      final k = SigIcons.heartBreak(crack);
+      final settle =
+          1 + 0.06 * math.sin(math.pi * ((k - 0.4) / 0.5).clamp(0, 1));
+      return Transform.scale(scale: settle, child: art);
+    }
+    // Broken: a short shake, then the halves sink and fade.
+    final k = SigIcons.heartBreak(crack);
+    final shake = math.sin(k * math.pi * 6) * (1 - k) * 2.5;
     return Opacity(
-      opacity: (1.4 - crack).clamp(0.0, 1.0),
+      opacity: (1.4 - k).clamp(0.0, 1.0),
       child: Transform.translate(
-        offset: Offset(shake, crack * size * 0.35),
+        offset: Offset(shake, k * size * 0.35),
         child: art,
       ),
     );
