@@ -14,8 +14,8 @@ Total requirements: 182
 - COMPLETE: 16
 - IMPLEMENTED: 12
 - IN PROGRESS: 2
-- NOT STARTED: 73
-- TESTED: 69
+- NOT STARTED: 71
+- TESTED: 71
 - VISUALLY VERIFIED: 10
 
 ## Matrix
@@ -172,8 +172,8 @@ Total requirements: 182
 | 18F-PERF-006 | 19 | Emulator profiling/host measurements/performance smoke tests, clearly separated from physical measurements | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-A11Y-001 | 20 | Test Light and Dark at 320x568, 360x740, 390x844, 412x915 and more | P1 | VISUALLY VERIFIED | sig_hud.dart, sig_gameplay_screen.dart tray, sig_home_hub.dart (F-15) | test/features/gameplay/large_text_layout_test.dart (8), home_budget_test (9) | host renders 48 configs | screenshots/hud/*.png, contact_sheets/hud_l*_scale*.png | gesture-nav/safe-area: emulator only (Pixel 10 gesture bar) - see after recordings | — |
 | 18F-A11Y-002 | 20 | Text scale 1.0 and 1.3, gesture navigation, safe-area insets, dense and small boards | P1 | VISUALLY VERIFIED | sig_hud.dart, sig_gameplay_screen.dart tray, sig_home_hub.dart (F-15) | test/features/gameplay/large_text_layout_test.dart (8), home_budget_test (9) | host renders 48 configs | screenshots/hud/*.png, contact_sheets/hud_l*_scale*.png | gesture-nav/safe-area: emulator only (Pixel 10 gesture bar) - see after recordings | — |
-| 18F-A11Y-003 | 20 | Reduced motion, music off, sound off, haptics off | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-A11Y-004 | 20 | Colour-blind support; power never conveyed by colour alone; no rapid full-screen flashing or aggressive shake | P0 | NOT STARTED | — | — | — | — | — | — |
+| 18F-A11Y-003 | 20 | Reduced motion, music off, sound off, haptics off | P1 | TESTED | sig_life_row.dart still, sig_victory_moment.dart still (k=1), sig_island_scene ticker stop, LayeredMusic honours preference, SigFeedbackLive sound/haptics switches | heart_loss_test (reduced motion), sig_hub_test (island still), music_test, sig_feedback_live_test, signature_sound_test | — | — | — | — |
+| 18F-A11Y-004 | 20 | Colour-blind support; power never conveyed by colour alone; no rapid full-screen flashing or aggressive shake | P0 | TESTED | energy shapes (18E) unchanged; OVERCHARGE cells and Living World use luminance (lit vs dark), moment text names every accent; surge burst local, no full-screen flash | energy_tones_test (CVD simulation), victory_variant_test | — | — | — | — |
 | 18F-TEST-001 | 21 | Run all existing tests; never weaken tests | P0 | NOT STARTED | — | — | — | — | — | — |
 | 18F-TEST-002 | 21 | Tests: rapid rotation, consecutive input, propagation, branches/loops, disconnection, multi-device, device states | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-TEST-003 | 21 | Tests: victory sequence, coin presentation, interrupted rewards, zero-coin replay, reset-save compatibility, fresh saves | P0 | NOT STARTED | — | — | — | — | — | — |

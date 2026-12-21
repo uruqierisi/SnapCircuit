@@ -176,6 +176,7 @@ class SigFailure extends StatelessWidget {
               lives: lives,
               maxLives: maxLives,
               crack: heartLoss,
+              still: still,
             ),
           ),
           const SizedBox(height: 4),

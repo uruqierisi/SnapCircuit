@@ -56,4 +56,25 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('reduced motion: no shake or bounce, the spent heart fades', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SigLifeRow(
+            palette: SignaturePalette.darkMode,
+            lives: 3,
+            maxLives: 5,
+            crack: 0.75,
+            still: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(Transform), findsNothing);
+    final fade = tester.widget<Opacity>(find.byType(Opacity));
+    expect(fade.opacity, lessThan(1));
+  });
 }
