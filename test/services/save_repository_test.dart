@@ -6,8 +6,8 @@ import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
 
 import '../game/progression/player_fixtures.dart';
-import '../helpers/pump_app.dart';
 import '../game/save/save_fixtures.dart';
+import '../helpers/pump_app.dart';
 import 'fake_save_store.dart';
 
 void main() {
