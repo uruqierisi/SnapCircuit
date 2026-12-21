@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,16 +32,35 @@ void main() {
   final campaign = bundledCampaign();
 
   group('Concept D layout', () {
-    test('the board takes 85-90 % of the width on standard and tall phones '
-        '(Phase 5.4 target)', () {
+    test('the board takes 80-90 % of the width on standard and tall phones '
+        '(Phase 5.4 target, traded for larger devices in Phase 18F, F-02)', () {
       for (final area in const [Size(393, 580), Size(411, 635)]) {
         for (final level in campaign.levels) {
           final s = LabScene.start(level);
           final share = _fit(s, area).frame.width / area.width;
           expect(
             share,
-            inInclusiveRange(0.85, 0.9),
+            inInclusiveRange(0.8, 0.9),
             reason: 'level ${level.number} at ${area.width} dp: $share',
+          );
+        }
+      }
+    });
+
+    test('devices are at least 25 % larger than before Phase 18F (32 dp '
+        'beside the board, 0.6 tile above or below)', () {
+      for (final area in const [Size(393, 580), Size(411, 635)]) {
+        for (final level in campaign.levels) {
+          final s = LabScene.start(level);
+          final l = _fit(s, area);
+          final sides = s.terminalSides;
+          final beside =
+              sides.contains(Direction.east) || sides.contains(Direction.west);
+          final before = beside ? 32.0 : math.min(l.tile * 0.6, 54.0);
+          expect(
+            l.device,
+            greaterThanOrEqualTo(before * 1.25 - 0.01),
+            reason: 'level ${level.number} at ${area.width} dp',
           );
         }
       }

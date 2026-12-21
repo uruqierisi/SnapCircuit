@@ -394,5 +394,8 @@ with a 0.89 peak limit, low-passed so none is sharp. Played only through
 | `assets/audio/sfx/charge_fill.wav` | 1.40 s | 121 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE chamber filling: rising hum with bubbles |
 | `assets/audio/sfx/charge_milestone.wav` | 0.92 s | 79 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE milestone light: three-note chime |
 | `assets/audio/sfx/charge_complete.wav` | 2.10 s | 181 KB | `tool/audio/generate_sfx_18e.py` | POWER CHARGE fully charged: swell, burst, held chord |
+| `assets/audio/sfx/connect_long.wav` | 0.65 s | 56 KB | `tool/audio/generate_sfx_18f.py` | Tier 2: a long run reaching its end; a zap a fifth up with a soft bell |
+| `assets/audio/sfx/power_surge.wav` | 1.06 s | 91 KB | `tool/audio/generate_sfx_18f.py` | Tier 3 / POWER SURGE: ascending C-E-G-C arpeggio over a filtered burst |
+| `assets/audio/sfx/circuit_complete.wav` | 1.58 s | 136 KB | `tool/audio/generate_sfx_18f.py` | Tier 4: the completing move; rising sweep resolving on a C major chord |
 
 Mix pass (Phase 18D): `snap.wav` and `junction.wav`, heard on almost every move, are low-passed at 5 kHz at the same loudness by `soften()` in the same script (energy above 4 kHz 30 % → 9 % and 54 % → 30 %).

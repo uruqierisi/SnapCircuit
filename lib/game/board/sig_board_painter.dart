@@ -5,14 +5,13 @@ import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_tokens.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_layers.dart';
+import 'package:snap_circuit/game/board/sig_board_light.dart';
 import 'package:snap_circuit/game/board/sig_board_static.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/board/sig_effects.dart';
 import 'package:snap_circuit/game/board/sig_energy.dart';
-import 'package:snap_circuit/game/board/sig_energy_motion.dart';
 import 'package:snap_circuit/game/board/sig_feel.dart';
 import 'package:snap_circuit/game/board/sig_layout.dart';
-import 'package:snap_circuit/game/board/sig_pulses.dart';
 import 'package:snap_circuit/game/board/sig_raster_cache.dart';
 import 'package:snap_circuit/game/board/sig_tile_art.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
@@ -69,7 +68,7 @@ final class SigBoardPainter {
   final SignaturePalette p;
   final SigTileArt tiles;
   final SigDeviceArt devices;
-  final SigPulses _pulses = SigPulses();
+  late final SigBoardLight light = SigBoardLight(p, tiles);
 
   Picture? _tray;
   Rect? _trayFrame;
@@ -136,7 +135,11 @@ final class SigBoardPainter {
         _tile(canvas, l, scene, energy, f, pos);
       }
     }
-    if (f.pulses) _travel(canvas, l, scene, energy, f);
+    if (f.pulses) {
+      light
+        ..travel(canvas, l, scene, energy, f)
+        ..front(canvas, l, scene, energy, f);
+    }
     for (final pos in scene.board.positions) {
       final (lit, flow) = energy.tile(pos, f.now);
       if (flow == null || lit <= 0) continue;
@@ -215,9 +218,14 @@ final class SigBoardPainter {
       r = r.shift(Offset(0, SigFeel.liftAt(r, k)));
     }
     final down = f.pressed[pos] ?? 0;
+    // Phase 18F: a magnetic seat after the turn lands (a 2 % dip that
+    // settles), never an elastic wobble.
+    final landed = f.landings[pos];
+    final settle = landed == null ? 1.0 : 1 - 0.02 * math.sin(math.pi * landed);
     final scale =
         (turn == null ? 1.0 : 1 - 0.045 * math.sin(math.pi * k)) *
-        (1 - 0.06 * down);
+        (1 - 0.07 * down) *
+        settle;
     final angle = tile.orientation * math.pi / 2 - remaining;
     final (lit, flow) = energy.tile(pos, f.now);
     final on = flow != null && lit > 0;
@@ -265,7 +273,10 @@ final class SigBoardPainter {
         scale: scale,
         opacity: lit * flicker,
       );
-      _surge(canvas, scene, f, pos, r, angle, tile.type, colour, flow);
+      light.surge(canvas, scene, f, pos, r, angle, tile.type, colour, flow);
+      if (f.pulses) {
+        light.wave(canvas, scene, energy, f, pos, r, angle, tile.type, colour);
+      }
     }
     if (shake != null) {
       canvas.drawRRect(
@@ -275,54 +286,6 @@ final class SigBoardPainter {
           ..strokeWidth = l.tile * 0.045
           ..color = p.danger.withValues(alpha: 1 - shake),
       );
-    }
-  }
-
-  /// The victory surge: a bright wave that runs once along the circuit in
-  /// flow order, then the circuit stays fully lit.
-  void _surge(
-    Canvas canvas,
-    BoardScene scene,
-    SigFrame f,
-    GridPosition pos,
-    Rect r,
-    double angle,
-    TileType type,
-    Color colour,
-    SigFlow flow,
-  ) {
-    final at = f.celebrateAt;
-    if (at == null || flow.off != null) return;
-    final depth = scene.analysis.flowDepthAt(pos) ?? 0;
-    final d = (f.now - at - depth * SigBoardStatic.surgeStepOf(scene)).abs();
-    final flash = (1 - d / SigBoardStatic.surgeHalf).clamp(0.0, 1.0);
-    if (flash <= 0) return;
-    SigTileArt.blit(
-      canvas,
-      tiles.trackLit(type, colour, r.width),
-      r,
-      angle: angle,
-      opacity: flash * 0.75,
-      paint: Paint()..blendMode = BlendMode.plus,
-    );
-  }
-
-  void _travel(
-    Canvas canvas,
-    SigLayout l,
-    BoardScene scene,
-    SigEnergy energy,
-    SigFrame f,
-  ) {
-    _pulses.sync(scene, l);
-    final fast = f.celebrateAt != null ? 1.6 : 1.0;
-    for (final leg in _pulses.legs) {
-      if (f.turns.containsKey(leg.cell)) continue;
-      final (lit, flow) = energy.tile(leg.cell, f.now);
-      if (flow == null || flow.off != null || lit < 1) continue;
-      final k = SigPulses.progress(leg.depth, f.now - flow.on, speed: fast);
-      if (k == null) continue;
-      SigEnergyMotion.pulse(canvas, p, leg, k, l.tile, f.now);
     }
   }
 
@@ -365,6 +328,8 @@ final class SigBoardPainter {
           channel: r.channel.value,
           lit: lit,
           since: energy.deviceSince(r.id, f.now),
+          offFor: f.pulses ? energy.deviceOffFor(r.id, f.now) : null,
+          calm: !f.pulses,
           time: f.now,
           wrong: wrong,
           celebrate: f.celebrateAt != null && lit > 0.99,

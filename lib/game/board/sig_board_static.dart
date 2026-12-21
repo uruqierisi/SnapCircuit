@@ -68,10 +68,26 @@ abstract final class SigBoardStatic {
     SigFrame f,
   ) {
     if (_surging(scene, f)) return null;
+    final waving = <GridPosition>{};
+    for (final w in energy.waves) {
+      if (f.now - w.at > SigEnergy.waveLife) continue;
+      if (w.complete) {
+        for (final pos in scene.board.positions) {
+          if (energy.tile(pos, f.now).$2?.off == null &&
+              energy.tile(pos, f.now).$2 != null) {
+            waving.add(pos);
+          }
+        }
+      } else {
+        waving.addAll(w.cells);
+      }
+    }
     final changing = <GridPosition>{};
     final states = <int>[];
     for (final pos in scene.board.positions) {
-      final state = _state(scene.board.tileAt(pos), energy, f, pos);
+      final state = waving.contains(pos)
+          ? null
+          : _state(scene.board.tileAt(pos), energy, f, pos);
       if (state == null) {
         changing.add(pos);
         states.add(_changing);
@@ -87,7 +103,7 @@ abstract final class SigBoardStatic {
   /// How a static tile looks, packed in an int; null while it changes.
   static int? _state(Tile tile, SigEnergy energy, SigFrame f, GridPosition p) {
     if (f.turns.containsKey(p) || f.shakes.containsKey(p)) return null;
-    if ((f.pressed[p] ?? 0) > 0) return null;
+    if ((f.pressed[p] ?? 0) > 0 || f.landings.containsKey(p)) return null;
     final (_, flow) = energy.tile(p, f.now);
     var light = 0; // dark
     if (flow != null) {

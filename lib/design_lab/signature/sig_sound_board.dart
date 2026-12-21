@@ -47,6 +47,9 @@ class SigSoundBoard extends StatelessWidget {
     SigSound.labFan => 'Lab: fan spin-up',
     SigSound.labGenerator => 'Lab: generator charge',
     SigSound.labRobot => 'Lab: robot wakes',
+    SigSound.connectLong => 'Long connection arrives',
+    SigSound.powerSurge => 'Power surge (several devices)',
+    SigSound.circuitComplete => 'Circuit complete',
     _ => '${s.device?.label ?? 'Device'} voice',
   };
 

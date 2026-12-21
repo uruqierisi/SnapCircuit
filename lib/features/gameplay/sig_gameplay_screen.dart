@@ -10,6 +10,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_boosters.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_celebrations.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_connection.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_flow.dart';
+import 'package:snap_circuit/features/gameplay/sig_gameplay_input.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_recovery.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
@@ -46,6 +47,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     with
         TickerProviderStateMixin,
         SigGameplayFlow,
+        SigGameplayInput,
         SigGameplaySettle,
         SigGameplayResults,
         SigGameplayBoosters,
@@ -200,9 +202,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     );
   }
 
-  /// The five boosters (GDD §12). The tag above them carries the armed
-  /// booster's instruction, notes and the unlock tutorial; its space is
-  /// always reserved so the board never shifts.
+  /// The five boosters (GDD §12); the tag above them (instructions, notes,
+  /// tutorial) always keeps its space so the board never shifts.
   Widget _tray(SignaturePalette p) {
     final tag = trayTag();
     return Semantics(

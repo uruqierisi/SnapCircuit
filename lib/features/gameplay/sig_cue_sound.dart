@@ -14,6 +14,9 @@ SigSound soundOfCue(SigCue cue, {EnergyKind? kind}) => switch (cue) {
   SigCue.deviceChainHigh => SigSound.deviceChainHigh,
   SigCue.disconnect => SigSound.disconnect,
   SigCue.wrong => SigSound.wrong,
+  SigCue.connectLong => SigSound.connectLong,
+  SigCue.surge => SigSound.powerSurge,
+  SigCue.complete => SigSound.circuitComplete,
 };
 
 /// The connection sound of energy identity [kind] (Phase 18E): Blue

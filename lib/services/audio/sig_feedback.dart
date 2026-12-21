@@ -75,6 +75,12 @@ enum SigSound {
   chargeMilestone('charge_milestone'),
   chargeComplete('charge_complete'),
 
+  // Phase 18F: connection tiers (a long run arriving, several devices
+  // at once, the completing move).
+  connectLong('connect_long'),
+  powerSurge('power_surge'),
+  circuitComplete('circuit_complete'),
+
   // Expansion device voices (Phase 17, D-072): played when the device is
   // collected and when its album card opens, never per board activation.
   chargingStationVoice('dev_charging_station', DeviceModel.chargingStation),
@@ -128,7 +134,13 @@ enum SigSound {
     pylonCharge => SigHaptic.none,
     snap || junction || coin || collect || lockRelease => SigHaptic.selection,
     wheelLand || crateOpen || purchase => SigHaptic.medium,
-    connect || deviceOn || booster || star || retry => SigHaptic.light,
+    connect ||
+    deviceOn ||
+    booster ||
+    star ||
+    retry ||
+    connectLong => SigHaptic.light,
+    powerSurge || circuitComplete => SigHaptic.medium,
     disconnect || wrong || invalid || failure => SigHaptic.medium,
     victory ||
     victoryHard ||

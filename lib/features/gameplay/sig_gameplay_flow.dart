@@ -9,7 +9,6 @@ import 'package:snap_circuit/features/analytics/analytics_providers.dart';
 import 'package:snap_circuit/features/cosmetics/cosmetic_providers.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/gameplay/player_controller.dart';
-import 'package:snap_circuit/features/gameplay/sig_cue_sound.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/features/gameplay/sig_level_energy.dart';
 import 'package:snap_circuit/features/gameplay/tutorial_focus.dart';
@@ -21,7 +20,6 @@ import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/balance_presentation.dart';
 import 'package:snap_circuit/game/levels/level_definition.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
-import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/state/game_session.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
@@ -62,7 +60,7 @@ mixin SigGameplayFlow
   PlayStage stage = PlayStage.loading;
   SettledWin? victory;
 
-  /// The coin counter during a reward presentation (never rolls back).
+  /// The coin counter while a reward is presented (never rolls back).
   final BalanceHold coinHold = BalanceHold();
   bool paused = false;
   bool liftForFailure = false;
@@ -344,47 +342,6 @@ mixin SigGameplayFlow
     final unlocked = _unlocked;
     if (unlocked != null && unlocked != number) {
       scheduleMicrotask(() => start(unlocked));
-    }
-  }
-
-  /// Touch-down: the tile under the finger sinks at once.
-  void pressAt(Offset point) {
-    final g = game;
-    if (g == null || stage != PlayStage.play || paused) return;
-    final p = g.tileAt(point);
-    if (p == null) return;
-    g.press(p);
-    feedback.play(SigSound.tap);
-  }
-
-  void releasePress() => game?.release();
-
-  void tapAt(Offset point) {
-    final g = game;
-    if (g == null || stage != PlayStage.play || paused) return;
-    final p = g.tileAt(point);
-    if (p == null || interceptTap(p)) return;
-    turning = p;
-    final result = controller.act(
-      (player, campaign, config, now) =>
-          player.rotateTile(p, campaign, config, nowMs: now),
-    );
-    turning = null;
-    switch (result) {
-      case PlayerUpdated(:final state):
-        feedback.play(SigSound.rotate);
-        later(SigMotion.rotate * 0.8, () => feedback.play(SigSound.snap));
-        if (lowMovesCue(state.active) case final cue?) {
-          later(SigMotion.rotate, () => feedback.play(cue));
-        }
-      case PlayerRejected(:final reason):
-        g
-          ..release()
-          ..refuse(p);
-        feedback.play(SigSound.invalid);
-        onTapRefused(reason);
-      case null:
-        g.release();
     }
   }
 

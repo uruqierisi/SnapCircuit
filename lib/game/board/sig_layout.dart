@@ -55,7 +55,17 @@ final class SigLayout {
         final room = (usable - span(cols) * t) / 2;
         d = math.min(d, room / reachFactor);
       }
-      return d.clamp(SigGeometry.deviceMin, SigGeometry.deviceMax);
+      // Never below the readable minimum (Phase 18F: devices are
+      // destinations), but never wider than the tile pitch (neighbours
+      // never overlap) nor taller than an edge row can seat.
+      final pitch = t * (1 + SigGeometry.gap);
+      return math.min(
+        math.max(d, SigGeometry.deviceMin),
+        math.min(
+          SigGeometry.deviceMax,
+          math.min(pitch * 0.98, t * (1 + 2 * SigGeometry.trayPad)),
+        ),
+      );
     }
 
     double reach(Direction s, double d) =>

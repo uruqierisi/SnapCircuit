@@ -22,6 +22,7 @@ const pureModules = [
   'economy',
   'energy',
   'events',
+  'feel',
   'generation',
   'levels',
   'progression',

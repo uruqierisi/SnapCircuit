@@ -40,9 +40,9 @@ abstract final class SigGeometry {
   static const double boardWidthFloor = 0.86;
 
   /// Device box relative to the tile, and its limits in dp.
-  static const double device = 0.6;
-  static const double deviceMin = 32;
-  static const double deviceMax = 54;
+  static const double device = 0.8;
+  static const double deviceMin = 40;
+  static const double deviceMax = 72;
 
   /// Device centre beyond the frame edge, and its visual half-extent, as
   /// fractions of the device box. The inner edge overlaps only the tray
@@ -62,7 +62,7 @@ abstract final class SigGeometry {
 abstract final class SigMotion {
   /// Quarter turn: immediate start, smooth deceleration, a small magnetic
   /// overshoot (≈ 2 %) and an exact settle.
-  static const Duration rotate = Duration(milliseconds: 190);
+  static const Duration rotate = Duration(milliseconds: 150);
 
   /// How long a booster note stays above the tray.
   static const Duration note = Duration(milliseconds: 2600);
@@ -71,7 +71,7 @@ abstract final class SigMotion {
   static const Duration press = Duration(milliseconds: 90);
 
   /// Energy front speed through the circuit.
-  static const Duration perTile = Duration(milliseconds: 55);
+  static const Duration perTile = Duration(milliseconds: 62);
 
   /// Travelling pulses along powered conductors: one tile per beat.
   static const Duration pulse = Duration(milliseconds: 150);

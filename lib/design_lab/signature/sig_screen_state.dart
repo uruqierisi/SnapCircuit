@@ -144,6 +144,9 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
     SigCue.deviceChainHigh => SigSound.deviceChainHigh,
     SigCue.disconnect => SigSound.disconnect,
     SigCue.wrong => SigSound.wrong,
+    SigCue.connectLong => SigSound.connectLong,
+    SigCue.surge => SigSound.powerSurge,
+    SigCue.complete => SigSound.circuitComplete,
   });
 
   int get stars => scene.solved
