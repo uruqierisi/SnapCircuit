@@ -11,6 +11,7 @@ import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/levels/levels.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
@@ -47,6 +48,7 @@ abstract final class SaveCodec {
     'purchases': state.purchases.toJson(),
     'rewards': state.rewards.toJson(),
     'cosmetics': state.cosmetics.toJson(),
+    'overcharge': state.overcharge.toJson(),
     'active': switch (state.active) {
       final session? => encodeSession(session),
       null => null,
@@ -82,6 +84,7 @@ abstract final class SaveCodec {
       'purchases',
       'rewards',
       'cosmetics',
+      'overcharge',
       'active',
     });
     final p = r.object('progress', const {
@@ -162,6 +165,10 @@ abstract final class SaveCodec {
       'save.cosmetics',
       () => CosmeticsState.fromJson(r.map('cosmetics')),
     );
+    final overcharge = _guardFormat(
+      'save.overcharge',
+      () => OverchargeState.fromJson(r.map('overcharge')),
+    );
     final active = r.raw('active');
     final session = active == null ? null : _decodeSession(active, campaign);
     return (
@@ -179,6 +186,7 @@ abstract final class SaveCodec {
         purchases: purchases,
         rewards: rewards,
         cosmetics: cosmetics,
+        overcharge: overcharge,
       ),
       discardedAttempt: active != null && session == null,
     );

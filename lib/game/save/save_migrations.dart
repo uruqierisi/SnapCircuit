@@ -4,7 +4,7 @@ import 'package:snap_circuit/game/progression/device_unlocks.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
 
 /// Current save document version (TDD §7).
-const int currentSaveVersion = 11;
+const int currentSaveVersion = 12;
 
 /// Upgrades a save document from version `v` to `v + 1`.
 typedef SaveMigration = Map<String, Object?> Function(Map<String, Object?>);
@@ -22,6 +22,7 @@ const Map<int, SaveMigration> saveMigrations = {
   8: _v8ToV9,
   9: _v9ToV10,
   10: _v10ToV11,
+  11: _v11ToV12,
 };
 
 /// v2 (Phase 6, D-056): owned boosters, and per-attempt Shuffle and
@@ -212,3 +213,16 @@ Map<String, Object?> _v10ToV11(Map<String, Object?> json) {
         : progress,
   };
 }
+
+/// v12 (Phase 18F): the OVERCHARGE win streak. Earlier players start
+/// without a streak; nothing else changes (rewarded stars, balances and
+/// the attempt in progress are kept exactly).
+Map<String, Object?> _v11ToV12(Map<String, Object?> json) => {
+  ...json,
+  'overcharge': const <String, Object?>{
+    'streak': 0,
+    'best': 0,
+    'grantDay': null,
+    'grantsToday': 0,
+  },
+};

@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
 
 import '../game/progression/player_fixtures.dart';
+import '../helpers/pump_app.dart';
 import '../game/save/save_fixtures.dart';
 import 'fake_save_store.dart';
 
@@ -70,5 +73,17 @@ void main() {
     expect(result.source, SaveLoadSource.primary);
     expect(result.discardedAttempt, isTrue);
     expect(result.state.active, isNull);
+  });
+
+  test('a v11 private-reset save loads as itself after the v12 upgrade, '
+      'never as a new player', () async {
+    store.primary = File(
+      'test/fixtures/saves/v11_reset_rewarded_mid_attempt.json',
+    ).readAsStringSync();
+    final result = await repo.load(bundledCampaign());
+    expect(result.source, SaveLoadSource.primary);
+    expect(store.quarantined, isEmpty);
+    expect(result.state.progress.rewardedStars, isNotEmpty);
+    expect(result.state.active, isNotNull);
   });
 }

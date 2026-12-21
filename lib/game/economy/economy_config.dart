@@ -1,5 +1,6 @@
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/daily_reward.dart';
+import 'package:snap_circuit/game/economy/overcharge_config.dart';
 
 /// A coin-priced pack of [count] boosters of one type.
 final class StorePack {
@@ -82,6 +83,7 @@ final class EconomyConfig {
         price: 90,
       ),
     ],
+    this.overcharge = OverchargeConfig.standard,
   });
 
   /// GDD v1.0 defaults; version 2 shortens life regeneration to 3 minutes
@@ -123,6 +125,9 @@ final class EconomyConfig {
   /// Energy Store booster packs, coins only (Phase 8, D-059). Provisional:
   /// about 10 % below buying each use in a level.
   final List<StorePack> storePacks;
+
+  /// OVERCHARGE win-streak grants (Phase 18F; disabled by default).
+  final OverchargeConfig overcharge;
 
   /// Coins for a win with [stars] when the best previous result was
   /// [previousBest] stars (0 = never completed). Replays pay only for new

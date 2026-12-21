@@ -12,6 +12,7 @@ import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/milestones/milestones.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
@@ -37,6 +38,7 @@ void main() {
   const v9Path = 'test/fixtures/saves/v9_rewards_mid_attempt.json';
   const v10Path = 'test/fixtures/saves/v10_cosmetics_mid_attempt.json';
   const v11Path = 'test/fixtures/saves/v11_reset_rewarded_mid_attempt.json';
+  const v12Path = 'test/fixtures/saves/v12_overcharge_mid_attempt.json';
 
   Map<String, Object?> json() =>
       jsonDecode(SaveCodec.encodeText(midAttemptPlayer()))
@@ -195,16 +197,62 @@ void main() {
     expect(SaveCodec.encode(loaded.state), migrateSave(before));
   });
 
-  test('the committed v11 fixture decodes and re-encodes identically', () {
+  test('the committed v11 fixture (a private-reset save) migrates to v12 '
+      'keeping everything, with no streak', () {
     final text = File(v11Path).readAsStringSync();
     final loaded = SaveCodec.decodeText(text, campaign);
+    expect(loaded.discardedAttempt, isFalse);
+    expect(loaded.state.active, isNotNull, reason: 'attempt kept');
     expect(loaded.state.progress.rewardedStars, {
       'c001': 3,
       'c002': 3,
       'c003': 2,
     });
     expect(loaded.state.progress.rewardBaseline('c003'), 2);
+    expect(loaded.state.overcharge, OverchargeState.empty);
+    final before = jsonDecode(text) as Map<String, Object?>;
+    final after = SaveCodec.encode(loaded.state);
+    expect(after, migrateSave(before));
+    expect(after['saveVersion'], 12);
+    for (final key in before.keys) {
+      if (key == 'saveVersion') continue;
+      expect(after[key], before[key], reason: '$key changed by migration');
+    }
+  });
+
+  test('the committed v12 fixture decodes and re-encodes identically', () {
+    final text = File(v12Path).readAsStringSync();
+    final loaded = SaveCodec.decodeText(text, campaign);
+    expect(
+      loaded.state.overcharge,
+      const OverchargeState(
+        streak: 3,
+        best: 4,
+        grantDay: 20800,
+        grantsToday: 1,
+      ),
+    );
+    expect(loaded.state.overcharge.stage, 3);
     expect(SaveCodec.encode(loaded.state), jsonDecode(text));
+  });
+
+  test('an invalid streak is reported at its path, never reset', () {
+    final json =
+        jsonDecode(File(v12Path).readAsStringSync()) as Map<String, Object?>;
+    for (final bad in <Object?>[
+      null,
+      <String, Object?>{},
+      {'streak': -1, 'best': 0, 'grantDay': null, 'grantsToday': 0},
+      {'streak': 4, 'best': 2, 'grantDay': null, 'grantsToday': 0},
+      {'streak': 1, 'best': 1, 'grantDay': 'x', 'grantsToday': 0},
+      {'streak': 1, 'best': 1, 'grantDay': null, 'grantsToday': 0, 'x': 1},
+    ]) {
+      expect(
+        () => SaveCodec.decode({...json, 'overcharge': bad}, campaign),
+        failsAt('save.overcharge'),
+        reason: '$bad',
+      );
+    }
   });
 
   test('invalid rewarded stars are reported at their path', () {

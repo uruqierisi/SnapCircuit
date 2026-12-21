@@ -3,6 +3,7 @@ import 'package:snap_circuit/game/ads/ad_state.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetics_state.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/purchases/purchase_ledger.dart';
 import 'package:snap_circuit/game/save/save_format_exception.dart';
@@ -15,7 +16,7 @@ void main() {
   });
 
   test('v1 → v2 adds an empty inventory and zero booster counters', () {
-    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(saveMigrations.keys, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     final idle = migrateSave({'saveVersion': 1, 'active': null}, target: 2);
     expect(idle, {
       'saveVersion': 2,
@@ -144,4 +145,25 @@ void main() {
     );
     expect(() => migrateSave({}), throwsA(isA<SaveFormatException>()));
   });
+
+  test(
+    'v11 → v12 adds an empty OVERCHARGE streak and changes nothing else',
+    () {
+      final v11 = <String, Object?>{
+        'saveVersion': 11,
+        'progress': {
+          'unlockedLevel': 4,
+          'bestStars': {'c001': 3},
+          'attemptCounter': 9,
+          'rewardedStars': {'c001': 3, 'c002': 3},
+        },
+        'active': {'undosUsed': 1},
+      };
+      final up = migrateSave(v11, target: 12);
+      expect(up['saveVersion'], 12);
+      expect(up['overcharge'], OverchargeState.empty.toJson());
+      expect(up['progress'], v11['progress']);
+      expect(up['active'], v11['active']);
+    },
+  );
 }

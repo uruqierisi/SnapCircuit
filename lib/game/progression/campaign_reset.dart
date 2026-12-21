@@ -27,6 +27,7 @@ abstract final class CampaignReset {
     'purchases',
     'rewards',
     'cosmetics',
+    'overcharge',
   ];
 
   /// [player] with its campaign restarted from level 1.
@@ -63,6 +64,7 @@ abstract final class CampaignReset {
       purchases: player.purchases,
       rewards: player.rewards,
       cosmetics: player.cosmetics,
+      overcharge: player.overcharge,
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/events/events_state.dart';
 import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/daily_state.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_daily.dart';
 import 'package:snap_circuit/game/progression/player_profile.dart';
 import 'package:snap_circuit/game/progression/player_rejection.dart';
@@ -29,6 +30,7 @@ final class SettledWin extends Settlement {
     required this.previousBest,
     required this.coins,
     this.rewardedBefore = 0,
+    this.streak,
   });
   final int stars;
   final int previousBest;
@@ -36,6 +38,9 @@ final class SettledWin extends Settlement {
 
   /// Stars this level was paid for before a campaign reset (D-098).
   final int rewardedBefore;
+
+  /// What the win did to the OVERCHARGE streak (Phase 18F).
+  final StreakStep? streak;
 }
 
 final class SettledFailure extends Settlement {
@@ -79,6 +84,7 @@ final class PlayerState {
     PurchaseLedger? purchases,
     RewardsState? rewards,
     CosmeticsState? cosmetics,
+    this.overcharge = OverchargeState.empty,
   }) : celebrated = Set.unmodifiable(celebrated),
        purchases = purchases ?? PurchaseLedger.empty,
        rewards = rewards ?? RewardsState.empty,
@@ -133,6 +139,9 @@ final class PlayerState {
 
   /// Owned and equipped cosmetics (Phase 17.9, D-073).
   final CosmeticsState cosmetics;
+
+  /// The OVERCHARGE win streak (Phase 18F, save v12).
+  final OverchargeState overcharge;
 
   /// The attempt in progress (or finished but not yet settled), if any.
   final GameSession? active;
@@ -192,10 +201,14 @@ final class PlayerState {
   /// Applies a finished attempt exactly once: a win records stars and pays
   /// the reward, a failure costs one life, an abandon costs nothing. The
   /// attempt is cleared in the same state, so settling twice is impossible.
+  ///
+  /// [day] is the player's local day, for the streak's daily grant cap;
+  /// without it the streak still counts but grants nothing.
   PlayerOutcome settle(
     Campaign campaign,
     EconomyConfig config, {
     required int nowMs,
+    int? day,
   }) {
     final session = active;
     if (session == null || !session.phase.isTerminal) {
@@ -214,13 +227,22 @@ final class PlayerState {
       purchases: purchases,
       rewards: rewards,
       cosmetics: cosmetics,
+      overcharge: overcharge,
     );
     final challengeDay = DailyIds.dayOf(session.levelId);
     switch (session.phase) {
       case Won(:final stars) when challengeDay != null:
         return _settleChallengeWin(config, challengeDay, stars, nowMs, cleared);
       case Won(:final stars):
-        return _settleWin(campaign, config, session, stars, nowMs, cleared);
+        return _settleWin(
+          campaign,
+          config,
+          session,
+          stars,
+          nowMs,
+          cleared,
+          day,
+        );
       case Failed() when challengeDay != null:
         // The daily challenge is a free bonus: losing it costs no life.
         return PlayerUpdated(
@@ -239,11 +261,18 @@ final class PlayerState {
           cleared.copyWith(
             lives: spent ?? lives,
             profile: profile.withStats(profile.stats.failed()),
+            overcharge: _streak(config, StreakEvent.loss).state,
           ),
           const SettledFailure(),
         );
       case Abandoned():
-        return PlayerUpdated(cleared, const SettledAbandon());
+        final event = session.movesUsed > 0
+            ? StreakEvent.abandonAfterMoves
+            : StreakEvent.abandonUntouched;
+        return PlayerUpdated(
+          cleared.copyWith(overcharge: _streak(config, event).state),
+          const SettledAbandon(),
+        );
       case Playing() || Paused() || OutOfMoves():
         return const PlayerRejected(PlayerRejection.nothingToSettle);
     }
@@ -256,6 +285,7 @@ final class PlayerState {
     int stars,
     int nowMs,
     PlayerState cleared,
+    int? day,
   ) {
     final level = campaign.byId(session.levelId);
     if (level == null) {
@@ -279,9 +309,17 @@ final class PlayerState {
       );
       if (outcome is WalletApplied) nextWallet = outcome.wallet;
     }
+    final streak = _streak(
+      config,
+      previousBest == 0 ? StreakEvent.firstClear : StreakEvent.neutral,
+      day: day,
+    );
+    final grant = streak.grant;
     return PlayerUpdated(
       cleared.copyWith(
         wallet: nextWallet,
+        overcharge: streak.state,
+        inventory: grant == null ? null : inventory.add(grant, 1),
         profile: profile.withStats(
           profile.stats.won(nextWallet == wallet ? 0 : coins),
         ),
@@ -297,9 +335,13 @@ final class PlayerState {
         previousBest: previousBest,
         coins: coins,
         rewardedBefore: progress.rewardedStars[level.id] ?? 0,
+        streak: streak,
       ),
     );
   }
+
+  StreakStep _streak(EconomyConfig config, StreakEvent event, {int? day}) =>
+      overcharge.after(event, config: config.overcharge, day: day);
 
   /// A daily challenge win: its reward once per day (Phase 9, D-061), no
   /// campaign stars or progress.
@@ -335,6 +377,7 @@ final class PlayerState {
     PurchaseLedger? purchases,
     RewardsState? rewards,
     CosmeticsState? cosmetics,
+    OverchargeState? overcharge,
   }) => PlayerState(
     progress: progress ?? this.progress,
     wallet: wallet ?? this.wallet,
@@ -349,5 +392,6 @@ final class PlayerState {
     purchases: purchases ?? this.purchases,
     rewards: rewards ?? this.rewards,
     cosmetics: cosmetics ?? this.cosmetics,
+    overcharge: overcharge ?? this.overcharge,
   );
 }
