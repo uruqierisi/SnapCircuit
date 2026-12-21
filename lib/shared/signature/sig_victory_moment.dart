@@ -122,51 +122,76 @@ class SigVictoryMoment extends StatelessWidget {
       SigMomentTimeline.streakStart,
       SigMomentTimeline.streakLength,
     );
+    final detailsText = details.isEmpty
+        ? null
+        : Opacity(
+            opacity: appear,
+            child: Text(
+              details,
+              textAlign: TextAlign.center,
+              style: SigType.label.copyWith(color: p.textMuted),
+            ),
+          );
+    final below = [
+      if (primary != null) ?detailsText,
+      if (world case final step?)
+        SigVictoryWorld(
+          palette: p,
+          step: step,
+          k: _k(SigVictoryWorld.start, SigVictoryWorld.length),
+        ),
+      if (streak.streak > 0 || before > 0)
+        SigOverchargeMeter(
+          palette: p,
+          stage: streak.stage,
+          before: before,
+          fill: fill,
+          grant: grant,
+          capped: capped,
+        ),
+    ];
     return IgnorePointer(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (primary != null)
             _Banner(p: p, moment: primary, k: appear)
-          else if (details.isNotEmpty)
-            Opacity(
-              opacity: appear,
-              child: Text(
-                details,
-                style: SigType.label.copyWith(color: p.textMuted),
-              ),
-            ),
-          if (primary != null && details.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Space.xs),
-              child: Opacity(
-                opacity: appear,
-                child: Text(
-                  details,
-                  style: SigType.label.copyWith(color: p.textMuted),
-                ),
-              ),
-            ),
-          if (world case final step?) ...[
-            const SizedBox(height: Space.sm),
-            SigVictoryWorld(
-              palette: p,
-              step: step,
-              k: _k(SigVictoryWorld.start, SigVictoryWorld.length),
-            ),
-          ],
-          if (streak.streak > 0 || before > 0) ...[
-            const SizedBox(height: Space.sm),
-            SigOverchargeMeter(
-              palette: p,
-              stage: streak.stage,
-              before: before,
-              fill: fill,
-              grant: grant,
-              capped: capped,
-            ),
+          else if (detailsText != null)
+            _Plate(p: p, k: appear, children: [detailsText]),
+          if (below.isNotEmpty) ...[
+            const SizedBox(height: Space.xs),
+            _Plate(p: p, k: appear, children: below),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A quiet backing behind the moment's smaller lines, so they stay
+/// readable over a busy board and its devices (Phase 18F runtime check).
+class _Plate extends StatelessWidget {
+  const _Plate({required this.p, required this.k, required this.children});
+
+  final SignaturePalette p;
+  final double k;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.md,
+        vertical: Space.xs,
+      ),
+      decoration: BoxDecoration(
+        color: p.surface.withValues(alpha: 0.9 * k),
+        borderRadius: BorderRadius.circular(SigRadii.chip),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.xs,
+        children: children,
       ),
     );
   }
