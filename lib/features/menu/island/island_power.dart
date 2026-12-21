@@ -65,10 +65,10 @@ abstract final class IslandPowerSpots {
   ];
 }
 
-/// The Living World layer of the Home island (Phase 18F §12): objects of
-/// the current world that have no power yet are dimmed, and the objects
-/// that do (as [power] says, from real campaign progress) carry light and
-/// energy. Drawn between the island art and its buildings.
+/// The animated Living World layer of the Home island (Phase 18F §12):
+/// the objects [power] switched on (from real campaign progress) carry
+/// light and energy. The unpowered ones are dimmed by the static
+/// [IslandShadePainter] below it.
 class IslandPowerPainter extends CustomPainter {
   IslandPowerPainter({
     required this.time,
@@ -95,79 +95,35 @@ class IslandPowerPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     Offset at(Offset f) => Offset(f.dx * w, f.dy * h);
-    final off = Paint()..color = ArtTones.unlit.withValues(alpha: 0.72);
     final pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 2.4);
 
-    // Unpowered painted lights go dark.
-    for (final (i, f) in IslandSpots.rimLights.indexed) {
-      if (rimLit(power, i)) continue;
-      final half = IslandPowerSpots.rimHalf[i];
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: at(f),
-            width: half.width * 2 * w,
-            height: half.height * 2 * h,
-          ),
-          Radius.circular(half.shortestSide * w),
-        ),
-        off,
-      );
-    }
-    for (final (i, f) in IslandSpots.lamps.indexed) {
-      if (lampLit(power, i)) continue;
-      canvas.drawCircle(at(f), IslandPowerSpots.lampRadius * w, off);
-    }
-    if (!power.powers(WorldPart.coil)) {
-      final c = at(IslandSpots.coil);
-      canvas
-        ..drawOval(
-          Rect.fromCenter(
-            center: c,
-            width: IslandSpots.coilHalf.width * 2.1 * w,
-            height: IslandSpots.coilHalf.height * 2.1 * h,
-          ),
-          Paint()..color = ArtTones.unlit.withValues(alpha: 0.62),
-        )
-        ..drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: at(IslandPowerSpots.reactorBase),
-              width: IslandPowerSpots.reactorBaseHalf.width * 2 * w,
-              height: IslandPowerSpots.reactorBaseHalf.height * 2 * h,
-            ),
-            Radius.circular(IslandPowerSpots.reactorBaseHalf.width * w),
-          ),
-          off,
-        );
-    }
-    if (!power.powers(WorldPart.beacon)) {
-      canvas.drawCircle(
-        at(IslandSpots.beacon),
-        IslandPowerSpots.beaconRadius * w,
-        off,
-      );
-    }
-
     // Powered objects: energy along real paths.
-    final energy = Paint()
+    // A soft halo stroke under a bright core stroke: the glow without a
+    // per-frame blur (Phase 18F performance pass).
+    final halo = Paint()
+      ..color = ArtTones.energy.withValues(alpha: 0.18 + 0.12 * pulse)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = w * 0.014;
+    final core = Paint()
       ..color = ArtTones.energy.withValues(alpha: 0.55 + 0.3 * pulse)
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = w * 0.006
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.003);
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = w * 0.005;
+    void glowCircle(Offset c, double r) => canvas
+      ..drawCircle(c, r, halo)
+      ..drawCircle(c, r, core);
+    void glowLine(Offset a, Offset b) => canvas
+      ..drawLine(a, b, halo)
+      ..drawLine(a, b, core);
     if (power.powers(WorldPart.emblem)) {
-      canvas
-        ..drawCircle(
-          at(IslandPowerSpots.emblem),
-          IslandPowerSpots.emblemRadius * w,
-          energy,
-        )
-        ..drawLine(
-          at(IslandPowerSpots.traceTop),
-          at(IslandPowerSpots.traceBottom),
-          energy,
-        );
+      glowCircle(
+        at(IslandPowerSpots.emblem),
+        IslandPowerSpots.emblemRadius * w,
+      );
+      glowLine(at(IslandPowerSpots.traceTop), at(IslandPowerSpots.traceBottom));
     }
     if (power.powers(WorldPart.district)) {
       // Traces run from the emblem to each lamp, a pulse travelling out.
@@ -183,12 +139,11 @@ class IslandPowerPainter extends CustomPainter {
             ..strokeCap = StrokeCap.round,
         );
         final k = (t / 1.6) % 1.0;
-        canvas.drawCircle(
+        _soft(
+          canvas,
           Offset.lerp(from, to, k) ?? from,
-          w * 0.006,
-          Paint()
-            ..color = ArtTones.spark.withValues(alpha: 0.9 * (1 - k))
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.004),
+          w * 0.012,
+          ArtTones.spark.withValues(alpha: 0.9 * (1 - k)),
         );
       }
     }
@@ -200,10 +155,10 @@ class IslandPowerPainter extends CustomPainter {
     ].indexed) {
       if (!power.powers(part)) continue;
       final pad = IslandPowerSpots.pads[i];
-      canvas.drawPath(
-        Path()..addPolygon([for (final c in pad) at(c)], true),
-        energy,
-      );
+      final border = Path()..addPolygon([for (final c in pad) at(c)], true);
+      canvas
+        ..drawPath(border, halo)
+        ..drawPath(border, core);
     }
     if (power.powers(WorldPart.waterfalls)) {
       for (final r in IslandSpots.waterfalls) {
@@ -214,18 +169,25 @@ class IslandPowerPainter extends CustomPainter {
           r.bottom * h,
         );
         final y = rect.top + rect.height * ((t / 2.2) % 1.0);
-        canvas.drawOval(
-          Rect.fromCenter(
-            center: Offset(rect.center.dx, y),
-            width: rect.width * 1.6,
-            height: rect.width * 1.2,
-          ),
-          Paint()
-            ..color = ArtTones.energy.withValues(alpha: night ? 0.5 : 0.35)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, rect.width * 0.5),
+        _soft(
+          canvas,
+          Offset(rect.center.dx, y),
+          rect.width * 1.1,
+          ArtTones.energy.withValues(alpha: night ? 0.5 : 0.35),
         );
       }
     }
+  }
+
+  /// A soft round glow: a radial gradient, far cheaper than a blur.
+  static void _soft(Canvas canvas, Offset c, double r, Color colour) {
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(colors: [colour, colour.withValues(alpha: 0)])
+            .createShader(Rect.fromCircle(center: c, radius: r)),
+    );
   }
 
   @override

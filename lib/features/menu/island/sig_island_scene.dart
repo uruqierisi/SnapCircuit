@@ -13,6 +13,7 @@ import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
 import 'package:snap_circuit/features/menu/island/island_life.dart';
 import 'package:snap_circuit/features/menu/island/island_power.dart';
+import 'package:snap_circuit/features/menu/island/island_shade.dart';
 import 'package:snap_circuit/features/menu/island/world_spots.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 
@@ -126,16 +127,19 @@ class _SigIslandSceneState extends State<SigIslandScene>
                     power: widget.progress.power,
                     time: _time,
                   ),
-                  child: Image(
-                    image: _art(
-                      ResizeImage(
-                        AssetImage(ArtAssets.world(widget.progress.world)),
-                        width: (w * 0.22 * 2).round(),
+                  child: RepaintBoundary(
+                    // The image stays cached while the landmarks pulse.
+                    child: Image(
+                      image: _art(
+                        ResizeImage(
+                          AssetImage(ArtAssets.world(widget.progress.world)),
+                          width: (w * 0.22 * 2).round(),
+                        ),
                       ),
+                      width: w * 0.22,
+                      opacity: AlwaysStoppedAnimation(widget.dark ? 0.7 : 0.85),
+                      gaplessPlayback: true,
                     ),
-                    width: w * 0.22,
-                    opacity: AlwaysStoppedAnimation(widget.dark ? 0.7 : 0.85),
-                    gaplessPlayback: true,
                   ),
                 ),
               ),
@@ -154,6 +158,17 @@ class _SigIslandSceneState extends State<SigIslandScene>
                   children: [
                     Positioned.fill(
                       child: RepaintBoundary(child: _island(size)),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: IslandShadePainter(
+                              power: widget.progress.power,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     Positioned.fill(
                       child: IgnorePointer(

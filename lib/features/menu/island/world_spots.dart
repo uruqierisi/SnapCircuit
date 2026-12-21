@@ -205,12 +205,18 @@ class WorldSpotsPainter extends CustomPainter {
       final beat = 0.5 + 0.5 * math.sin(time.value * 2.4 + i * 1.3);
       final c = Offset(f.dx * w, f.dy * size.height);
       canvas
+        // A radial gradient instead of a blur: same soft halo, a fraction
+        // of the cost on every frame (Phase 18F performance pass).
         ..drawCircle(
           c,
-          w * 0.07,
+          w * 0.11,
           Paint()
-            ..color = ArtTones.energy.withValues(alpha: 0.28 + 0.22 * beat)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, w * 0.04),
+            ..shader = RadialGradient(
+              colors: [
+                ArtTones.energy.withValues(alpha: 0.28 + 0.22 * beat),
+                ArtTones.energy.withValues(alpha: 0),
+              ],
+            ).createShader(Rect.fromCircle(center: c, radius: w * 0.11)),
         )
         ..drawCircle(
           c,
