@@ -14,8 +14,8 @@ Total requirements: 182
 - COMPLETE: 16
 - IMPLEMENTED: 12
 - IN PROGRESS: 2
-- NOT STARTED: 71
-- TESTED: 71
+- NOT STARTED: 68
+- TESTED: 74
 - VISUALLY VERIFIED: 10
 
 ## Matrix
@@ -134,9 +134,9 @@ Total requirements: 182
 | 18F-OHMI-007 | 13 | Win streak rising energy and distinct Overcharge reaction; world progression reaction | P1 | TESTED | OhmiState energized (stage>=3), victoryVariant OVERCHARGED/milestone Ohmi reactions | ohmi_mood_test, victory_variant_test | — | — | — | — |
 | 18F-OHMI-008 | 13 | No constant interruptions, never covers board elements, few text bubbles, cooldowns | P1 | TESTED | lib/game/feel/ohmi_mood.dart (pure), lib/features/gameplay/sig_gameplay_ohmi.dart, sig_play_layout.dart companion | test/game/feel/ohmi_mood_test.dart, test/features/gameplay/gameplay_ohmi_test.dart | pending after recording | — | — | — |
 | 18F-OHMI-009 | 13 | Reference-conditioned pose generation if available; else layered animation from approved art; document missing poses; never misrepresent | P2 | COMPLETE | — | — | — | — | no reference-conditioned generator; approved poses + eyes; missing poses documented in KNOWN_ISSUES | — |
-| 18F-AUDIO-001 | 14 | Audit existing in-game audio | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-002 | 14.1 | Improved tile press, rotation, snap, connection, long connection, junction, device activation, multi-device, discharge | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F-AUDIO-003 | 14.1 | Improved low moves, final move, booster, star impact, coin collection, victory, Perfect, Clutch | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-AUDIO-001 | 14 | Audit existing in-game audio | P1 | TESTED | docs/PHASE18F_AUDIO.md (measured levels), sig_feedback.dart, generate_sfx_18f.py | sig_feedback_live_test, signature_sound_test, energy_sound_test | device audio in after/showcase clips | — | — | — |
+| 18F-AUDIO-002 | 14.1 | Improved tile press, rotation, snap, connection, long connection, junction, device activation, multi-device, discharge | P1 | TESTED | docs/PHASE18F_AUDIO.md (measured levels), sig_feedback.dart, generate_sfx_18f.py | sig_feedback_live_test, signature_sound_test, energy_sound_test | device audio in after/showcase clips | — | — | — |
+| 18F-AUDIO-003 | 14.1 | Improved low moves, final move, booster, star impact, coin collection, victory, Perfect, Clutch | P1 | TESTED | docs/PHASE18F_AUDIO.md (measured levels), sig_feedback.dart, generate_sfx_18f.py | sig_feedback_live_test, signature_sound_test, energy_sound_test | device audio in after/showcase clips | — | — | — |
 | 18F-AUDIO-004 | 14.1 | Streak progression, Overcharge, building activation, sector/world restoration, campaign completion sounds | P1 | IMPLEMENTED | streak_step, world_light (new); moment_overcharged; sector_complete/world_complete (18D) | signature_sound_test | — | — | — | — |
 | 18F-AUDIO-005 | 14.1 | Multiple subtle variations for frequent sounds; no random pitch; identities distinguishable; musical intervals | P1 | TESTED | sig_feedback.dart variants + fixed rotation; generate_sfx_18f.py tap/rotate/snap _2/_3 (same RMS) | sig_feedback_live_test (rotation), signature_sound_test (all variant files) | — | — | — | — |
 | 18F-AUDIO-006 | 14.2 | Original music: Home (welcoming), Gameplay (calm loop), Difficult (tension layer), Low moves (restrained rhythm), Victory (resolution), World complete (richer) | P1 | TESTED | tool/audio/generate_music_18f.py, assets/audio/music/layer_*.ogg, lib/services/audio/music_scene.dart, music_player.dart LayeredMusic, lib/shared/audio/music_scope.dart, sig_gameplay_music.dart | test/services/music_scene_test.dart, test/app/music_test.dart | pending emulator audio capture | — | victory resolution = existing victory stings; world complete = existing world_complete sting | — |

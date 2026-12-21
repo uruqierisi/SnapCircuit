@@ -52,7 +52,9 @@ final class MusicScene {
     return duck *
         switch (layer) {
           MusicLayer.base => 1.0,
-          MusicLayer.home => home ? 0.9 : 0,
+          // Measured: the melody stem is 3.7 LU louder than the bed; 0.55
+          // keeps Home about 2 dB above play, warm without a level jump.
+          MusicLayer.home => home ? 0.55 : 0,
           MusicLayer.tension => !home && difficult ? 0.75 : 0,
           MusicLayer.pulse => !home && lowMoves ? 0.7 : 0,
         };
