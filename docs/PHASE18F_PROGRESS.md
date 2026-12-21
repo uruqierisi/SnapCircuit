@@ -70,12 +70,25 @@ Decisions: `docs/PHASE18F_DECISIONS.md`. Known issues:
   `sc_discovery` footage from before the failure is black after 54 s and
   must be re-recorded.
 
+- Perf (0265d45, f230bf4, F-17): island shading cached, blur-free glows,
+  idle painters stop ticking. Capture size 1280 px for real ≥ 30 fps
+  (F-16). Retry no longer repeats the discovery greeting (0a61095).
+- QA launcher (7a46f55, F-18): `lib/qa/qa_main.dart` over the shared
+  `productionOverrides`; release isolation test.
+- Docs written: ELECTRICITY, LIVING_WORLD, DEVICE_CHECKLIST. Version
+  0.1.2+3.
+- Final evidence run on `build/qa_apk/qa_final18f_f230bf4.apk`
+  (`build/phase18f/tools/record_final.sh` → `after_final/`,
+  `showcase_final/`, `fresh_player_final/`).
+- The emulator's base app is the b03d404 release over the real v11
+  private-reset save from the 18E maintenance chain (level 1 after the
+  reset from 347): the upgrade test uses it as is.
+
 ## Next step
 
-1. Re-record `sc_discovery`; check the fresh-session recording; MANIFEST and
-   contact sheets for fresh_player/showcase; assemble the 3–5 min showcase.
-2. Group H: performance (frame stats from the clips + host), regression and
-   migration tests review, emulator integration tests.
-3. Group I: release APK (versionCode 3) + QA APK, signing vs b03d404, v11
-   private-reset upgrade on the emulator, printed owner commands; §25 docs,
-   ZIP, three review passes, FINAL_COMPLIANCE.
+1. When the final run ends: check clips (black/freeze/fps), sheets,
+   MANIFEST, showcase assembly, listening copies.
+2. Upgrade test on the emulator base app (screens before/after), release
+   APK + QA APK (`lib/qa/qa_main.dart`), signing vs b03d404, libapp scan.
+3. PERFORMANCE, QA, REPORT docs; matrix reconciliation; three review
+   passes; FINAL_COMPLIANCE; review ZIP; remove the before worktree.
