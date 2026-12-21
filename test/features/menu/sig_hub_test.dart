@@ -13,11 +13,13 @@ import 'package:snap_circuit/features/menu/lab/sig_lab_scene.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
@@ -200,4 +202,45 @@ void main() {
     expect(live.time.value, before);
     expect(find.text('Created by elevateurbox.com'), findsNothing);
   });
+
+  for (final size in const [Size(320, 568), Size(393, 851)]) {
+    testWidgets('Home shows the OVERCHARGE stage once there was a streak, '
+        'without overflow at ${size.width.toInt()} dp', (tester) async {
+      tester.view
+        ..physicalSize = size * 3
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      Widget hub(OverchargeState s) => MaterialApp(
+        home: SigHomeHub(
+          palette: SignaturePalette.darkMode,
+          still: true,
+          streak: s,
+          data: (
+            progress: ProgressView.of(
+              ProgressState(unlockedLevel: 4, bestStars: {}),
+              bundledCampaign(),
+            ),
+            lives: 5,
+            millisUntilNext: null,
+            coins: 200,
+            level: 4,
+          ),
+          onPlay: () {},
+          onSettings: () {},
+          journey: const SizedBox(height: 120),
+        ),
+      );
+      await tester.pumpWidget(hub(OverchargeState.empty));
+      await pumpFrames(tester);
+      expect(find.byType(SigOverchargeMeter), findsNothing);
+      await tester.pumpWidget(hub(const OverchargeState(streak: 3, best: 3)));
+      await pumpFrames(tester);
+      expect(find.text('OVERCHARGE · ENERGIZED'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // A lost streak keeps the meter (empty) as the next short goal.
+      await tester.pumpWidget(hub(const OverchargeState(best: 3)));
+      await pumpFrames(tester);
+      expect(find.text('OVERCHARGE'), findsOneWidget);
+    });
+  }
 }

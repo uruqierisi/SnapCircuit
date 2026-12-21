@@ -14,8 +14,8 @@ Total requirements: 182
 - COMPLETE: 11
 - IMPLEMENTED: 6
 - IN PROGRESS: 2
-- NOT STARTED: 122
-- TESTED: 41
+- NOT STARTED: 121
+- TESTED: 42
 
 ## Matrix
 
@@ -104,7 +104,7 @@ Total requirements: 182
 | 18F-VIC-013 | 10.3 | Ohmi visible in victory, reacts to the result, not awkwardly cropped, outside the interaction path | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-VIC-014 | 10.4 | Zero-coin replay: no fake coin reward, no +0 celebration; emphasise completion, stars, efficiency, discreet personal best; never feels like an error | P0 | TESTED | sig_victory.dart (no reward row when 0 coins: STARS or NEW BEST), sig_gameplay_results.dart (no coin flight at 0) | victory_moments_test 'private-reset replay that pays nothing' | — | — | — | — |
 | 18F-STREAK-001 | 11 | OVERCHARGE win streak with compact five-stage electrical indicator | P1 | TESTED | lib/game/progression/overcharge_state.dart, sig_victory_moment.dart SigOverchargeMeter, moment_text.dart stage names | overcharge_streak_test, victory_moments_test | — | — | — | — |
-| 18F-STREAK-002 | 11 | Integrated into Home and Victory; minimal gameplay indicator only if HUD not compromised; no large new panel | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F-STREAK-002 | 11 | Integrated into Home and Victory; minimal gameplay indicator only if HUD not compromised; no large new panel | P1 | TESTED | sig_home_hub.dart (compact meter above PLAY once best>0), sig_home_screen.dart, sig_victory_moment.dart (victory) | sig_hub_test 'Home shows the OVERCHARGE stage' at 320x568 and 393x851 | — | — | no in-level HUD indicator: the HUD has no free slot without compromising it (brief allows omitting) | — |
 | 18F-STREAK-003 | 11.1 | Stages Charging / Building Power / Energized / High Voltage / Overcharged, each visually distinct | P1 | TESTED | lib/game/progression/overcharge_state.dart, sig_victory_moment.dart SigOverchargeMeter, moment_text.dart stage names | overcharge_streak_test, victory_moments_test | — | — | — | — |
 | 18F-STREAK-004 | 11.1 | At five: polished electrical celebration, distinctive Ohmi reaction, energised frame, signature audio, clear benefit communication | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F-STREAK-005 | 11.2 | Prototype rewards: 3 wins = 1 Free Turn, 5 wins = 1 Hint | P1 | TESTED | lib/game/economy/overcharge_config.dart (grantsEnabled=false default, Free Turn at 3, Hint at 5, cap 2/day) | overcharge_streak_test 'grants are off by default', 'when enabled', 'daily cap' | — | — | enable decision pending Group D economy simulation | — |

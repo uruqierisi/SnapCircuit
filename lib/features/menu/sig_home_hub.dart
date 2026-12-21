@@ -7,9 +7,11 @@ import 'package:snap_circuit/features/menu/island/sig_island_scene.dart';
 import 'package:snap_circuit/features/menu/sig_home_top_bar.dart';
 import 'package:snap_circuit/features/menu/sig_menu_parts.dart';
 import 'package:snap_circuit/game/board/sig_device_art.dart';
+import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/shared/signature/sig_next_device_line.dart';
 import 'package:snap_circuit/shared/signature/sig_shine.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Everything the Home Hub shows, from real player state. [level] is what
@@ -42,6 +44,7 @@ class SigHomeHub extends StatelessWidget {
     this.events,
     this.journey,
     this.onMascot,
+    this.streak,
     this.still = false,
     super.key,
   });
@@ -73,6 +76,10 @@ class SigHomeHub extends StatelessWidget {
 
   /// The player tapped Ohmi, the island robot (a little reaction sound).
   final VoidCallback? onMascot;
+
+  /// The OVERCHARGE win streak (Phase 18F): a compact meter above PLAY,
+  /// once the player has had a streak; null hides it.
+  final OverchargeState? streak;
 
   /// Reduced motion: the island holds still.
   final bool still;
@@ -123,6 +130,19 @@ class SigHomeHub extends StatelessWidget {
                       palette: p,
                       child: SigNextDevice(palette: p, progress: d.progress),
                     ),
+                if (streak case final s? when s.best > 0) ...[
+                  const SizedBox(height: 8),
+                  SigGlass(
+                    palette: p,
+                    child: Center(
+                      child: SigOverchargeMeter(
+                        palette: p,
+                        stage: s.stage,
+                        compact: true,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 SigShine(
                   glint: p.core,

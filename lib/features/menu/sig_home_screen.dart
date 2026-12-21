@@ -173,6 +173,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       onSettings: () => unawaited(SigNavigation.settings(context, ref)),
       onProfile: () => unawaited(SigNavigation.profile(context, ref)),
       badge: player.profile.badge,
+      streak: player.overcharge,
       frame: CosmeticLooks.frame(
         player.cosmetics.equippedIn(CosmeticCategory.frame),
       ),
