@@ -61,7 +61,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: Center(
           child: SigLifeRow(
             palette: SignaturePalette.darkMode,
