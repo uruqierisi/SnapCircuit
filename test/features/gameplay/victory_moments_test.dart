@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
+import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
+import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 
 import '../../game/board/board_fixtures.dart';
@@ -149,5 +151,36 @@ void main() {
       );
     await boot(tester, store);
     expect(find.textContaining('NEW ENERGY'), findsNothing);
+  });
+
+  testWidgets('a retry of level 21 does not greet the new energy twice', (
+    tester,
+  ) async {
+    final log = SigFeedbackLog();
+    await tester.runAsync(loadArtRasters);
+    addTearDown(deviceRasters.reset);
+    addTearDown(boosterRasters.reset);
+    addTearDown(worldRasters.reset);
+    addTearDown(iconRasters.reset);
+    await bootToGame(
+      tester,
+      size: const Size(393, 851),
+      saves: saves(21),
+      extra: [feedbackProvider.overrideWithValue(log)],
+    );
+    int greetings() =>
+        log.played.where((s) => s == SigSound.momentAccent).length;
+    expect(greetings(), 1);
+    final s = active(tester);
+    final cell = spinnable(s, avoid: witnessTaps(s, 21).toSet());
+    for (var i = 0; i < s.moveBudget; i++) {
+      await tapCell(tester, cell);
+    }
+    await pumpUntil(tester, find.text('RETRY'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('RETRY'));
+    await pumpFrames(tester, total: const Duration(seconds: 3));
+    expect(find.text('NEW ENERGY · PLASMA GREEN'), findsOneWidget);
+    expect(greetings(), 1, reason: 'greeted once per level');
   });
 }

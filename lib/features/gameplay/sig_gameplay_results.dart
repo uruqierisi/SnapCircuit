@@ -265,9 +265,13 @@ mixin SigGameplayResults on SigGameplayFlow {
     return TutorialCaptions.forKey(level?.tutorial);
   }
 
+  /// The level whose discovery was greeted, so a retry does not repeat it.
+  int? _greeted;
+
   @override
   void onFreshAttempt() {
-    if (discovery == null) return;
+    if (discovery == null || _greeted == levelNumber) return;
+    _greeted = levelNumber;
     ohmi = ohmi.react(const OhmiDiscovery(), clock.value);
     feedback.play(SigSound.momentAccent);
   }
