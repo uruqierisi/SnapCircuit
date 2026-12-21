@@ -12,6 +12,7 @@ import 'package:snap_circuit/game/board/sig_device_expansion_d.dart';
 import 'package:snap_circuit/game/board/sig_device_ink.dart';
 import 'package:snap_circuit/game/board/sig_device_kinds.dart';
 import 'package:snap_circuit/game/board/sig_device_kinds_more.dart';
+import 'package:snap_circuit/game/board/sig_device_life.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/progression/device_roster.dart';
 
@@ -194,21 +195,18 @@ final class SigDeviceArt {
       image.height.toDouble(),
     );
     final since = s.since;
-    var scale = 1.0;
-    if (since != null && since < 0.45) {
-      scale += 0.14 * math.sin(math.pi * since / 0.45);
-    }
-    var dy = 0.0;
+    // Phase 18F: no whole-raster squash; the device jolts up as it starts
+    // and its parts come alive (SigDeviceLife).
+    var dy = s.calm ? 0.0 : SigDeviceLife.lift(since);
     var turn = 0.0;
-    if (s.on && !s.wrong) {
+    if (s.on && !s.wrong && !s.calm) {
       final run = s.running;
       switch (s.device.family ?? _familyOf(s.device)) {
         case DeviceKind.robot:
-          dy = math.sin(run * 3.2) * 0.035;
+          dy += math.sin(run * 3.2) * 0.035;
         case DeviceKind.fan:
-          turn = math.sin(run * 46) * 0.012;
+          turn = math.sin(run * 46) * 0.008;
         case DeviceKind.battery:
-          scale *= 1 + 0.018 * math.sin(run * 4);
         case DeviceKind.lamp || null:
           break;
       }
@@ -217,7 +215,7 @@ final class SigDeviceArt {
       ..save()
       ..translate(0, dy)
       ..rotate(turn)
-      ..scale(scale * _artScale);
+      ..scale(_artScale);
     const dst = Rect.fromLTRB(-1, -1, 1, 1);
     const quality = FilterQuality.medium;
     final lit = x.lit.clamp(0.0, 1.0);
@@ -241,6 +239,7 @@ final class SigDeviceArt {
           ..color = Color.fromRGBO(0, 0, 0, lit),
       );
     }
+    SigDeviceLife.paint(x);
     if (s.wrong) {
       final flash = 0.3 + 0.25 * math.sin(x.t * 12);
       c.drawImageRect(

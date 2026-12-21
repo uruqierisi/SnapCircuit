@@ -18,6 +18,8 @@ final class SigDeviceState {
     this.celebrate = false,
     this.badge = true,
     this.facing,
+    this.offFor,
+    this.calm = false,
   });
 
   final DeviceModel device;
@@ -45,11 +47,21 @@ final class SigDeviceState {
   /// board); null for free-standing art (HUD, collection).
   final Direction? facing;
 
+  /// Seconds since it lost power (its shutdown personality, Phase 18F);
+  /// null while running or long off.
+  final double? offFor;
+
+  /// Reduced motion: parts show their steady look, nothing moves.
+  final bool calm;
+
   bool get on => lit > 0.01;
+
+  /// Still playing its shutdown (power-down personality).
+  bool get shuttingDown => offFor != null && offFor! < 0.9;
 
   /// Whether the drawing moves with [time]; otherwise it is the same at
   /// every moment (and the art may come from a cached image).
-  bool get animated => on || wrong || highlight || celebrate;
+  bool get animated => on || wrong || highlight || celebrate || shuttingDown;
 
   /// Seconds the device has been running, for steady animations.
   double get running => since ?? time + 10;
