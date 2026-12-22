@@ -87,6 +87,7 @@ void main() {
     await playFromHome(tester);
     note('first-board', 'board ${play.elapsedMilliseconds} ms after PLAY');
     var lost = false;
+    var granted = false;
     while (level(tester) <= 20 && level(tester) > 0) {
       final n = level(tester);
       step('level $n');
@@ -98,8 +99,19 @@ void main() {
         await until(tester, find.text('RETRY'));
         await pause(tester, 2500);
         await tester.tap(find.text('RETRY'));
-        await until(tester, boardFinder(), limit: const Duration(seconds: 10));
+        // The old board stays mounted under the panel, so wait for the
+        // saved count itself (the save lands before the heart cracks).
+        for (var i = 0; i < 50 && playerOf(tester).lives.count == before; i++) {
+          await pause(tester, 200);
+        }
         final after = playerOf(tester).lives.count;
+        for (
+          var i = 0;
+          i < 50 && find.text('RETRY').evaluate().isNotEmpty;
+          i++
+        ) {
+          await pause(tester, 200);
+        }
         check('retry-life', after == before - 1, 'lives $before -> $after');
         await pause(tester, 1200);
       }
@@ -112,8 +124,16 @@ void main() {
         'streak $streak -> ${playerOf(tester).overcharge.streak}'
             ', hints +$gained',
       );
-      if (streak == 4) {
-        check('optionB-grant', gained >= 1, 'fifth win in a row: +$gained');
+      if (streak == 4 && !granted) {
+        granted = true;
+        check('optionB-grant', gained == 1, 'fifth win in a row: +$gained');
+      } else if (streak == 4) {
+        // Option B pays at most one Hint per local day.
+        check(
+          'optionB-daily-cap',
+          gained == 0,
+          'second streak today: +$gained',
+        );
       }
       if (n == 20) break;
       await next(tester, n);
