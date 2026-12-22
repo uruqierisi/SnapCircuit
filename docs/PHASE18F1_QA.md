@@ -175,3 +175,19 @@ That run also exposed two scene bugs:
 
 Both were fixed in the scene, and the production code is unchanged. The
 rerun above used a cold-booted emulator.
+
+## 4. Session recordings (validator)
+
+The scene runs were recorded with scrcpy on a cold-booted emulator (the
+§5 workflow). Each recording was then checked with `tool/qa/validate_recording.py`:
+
+| Recording | Verdict | Why |
+|---|---|---|
+| `session/video/first_a_light.mp4` | REVIEW | Only still stretches of up to 8.5 s: the scene's pauses between levels. No black or corrupted frames. |
+| `session/video/first_b_dark.mp4` | REVIEW | Still stretches only. |
+| `session/video/crate_dark.mp4` | REVIEW | Still stretches only. |
+| `session/video/crate_light.mp4` | **FAIL** | Audio is 4.8 s longer than video, across the HOME/back cycles. The picture has no black or corrupted frames. |
+| `session/video/stability_dark.mp4` | **FAIL** | Black from 00:39: the capture path broke on that boot (see PERFORMANCE §2). |
+
+These are working evidence. The §21 deliverable videos are separate,
+recorded and validated on their own.

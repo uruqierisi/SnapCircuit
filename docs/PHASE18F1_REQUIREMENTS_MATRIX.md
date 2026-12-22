@@ -17,9 +17,9 @@ Total requirements: 138
 - COMPLETE: 9
 - IN PROGRESS: 1
 - NOT APPLICABLE: 1
-- NOT STARTED: 76
+- NOT STARTED: 73
 - PARTIAL: 12
-- TESTED: 39
+- TESTED: 42
 
 ## Matrix
 
@@ -114,16 +114,16 @@ Total requirements: 138
 | 18F1-LW-004 | 14.3 | Concise accurate next-milestone preview copy without crowding the header | P1 | COMPLETE | — | — | — | header line verified in renders: e.g. PLAZA LIGHTS ON · 2 LEVELS TO REACTOR ONLINE; counts match WorldPower.toNext | none changed | — |
 | 18F1-LW-005 | 14.4 | Relate the current world to Home with existing art where practical | P2 | PARTIAL | — | — | — | current world island + its five sector landmarks already on Home (18F); no new world-specific layer in 18F.1 | needs layered world art (see worlds handoff) | — |
 | 18F1-LW-006 | 14.5 | design-references/phase18f1/worlds/ handoff package (art, names, dimensions, targets, states, landmarks, layers, prompts, criteria); no fake upscales | P1 | COMPLETE | design-references/phase18f1/worlds/ (README, landmarks.json, landmarks_sheet.png, approved_worlds/, runtime/) | — | — | — | no new world art generated; stated in README | — |
-| 18F1-FS-001 | 15 | Audit first 20 levels from a fresh isolated save (Profile A) for all §15 moments | P1 | NOT STARTED | — | — | — | — | — | — |
-| 18F1-FS-002 | 15 | Audit a representative private-reset save (Profile B) separately | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F1-FS-001 | 15 | Audit first 20 levels from a fresh isolated save (Profile A) for all §15 moments | P1 | TESTED | integration_test/phase18f1_session_test.dart (first_a) | scene first_a: 5/5 PASS | emulator, levels 1-20 legal taps: Option B +1 at level 5, daily cap +0 at level 11, honest loss retry 5->4 lives, popups logged (max 2 per win), NEXT->board 2.5-3.1 s | session/video/first_a_light.mp4 | scene bugs fixed (retry read timing, daily cap); production unchanged | — |
+| 18F1-FS-002 | 15 | Audit a representative private-reset save (Profile B) separately | P1 | TESTED | integration_test/phase18f1_session_test.dart (first_b) | scene first_b: 5/5 PASS | CampaignReset.apply from level 31; replays 1-6 pay only unpaid stars (+20/+10/+0); no Overcharge grant; Journey unchanged | session/video/first_b_dark.mp4 | — | — |
 | 18F1-FS-003 | 15.1 | Onboarding brief, contextual, dismissed naturally, not repeated; no long forced tutorial | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F1-FS-004 | 15.2 | Time to first interaction measured separately from driver waits; first rotation satisfying | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F1-FS-005 | 15.3 | Campaign untouched; variety through presentation; energy unlock rules unchanged | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F1-FS-006 | 15.4 | No stack of dialogs after one early level; primary moment first, secondary queued; no hidden rewards | P1 | NOT STARTED | — | — | — | — | — | — |
 | 18F1-CRATE-001 | 16 | Isolated QA scenario reaching a claimable Energy Crate; claim through production logic; fixture not in release | P1 | TESTED | integration_test/phase18f1_crate_scene.dart (QA test app only) | scene crate, crate_restart | emulator-5554: seeded reactor progress 20; claim via Home > EVENTS > crate > OPEN CRATE (production openCrate) | — | seeding is the only shortcut; not in the release build | — |
 | 18F1-CRATE-002 | 16 | Crate eligibility, collection, opening, reveal, coins, boosters and inventory verified live | P1 | TESTED | — | — | QA PASS crate: coins +40, hints +1, claimed {1}; card shows opened | build/evidence/phase18f1/session/video/crate_dark.mp4 | — | — |
-| 18F1-CRATE-003 | 16 | Crate duplicate taps, background/resume, interrupted reveal, restart, already-claimed, Light/Dark | P1 | PARTIAL | lib/features/events/sig_crate_cinematic.dart; lib/features/rewards/sig_reward_reveal.dart | sig_crate_sheet_test (double tap guard), sig_reward_reveal_test | triple tap, HOME during reveal, HOME on Home, in-process relaunch, cold restart: all paid once and stayed claimed (dark) | — | fixed: a quick double tap skipped and collected the reveal (G-20). Light-theme crate run pending | — |
-| 18F1-CRATE-004 | 16 | Recheck Journey, Power Spin, Store, insufficient coins, simulated POWER CHARGE, Discovery Lab, Sector/World/Campaign Complete | P1 | NOT STARTED | — | — | — | — | — | — |
+| 18F1-CRATE-003 | 16 | Crate duplicate taps, background/resume, interrupted reveal, restart, already-claimed, Light/Dark | P1 | TESTED | lib/features/events/sig_crate_cinematic.dart; lib/features/rewards/sig_reward_reveal.dart | sig_crate_sheet_test (double tap guard), sig_reward_reveal_test | dark and light full-screen reruns 6/6 PASS each; crate_restart cold process PASS | — | fixed double-tap skip-collect (G-20) | — |
+| 18F1-CRATE-004 | 16 | Recheck Journey, Power Spin, Store, insufficient coins, simulated POWER CHARGE, Discovery Lab, Sector/World/Campaign Complete | P1 | PARTIAL | — | — | Power Spin spun and collected and Store navigated in the stability session; Journey and Overcharge in first_a/first_b | — | simulated POWER CHARGE, Discovery Lab and World/Campaign Complete not re-run in 18F.1 (code unchanged except the shared reveal tap guard) | — |
 | 18F1-CRATE-005 | 16 | Odds and rewards unchanged; no real ad provider or credentials | P0 | NOT STARTED | — | — | — | — | — | — |
 | 18F1-RESP-001 | 17 | Layouts at 320×568, 360×740, 390×844, 412×915 (+ extra Android sizes) | P1 | TESTED | — | responsive_matrix_test (84 cases: 320x568, 360x640, 360x740, 390x844, 412x915, 412x1000) | host renders build/evidence/phase18f1/host/responsive (96 PNG) | — | — | — |
 | 18F1-RESP-002 | 17 | Text scale 1.0 and 1.3, Light/Dark, reduced motion, sound/music/haptics off, safe areas and insets, short/tall screens, dense/small boards | P1 | PARTIAL | — | responsive_matrix_test: text 1.0/1.3, both themes, 32/24 insets; home inset cases 24/48 and 32/24 | — | — | fixed Home inset overflow (G-21), Out of Moves 1.3 overflow (G-22); reduced motion/sound off covered by existing tests, not re-run per size | — |
