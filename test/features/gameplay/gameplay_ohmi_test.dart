@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_ohmi.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
+import 'package:snap_circuit/game/circuit/direction.dart';
 import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
@@ -42,6 +45,51 @@ void main() {
     }
     // On roomy phones Ohmi does appear for most boards.
     expect(shown, greaterThan(10));
+  });
+
+  test('Ohmi takes the free spot farthest from bottom-edge devices '
+      '(Phase 18F.1 §10.2)', () {
+    var checked = 0;
+    for (var n = 1; n <= 100; n++) {
+      final scene = PuzzleScene(sessionFor(n).puzzle, campaignLevel: n);
+      for (final area in const [Size(360, 480), Size(412, 620)]) {
+        final place = SigGameplayOhmi.placeFor(scene, area);
+        if (place == null) continue;
+        final layout = SigBoardGame.layoutFor(scene, area.width, area.height);
+        final south = [
+          for (final a in [
+            for (final s in scene.puzzle.sources) s.anchor,
+            for (final r in scene.puzzle.receivers) r.anchor,
+          ])
+            if (a.side == Direction.south) layout.deviceRect(a),
+        ];
+        if (south.isEmpty) continue;
+        checked++;
+        double gapTo(Rect ohmi) => south
+            .map((d) => (d.center.dx - ohmi.center.dx).abs())
+            .reduce(math.min);
+        // No corner or edge spot is farther from the devices.
+        final best =
+            [
+              layout.assembly.left,
+              layout.assembly.right - place.width,
+              SigGameplayOhmi.clearance,
+              area.width - place.width - SigGameplayOhmi.clearance,
+            ].map((x) {
+              // Spots stay on screen, as in the placement.
+              final maxLeft =
+                  area.width - place.width - SigGameplayOhmi.clearance;
+              final on = x.clamp(SigGameplayOhmi.clearance, maxLeft).toDouble();
+              return gapTo(Rect.fromLTWH(on, place.top, place.width, 1));
+            });
+        expect(
+          gapTo(place),
+          greaterThanOrEqualTo(best.reduce(math.max) - 1),
+          reason: 'level $n $area',
+        );
+      }
+    }
+    expect(checked, greaterThan(20));
   });
 
   test('each mood has its own look', () {

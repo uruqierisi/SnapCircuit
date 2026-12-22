@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
+import 'package:snap_circuit/game/circuit/direction.dart';
 import 'package:snap_circuit/game/feel/ohmi_mood.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
@@ -55,13 +58,34 @@ class SigGameplayOhmi extends StatelessWidget {
     final band = area.height - layout.assembly.bottom - 2 * clearance;
     if (band < minHeight) return null;
     final h = band.clamp(minHeight, maxHeight);
-    final left = layout.assembly.left.clamp(clearance, area.width - h);
-    return Rect.fromLTWH(
-      left,
-      layout.assembly.bottom + clearance + (band - h) / 2,
-      h,
-      h,
-    );
+    final top = layout.assembly.bottom + clearance + (band - h) / 2;
+    // Phase 18F.1 §10.2: prefer unused space. Of the spots under the
+    // board's corners and the screen edges, take the one farthest from
+    // any device on the bottom edge, so Ohmi never crowds one.
+    final devices = [
+      for (final a in [
+        for (final s in scene.puzzle.sources) s.anchor,
+        for (final r in scene.puzzle.receivers) r.anchor,
+      ])
+        if (a.side == Direction.south) layout.deviceCenter(a).dx,
+    ];
+    final maxLeft = area.width - h - clearance;
+    double room(double left) {
+      final centre = left + h / 2;
+      return devices.fold(
+        double.infinity,
+        (best, x) => math.min(best, (x - centre).abs()),
+      );
+    }
+
+    final spots = [
+      layout.assembly.left,
+      layout.assembly.right - h,
+      clearance,
+      maxLeft,
+    ].map((x) => x.clamp(clearance, math.max(clearance, maxLeft)).toDouble());
+    final left = spots.reduce((a, b) => room(b) > room(a) + 0.5 ? b : a);
+    return Rect.fromLTWH(left, top, h, h);
   }
 
   /// The pose, eyes and gaze of each mood. The board is up and to the
