@@ -42,6 +42,17 @@ void main() {
     expect(bounds.contains(IslandPowerSpots.emblem), isTrue);
   });
 
+  test('the first milestone lights the plaza rim around Ohmi', () {
+    // Ohmi stands on the emblem (Phase 18F.1 §14), so the rim around him
+    // is what the player sees at level 1.
+    const rim = IslandPowerSpots.plazaRim;
+    expect(rim.contains(IslandPowerSpots.emblem), isTrue);
+    expect(rim.center.dx, closeTo(IslandSpots.mascotFeet.dx, 0.02));
+    expect(rim.top, lessThan(IslandSpots.mascotFeet.dy));
+    expect(rim.bottom, greaterThanOrEqualTo(IslandSpots.mascotFeet.dy));
+    expect(rim.width, greaterThan(IslandSpots.mascotHeight));
+  });
+
   test('the island paints at every milestone, day and night', () {
     final time = ValueNotifier(1.3);
     addTearDown(time.dispose);

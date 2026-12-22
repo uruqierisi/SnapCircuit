@@ -15,6 +15,10 @@ abstract final class IslandPowerSpots {
   static const Offset traceTop = Offset(0.5, 0.445);
   static const Offset traceBottom = Offset(0.5, 0.585);
 
+  /// The plaza disc's rim (Phase 18F.1 §14): Ohmi stands on the emblem,
+  /// so the first milestone also lights the rim around him.
+  static const Rect plazaRim = Rect.fromLTRB(0.331, 0.444, 0.681, 0.587);
+
   /// The painted rim light bars (centres in [IslandSpots.rimLights]) as
   /// half-sizes: the side bars stand upright, the front ones lie flat.
   static const List<Size> rimHalf = [
@@ -125,6 +129,25 @@ class IslandPowerPainter extends CustomPainter {
         IslandPowerSpots.emblemRadius * w,
       );
       glowLine(at(IslandPowerSpots.traceTop), at(IslandPowerSpots.traceBottom));
+      const rim = IslandPowerSpots.plazaRim;
+      final oval = Rect.fromLTRB(
+        rim.left * w,
+        rim.top * h,
+        rim.right * w,
+        rim.bottom * h,
+      );
+      canvas
+        ..drawOval(oval, halo)
+        ..drawOval(oval, core);
+      // A spark circling the rim: the plaza is live.
+      final a = t / 3.2 * 2 * math.pi;
+      _soft(
+        canvas,
+        oval.center +
+            Offset(math.cos(a) * oval.width / 2, math.sin(a) * oval.height / 2),
+        w * 0.014,
+        ArtTones.spark.withValues(alpha: 0.85),
+      );
     }
     if (power.powers(WorldPart.district)) {
       // Traces run from the emblem to each lamp, a pulse travelling out.
