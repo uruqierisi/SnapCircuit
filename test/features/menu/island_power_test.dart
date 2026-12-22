@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/features/menu/island/island_effects.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
 import 'package:snap_circuit/features/menu/island/island_power.dart';
+import 'package:snap_circuit/features/menu/island/island_shade.dart';
 import 'package:snap_circuit/features/menu/island/world_spots.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/world_power.dart';
@@ -54,14 +55,9 @@ void main() {
   });
 
   test('a pad that gains a building drops its planned outline', () {
-    final time = ValueNotifier(0.0);
-    addTearDown(time.dispose);
-    IslandPowerPainter painter(Set<IslandPad> occupied) => IslandPowerPainter(
-      time: time,
-      power: const WorldPower(30),
-      night: true,
-      occupied: occupied,
-    );
+    // The outline is static: the shade layer draws it, not the animated one.
+    IslandShadePainter painter(Set<IslandPad> occupied) =>
+        IslandShadePainter(power: const WorldPower(30), occupied: occupied);
     expect(
       painter(const {IslandPad.frontLeft}).shouldRepaint(painter(const {})),
       isTrue,

@@ -165,6 +165,9 @@ class _SigIslandSceneState extends State<SigIslandScene>
                           child: CustomPaint(
                             painter: IslandShadePainter(
                               power: widget.progress.power,
+                              occupied: {
+                                for (final b in widget.progress.built) b.pad,
+                              },
                             ),
                           ),
                         ),
@@ -178,9 +181,6 @@ class _SigIslandSceneState extends State<SigIslandScene>
                               time: _time,
                               power: widget.progress.power,
                               night: widget.dark,
-                              occupied: {
-                                for (final b in widget.progress.built) b.pad,
-                              },
                             ),
                             foregroundPainter: IslandEffectsPainter(
                               time: _time,

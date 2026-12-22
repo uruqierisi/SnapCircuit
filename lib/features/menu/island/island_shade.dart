@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/features/menu/island/island_layout.dart';
@@ -8,11 +9,15 @@ import 'package:snap_circuit/game/progression/world_power.dart';
 /// the painted lights of objects that have no power yet go dark. It only
 /// changes with [power], so it repaints only then and stays cached under
 /// the animated [IslandPowerPainter] (performance pass: the shading no
-/// longer redraws every frame).
+/// longer redraws every frame). Phase 18F.1 §18 moved the planned pad
+/// outlines here from the animated painter: they never move either.
 class IslandShadePainter extends CustomPainter {
-  const IslandShadePainter({required this.power});
+  const IslandShadePainter({required this.power, this.occupied = const {}});
 
   final WorldPower power;
+
+  /// Pads that already hold a building: no planned outline there.
+  final Set<IslandPad> occupied;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,6 +69,14 @@ class IslandShadePainter extends CustomPainter {
           off,
         );
     }
+    for (final (i, part) in IslandPowerPainter.padParts.indexed) {
+      if (power.powers(part) || occupied.contains(IslandPad.values[i])) {
+        continue;
+      }
+      IslandPowerPainter.paintPlanned(canvas, [
+        for (final c in IslandPowerSpots.pads[i]) at(c),
+      ], w);
+    }
     if (!power.powers(WorldPart.beacon)) {
       canvas.drawCircle(
         at(IslandSpots.beacon),
@@ -74,5 +87,6 @@ class IslandShadePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(IslandShadePainter old) => old.power != power;
+  bool shouldRepaint(IslandShadePainter old) =>
+      old.power != power || !setEquals(old.occupied, occupied);
 }

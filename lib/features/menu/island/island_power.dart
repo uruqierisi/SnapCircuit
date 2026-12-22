@@ -79,15 +79,19 @@ class IslandPowerPainter extends CustomPainter {
     required this.time,
     required this.power,
     required this.night,
-    this.occupied = const {},
   }) : super(repaint: power.cleared > 0 ? time : null);
 
   final ValueListenable<double> time;
   final WorldPower power;
   final bool night;
 
-  /// Pads that already hold a building: no planned outline there.
-  final Set<IslandPad> occupied;
+  /// The part that powers each pad, in [IslandPad] order.
+  static const List<WorldPart> padParts = [
+    WorldPart.backPads,
+    WorldPart.backPads,
+    WorldPart.frontPads,
+    WorldPart.frontPads,
+  ];
 
   /// Which rim bars each part powers.
   static bool rimLit(WorldPower power, int i) =>
@@ -175,18 +179,10 @@ class IslandPowerPainter extends CustomPainter {
         );
       }
     }
-    for (final (i, part) in [
-      WorldPart.backPads,
-      WorldPart.backPads,
-      WorldPart.frontPads,
-      WorldPart.frontPads,
-    ].indexed) {
+    for (final (i, part) in padParts.indexed) {
+      // Unpowered pads: their planned outline is static (IslandShadePainter).
+      if (!power.powers(part)) continue;
       final pad = IslandPowerSpots.pads[i];
-      if (!power.powers(part)) {
-        if (occupied.contains(IslandPad.values[i])) continue;
-        _planned(canvas, [for (final c in pad) at(c)], w);
-        continue;
-      }
       final border = Path()..addPolygon([for (final c in pad) at(c)], true);
       canvas
         ..drawPath(border, halo)
@@ -213,7 +209,7 @@ class IslandPowerPainter extends CustomPainter {
 
   /// A pad still waiting for its milestone (Phase 18F.1 §14.2): a faint
   /// dashed construction outline, the shape its powered border will take.
-  static void _planned(Canvas canvas, List<Offset> border, double w) {
+  static void paintPlanned(Canvas canvas, List<Offset> border, double w) {
     // Inset onto the grass: on the pad's white stone rim it would vanish.
     final centre = border.reduce((a, b) => a + b) / border.length.toDouble();
     final corners = [
@@ -257,8 +253,5 @@ class IslandPowerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(IslandPowerPainter old) =>
-      old.power != power ||
-      old.night != night ||
-      old.time != time ||
-      !setEquals(old.occupied, occupied);
+      old.power != power || old.night != night || old.time != time;
 }
