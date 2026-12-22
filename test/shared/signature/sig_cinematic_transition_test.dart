@@ -198,4 +198,45 @@ void main() {
       expect(await result, 'done');
     });
   });
+
+  group('opaque scenes (Phase 18F.1 §18)', () {
+    const below = Key('below');
+
+    Future<void> open(WidgetTester tester, {required bool opaque}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              key: below,
+              onPressed: () => SigCinematicTransition.show<void>(
+                context,
+                opaque: opaque,
+                builder: (_) =>
+                    const ColoredBox(key: sceneKey, color: Color(0xFF000000)),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(below));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('the screen below shows during the transition, then stops '
+        'building once an opaque scene is fully in', (tester) async {
+      await open(tester, opaque: true);
+      expect(find.byKey(below), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byKey(sceneKey), findsOneWidget);
+      expect(find.byKey(below), findsNothing);
+    });
+
+    testWidgets('a translucent scene keeps the screen below', (tester) async {
+      await open(tester, opaque: false);
+      await tester.pumpAndSettle();
+      expect(find.byKey(below), findsOneWidget);
+    });
+  });
 }

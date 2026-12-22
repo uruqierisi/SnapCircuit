@@ -31,6 +31,7 @@ Future<void> showPurchaseDelivery(
   SigFeedback feedback = const SigFeedbackSilent(),
 }) => SigCinematicTransition.show<void>(
   context,
+  opaque: true, // Full-screen scene: Home stops animating below.
   barrierColor: SignaturePalette.darkMode.scrim,
   builder: (dialog) => SigPurchaseDelivery(
     lines: lines,

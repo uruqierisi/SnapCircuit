@@ -21,8 +21,7 @@ import 'package:snap_circuit/shared/signature/sig_button.dart';
 import 'package:snap_circuit/shared/signature/sig_cinematic_transition.dart';
 import 'package:snap_circuit/shared/signature/sig_ohmi_actor.dart';
 
-/// Shows the crate opening cinematic for a crate that is already paid
-/// and saved (Phase 18B). Closing it at any moment loses nothing.
+/// The crate opening for a crate already paid and saved (Phase 18B).
 Future<void> showCrateCinematic(
   BuildContext context, {
   required CrateTier tier,
@@ -31,6 +30,7 @@ Future<void> showCrateCinematic(
   SigFeedback feedback = const SigFeedbackSilent(),
 }) => SigCinematicTransition.show<void>(
   context,
+  opaque: true, // Full screen; closing it at any moment loses nothing.
   builder: (dialog) => SigCrateCinematic(
     tier: tier,
     title: title,
