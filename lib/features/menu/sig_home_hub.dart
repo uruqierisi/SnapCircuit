@@ -91,6 +91,24 @@ class SigHomeHub extends StatelessWidget {
   /// Below this height Home uses its short layout.
   static const double shortHeight = 640;
 
+  /// Below this usable height Home also drops the next-device card (the
+  /// same information is on the Levels tab).
+  static const double crampedHeight = 540;
+
+  /// The height the phone leaves to Home: its height minus the status
+  /// bar and system navigation insets.
+  /// Read from the [View]: a [SafeArea] above a card has already removed
+  /// the insets from its [MediaQuery].
+  static double usableHeight(BuildContext context) {
+    final view = View.of(context);
+    final insets = view.viewPadding.top + view.viewPadding.bottom;
+    return (view.physicalSize.height - insets) / view.devicePixelRatio;
+  }
+
+  /// Whether Home must use its most compact cards.
+  static bool isCramped(BuildContext context) =>
+      usableHeight(context) < crampedHeight;
+
   /// The largest text scale Home uses on a short phone.
   static const double shortTextScale = 1.15;
 
@@ -100,10 +118,20 @@ class SigHomeHub extends StatelessWidget {
     final d = data;
     // Short phones (320 × 568): tighter gaps, a lower PLAY, and the
     // OVERCHARGE meter only in the victory (Phase 18F §20).
-    final short = MediaQuery.sizeOf(context).height < shortHeight;
+    // The height the phone really leaves to Home: status bar and system
+    // navigation insets taken off (Phase 18F.1 §17: a 568 dp phone with
+    // a status bar and a navigation bar overflowed).
+    final short = usableHeight(context) < shortHeight;
+    // Smaller still: the next-device card gives way to PLAY.
+    final cramped = isCramped(context);
     // A short phone with large text: tighter gaps, and text capped at
     // [shortTextScale] so every card still fits (Phase 18F §20, F-15).
-    final tight = short && MediaQuery.textScalerOf(context).scale(10) > 10.5;
+    final tight =
+        cramped || short && MediaQuery.textScalerOf(context).scale(10) > 10.5;
+    final shortcuts = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [?daily, const Spacer(), ?events],
+    );
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: short ? shortTextScale : double.infinity,
       child: Stack(
@@ -138,16 +166,30 @@ class SigHomeHub extends StatelessWidget {
                     child: SigMenuProgress(palette: p, progress: d.progress),
                   ),
                   SizedBox(height: short ? 6 : 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [?daily, const Spacer(), ?events],
-                  ),
-                  const Spacer(),
-                  journey ??
-                      SigGlass(
-                        palette: p,
-                        child: SigNextDevice(palette: p, progress: d.progress),
+                  // On a cramped phone the shortcut columns may shrink a
+                  // little rather than push PLAY off the screen.
+                  if (cramped)
+                    Flexible(
+                      flex: 8,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: MediaQuery.sizeOf(context).width - 32,
+                          child: shortcuts,
+                        ),
                       ),
+                    )
+                  else
+                    shortcuts,
+                  const Spacer(),
+                  if (journey case final j?)
+                    j
+                  else if (!cramped)
+                    SigGlass(
+                      palette: p,
+                      child: SigNextDevice(palette: p, progress: d.progress),
+                    ),
                   if (streak case final s? when s.best > 0 && !short) ...[
                     const SizedBox(height: 8),
                     SigGlass(
@@ -169,7 +211,7 @@ class SigHomeHub extends StatelessWidget {
                       palette: p,
                       label: 'PLAY  ·  LEVEL ${d.level}',
                       onPressed: onPlay,
-                      height: short ? 56 : 64,
+                      height: cramped ? 52 : (short ? 56 : 64),
                       colour: p.success,
                     ),
                   ),
