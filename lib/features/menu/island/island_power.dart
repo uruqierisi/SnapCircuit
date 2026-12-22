@@ -79,11 +79,15 @@ class IslandPowerPainter extends CustomPainter {
     required this.time,
     required this.power,
     required this.night,
+    this.occupied = const {},
   }) : super(repaint: power.cleared > 0 ? time : null);
 
   final ValueListenable<double> time;
   final WorldPower power;
   final bool night;
+
+  /// Pads that already hold a building: no planned outline there.
+  final Set<IslandPad> occupied;
 
   /// Which rim bars each part powers.
   static bool rimLit(WorldPower power, int i) =>
@@ -177,8 +181,12 @@ class IslandPowerPainter extends CustomPainter {
       WorldPart.frontPads,
       WorldPart.frontPads,
     ].indexed) {
-      if (!power.powers(part)) continue;
       final pad = IslandPowerSpots.pads[i];
+      if (!power.powers(part)) {
+        if (occupied.contains(IslandPad.values[i])) continue;
+        _planned(canvas, [for (final c in pad) at(c)], w);
+        continue;
+      }
       final border = Path()..addPolygon([for (final c in pad) at(c)], true);
       canvas
         ..drawPath(border, halo)
@@ -203,6 +211,39 @@ class IslandPowerPainter extends CustomPainter {
     }
   }
 
+  /// A pad still waiting for its milestone (Phase 18F.1 §14.2): a faint
+  /// dashed construction outline, the shape its powered border will take.
+  static void _planned(Canvas canvas, List<Offset> border, double w) {
+    // Inset onto the grass: on the pad's white stone rim it would vanish.
+    final centre = border.reduce((a, b) => a + b) / border.length.toDouble();
+    final corners = [
+      for (final c in border) Offset.lerp(c, centre, plannedInset) ?? c,
+    ];
+    final paint = Paint()
+      ..color = ArtTones.energy.withValues(alpha: plannedAlpha)
+      ..strokeWidth = w * 0.0045
+      ..strokeCap = StrokeCap.round;
+    final dash = w * 0.012;
+    for (var i = 0; i < corners.length; i++) {
+      final a = corners[i];
+      final b = corners[(i + 1) % corners.length];
+      final length = (b - a).distance;
+      final n = (length / (dash * 2)).floor();
+      for (var k = 0; k < n; k++) {
+        final from = Offset.lerp(a, b, k * 2 * dash / length) ?? a;
+        final to = Offset.lerp(a, b, (k * 2 + 1) * dash / length) ?? b;
+        canvas.drawLine(from, to, paint);
+      }
+    }
+  }
+
+  /// Opacity of a planned pad's outline: a hint, not a lit object.
+  static const double plannedAlpha = 0.5;
+
+  /// How far the planned outline sits inside the pad border, toward its
+  /// centre.
+  static const double plannedInset = 0.18;
+
   /// A soft round glow: a radial gradient, far cheaper than a blur.
   static void _soft(Canvas canvas, Offset c, double r, Color colour) {
     canvas.drawCircle(
@@ -216,5 +257,8 @@ class IslandPowerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(IslandPowerPainter old) =>
-      old.power != power || old.night != night || old.time != time;
+      old.power != power ||
+      old.night != night ||
+      old.time != time ||
+      !setEquals(old.occupied, occupied);
 }

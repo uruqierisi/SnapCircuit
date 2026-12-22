@@ -53,6 +53,27 @@ void main() {
     expect(rim.width, greaterThan(IslandSpots.mascotHeight));
   });
 
+  test('a pad that gains a building drops its planned outline', () {
+    final time = ValueNotifier(0.0);
+    addTearDown(time.dispose);
+    IslandPowerPainter painter(Set<IslandPad> occupied) => IslandPowerPainter(
+      time: time,
+      power: const WorldPower(30),
+      night: true,
+      occupied: occupied,
+    );
+    expect(
+      painter(const {IslandPad.frontLeft}).shouldRepaint(painter(const {})),
+      isTrue,
+    );
+    expect(
+      painter(const {IslandPad.frontLeft})
+          .shouldRepaint(painter(const {IslandPad.frontLeft})),
+      isFalse,
+    );
+    expect(IslandPowerSpots.pads, hasLength(IslandPad.values.length));
+  });
+
   test('the island paints at every milestone, day and night', () {
     final time = ValueNotifier(1.3);
     addTearDown(time.dispose);
