@@ -9,7 +9,7 @@ import 'package:snap_circuit/shared/signature/sig_still.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_aura.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_header.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
-import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_ohmi_layer.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_parts.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_reward.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_style.dart';
@@ -93,13 +93,10 @@ class SigVictory extends StatelessWidget {
   /// A headline achievement's accent (PERFECT, CLUTCH, OVERCHARGED).
   final VictoryVariant? variant;
 
-  /// Height of Ohmi cheering behind the panel's top-left edge.
+  /// Largest height of the cheering Ohmi; `VictoryOhmiPlacement` sizes
+  /// and places it per screen width, below the stars' top by its largest
+  /// hop (Phase 18B: Ohmi never covers a tile, device or source).
   static const double mascotHeight = 124;
-
-  /// Ohmi's resting top, below the stars' top by its largest hop, so its
-  /// whole animation envelope stays inside the area the board is lifted
-  /// clear of (Phase 18B: Ohmi never covers a tile, device or source).
-  static const double mascotTop = mascotHeight * SigVictoryOhmi.travel;
 
   /// Sequence progress 0…1.
   final double t;
@@ -120,7 +117,7 @@ class SigVictory extends StatelessWidget {
 
   static const double panelHeight = 272;
   static const double starOverhang = 56;
-  static const double _ribbonWidth = 250;
+  static const double ribbonWidth = 250;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +134,7 @@ class SigVictory extends StatelessWidget {
     );
     final next = SigVictoryTimeline.phase(t, SigVictoryTimeline.nextStart, 1);
     const ribbonTop = starOverhang + 26;
-    final ribbonHeight = SigVictoryRibbon.heightFor(_ribbonWidth);
+    final ribbonHeight = SigVictoryRibbon.heightFor(ribbonWidth);
     final caption = prestige.caption(level);
     return Transform.translate(
       offset: Offset(0, (1 - rise) * (panelHeight + starOverhang + inset)),
@@ -146,19 +143,6 @@ class SigVictory extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned(
-              left: 0,
-              top: mascotTop,
-              child: ExcludeSemantics(
-                child: SigVictoryOhmi(
-                  prestige: prestige,
-                  variant: variant,
-                  time: time,
-                  still: still,
-                  arrive: rise,
-                ),
-              ),
-            ),
             Positioned.fill(
               top: starOverhang,
               child: SigStill(
@@ -194,7 +178,7 @@ class SigVictory extends StatelessWidget {
                 child: SigVictoryRibbon(
                   art: prestige.ribbonArt,
                   title: prestige.title(level),
-                  width: _ribbonWidth,
+                  width: ribbonWidth,
                 ),
               ),
             ),
@@ -241,6 +225,13 @@ class SigVictory extends StatelessWidget {
                     ),
                 ],
               ),
+            ),
+            SigVictoryOhmiLayer(
+              prestige: prestige,
+              variant: variant,
+              time: time,
+              still: still,
+              arrive: rise,
             ),
             Positioned.fill(
               top: ribbonTop + ribbonHeight + 2,

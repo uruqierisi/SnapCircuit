@@ -84,8 +84,10 @@ void main() {
             matching: find.byType(SigMascot),
           ),
         );
-        const travel = SigVictory.mascotHeight * SigVictoryOhmi.travel;
+        final travel = ohmi.height * SigVictoryOhmi.travel;
         expect(ohmi.top - travel, greaterThanOrEqualTo(board(tester).bottom));
+        // Phase 18F.1 §10.1: never cut by the panel; whole or framed.
+        expect(ohmi.left, greaterThanOrEqualTo(-ohmi.width * 0.2));
         expect(
           board(tester).bottom,
           lessThanOrEqualTo(stars - SigResultLift.gap + 0.5),
