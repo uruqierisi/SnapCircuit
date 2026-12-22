@@ -27,13 +27,13 @@ Decisions: `docs/PHASE18F_DECISIONS.md`. Known issues:
 |---|---|---|
 | A | Baseline audit, before recordings, matrix, save compatibility, coin counter | done (56506f7; 11 before clips) |
 | B | Electricity 2.0, devices | implemented (25820a6, bc699e6); after clips recorded |
-| C | Victory 2.0, moments, failure/retry, rewards | implemented (8f69ed7, 59e094f, 527d90c, f4d8566, 2a056af, 6ad04fb); runtime verified in after + showcase clips; REWARD review open |
+| C | Victory 2.0, moments, failure/retry, rewards | done (8f69ed7, 59e094f, 527d90c, f4d8566, 2a056af, 6ad04fb, 51bf40d); runtime verified; reward-screen pass done (F-21) |
 | D | OVERCHARGE, economy, safeguards | done (8f69ed7, 16fdcc3, c28bc6a); grants stay disabled (F-08) |
 | E | Living World | done (1db0ac7, f156d16, 4677009); runtime verified (cmp_home_*, sc_world) |
-| F | Ohmi, sound, adaptive music | done (465a4fc, cc7d5f4, a851b89); audio audit doc and normalized copies open |
-| G | First 20, fresh player, HUD, accessibility | done (39ca56b, f36b91b, 2af1795); CMP doc open |
-| H | Performance, regression, migration, runtime | open |
-| I | Recordings, APKs, docs, ZIP | in progress: after clips (11), showcase (3, discovery to re-record), fresh session recording |
+| F | Ohmi, sound, adaptive music | done (465a4fc, cc7d5f4, a851b89); ORIGINAL + normalized audio in `audio/` |
+| G | First 20, fresh player, HUD, accessibility | done (39ca56b, f36b91b, 2af1795); CMP in QA §5/§7 |
+| H | Performance, regression, migration, runtime | done (0265d45, f230bf4, 69f55e4, 7e4e791); A/B, upgrade, gates |
+| I | Recordings, APKs, docs, ZIP | done: 11 after, 5 showcase scenes, fresh session, 3:53 showcase, MANIFEST, APKs at 51bf40d, docs, ZIP |
 
 ## Log
 
@@ -84,11 +84,46 @@ Decisions: `docs/PHASE18F_DECISIONS.md`. Known issues:
   private-reset save from the 18E maintenance chain (level 1 after the
   reset from 347): the upgrade test uses it as is.
 
+- Perf commits 69f55e4 (quality governor, F-19) and 7e4e791 (Ohmi
+  memo). Release APK and QA APK built at 7e4e791 into
+  `build/evidence/phase18f/final/`; signing, permissions, resources and
+  `libapp.so` checked (QA §4).
+- Upgrade test done on emulator-5554 (QA §7): b03d404 on the 18E reset
+  save, levels 1–2 played, then the 7e4e791 release installed in place,
+  then levels 3–4 played. Level, coins, lives, settings, Journey,
+  events, Undo and Hint counts and the reward protection all kept; no
+  maintenance UI.
+- Controlled A/B started (`perf_ab.sh`, idle host, cold boot). The first
+  attempt hit a refused downgrade of the isolated `.test` app (before
+  APK code 2 after final code 3); the scene script now reinstalls only
+  `.test` in that case, and the A/B restarted from an empty folder.
+
+- QA presets open on Home (eeb5e56, F-20). CLUTCH scene (ee948a6):
+  level 30 won on the last move with BEACON ONLINE, recorded in light.
+- Evidence processing:
+  - before/after sheets, a coin strip at 10 frames a second, and topic
+    stills;
+  - the 3:53 showcase (no black frames, still stretches are held results)
+    with ORIGINAL and normalized audio;
+  - MANIFEST with timelines;
+  - measured capture rate: at most 19 distinct frames a second, so
+    REC-006 is BLOCKED and F-16 is corrected.
+- Gates at ee948a6: 1,830 tests pass; analyze is clean; the campaign
+  reproduces.
+- Independent code review (subagent): APPROVE, with 3 LOW notes.
+- Reward-screen pass on the emulator: Journey, Spin, POWER CHARGE, Store,
+  Devices and Looks live; short of coins and the milestone scenes as host
+  renders. Journey's counter moved before the coins landed. It is fixed in
+  51bf40d (F-21), with a test, and verified on the emulator.
+- Release and QA APKs rebuilt at 51bf40d and re-checked; the eeb5e56 APKs
+  were moved to `final/superseded/`.
+
 ## Next step
 
-1. When the final run ends: check clips (black/freeze/fps), sheets,
-   MANIFEST, showcase assembly, listening copies.
-2. Upgrade test on the emulator base app (screens before/after), release
-   APK + QA APK (`lib/qa/qa_main.dart`), signing vs b03d404, libapp scan.
-3. PERFORMANCE, QA, REPORT docs; matrix reconciliation; three review
-   passes; FINAL_COMPLIANCE; review ZIP; remove the before worktree.
+Phase 18F is complete. See `docs/PHASE18F_FINAL_COMPLIANCE.md`. Waiting
+for the owner:
+
+- the OVERCHARGE grants decision (F-08);
+- the phone checklist (DEVICE_CHECKLIST).
+
+Do not start Phase 19 without the owner.

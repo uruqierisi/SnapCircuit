@@ -4,8 +4,22 @@ Nothing in Phase 18F was run on the owner's phone. Every result in the
 Phase 18F documents comes from the Pixel 10 API 37 emulator
 (`emulator-5554`) or host tests. These checks need the phone.
 
-The exact install commands (PowerShell 5.1, printed, never executed by the
-agent) are in `docs/PHASE18F_REPORT.md` §Install. The release APK upgrades
+Install commands (PowerShell 5.1). The agent printed them and never ran
+them. Also in `docs/PHASE18F_REPORT.md` §W.
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+$dir = "C:\Users\codex\Desktop\ElevateUrBox\SnapCircuit\build\evidence\phase18f\final"
+& $adb devices
+& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f_51bf40d_release.apk"
+& $adb -s 97dc1f89 shell dumpsys package com.elevateurbox.snapcircuit | Select-String "versionCode"
+# Optional, a separate app ("SNAP CIRCUIT TEST"); never touches the real save:
+& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f_51bf40d_QA_profile_isolated.apk"
+```
+
+Never uninstall the release first: uninstalling deletes the save. The
+release APK's SHA-256 is
+`837236ddfc39e03ee32016d1c37b6c68b87f811c156acddf2a898e08e1620db0`. The release APK upgrades
 the installed app in place (same id `com.elevateurbox.snapcircuit`, same
 signing certificate as `b03d404`); the save migrates from v11 to v12 on
 first launch and keeps a backup.
@@ -38,6 +52,8 @@ first launch and keeps a backup.
       level adds a cell (replays do not); Out of Moves or leaving after a
       move resets it; five in a row is OVERCHARGED!
 - [ ] The coin counter never jumps back.
+- [ ] Journey Rewards, Power Spin and POWER CHARGE: the header number
+      changes only when the flying coins arrive.
 
 ## 4. Living World
 
@@ -63,6 +79,11 @@ first launch and keeps a backup.
 - [ ] Home island and a Super Hard victory: smooth on the phone? Report
       any stutter with the level number.
 - [ ] Battery/heat after 15 minutes of play.
+- [ ] A move that powers several devices on a large board (e.g. a level
+      in the 70s with three networks): any hitch? The emulator showed a
+      higher cost for the slowest frames there (PERFORMANCE §2).
+- [ ] Optional: a phone screen recording at 30 fps for the showcase (the
+      emulator capture peaks at 19 distinct frames per second).
 
 Report results to the agent with the level numbers and, if possible, a
 screen recording from the phone.

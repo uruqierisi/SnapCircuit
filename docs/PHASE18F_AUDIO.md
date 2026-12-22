@@ -97,6 +97,17 @@ The emulator recordings carry the device audio as captured by scrcpy
 labelled `*_listening_copy.mp4` (−16 LUFS); see
 `build/evidence/phase18f/MANIFEST.md`.
 
+Measured with ffmpeg `ebur128`:
+
+| File (`build/evidence/phase18f/`) | Integrated | Peak |
+|---|---|---|
+| `audio/showcase_ORIGINAL_game_audio.wav` (as captured) | −18.4 LUFS | −0.4 dBFS |
+| `audio/showcase_NORMALIZED_listening_copy_-16LUFS.wav` | −16.3 LUFS | −0.6 dBFS true peak |
+
+The MP4 pair is `showcase/SnapCircuit_18F_showcase.mp4` and
+`…_listening_copy.mp4`. Every value comes from the emulator's audio path.
+None was checked on a phone speaker.
+
 ## 6. Limits
 
 - Emulator audio is the emulator's mixer; phone speakers are untested in

@@ -2,7 +2,7 @@
 
 | # | Issue | Status | Notes |
 |---|---|---|---|
-| K-01 | Victory coin counter showed the reward, rolled back, then counted up again (level 52, 18E showcase 08:10-08:15). | fixed | `BalanceHold`; regression test fails on the old code. Emulator after-evidence pending. |
+| K-01 | Victory coin counter showed the reward, rolled back, then counted up again (level 52, 18E showcase 08:10-08:15). | fixed | `BalanceHold`; regression test fails on the old code. Emulator evidence at 10 frames/s: `contact_sheets/coin_counter_before_after.png` (18E rolls back 1580 → 1540; 18F holds 1500, then only counts up). |
 
 ## Living World art scope (F-10)
 
@@ -39,12 +39,21 @@ possible later refinement.
 host renders requested at levels 120/420 opened level 100 (8×8, the densest
 board there). Not a game defect: the app loads the full campaign.
 
-## Reward screens outside the victory not re-reviewed in 18F
+## Reward screens: one live gap left (Energy Crates)
 
-Phase 18F changed only the victory's reward presentation (coin counter,
-no +0, moment plate). Journey, Power Spin, Energy Crates, Store, POWER
-CHARGE and the Sector/World celebrations are unchanged from 18D/18E and were
-not given a new visual pass; REWARD-001/002 stay IMPLEMENTED, not verified.
+Emulator pass with the QA build (`screenshots/rewards/`). Journey (single
+claim, reveal, collect), Power Spin (spin, collect), POWER CHARGE
+(simulated video, fill, coins), Store (confirm, purchase), Devices and
+Looks were checked live. Short of coins and the Sector, World and Campaign
+Complete scenes were checked as host renders in both themes
+(`screenshots/rewards/host/`). They share the same conventions: item art
+with quantity, a reveal with Ohmi, COLLECT, coins flying to the counter,
+and both themes. One gap was found and fixed (F-21: the Journey counter
+moved before the coins landed).
+
+Energy Crates were not opened live. A crate needs event charge earned in
+play, and the QA presets do not seed it. Crates use the same reward reveal
+that was checked through Journey.
 
 ## Emulator GPU fails under memory pressure (environment)
 
@@ -82,3 +91,39 @@ the ribbon is 55–80 dp at 360–412 dp widths, and above the panel is the
 lifted board, which 18B keeps clear. A dedicated staging (e.g. a smaller
 full-body pose on the panel's left, with the ribbon narrowed) needs a
 design pass.
+
+## Peak frame cost is higher in 18F (emulator A/B)
+
+In the controlled A/B (PERFORMANCE §2), median frame times are
+unchanged, but the slowest 10 % of frames cost more on 18F: 9–16 ms
+more on Home and rotation, and up to 38 ms more on a three-network
+level. Those frames come from the new feedback (travelling fronts,
+device power-up, multi-device waves), which the quality governor
+deliberately never removes. Phone impact is unknown: DEVICE_CHECKLIST §7.
+If the phone shows stutter on multi-device moves, the next step is to
+cap concurrent device power-up animations per frame.
+
+## Recordings do not reach a real 30 fps (brief §23.4)
+
+The final clips are encoded at 30 fps at 570×1280, but the emulator
+renders and scrcpy captures fewer distinct frames. Measured with ffmpeg
+`mpdecimate` per one-second window: the showcase peaks at 19 distinct
+frames a second (busy-second median 9), and the fresh session peaks at 14.
+No second reaches 25. The earlier 1080×2424 captures dropped more frames,
+so the final set uses 1280 px. No frame was interpolated or duplicated to
+fake a rate. Real 30/60 fps footage needs a phone capture, which this
+phase forbids (DEVICE_CHECKLIST). Status: BLOCKED (REC-006).
+
+## Independent review notes (LOW, no change made)
+
+An independent code review of the economy, save, progression and QA diff
+found no CRITICAL, HIGH or MEDIUM issue. Its three LOW notes:
+
+- If OVERCHARGE grants are ever enabled, a privately reset player re-clears
+  old levels as first clears and could earn grants again. The daily cap
+  (2) bounds this. Re-check before turning `grantsEnabled` on (F-08).
+- `lib/qa/qa_main.dart` shares `SharedPreferences` with the real app if
+  someone builds it without `-P snapTestId=true`. Only settings, never
+  the save. The documented build command always uses the flag.
+- A thrown `Error` (not `Exception`) from `settle()` is not caught in
+  `sig_gameplay_settle.dart`. This path is unchanged since before 18F.
