@@ -34,7 +34,7 @@ Runtime: `build/evidence/phase18f/after*/video/cmp_rotation_dark.mp4`,
 |---|---|---|
 | none | nothing newly powered | rotation sound only |
 | small | short new run | snap + small pulse |
-| long | ≥ 4 new tiles or one device | travelling front (55 ms per tile of flow depth), `connect_long` |
+| long | ≥ 4 new tiles or one device | travelling front (62 ms per tile of flow depth, was 55; F-04), `connect_long` |
 | multi | ≥ 2 devices in one move | coordinated wave, `power_surge`, Ohmi delighted |
 | complete | the move completes the circuit | `circuit_complete` before the victory |
 

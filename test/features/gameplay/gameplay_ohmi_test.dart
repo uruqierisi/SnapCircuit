@@ -65,6 +65,11 @@ void main() {
       matching: find.byType(SigMascot),
     );
     expect(ohmi(), findsOneWidget);
+    // While the look holds, every frame reuses the same widget (no
+    // per-frame rebuild of the mascot).
+    final first = tester.widget<SigMascot>(ohmi());
+    await pumpFrames(tester, total: const Duration(milliseconds: 500));
+    expect(identical(tester.widget<SigMascot>(ohmi()), first), isTrue);
     await pumpFrames(tester, total: const Duration(seconds: 9));
     expect(tester.widget<SigMascot>(ohmi()).emote, MascotEmote.thinking);
     // Spend moves on a tile that is not part of the solution.

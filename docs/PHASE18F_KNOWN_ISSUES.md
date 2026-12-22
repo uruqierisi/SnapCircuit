@@ -45,3 +45,40 @@ Phase 18F changed only the victory's reward presentation (coin counter,
 no +0, moment plate). Journey, Power Spin, Energy Crates, Store, POWER
 CHARGE and the Sector/World celebrations are unchanged from 18D/18E and were
 not given a new visual pass; REWARD-001/002 stay IMPLEMENTED, not verified.
+
+## Emulator GPU fails under memory pressure (environment)
+
+Three times in this phase the emulator's OpenGL ES translation stopped
+providing textures ("Requested texture size (1, 1) exceeds maximum
+supported size of (0, 0)") and the app's raster thread then crashed
+(SIGSEGV), or scenes did not start. A cold boot fixed it each time. Footage
+from such a session is discarded (`sc_discovery` first take, the
+`cmp_home_31`/`cmp_home_11 light` attempts of the final run). Not seen in
+host tests; nothing points to the game (the same APK runs cleanly after the
+restart).
+
+## Emulator frame times are host-dependent
+
+Emulator frame times rise sharply when the host is busy (analysis or tests
+running alongside a recording). Clips recorded while host work ran are kept
+as footage but not used for frame statistics; performance comparisons use
+only runs recorded back to back on an idle host (see PERFORMANCE). No phone
+frame rate is claimed.
+
+## Automatic quality on slow hardware (F-19)
+
+On the emulator most frames exceed 25 ms, so the governor usually runs in
+`reduced` (ambient decoration off) there. Whether a phone like the OPPO A72
+keeps full decoration is unknown until it is tested (DEVICE_CHECKLIST §7).
+The thresholds are provisional.
+
+## Ohmi in the victory keeps the Phase 18B staging
+
+Ohmi still stands behind the victory panel's top-left edge, so mostly the
+head and shoulders show. 18F added reactions (an emote per achievement,
+a halo in its accent, a higher hop for harder wins), not a new staging.
+A full-body Ohmi in front of the panel does not fit: the free space beside
+the ribbon is 55–80 dp at 360–412 dp widths, and above the panel is the
+lifted board, which 18B keeps clear. A dedicated staging (e.g. a smaller
+full-body pose on the panel's left, with the ribbon narrowed) needs a
+design pass.

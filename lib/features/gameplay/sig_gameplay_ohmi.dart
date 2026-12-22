@@ -102,6 +102,10 @@ class SigGameplayOhmi extends StatelessWidget {
   Widget build(BuildContext context) {
     final place = placeFor(scene, area);
     if (place == null) return const SizedBox.shrink();
+    // The clock ticks every frame, the look rarely: the same widget is
+    // returned until the look changes, so Flutter skips the rebuild.
+    Object? shown;
+    Widget? mascot;
     return Stack(
       children: [
         Positioned.fromRect(
@@ -112,7 +116,10 @@ class SigGameplayOhmi extends StatelessWidget {
                 valueListenable: time,
                 builder: (context, t, _) {
                   final look = lookOf(state.at(t).mood);
-                  return SigMascot(
+                  final kept = mascot;
+                  if (look == shown && kept != null) return kept;
+                  shown = look;
+                  return mascot = SigMascot(
                     height: place.height,
                     still: still,
                     pose: look.pose,
