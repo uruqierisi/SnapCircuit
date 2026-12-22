@@ -217,8 +217,13 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
         children: [
           Semantics(
             liveRegion: true,
-            child: Opacity(
-              opacity: tag == null ? 0 : 1,
+            // Visibility, not Opacity: a shown Opacity is a repaint
+            // boundary, which kept SigStill from caching the tray.
+            child: Visibility(
+              visible: tag != null,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: SigPreviewTag(

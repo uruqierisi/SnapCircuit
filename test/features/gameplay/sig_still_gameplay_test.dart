@@ -30,7 +30,8 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   setUpAll(loadRealFonts);
 
-  for (final number in [1, 20]) {
+  // Level 5 unlocks Hint: the tray shows its NEW tag while idle (18F.1).
+  for (final number in [1, 5, 20]) {
     testWidgets('level $number: HUD, tray and victory settle into rasters', (
       tester,
     ) async {
