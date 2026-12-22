@@ -166,12 +166,47 @@ void main() {
         onDone: () {},
       ),
     );
-    await frames(tester, const Duration(milliseconds: 300));
+    // Past the tap guard (the entrance is still running, so no cue yet).
+    await frames(tester, const Duration(milliseconds: 480));
     await tester.tapAt(const Offset(200, 300));
     await frames(tester, const Duration(milliseconds: 100));
     expect(find.text('+60'), findsOneWidget);
     expect(log.played, isEmpty, reason: 'skipped cues stay silent');
     expect(find.text('COLLECT'), findsOneWidget);
+  });
+
+  testWidgets('the double tap that opened a crate neither skips nor collects', (
+    tester,
+  ) async {
+    var done = 0;
+    await host(
+      tester,
+      SigCrateCinematic(
+        tier: CrateTier.surge,
+        title: 'SURGE CRATE',
+        lines: paid.gains,
+        onDone: () => done++,
+      ),
+    );
+    // Taps in the first moments belong to the OPEN CRATE gesture.
+    for (var i = 0; i < 3; i++) {
+      await frames(tester, const Duration(milliseconds: 60));
+      await tester.tapAt(const Offset(200, 300));
+    }
+    await frames(tester, const Duration(milliseconds: 100));
+    expect(find.text('+60'), findsNothing, reason: 'not skipped');
+    // A skip, then an instant second tap: the reveal shows, nothing is
+    // collected yet.
+    await frames(tester, const Duration(milliseconds: 400));
+    await tester.tapAt(const Offset(200, 300));
+    await frames(tester, const Duration(milliseconds: 80));
+    await tester.tapAt(const Offset(200, 300));
+    await frames(tester, const Duration(seconds: 1));
+    expect(find.text('+60'), findsOneWidget);
+    expect(done, 0, reason: 'collect needs its own tap');
+    await tester.tap(find.text('COLLECT'));
+    await frames(tester, const Duration(seconds: 1));
+    expect(done, 1);
   });
 
   testWidgets('reduced motion shows the open crate and contents', (

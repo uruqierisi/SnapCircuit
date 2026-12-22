@@ -97,6 +97,9 @@ class _SigCrateCinematicState extends State<SigCrateCinematic>
   double _clock = 0;
   double _t = 0;
   double _skipTo = -1;
+
+  /// Ticker time of the last accepted tap (the cinematic's start counts).
+  double _tapAt = 0;
   int _announced = 0;
   bool _collecting = false;
 
@@ -176,6 +179,10 @@ class _SigCrateCinematicState extends State<SigCrateCinematic>
   }
 
   Future<void> _tap() async {
+    // Taps too soon after the cinematic appears or after a skip belong to
+    // the gesture that opened or skipped it.
+    if (_clock - _tapAt < _s(SigMotion.revealTapGuard)) return;
+    _tapAt = _clock;
     if (_reveal < 1) {
       // Skip: the open crate and settled contents, without the cues
       // already passed replaying.

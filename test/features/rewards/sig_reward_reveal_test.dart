@@ -88,13 +88,28 @@ void main() {
     tester,
   ) async {
     await open(tester, RewardDelta(coins: 40));
-    await frames(tester, const Duration(milliseconds: 100));
+    await frames(tester, const Duration(milliseconds: 500));
     await tester.tapAt(const Offset(20, 200));
     await tester.pump();
     expect(find.text('+40'), findsOneWidget);
+    // An instant second tap belongs to the skip gesture.
+    await tester.tapAt(const Offset(20, 200));
+    await frames(tester, const Duration(milliseconds: 100));
+    expect(find.byType(SigRewardReveal), findsOneWidget);
+    await frames(tester, const Duration(milliseconds: 400));
     await tester.tapAt(const Offset(20, 200));
     await frames(tester, const Duration(seconds: 1));
     expect(find.byType(SigRewardReveal), findsNothing);
+  });
+
+  testWidgets('taps in the first moments do not skip the reveal', (
+    tester,
+  ) async {
+    await open(tester, RewardDelta(coins: 40));
+    await frames(tester, const Duration(milliseconds: 60));
+    await tester.tapAt(const Offset(20, 200));
+    await tester.pump();
+    expect(find.text('+40'), findsNothing);
   });
 
   for (final width in const [320.0, 412.0]) {

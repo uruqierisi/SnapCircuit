@@ -137,6 +137,11 @@ abstract final class SigMotion {
   /// Crate timeline (charge → unlock → open), per tier, without the wait
   /// for the player's tap.
   static const Duration crateEntrance = Duration(milliseconds: 520);
+
+  /// A reward reveal ignores taps this long after it appears and after a
+  /// skip (Phase 18F.1 §16): a quick double tap on OPEN CRATE must not
+  /// skip the reveal and collect in one gesture.
+  static const Duration revealTapGuard = Duration(milliseconds: 450);
   static const Duration crateSpark = Duration(milliseconds: 1250);
   static const Duration crateCharge = Duration(milliseconds: 1700);
   static const Duration crateSurge = Duration(milliseconds: 2300);
