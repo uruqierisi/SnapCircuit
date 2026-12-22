@@ -174,3 +174,30 @@ Future<void> waitThroughCelebrations(
   }
   throw TestFailure('timed out waiting for $target');
 }
+
+/// [waitThroughCelebrations] that also reports what it dismissed, in
+/// order (Phase 18F.1 §15.4 popup sequencing).
+Future<List<String>> celebrationsUntil(
+  WidgetTester tester,
+  Finder target, {
+  int limitMs = 30000,
+  int watchMs = 3000,
+}) async {
+  final seen = <String>[];
+  var clear = 0;
+  for (var t = 0; t < limitMs; t += 200) {
+    final found = find.textContaining(_celebrationExits);
+    if (found.evaluate().isNotEmpty) {
+      clear = 0;
+      final label = (found.evaluate().first.widget as Text).data ?? '?';
+      await pause(tester, watchMs);
+      seen.add(label);
+      await tester.tap(found.first);
+    } else if (target.evaluate().isNotEmpty) {
+      clear += 200;
+      if (clear >= 1200) return seen;
+    }
+    await pause(tester, 200);
+  }
+  throw TestFailure('timed out waiting for $target (dismissed $seen)');
+}
