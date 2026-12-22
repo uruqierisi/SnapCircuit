@@ -10,4 +10,9 @@ void main() {
     expect(const SigFrame(now: 0, pulses: false).ambient, isFalse);
     expect(const SigFrame(now: 0, decor: false).pulses, isTrue);
   });
+
+  test('the tier wave survives reduced quality, not reduced motion', () {
+    expect(const SigFrame(now: 0, decor: false).waves, isTrue);
+    expect(const SigFrame(now: 0, pulses: false).waves, isFalse);
+  });
 }

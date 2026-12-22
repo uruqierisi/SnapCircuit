@@ -60,6 +60,11 @@ final class SigFrame {
 
   bool get ambient => pulses && decor;
 
+  /// The tier wave of a multi-device or completing move: feedback for one
+  /// move, so reduced quality keeps it; only reduced motion removes it
+  /// (Phase 18F.1 §12).
+  bool get waves => pulses;
+
   /// Progress 0…1 of the snap flash of tiles that just landed a turn.
   final Map<GridPosition, double> landings;
 }
@@ -279,9 +284,7 @@ final class SigBoardPainter {
         opacity: lit * flicker,
       );
       light.surge(canvas, scene, f, pos, r, angle, tile.type, colour, flow);
-      // The tier wave is feedback for one move, not steady decoration:
-      // it stays when the quality governor drops decor (Phase 18F.1 §12).
-      if (f.pulses) {
+      if (f.waves) {
         light.wave(canvas, scene, energy, f, pos, r, angle, tile.type, colour);
       }
     }
