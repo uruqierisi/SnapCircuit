@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/events/event_config.dart';
@@ -26,6 +27,10 @@ import 'support/scene_support.dart';
 /// (`SCENE popup <level> <label>`), so popup sequencing is measured, not
 /// assumed. Emulator only, isolated test id and profile (D-057).
 void main() {
+  // The real device surface, drawn live (without it the scenes ran on
+  // the plain live-test binding at 800 × 600, letterboxed).
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
+      LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   crate.main();
 
   void sceneTest(String name, Future<void> Function(WidgetTester) body) =>
