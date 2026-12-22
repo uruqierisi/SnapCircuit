@@ -8,6 +8,7 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_screen.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
@@ -25,6 +26,7 @@ Future<void> bootToMenu(
   Size size = const Size(412, 915),
   List<Override> extra = const [],
   bool celebrateSeeded = false,
+  Campaign? campaign,
 }) async {
   // The window and the surface agree, so MediaQuery reports the phone's
   // size (Phase 18 QA: a 800 × 600 MediaQuery over a tall surface made
@@ -41,6 +43,7 @@ Future<void> bootToMenu(
     saves: saves,
     extra: extra,
     celebrateSeeded: celebrateSeeded,
+    campaign: campaign,
   );
   await pumpFrames(tester, total: const Duration(milliseconds: 2600));
 }
@@ -58,6 +61,7 @@ Future<void> bootToGame(
   FakeSaveStore? saves,
   Size size = const Size(412, 915),
   List<Override> extra = const [],
+  Campaign? campaign,
 }) async {
   await bootToMenu(
     tester,
@@ -65,6 +69,7 @@ Future<void> bootToGame(
     saves: saves,
     size: size,
     extra: extra,
+    campaign: campaign,
   );
   await tapPlay(tester);
 }

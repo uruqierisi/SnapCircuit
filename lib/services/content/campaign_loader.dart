@@ -16,7 +16,15 @@ import 'package:snap_circuit/game/levels/campaign_structure.dart';
 /// validated; a broken one throws a `LevelFormatException` and never
 /// reaches play.
 final class CampaignLoader {
-  const CampaignLoader(this._bundle);
+  const CampaignLoader(this._bundle, {this.isolate = true});
+
+  /// Parse off the UI isolate (always in the app). Host widget tests turn
+  /// it off: a spawned isolate never completes under the tester's fake
+  /// clock (Phase 18F.1 §17).
+  final bool isolate;
+
+  Future<T> _parse<T>(T Function() parse) =>
+      isolate ? Isolate.run(parse) : Future.value(parse());
 
   /// Segment 1: the original campaign v1 file, unchanged.
   static const String assetPath = 'assets/levels/campaign_v1.json';
@@ -28,13 +36,13 @@ final class CampaignLoader {
     final index = CampaignIndex.decode(
       jsonDecode(await _bundle.loadString(CampaignIndex.assetPath)),
     );
-    final base = await Isolate.run(() => Campaign.parse(text));
+    final base = await _parse(() => Campaign.parse(text));
     return base.withLength(index.length);
   }
 
   Future<CampaignSegment> loadSegment(int segment) async {
     final text = await _bundle.loadString(CampaignSegment.assetPath(segment));
-    return Isolate.run(() => CampaignSegment.parse(text, segment: segment));
+    return _parse(() => CampaignSegment.parse(text, segment: segment));
   }
 }
 
