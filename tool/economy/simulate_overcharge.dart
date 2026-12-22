@@ -19,7 +19,7 @@ import 'economy_simulator.dart';
 /// the boosters and coins the game already gives. Deterministic.
 ///
 /// Usage: `dart run tool/economy/simulate_overcharge.dart [--days N]
-/// [--runs N] [--report docs/PHASE18F_OVERCHARGE_ECONOMY.md]`
+/// [--runs N] [--report docs/PHASE18F1_OVERCHARGE_ECONOMY.md]`
 void main(List<String> args) {
   var days = 30;
   var runs = 200;
@@ -45,18 +45,15 @@ void main(List<String> args) {
     for (final l in v1.levels) l.difficulty,
     for (var n = firstV2Level; n <= 3000; n++) profileFor(n).difficulty,
   ];
+  // Option A (Phase 18F brief, not released): Free Turn at 3, Hint at 5.
   const proposal = EconomyConfig(
-    overcharge: OverchargeConfig(grantsEnabled: true),
-  );
-  // A gentler alternative for the owner: only the Hint at stage 5, at
-  // most one grant a day.
-  const gentle = EconomyConfig(
     overcharge: OverchargeConfig(
-      grantsEnabled: true,
-      grants: {5: BoosterType.hint},
-      dailyGrantCap: 1,
+      grants: {3: BoosterType.freeTurn, 5: BoosterType.hint},
+      dailyGrantCap: 2,
     ),
   );
+  // Option B, the owner-approved release config (Phase 18F.1 §11).
+  const gentle = EconomyConfig.standard;
   List<_Row> table(EconomyConfig config) => [
     for (final a in Archetype.standard)
       _average([
@@ -80,15 +77,16 @@ void main(List<String> args) {
       proposal,
       days,
       runs,
-      '# Phase 18F — OVERCHARGE economy evaluation\n\n'
-      '## A. Brief proposal (Free Turn at 3, Hint at 5, cap 2/day)',
+      '# OVERCHARGE economy evaluation (Phase 18F, updated 18F.1)\n\n'
+      '## A. Option A, not released (Free Turn at 3, Hint at 5, cap 2/day)',
     ),
     _report(
       table(gentle),
       gentle,
       days,
       runs,
-      '## B. Alternative (Hint at 5 only, cap 1/day)',
+      '## B. Option B, released (Hint at 5 only, cap 1/day; '
+      '`EconomyConfig.standard`)',
     ),
   ].join('\n');
   stdout.write(text);
@@ -260,9 +258,9 @@ String _report(
     ..writeln()
     ..writeln(
       'Farming: replays are neutral, so the replay farmer earns grants only '
-      'from first clears (see its row). Private-reset replays count as '
-      'first clears again but pay no coins twice (D-098) and stay under '
-      'the same daily cap.',
+      'from first clears (see its row). After a private reset, re-clearing '
+      'a level paid before the reset grows the streak but never grants a '
+      'booster and pays no coins twice (D-098, Phase 18F.1 G-10).',
     );
   return b.toString();
 }
