@@ -7,6 +7,7 @@ import 'package:snap_circuit/features/journey/sig_journey_screen.dart';
 import 'package:snap_circuit/features/rewards/sig_reward_reveal.dart';
 import 'package:snap_circuit/features/spin/sig_spin_generator.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
+import 'package:snap_circuit/shared/signature/sig_reward_flight.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';
@@ -80,6 +81,36 @@ void main() {
     await _settle(tester, 1500);
     expect(find.byType(SigRewardReveal), findsNothing);
     expect(after.wallet.balance, player(tester).wallet.balance, reason: 'once');
+  });
+
+  testWidgets('the Journey counter waits for the collected coins', (
+    tester,
+  ) async {
+    final saves = seededSaves(101, bestStars: _completed(100));
+    await bootToMenu(tester, saves: saves);
+    await tester.tap(
+      find.bySemanticsLabel(RegExp(r'^Journey rewards\. 10 rewards')),
+    );
+    await _settle(tester);
+    int shown() => tester
+        .widget<SigRollingCoins>(
+          find.descendant(
+            of: find.byType(SigJourneyScreen),
+            matching: find.byType(SigRollingCoins),
+          ),
+        )
+        .amount;
+    final before = player(tester).wallet.balance;
+    expect(shown(), before);
+    await tester.tap(find.text('CLAIM ALL  ·  10 REWARDS'));
+    await _settle(tester, 2500);
+    final after = player(tester).wallet.balance;
+    expect(after, greaterThan(before), reason: 'saved at once');
+    expect(shown(), before, reason: 'the reveal has not been collected');
+    await tester.tap(find.text('COLLECT'));
+    await _settle(tester, 1500);
+    expect(find.byType(SigRewardReveal), findsNothing);
+    expect(shown(), after);
   });
 
   testWidgets('the Power Spin draws once, saves first, and lands on it', (

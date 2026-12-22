@@ -39,6 +39,11 @@ class SigJourneyScreen extends ConsumerStatefulWidget {
 class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
   ScrollController? _scroll;
   bool _busy = false;
+
+  /// The balance the header shows while a claim is being presented: the
+  /// claim saves at once, but the counter only moves when the coins land
+  /// (the victory convention, 18F REWARD-002). Null shows the wallet.
+  int? _heldBalance;
   final GlobalKey _coinKey = GlobalKey();
   final GlobalKey _allKey = GlobalKey();
   final Map<int, GlobalKey> _nodeKeys = {};
@@ -68,6 +73,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
     try {
       final track = ref.read(journeyRewardsProvider);
       final before = ref.read(playerControllerProvider).value?.player;
+      setState(() => _heldBalance = before?.wallet.balance);
       final fromKey = levels.length > 1 ? _allKey : _nodeKeys[levels.first];
       final from = fromKey == null ? null : SigRewardFlight.centreOf(fromKey);
       final outcome = await ref
@@ -115,6 +121,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
       feedback.play(SigSound.invalid);
     } finally {
       _busy = false;
+      if (mounted) setState(() => _heldBalance = null);
     }
   }
 
@@ -174,7 +181,7 @@ class _SigJourneyScreenState extends ConsumerState<SigJourneyScreen> {
                 key: _coinKey,
                 child: SigRollingCoins(
                   palette: p,
-                  amount: player.wallet.balance,
+                  amount: _heldBalance ?? player.wallet.balance,
                   size: 22,
                   delay: SigMotion.coinFlight * 0.6,
                 ),
