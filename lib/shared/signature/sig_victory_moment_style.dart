@@ -8,7 +8,7 @@ import 'package:snap_circuit/shared/signature/sig_mascot_emote.dart';
 /// (fractions of the sequence, brief §10.1 steps 7 and 9).
 abstract final class SigMomentTimeline {
   /// The primary achievement, right after the last star lands.
-  static const double momentStart = 0.4;
+  static const double momentStart = 0.45;
   static const double momentLength = 0.12;
 
   /// The streak meter fills after the coins land.
