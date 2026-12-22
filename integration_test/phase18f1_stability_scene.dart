@@ -108,7 +108,11 @@ void main() {
       await tester.tap(find.text('COLLECT'));
       await pause(tester, 2500);
     }
-    await tester.binding.handlePopRoute();
+    // COLLECT closes the spin screen itself; a back press on Home would
+    // close the app (as on a phone), so only go back if it is still open.
+    if (find.text('POWER SPIN').evaluate().isNotEmpty) {
+      await tester.binding.handlePopRoute();
+    }
     await pause(tester, 1800);
   }
 
