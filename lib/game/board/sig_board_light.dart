@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:snap_circuit/app/theme/art_tones.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/board/sig_board_painter.dart';
@@ -69,16 +70,24 @@ final class SigBoardLight {
       final d = (f.now - w.at - depth * SigEnergy.step - 0.08).abs();
       final flash = (1 - d / 0.16).clamp(0.0, 1.0);
       if (flash <= 0) continue;
+      // A white-hot crest (Phase 18F.1 §12.1): the conduit's own colour
+      // added on itself only brightened it; the hotter core reads as a
+      // front travelling through the lit circuit.
       SigTileArt.blit(
         canvas,
-        tiles.trackLit(type, colour, r.width),
+        tiles.trackLit(type, _hot(colour), r.width),
         r,
         angle: angle,
-        opacity: flash * (w.complete ? 0.55 : 0.7),
+        opacity: flash * (w.complete ? 0.6 : 0.7),
         paint: Paint()..blendMode = BlendMode.plus,
       );
     }
   }
+
+  static Color _hot(Color c) => Color.lerp(c, ArtTones.eyeCore, crestHeat) ?? c;
+
+  /// How far the wave crest is lifted toward white.
+  static const double crestHeat = 0.55;
 
   /// Phase 18F: the energy front. While a tile switches on, a bright
   /// head runs along its real legs (around corners, out of junctions,

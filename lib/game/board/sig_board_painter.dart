@@ -53,8 +53,8 @@ final class SigFrame {
   /// motion).
   final bool pulses;
 
-  /// Steady decoration on top of [pulses]: ambient travel, crackles,
-  /// waves and device idle loops. Off while the frame budget is missed
+  /// Steady decoration on top of [pulses]: ambient travel, crackles
+  /// and device idle loops. Off while the frame budget is missed
   /// (PERF-004); the connection front and device power-up/down stay.
   final bool decor;
 
@@ -279,7 +279,9 @@ final class SigBoardPainter {
         opacity: lit * flicker,
       );
       light.surge(canvas, scene, f, pos, r, angle, tile.type, colour, flow);
-      if (f.ambient) {
+      // The tier wave is feedback for one move, not steady decoration:
+      // it stays when the quality governor drops decor (Phase 18F.1 §12).
+      if (f.pulses) {
         light.wave(canvas, scene, energy, f, pos, r, angle, tile.type, colour);
       }
     }
