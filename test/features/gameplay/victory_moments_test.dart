@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/app/art/art_rasters.dart';
+import 'package:snap_circuit/features/daily/daily_providers.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
+import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
@@ -27,6 +29,7 @@ void main() {
     int level, {
     int streak = 0,
     Map<String, int> paid = const {},
+    OverchargeState? overcharge,
   }) {
     final fresh = PlayerState.initial(EconomyConfig.standard, nowMs: testNowMs);
     return FakeSaveStore()
@@ -38,7 +41,8 @@ void main() {
             rewardedStars: paid,
           ),
           lives: LivesState(count: 5, regenAnchorMs: testNowMs),
-          overcharge: OverchargeState(streak: streak, best: streak),
+          overcharge:
+              overcharge ?? OverchargeState(streak: streak, best: streak),
         ),
       );
   }
@@ -62,16 +66,58 @@ void main() {
   }
 
   testWidgets('a minimum-move first clear on a streak: PERFECT CIRCUIT! '
-      'leads, ON FIRE! supports, the meter reaches ENERGIZED', (tester) async {
+      'leads, ON FIRE! is an icon, the meter reaches ENERGIZED', (
+    tester,
+  ) async {
     await boot(tester, saves(52, streak: 2));
     await win(tester, 52);
     expect(player(tester).overcharge.streak, 3);
     expect(find.byType(SigVictoryMoment), findsOneWidget);
     expect(find.text('PERFECT CIRCUIT!'), findsOneWidget);
-    expect(find.textContaining('ON FIRE!'), findsOneWidget);
+    // Phase 18F.1 §9.1: one headline; the rest are restrained icons.
+    expect(find.textContaining('ON FIRE!'), findsNothing);
+    expect(find.bySemanticsLabel('ON FIRE!'), findsOneWidget);
     expect(find.text('OVERCHARGE · ENERGIZED'), findsOneWidget);
-    // Grants are off by default: nothing claimed, nothing shown.
-    expect(find.text('+1'), findsNothing);
+    // Option B grants only at the fifth win: nothing claimed at three.
+    expect(find.textContaining('+1'), findsNothing);
+  });
+
+  testWidgets('Option B: the fifth win shows OVERCHARGED! once, with +1 '
+      'HINT landing in the inventory', (tester) async {
+    await boot(tester, saves(52, streak: 4));
+    final hints = player(tester).inventory.count(BoosterType.hint);
+    await win(tester, 52);
+    expect(player(tester).overcharge.stage, 5);
+    expect(player(tester).inventory.count(BoosterType.hint), hints + 1);
+    expect(find.text('OVERCHARGED!'), findsOneWidget);
+    expect(find.text('5 wins in a row'), findsOneWidget);
+    expect(find.text('+1 HINT'), findsOneWidget);
+    expect(find.text('  ·  ${hints + 1} owned'), findsOneWidget);
+    // Never "OVERCHARGE · OVERCHARGED", never a second sentence.
+    expect(find.textContaining('OVERCHARGE · '), findsNothing);
+    expect(find.text('PERFECT CIRCUIT!'), findsNothing);
+    expect(find.bySemanticsLabel('PERFECT CIRCUIT!'), findsOneWidget);
+  });
+
+  testWidgets('Option B: a Hint already collected today is said honestly', (
+    tester,
+  ) async {
+    final store = saves(
+      52,
+      overcharge: OverchargeState(
+        streak: 4,
+        best: 4,
+        grantDay: localDayAt(testNowMs),
+        grantsToday: 1,
+      ),
+    );
+    await boot(tester, store);
+    final hints = player(tester).inventory.count(BoosterType.hint);
+    await win(tester, 52);
+    expect(player(tester).inventory.count(BoosterType.hint), hints);
+    expect(find.text('OVERCHARGED!'), findsOneWidget);
+    expect(find.text("Today's streak Hint already collected"), findsOneWidget);
+    expect(find.textContaining('+1'), findsNothing);
   });
 
   testWidgets('a first clear starts the streak at CHARGING', (tester) async {

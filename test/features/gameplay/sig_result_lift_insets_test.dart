@@ -11,6 +11,7 @@ import 'package:snap_circuit/shared/signature/sig_failure.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
 import 'package:snap_circuit/shared/signature/sig_result_lift.dart';
 import 'package:snap_circuit/shared/signature/sig_victory.dart';
+import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 import 'package:snap_circuit/shared/signature/sig_victory_ohmi.dart';
 
 import '../../game/board/board_fixtures.dart';
@@ -89,6 +90,11 @@ void main() {
           board(tester).bottom,
           lessThanOrEqualTo(stars - SigResultLift.gap + 0.5),
         );
+        // Phase 18F.1 §9.2: the moment (headline, meter) sits in its own
+        // band, never over a tile or a device, and above the stars.
+        final moment = tester.getRect(find.byType(SigVictoryMoment));
+        expect(moment.top, greaterThanOrEqualTo(board(tester).bottom - 0.5));
+        expect(moment.bottom, lessThanOrEqualTo(stars + 0.5));
       });
     }
 

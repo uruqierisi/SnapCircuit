@@ -16,9 +16,11 @@ import 'package:snap_circuit/features/gameplay/tutorial_captions.dart';
 import 'package:snap_circuit/game/board/board_scene.dart';
 import 'package:snap_circuit/game/circuit/circuit.dart';
 import 'package:snap_circuit/game/cosmetics/cosmetic_catalog.dart';
+import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/economy/overcharge_config.dart';
 import 'package:snap_circuit/game/energy/energy_kind.dart';
 import 'package:snap_circuit/game/feel/ohmi_mood.dart';
+import 'package:snap_circuit/game/feel/retry_life_display.dart';
 import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/levels/level_prestige.dart';
 import 'package:snap_circuit/game/progression/player_events.dart';
@@ -35,14 +37,63 @@ import 'package:snap_circuit/shared/signature/sig_victory_world.dart';
 /// What the player does with a result: retry, leave, next, replay, and
 /// the victory sequence's sounds. Settling stays in [SigGameplayFlow].
 mixin SigGameplayResults on SigGameplayFlow {
+  /// The lives counts shown while Retry pays (null outside a retry).
+  RetryLifeDisplay? retryLives;
+
+  /// The player's lives now, with regeneration applied.
+  LivesState livesOf(PlayerState player) {
+    final config = ref.read(economyConfigProvider);
+    return player.lives.refresh(
+      nowMs: ref.read(clockProvider)(),
+      max: config.maxLives,
+      regen: config.lifeRegen,
+    );
+  }
+
+  /// HUD lives: during a retry the snapshot, never the save mid-way.
+  int hudLives(PlayerState player) {
+    final hold = retryLives;
+    return stage == PlayStage.heartLoss && hold != null
+        ? hold.hudCount(heart.value)
+        : livesOf(player).count;
+  }
+
+  /// Out of Moves lives: the count the retry is paid from.
+  int panelLives(PlayerState player) {
+    final hold = retryLives;
+    return stage == PlayStage.heartLoss && hold != null
+        ? hold.panelLives
+        : livesOf(player).count;
+  }
+
   /// Retry after Out of Moves: the attempt fails (one life, saved), the
-  /// heart cracks, then the level restarts.
+  /// heart cracks, then the level restarts. The counts shown come from a
+  /// snapshot taken here (Phase 18F.1 §7), so they never flicker while the
+  /// save lands.
   Future<void> retry() async {
     final session = shown;
-    if (session == null || stage != PlayStage.failure) return;
-    setState(() => stage = PlayStage.heartLoss);
+    final player = ref.read(playerControllerProvider).value?.player;
+    if (session == null || player == null || stage != PlayStage.failure) {
+      return;
+    }
+    setState(() {
+      retryLives = RetryLifeDisplay(
+        before: livesOf(player).count,
+        costsLife: !isChallenge,
+      );
+      stage = PlayStage.heartLoss;
+    });
     controller.play((s) => s.finalizeFailure());
-    if (!await settleAttempt(session)) return;
+    if (!await settleAttempt(session)) {
+      // Not saved: back to Out of Moves so Retry can be tried again.
+      if (mounted && stage == PlayStage.heartLoss) {
+        setState(() {
+          stage = PlayStage.failure;
+          retryLives = null;
+        });
+      }
+      return;
+    }
     // A daily challenge costs no life, so no heart breaks.
     if (!isChallenge) {
       feedback.play(SigSound.heartLoss);
@@ -173,6 +224,10 @@ mixin SigGameplayResults on SigGameplayFlow {
           before: streakBefore,
           grant: w.streak?.grant,
           capped: w.streak?.capped,
+          owned: switch (w.streak?.grant) {
+            final b? => player.inventory.count(b),
+            null => null,
+          },
           world: worldStep,
           showStreak: streakShown,
           preview: energyPreview,
@@ -180,6 +235,21 @@ mixin SigGameplayResults on SigGameplayFlow {
         ),
       ),
     );
+  }
+
+  /// Room the board lift keeps free for the victory moment (Phase 18F.1
+  /// §9.2: the headline never covers a tile or a device).
+  double get momentBand {
+    final pick = moments;
+    if (victory == null || pick == null || isChallenge) return 0;
+    return SigVictoryMoment.visible(
+          pick: pick,
+          meter: streakShown,
+          world: worldStep,
+          preview: energyPreview,
+        )
+        ? SigVictoryMoment.band
+        : 0;
   }
 
   /// The meter is introduced from [OverchargeConfig.introLevel].

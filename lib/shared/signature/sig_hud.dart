@@ -39,7 +39,9 @@ final class SigHudData {
   final int moveBudget;
   final List<SigGoal> goals;
 
-  /// 0…1 progress of the heart being lost (the heart at index [lives]).
+  /// 0…1 crack of the heart being lost. Drawing only: the count shown is
+  /// always [lives] as given (Phase 18F.1: the caller holds it steady
+  /// through the whole retry, see `RetryLifeDisplay`).
   final double heartLoss;
 }
 
@@ -210,7 +212,8 @@ class _Level extends StatelessWidget {
 }
 
 /// Lives: one large enamel heart and a count. A lost life cracks the
-/// heart and drains its colour before the count drops.
+/// heart and drains its colour; the caller drops the count once it has
+/// broken.
 class _Hearts extends StatelessWidget {
   const _Hearts({required this.palette, required this.data});
 
@@ -220,7 +223,7 @@ class _Hearts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final losing = data.heartLoss > 0 && data.heartLoss < 1;
-    final shown = losing ? data.lives + 1 : data.lives;
+    final shown = data.lives;
     return Semantics(
       label: '${data.lives} of ${data.maxLives} lives',
       excludeSemantics: true,

@@ -1,15 +1,17 @@
 /// The achievements a win can earn (Phase 18F, brief §9), in priority
-/// order: the first earned one is shown as the primary moment.
+/// order: the first earned one is shown as the primary moment. Phase
+/// 18F.1 §9.1 order: OVERCHARGE, CLUTCH, PERFECT, POWER SURGE, then the
+/// rest (a world milestone outranks all of them in the presentation).
 enum SignatureMoment {
   /// The fifth consecutive qualifying win of an OVERCHARGE cycle.
   overcharged,
 
+  /// Won with the final available move.
+  clutch,
+
   /// Solved in the level's verified minimum number of moves, with no
   /// booster (a booster could turn tiles without spending moves).
   perfect,
-
-  /// Won with the final available move.
-  clutch,
 
   /// One move switched on at least three unpowered devices.
   powerSurge,
@@ -92,10 +94,10 @@ abstract final class SignatureMoments {
   /// Every moment [facts] earns, in priority order.
   static List<SignatureMoment> earned(WinFacts f) => [
     if (f.streakAdvanced && f.streakStage == 5) SignatureMoment.overcharged,
+    if (f.movesLeft == 0) SignatureMoment.clutch,
     if (f.minimumMoves case final min?
         when !f.helped && f.movesUsed == min && min >= perfectFloor)
       SignatureMoment.perfect,
-    if (f.movesLeft == 0) SignatureMoment.clutch,
     if (f.surge) SignatureMoment.powerSurge,
     if (f.difficult && f.stars == 3) SignatureMoment.brilliant,
     if (f.streakAdvanced && f.streakStage == 3) SignatureMoment.onFire,

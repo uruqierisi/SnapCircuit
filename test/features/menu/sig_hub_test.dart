@@ -19,7 +19,7 @@ import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/shared/signature/sig_mascot.dart';
-import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
+import 'package:snap_circuit/shared/signature/sig_overcharge_meter.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/real_fonts.dart';

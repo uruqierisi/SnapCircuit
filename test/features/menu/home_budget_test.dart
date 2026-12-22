@@ -8,7 +8,7 @@ import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/world_power.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
-import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
+import 'package:snap_circuit/shared/signature/sig_overcharge_meter.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/sig_app.dart';

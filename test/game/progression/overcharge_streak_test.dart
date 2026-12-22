@@ -7,18 +7,27 @@ import 'package:snap_circuit/game/progression/campaign_reset.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_boosters.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
+import 'package:snap_circuit/game/progression/player_store.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/game/state/session_phase.dart';
 
 import '../../helpers/pump_app.dart';
 import 'player_fixtures.dart';
 
-/// Phase 18F §11.3: every OVERCHARGE streak rule, through the real
-/// settlement (exactly once, saved with the win).
+/// Phase 18F §11.3 and Phase 18F.1 §11: every OVERCHARGE streak rule,
+/// through the real settlement (exactly once, saved with the win). The
+/// release runs Option B ([release]); the disabled and Option A configs
+/// stay covered because the rules are data-driven.
 void main() {
   final campaign = bundledCampaign();
-  const off = EconomyConfig.standard;
-  const on = EconomyConfig(overcharge: OverchargeConfig(grantsEnabled: true));
+  const release = EconomyConfig.standard;
+  const off = EconomyConfig(overcharge: OverchargeConfig(grantsEnabled: false));
+  const optionA = EconomyConfig(
+    overcharge: OverchargeConfig(
+      grants: {3: BoosterType.freeTurn, 5: BoosterType.hint},
+      dailyGrantCap: 2,
+    ),
+  );
   const day = 20800;
 
   PlayerState updated(PlayerOutcome o) => switch (o) {
@@ -29,7 +38,7 @@ void main() {
   (PlayerState, SettledWin) winLevel(
     PlayerState p,
     int n, {
-    EconomyConfig config = off,
+    EconomyConfig config = release,
     int today = day,
     Campaign? c,
   }) {
@@ -42,7 +51,11 @@ void main() {
     return (updated(out), (out as PlayerUpdated).settlement! as SettledWin);
   }
 
-  PlayerState loseLevel(PlayerState p, int n, {EconomyConfig config = off}) {
+  PlayerState loseLevel(
+    PlayerState p,
+    int n, {
+    EconomyConfig config = release,
+  }) {
     var s = updated(p.startLevel(campaign, n, config, nowMs: 0));
     var g = waste(s.active!, 1);
     g = accepted(g.leave()); // left after a move: a failure
@@ -51,9 +64,9 @@ void main() {
     return updated(s.settle(campaign, config, nowMs: 1, day: day));
   }
 
-  PlayerState fresh() => PlayerState.initial(off, nowMs: 0);
+  PlayerState fresh() => PlayerState.initial(release, nowMs: 0);
 
-  PlayerState winRun(int count, {EconomyConfig config = off}) {
+  PlayerState winRun(int count, {EconomyConfig config = release}) {
     var p = fresh();
     for (var n = 1; n <= count; n++) {
       p = winLevel(p, n, config: config).$1;
@@ -129,17 +142,17 @@ void main() {
     );
   });
 
-  test('grants are off by default: the visual streak runs, no boosters', () {
-    final p = winRun(5);
+  test('grants disabled: the visual streak runs, no boosters', () {
+    final p = winRun(5, config: off);
     expect(p.overcharge.stage, 5);
     expect(p.inventory, fresh().inventory);
   });
 
-  test('when enabled: a Free Turn at three, a Hint at five, once each', () {
+  test('Option A config (not released): Free Turn at three, Hint at five', () {
     var p = fresh();
     final grants = <BoosterType?>[];
     for (var n = 1; n <= 5; n++) {
-      final (next, win) = winLevel(p, n, config: on);
+      final (next, win) = winLevel(p, n, config: optionA);
       grants.add(win.streak?.grant);
       p = next;
     }
@@ -148,12 +161,12 @@ void main() {
     expect(p.inventory.count(BoosterType.hint), 1);
   });
 
-  test('the daily cap withholds further grants; a new day resumes them', () {
+  test('Option A: the daily cap withholds grants; a new day resumes', () {
     var p = fresh();
     final granted = <BoosterType?>[];
     final capped = <BoosterType?>[];
     for (var n = 1; n <= 8; n++) {
-      final (next, win) = winLevel(p, n, config: on);
+      final (next, win) = winLevel(p, n, config: optionA);
       granted.add(win.streak?.grant);
       capped.add(win.streak?.capped);
       p = next;
@@ -172,13 +185,13 @@ void main() {
         ),
       ),
       9,
-      config: on,
+      config: optionA,
       today: day + 1,
     );
     expect(tomorrow.streak?.grant, BoosterType.freeTurn);
   });
 
-  test('a new day keeps the streak and resets only the grant count', () {
+  test('Option A: a new day keeps the streak, resets the grant count', () {
     const s = OverchargeState(
       streak: 2,
       best: 2,
@@ -187,7 +200,7 @@ void main() {
     );
     final step = s.after(
       StreakEvent.firstClear,
-      config: on.overcharge,
+      config: optionA.overcharge,
       day: day + 1,
     );
     expect(step.state.streak, 3);
@@ -204,5 +217,133 @@ void main() {
     expect(win.coins, 0, reason: 'already paid before the reset');
     expect(after.wallet.balance, reset.wallet.balance);
     expect(after.overcharge.streak, 4);
+  });
+
+  group('Option B (release)', () {
+    test('the release config is Option B: one Hint at five, one a day', () {
+      const c = OverchargeConfig.standard;
+      expect(c.grantsEnabled, isTrue);
+      expect(c.grants, {5: BoosterType.hint});
+      expect(c.dailyGrantCap, 1);
+      expect(c.grantAt(3), isNull, reason: 'no Free Turn at three wins');
+    });
+
+    test('first five-win streak: one Hint, saved with the fifth win', () {
+      var p = fresh();
+      final grants = <BoosterType?>[];
+      for (var n = 1; n <= 5; n++) {
+        final (next, win) = winLevel(p, n);
+        grants.add(win.streak?.grant);
+        p = next;
+      }
+      expect(grants, [null, null, null, null, BoosterType.hint]);
+      expect(p.inventory.count(BoosterType.hint), 1);
+      expect(p.inventory.count(BoosterType.freeTurn), 0);
+      expect((p.overcharge.grantDay, p.overcharge.grantsToday), (day, 1));
+      final reloaded = SaveCodec.decode(SaveCodec.encode(p), campaign).state;
+      expect(reloaded.inventory.count(BoosterType.hint), 1);
+      expect(reloaded.overcharge, p.overcharge);
+    });
+
+    test('a second five-win streak the same day grants nothing more', () {
+      var p = fresh();
+      final capped = <BoosterType?>[];
+      for (var n = 1; n <= 10; n++) {
+        final (next, win) = winLevel(p, n);
+        capped.add(win.streak?.capped);
+        p = next;
+      }
+      expect(p.overcharge.streak, 10);
+      expect(p.overcharge.stage, 5);
+      expect(p.inventory.count(BoosterType.hint), 1);
+      expect(capped[9], BoosterType.hint, reason: 'withheld, shown honestly');
+    });
+
+    test('across midnight: the streak continues, the next day may grant', () {
+      var p = winRun(9);
+      expect(p.inventory.count(BoosterType.hint), 1);
+      final (next, win) = winLevel(p, 10, today: day + 1);
+      p = next;
+      expect(p.overcharge.streak, 10);
+      expect(win.streak?.grant, BoosterType.hint);
+      expect(p.inventory.count(BoosterType.hint), 2);
+      expect((p.overcharge.grantDay, p.overcharge.grantsToday), (day + 1, 1));
+    });
+
+    test('a restart between wins changes nothing: no second Hint today', () {
+      var p = winRun(5);
+      for (var n = 6; n <= 10; n++) {
+        p = SaveCodec.decode(SaveCodec.encode(p), campaign).state;
+        p = winLevel(p, n).$1;
+      }
+      expect(p.overcharge.stage, 5);
+      expect(p.inventory.count(BoosterType.hint), 1);
+    });
+
+    test('historical replays never advance the streak or pay a Hint', () {
+      var p = winRun(4);
+      for (var i = 0; i < 6; i++) {
+        final (next, win) = winLevel(p, 1 + i % 4);
+        expect(win.streak?.advanced, isFalse);
+        expect(win.streak?.grant, isNull);
+        p = next;
+      }
+      expect(p.overcharge.streak, 4);
+      expect(p.inventory.count(BoosterType.hint), 0);
+    });
+
+    test('a loss resets the streak; nothing is granted for the loss', () {
+      final p = loseLevel(winRun(4), 5);
+      expect(p.overcharge.streak, 0);
+      expect(p.inventory.count(BoosterType.hint), 0);
+    });
+
+    test(
+      'private reset: re-clearing paid levels grows the streak, no Hint',
+      () {
+        final paid = winRun(6, config: off);
+        final reset = CampaignReset.apply(paid);
+        expect(reset.overcharge.streak, 6);
+        var p = reset.copyWith(overcharge: OverchargeState.empty);
+        final grants = <BoosterType?>[];
+        final capped = <BoosterType?>[];
+        for (var n = 1; n <= 5; n++) {
+          final (next, win) = winLevel(p, n);
+          grants.add(win.streak?.grant);
+          capped.add(win.streak?.capped);
+          p = next;
+        }
+        expect(p.overcharge.stage, 5);
+        expect(grants.whereType<BoosterType>(), isEmpty);
+        expect(capped.whereType<BoosterType>(), isEmpty, reason: 'no promise');
+        expect(p.inventory, reset.inventory);
+        expect(p.wallet.balance, reset.wallet.balance, reason: 'paid stars');
+      },
+    );
+
+    test('private reset: a never-paid level as the fifth win grants', () {
+      final paid = winRun(4, config: off);
+      var p = CampaignReset.apply(paid)
+          .copyWith(overcharge: OverchargeState.empty);
+      for (var n = 1; n <= 4; n++) {
+        p = winLevel(p, n).$1;
+      }
+      final (after, win) = winLevel(p, 5);
+      expect(win.streak?.grant, BoosterType.hint);
+      expect(after.inventory.count(BoosterType.hint), 1);
+    });
+
+    test('a granted Hint adds to bought Hints; store prices unchanged', () {
+      final p = winRun(5);
+      final pack = release.storePacks.firstWhere((x) => x.id == 'hint3');
+      expect(pack.price, 105);
+      final bought = p.buyPack(pack, release, nowMs: 2);
+      if (bought case PlayerUpdated(:final state)) {
+        expect(state.inventory.count(BoosterType.hint), 4);
+        expect(state.wallet.balance, p.wallet.balance - 105);
+      } else {
+        fail('purchase refused: $bought');
+      }
+    });
   });
 }

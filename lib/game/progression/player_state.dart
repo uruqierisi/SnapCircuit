@@ -309,10 +309,12 @@ final class PlayerState {
       );
       if (outcome is WalletApplied) nextWallet = outcome.wallet;
     }
-    final streak = _streak(
-      config,
+    // A level paid before a reset never pays a streak booster (D-098).
+    final streak = overcharge.after(
       previousBest == 0 ? StreakEvent.firstClear : StreakEvent.neutral,
+      config: config.overcharge,
       day: day,
+      grantable: progress.rewardBaseline(level.id) == 0,
     );
     final grant = streak.grant;
     return PlayerUpdated(

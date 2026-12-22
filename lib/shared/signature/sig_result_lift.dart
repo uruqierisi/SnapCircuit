@@ -32,6 +32,8 @@ abstract final class SigResultLift {
   /// The board transform for [scene] while a result panel rises: [area]
   /// is the board area, [below] the screen height under its top and
   /// [inset] the bottom safe-area inset; [k] is the lift progress.
+  /// [moment] is extra room kept free above a victory panel for its
+  /// headline (Phase 18F.1 §9.2).
   static Matrix4 forBoard(
     BoardScene scene,
     Size area,
@@ -39,6 +41,7 @@ abstract final class SigResultLift {
     double inset, {
     required bool failure,
     required double k,
+    double moment = 0,
   }) {
     if (k <= 0) return Matrix4.identity();
     final assembly = SigBoardGame.layoutFor(
@@ -48,7 +51,7 @@ abstract final class SigResultLift {
     ).assembly;
     final panel = failure
         ? SigFailure.liftHeight
-        : SigVictory.panelHeight + SigVictory.starOverhang;
+        : SigVictory.panelHeight + SigVictory.starOverhang + moment;
     return transform(assembly, target(assembly, below - panel - inset), k);
   }
 

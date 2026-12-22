@@ -176,7 +176,7 @@ mixin SigPlay on State<SigScreen>, TickerProviderStateMixin<SigScreen> {
         : 0.0;
     return SigHudData(
       level: scene.level.number,
-      lives: cracking ? lives - 1 : lives,
+      lives: cracking && heart.value >= 1 ? lives - 1 : lives,
       heartLoss: cracking ? heart.value : 0,
       coins: widget.coins + (reward * flown).round(),
       movesLeft: scene.movesLeft,

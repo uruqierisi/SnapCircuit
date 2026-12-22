@@ -31,8 +31,13 @@ class SigFailure extends StatelessWidget {
     this.recovery = const [],
     this.heartLoss = 0,
     this.still = false,
+    this.retryCostsLife = true,
     super.key,
   });
+
+  /// False in the daily challenge, whose retry is free: the line under
+  /// the hearts says so instead of quoting a life cost.
+  final bool retryCostsLife;
 
   /// Reduced motion: Ohmi holds still.
   final bool still;
@@ -49,7 +54,8 @@ class SigFailure extends StatelessWidget {
   final double t;
   final List<SigGoal> goals;
 
-  /// Lives before Retry is paid (during [heartLoss], before the deduction).
+  /// Lives before Retry is paid. Held steady through [heartLoss] by the
+  /// caller (`RetryLifeDisplay`), so the text never changes mid-retry.
   final int lives;
   final int maxLives;
   final double time;
@@ -182,6 +188,7 @@ class SigFailure extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             switch (lives) {
+              _ when !retryCostsLife => 'Retry is free in the daily challenge',
               // A level needs a life to start (GDD §8): the last one buys
               // the wait for a refill, not a new attempt (emulator QA).
               1 => 'Retry uses your last life  ·  then wait for a refill',
@@ -201,7 +208,7 @@ class SigFailure extends StatelessWidget {
           SigButton(
             palette: p,
             label: 'RETRY',
-            onPressed: lives > 0 ? onRetry : null,
+            onPressed: lives > 0 || !retryCostsLife ? onRetry : null,
             colour: p.accent,
           ),
         ],

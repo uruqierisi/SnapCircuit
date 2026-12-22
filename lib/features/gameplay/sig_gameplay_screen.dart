@@ -18,7 +18,6 @@ import 'package:snap_circuit/features/gameplay/sig_gameplay_results.dart';
 import 'package:snap_circuit/features/gameplay/sig_gameplay_settle.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/game/board/sig_board_game.dart';
-import 'package:snap_circuit/game/economy/lives_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
@@ -78,15 +77,6 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     } else {
       exit();
     }
-  }
-
-  LivesState _lives(PlayerState player) {
-    final config = ref.read(economyConfigProvider);
-    return player.lives.refresh(
-      nowMs: ref.read(clockProvider)(),
-      max: config.maxLives,
-      regen: config.lifeRegen,
-    );
   }
 
   @override
@@ -155,6 +145,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                 inset,
                 failure: liftForFailure,
                 k: lift.value,
+                moment: liftForFailure ? 0 : momentBand,
               );
       },
       caption: caption(),
@@ -199,7 +190,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
     final s = shown;
     return SigHudData(
       level: levelNumber,
-      lives: _lives(player).count,
+      lives: hudLives(player),
       maxLives: config.maxLives,
       heartLoss: stage == PlayStage.heartLoss ? heart.value : 0,
       coins: coinHold.shown(
@@ -347,10 +338,8 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
                     still: calm,
                     t: fail.value,
                     goals: goals(),
-                    // The life is spent on retry; show the count before it.
-                    lives:
-                        _lives(player).count +
-                        (stage == PlayStage.heartLoss ? 1 : 0),
+                    lives: panelLives(player),
+                    retryCostsLife: !isChallenge,
                     maxLives: ref.read(economyConfigProvider).maxLives,
                     time: clock.value,
                     onRetry: stage == PlayStage.failure
@@ -375,7 +364,7 @@ class _SigGameplayScreenState extends ConsumerState<SigGameplayScreen>
       valueListenable: clock,
       builder: (_, _, _) {
         final now = ref.read(clockProvider)();
-        final lives = _lives(player);
+        final lives = livesOf(player);
         return SigOutOfLives(
           palette: p,
           behind: const SizedBox.shrink(),

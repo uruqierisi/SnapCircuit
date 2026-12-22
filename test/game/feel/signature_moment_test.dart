@@ -108,8 +108,24 @@ void main() {
       ),
     );
     expect(p.primary, SignatureMoment.overcharged);
-    expect(p.secondary, [SignatureMoment.perfect, SignatureMoment.clutch]);
+    // Phase 18F.1 §9.1 order: OVERCHARGE, CLUTCH, PERFECT, POWER SURGE.
+    expect(p.secondary, [SignatureMoment.clutch, SignatureMoment.perfect]);
     expect(p.secondary.length, lessThanOrEqualTo(MomentPick.maxSecondary));
+  });
+
+  test('CLUTCH outranks PERFECT and POWER SURGE (Phase 18F.1 §9.1)', () {
+    final p = SignatureMoments.pick(
+      facts(movesUsed: 10, minimum: 10, movesLeft: 0, surge: true),
+    );
+    expect(p.primary, SignatureMoment.clutch);
+    expect(p.secondary, [SignatureMoment.perfect, SignatureMoment.powerSurge]);
+    expect(SignatureMoment.values.take(5), [
+      SignatureMoment.overcharged,
+      SignatureMoment.clutch,
+      SignatureMoment.perfect,
+      SignatureMoment.powerSurge,
+      SignatureMoment.brilliant,
+    ]);
   });
 
   test('PERFECT is no feat on a trivial board: the minimum must be at '

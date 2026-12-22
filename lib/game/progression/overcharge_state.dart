@@ -54,10 +54,21 @@ final class OverchargeState {
   int get stage => streak == 0 ? 0 : (streak - 1) % stages + 1;
 
   /// Applies [event]. Pure: the result says what to grant, if anything.
+  ///
+  /// [grantable] is false for a first clear of a level whose stars were
+  /// paid before a private campaign reset (D-098 paid history): the
+  /// streak still grows, but such a win never pays a streak booster and
+  /// no reward is promised for it (Phase 18F.1 §11.1).
+  ///
+  /// Past five wins the cycle restarts at stage 1 and the streak number
+  /// keeps growing, so wins 10, 15, … reach stage 5 again; each can grant
+  /// only if no streak booster was granted on [day] yet. Midnight does
+  /// not break a streak; the cap is per local calendar day of the win.
   StreakStep after(
     StreakEvent event, {
     required OverchargeConfig config,
     int? day,
+    bool grantable = true,
   }) {
     switch (event) {
       case StreakEvent.neutral || StreakEvent.abandonUntouched:
@@ -81,7 +92,10 @@ final class OverchargeState {
           grantsToday: grantsToday,
         );
         final grant = config.grantAt(grown.stage);
-        if (grant == null || !config.grantsEnabled || day == null) {
+        if (grant == null ||
+            !config.grantsEnabled ||
+            day == null ||
+            !grantable) {
           return StreakStep(grown, advanced: true);
         }
         final used = grantDay == day ? grantsToday : 0;

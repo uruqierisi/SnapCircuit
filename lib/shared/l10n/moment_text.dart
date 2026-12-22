@@ -43,9 +43,10 @@ abstract final class MomentText {
   };
 
   static const Map<String, String> _streak = {'en': 'OVERCHARGE'};
-  static const Map<String, String> _granted = {'en': '+1'};
+  static const Map<String, String> _reward = {'en': '+1 {item}'};
+  static const Map<String, String> _owned = {'en': '{n} owned'};
   static const Map<String, String> _cappedNote = {
-    'en': 'Daily streak rewards collected',
+    'en': "Today's streak {item} already collected",
   };
 
   static Map<K, V> _of<K, V>(Map<String, Map<K, V>> t, String locale) =>
@@ -66,9 +67,21 @@ abstract final class MomentText {
   static String streak({String locale = fallback}) =>
       _streak[locale] ?? _streak[fallback]!;
 
-  static String granted({String locale = fallback}) =>
-      _granted[locale] ?? _granted[fallback]!;
+  /// The OVERCHARGE reward line, e.g. "+1 HINT".
+  static String reward(String item, {String locale = fallback}) =>
+      (_reward[locale] ?? _reward[fallback]!).replaceAll(
+        '{item}',
+        item.toUpperCase(),
+      );
 
-  static String capped({String locale = fallback}) =>
-      _cappedNote[locale] ?? _cappedNote[fallback]!;
+  /// How many of the rewarded booster the player owns now.
+  static String owned(int n, {String locale = fallback}) =>
+      (_owned[locale] ?? _owned[fallback]!).replaceAll('{n}', '$n');
+
+  /// A streak reward today's cap withheld (shown honestly, never faked).
+  static String capped(String item, {String locale = fallback}) =>
+      (_cappedNote[locale] ?? _cappedNote[fallback]!).replaceAll(
+        '{item}',
+        item,
+      );
 }

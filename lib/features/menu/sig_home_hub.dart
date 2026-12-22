@@ -10,8 +10,8 @@ import 'package:snap_circuit/game/board/sig_device_art.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/progress_view.dart';
 import 'package:snap_circuit/shared/signature/sig_next_device_line.dart';
+import 'package:snap_circuit/shared/signature/sig_overcharge_meter.dart';
 import 'package:snap_circuit/shared/signature/sig_shine.dart';
-import 'package:snap_circuit/shared/signature/sig_victory_moment.dart';
 import 'package:snap_circuit/shared/signature/sig_widgets.dart';
 
 /// Everything the Home Hub shows, from real player state. [level] is what
