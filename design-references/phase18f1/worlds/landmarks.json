@@ -1,0 +1,662 @@
+[
+  {
+    "world": 1,
+    "name": "Starter Power Grid",
+    "file": "approved_worlds/world_01.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Cottage",
+    "landmarks_in_sector_order": "transformer box, window, two poles, chimney",
+    "landmarks_fraction_xy": [
+      [
+        0.75,
+        0.5
+      ],
+      [
+        0.41,
+        0.31
+      ],
+      [
+        0.66,
+        0.17
+      ],
+      [
+        0.85,
+        0.26
+      ],
+      [
+        0.43,
+        0.14
+      ]
+    ]
+  },
+  {
+    "world": 2,
+    "name": "Relay District",
+    "file": "approved_worlds/world_02.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Town",
+    "landmarks_in_sector_order": "fountain, shop window, three pylons",
+    "landmarks_fraction_xy": [
+      [
+        0.44,
+        0.55
+      ],
+      [
+        0.33,
+        0.42
+      ],
+      [
+        0.19,
+        0.17
+      ],
+      [
+        0.77,
+        0.17
+      ],
+      [
+        0.48,
+        0.04
+      ]
+    ]
+  },
+  {
+    "world": 3,
+    "name": "Robotics Laboratory",
+    "file": "approved_worlds/world_03.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Lab",
+    "landmarks_in_sector_order": "conveyor, windows, tank, dish, dome",
+    "landmarks_fraction_xy": [
+      [
+        0.55,
+        0.53
+      ],
+      [
+        0.28,
+        0.32
+      ],
+      [
+        0.82,
+        0.37
+      ],
+      [
+        0.6,
+        0.11
+      ],
+      [
+        0.38,
+        0.1
+      ]
+    ]
+  },
+  {
+    "world": 4,
+    "name": "Battery Factory",
+    "file": "approved_worlds/world_04.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Battery plant",
+    "landmarks_in_sector_order": "garage, three cells, chimney",
+    "landmarks_fraction_xy": [
+      [
+        0.58,
+        0.55
+      ],
+      [
+        0.36,
+        0.3
+      ],
+      [
+        0.5,
+        0.25
+      ],
+      [
+        0.64,
+        0.29
+      ],
+      [
+        0.78,
+        0.16
+      ]
+    ]
+  },
+  {
+    "world": 5,
+    "name": "Neon Network",
+    "file": "approved_worlds/world_05.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Neon city",
+    "landmarks_in_sector_order": "storefront, gamepad sign, towers, bolt sign",
+    "landmarks_fraction_xy": [
+      [
+        0.48,
+        0.48
+      ],
+      [
+        0.47,
+        0.36
+      ],
+      [
+        0.32,
+        0.19
+      ],
+      [
+        0.82,
+        0.43
+      ],
+      [
+        0.74,
+        0.18
+      ]
+    ]
+  },
+  {
+    "world": 6,
+    "name": "High Voltage Station",
+    "file": "approved_worlds/world_06.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Substation",
+    "landmarks_in_sector_order": "hut, transformers, two pylons, the arc",
+    "landmarks_fraction_xy": [
+      [
+        0.73,
+        0.51
+      ],
+      [
+        0.44,
+        0.42
+      ],
+      [
+        0.2,
+        0.31
+      ],
+      [
+        0.78,
+        0.25
+      ],
+      [
+        0.5,
+        0.12
+      ]
+    ]
+  },
+  {
+    "world": 7,
+    "name": "Industrial Automation",
+    "file": "approved_worlds/world_07.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Factory",
+    "landmarks_in_sector_order": "conveyor, gears, windows, tanks, chimney",
+    "landmarks_fraction_xy": [
+      [
+        0.55,
+        0.6
+      ],
+      [
+        0.26,
+        0.44
+      ],
+      [
+        0.69,
+        0.33
+      ],
+      [
+        0.31,
+        0.23
+      ],
+      [
+        0.51,
+        0.2
+      ]
+    ]
+  },
+  {
+    "world": 8,
+    "name": "Solar Research Facility",
+    "file": "approved_worlds/world_08.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Solar field",
+    "landmarks_in_sector_order": "tower base, three panel rings, tower top",
+    "landmarks_fraction_xy": [
+      [
+        0.49,
+        0.44
+      ],
+      [
+        0.22,
+        0.38
+      ],
+      [
+        0.78,
+        0.38
+      ],
+      [
+        0.5,
+        0.62
+      ],
+      [
+        0.49,
+        0.09
+      ]
+    ]
+  },
+  {
+    "world": 9,
+    "name": "Fusion Laboratory",
+    "file": "approved_worlds/world_09.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Dome",
+    "landmarks_in_sector_order": "entrance pod, blocks, tank, tower, dome core",
+    "landmarks_fraction_xy": [
+      [
+        0.48,
+        0.6
+      ],
+      [
+        0.18,
+        0.42
+      ],
+      [
+        0.84,
+        0.48
+      ],
+      [
+        0.78,
+        0.17
+      ],
+      [
+        0.48,
+        0.36
+      ]
+    ]
+  },
+  {
+    "world": 10,
+    "name": "Underground Power Vault",
+    "file": "approved_worlds/world_10.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Crystal vault",
+    "landmarks_in_sector_order": "the vault, four crystal clusters",
+    "landmarks_fraction_xy": [
+      [
+        0.52,
+        0.48
+      ],
+      [
+        0.29,
+        0.62
+      ],
+      [
+        0.19,
+        0.52
+      ],
+      [
+        0.83,
+        0.42
+      ],
+      [
+        0.71,
+        0.19
+      ]
+    ]
+  },
+  {
+    "world": 11,
+    "name": "Quantum Circuit Center",
+    "file": "approved_worlds/world_11.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Spire",
+    "landmarks_in_sector_order": "three pods, the ring, the tip",
+    "landmarks_fraction_xy": [
+      [
+        0.48,
+        0.72
+      ],
+      [
+        0.18,
+        0.52
+      ],
+      [
+        0.79,
+        0.52
+      ],
+      [
+        0.5,
+        0.56
+      ],
+      [
+        0.5,
+        0.06
+      ]
+    ]
+  },
+  {
+    "world": 12,
+    "name": "Autonomous City",
+    "file": "approved_worlds/world_12.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Rail city",
+    "landmarks_in_sector_order": "fountain, train, two towers, the needle",
+    "landmarks_fraction_xy": [
+      [
+        0.54,
+        0.69
+      ],
+      [
+        0.25,
+        0.58
+      ],
+      [
+        0.33,
+        0.33
+      ],
+      [
+        0.66,
+        0.29
+      ],
+      [
+        0.51,
+        0.15
+      ]
+    ]
+  },
+  {
+    "world": 13,
+    "name": "Magnetic Core",
+    "file": "approved_worlds/world_13.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Magnet",
+    "landmarks_in_sector_order": "the core, two arcs, the floating rock, the pole",
+    "landmarks_fraction_xy": [
+      [
+        0.5,
+        0.48
+      ],
+      [
+        0.2,
+        0.33
+      ],
+      [
+        0.83,
+        0.29
+      ],
+      [
+        0.5,
+        0.27
+      ],
+      [
+        0.52,
+        0.07
+      ]
+    ]
+  },
+  {
+    "world": 14,
+    "name": "Orbital Power Station",
+    "file": "approved_worlds/world_14.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Station",
+    "landmarks_in_sector_order": "hub, pod, two panels, the dish",
+    "landmarks_fraction_xy": [
+      [
+        0.48,
+        0.42
+      ],
+      [
+        0.23,
+        0.55
+      ],
+      [
+        0.27,
+        0.31
+      ],
+      [
+        0.73,
+        0.5
+      ],
+      [
+        0.56,
+        0.17
+      ]
+    ]
+  },
+  {
+    "world": 15,
+    "name": "Deep Energy Reactor",
+    "file": "approved_worlds/world_15.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Volcano",
+    "landmarks_in_sector_order": "the core, three lava streams, the crater",
+    "landmarks_fraction_xy": [
+      [
+        0.5,
+        0.38
+      ],
+      [
+        0.2,
+        0.62
+      ],
+      [
+        0.82,
+        0.55
+      ],
+      [
+        0.47,
+        0.8
+      ],
+      [
+        0.5,
+        0.22
+      ]
+    ]
+  },
+  {
+    "world": 16,
+    "name": "Cryogenic Laboratory",
+    "file": "approved_worlds/world_16.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Ice works",
+    "landmarks_in_sector_order": "door, tank, dome, big tank, its cap",
+    "landmarks_fraction_xy": [
+      [
+        0.69,
+        0.56
+      ],
+      [
+        0.18,
+        0.42
+      ],
+      [
+        0.57,
+        0.46
+      ],
+      [
+        0.41,
+        0.32
+      ],
+      [
+        0.41,
+        0.05
+      ]
+    ]
+  },
+  {
+    "world": 17,
+    "name": "Electric Megacity",
+    "file": "approved_worlds/world_17.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Metropolis",
+    "landmarks_in_sector_order": "bridge, two towers, the spine, the tip",
+    "landmarks_fraction_xy": [
+      [
+        0.55,
+        0.66
+      ],
+      [
+        0.2,
+        0.33
+      ],
+      [
+        0.79,
+        0.35
+      ],
+      [
+        0.5,
+        0.31
+      ],
+      [
+        0.51,
+        0.07
+      ]
+    ]
+  },
+  {
+    "world": 18,
+    "name": "Advanced Fusion Grid",
+    "file": "approved_worlds/world_18.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Plasma",
+    "landmarks_in_sector_order": "front core, two orbs, the junction, the top orb",
+    "landmarks_fraction_xy": [
+      [
+        0.5,
+        0.51
+      ],
+      [
+        0.24,
+        0.36
+      ],
+      [
+        0.75,
+        0.36
+      ],
+      [
+        0.5,
+        0.42
+      ],
+      [
+        0.5,
+        0.15
+      ]
+    ]
+  },
+  {
+    "world": 19,
+    "name": "Infinite Power Network",
+    "file": "approved_worlds/world_19.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Crystal grid",
+    "landmarks_in_sector_order": "front, left and right crystals, centre, top",
+    "landmarks_fraction_xy": [
+      [
+        0.42,
+        0.6
+      ],
+      [
+        0.17,
+        0.42
+      ],
+      [
+        0.75,
+        0.52
+      ],
+      [
+        0.51,
+        0.33
+      ],
+      [
+        0.56,
+        0.06
+      ]
+    ]
+  },
+  {
+    "world": 20,
+    "name": "Ultimate Circuit Core",
+    "file": "approved_worlds/world_20.webp",
+    "size_px": [
+      384,
+      384
+    ],
+    "artwork": "Citadel",
+    "landmarks_in_sector_order": "the gate, two falls, the heart, the spire",
+    "landmarks_fraction_xy": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.25,
+        0.71
+      ],
+      [
+        0.73,
+        0.71
+      ],
+      [
+        0.5,
+        0.27
+      ],
+      [
+        0.5,
+        0.06
+      ]
+    ]
+  }
+]
