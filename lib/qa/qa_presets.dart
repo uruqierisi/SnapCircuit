@@ -3,8 +3,11 @@ import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/wallet.dart';
 import 'package:snap_circuit/game/energy/energy_kind.dart';
+import 'package:snap_circuit/game/events/event_config.dart';
+import 'package:snap_circuit/game/levels/campaign.dart';
 import 'package:snap_circuit/game/levels/campaign_structure.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
+import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
 import 'package:snap_circuit/game/progression/world_power.dart';
@@ -46,6 +49,15 @@ final class QaPreset {
       overcharge: OverchargeState(streak: streak, best: streak),
     );
   }
+
+  /// [player] with every milestone it has already passed marked as
+  /// presented, as for a player who reached that level by playing: the
+  /// game then opens on Home instead of replaying every device discovery
+  /// and sector card at once. Milestones still ahead stay pending.
+  static PlayerState presented(PlayerState player, Campaign campaign) =>
+      player.markCelebrated(
+        player.pendingCelebrations(campaign, EventConfig.standard),
+      );
 
   static final List<QaPreset> all = [
     QaPreset(

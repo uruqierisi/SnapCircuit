@@ -11,6 +11,7 @@ import 'package:snap_circuit/app/theme/app_theme.dart';
 import 'package:snap_circuit/app/theme/tokens/dimensions.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/qa/qa_presets.dart';
+import 'package:snap_circuit/services/content/campaign_loader.dart';
 import 'package:snap_circuit/services/storage/save_repository.dart';
 import 'package:snap_circuit/services/storage/save_store.dart';
 
@@ -44,8 +45,12 @@ Future<void> main() async {
         EconomyConfig.standard,
         () => DateTime.now().toUtc().millisecondsSinceEpoch,
       );
+      final campaign = await CampaignLoader(rootBundle).load();
       await saves.save(
-        preset.build(DateTime.now().toUtc().millisecondsSinceEpoch),
+        QaPreset.presented(
+          preset.build(DateTime.now().toUtc().millisecondsSinceEpoch),
+          campaign,
+        ),
       );
     }
     startGame();

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snap_circuit/game/energy/energy_kind.dart';
+import 'package:snap_circuit/game/events/event_config.dart';
+import 'package:snap_circuit/game/progression/player_celebrations.dart';
 import 'package:snap_circuit/game/progression/world_power.dart';
 import 'package:snap_circuit/game/save/save_codec.dart';
 import 'package:snap_circuit/qa/qa_main.dart';
@@ -50,6 +52,18 @@ void main() {
     expect(s.progress.rewardedStars, hasLength(20));
     expect(s.overcharge.streak, 3);
     expect(s.wallet.balance, QaPreset.coins);
+  });
+
+  test('a seeded player opens on Home, not on a queue of old milestones', () {
+    final seeded = QaPreset.at(51, now);
+    final before = seeded.pendingCelebrations(campaign, EventConfig.standard);
+    expect(before.length, greaterThan(5), reason: 'devices and sectors');
+    final ready = QaPreset.presented(seeded, campaign);
+    expect(ready.pendingCelebrations(campaign, EventConfig.standard), isEmpty);
+    expect(ready.progress, seeded.progress);
+    expect(ready.wallet, seeded.wallet);
+    final fresh = QaPreset.all.first.build(now);
+    expect(QaPreset.presented(fresh, campaign).celebrated, isEmpty);
   });
 
   testWidgets('the launcher lists the presets and continues on request', (
