@@ -163,6 +163,37 @@ void main() {
     await win(tester);
   });
 
+  // CLUTCH: level 30 won with its last move. The spare moves go in whole
+  // turns on a tile the solution never turns (legal input; the board is
+  // unchanged by them), then the solution's last tap uses the last move.
+  // Level 30 also switches the beacon on (Living World).
+  sceneTest('sc_clutch', (tester) async {
+    await open(tester, 'clutch', 30);
+    await playFromHome(tester);
+    await pause(tester, 1600);
+    final campaign = containerOf(tester).read(campaignProvider).value!;
+    final session = playerOf(tester).active!;
+    final slack = session.moveBudget - solutionTaps(campaign, session).length;
+    final needed = solutionTaps(campaign, session).toSet();
+    final board = session.puzzle.board;
+    final spare = board.positions.firstWhere((p) {
+      final t = board.tileAt(p);
+      return !t.locked &&
+          !needed.contains(p) &&
+          t.type.period > 1 &&
+          slack % t.type.period == 0;
+    });
+    step('clutch spare $slack on $spare');
+    for (var i = 0; i < slack; i++) {
+      await tapCell(tester, spare);
+      await pause(tester, 650);
+    }
+    await solveLevel(tester, gapMs: 750);
+    await waitThroughCelebrations(tester, find.text('NEXT LEVEL'));
+    await pause(tester, 4000);
+    await home(tester);
+  });
+
   // OVERCHARGE: a fourth win, then the fifth (OVERCHARGED!), then Home.
   sceneTest('sc_overcharge', (tester) async {
     await open(tester, 'overcharge', 50, streak: 3);
