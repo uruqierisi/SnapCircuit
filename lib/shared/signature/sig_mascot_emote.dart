@@ -34,6 +34,10 @@ enum MascotEmote {
 
   /// A wink and a warm smile: cheering the player on after a miss (18D).
   encouraging,
+
+  /// Contented closed eyes, a soft exhale smile and a sweat drop: a win
+  /// on the very last move (Phase 18F.1 §10.3, CLUTCH).
+  relieved,
 }
 
 /// The emote drawing on Ohmi's visor, shared by the eye painter.
@@ -74,5 +78,20 @@ abstract final class MascotEmotes {
       ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - k)
       ..close();
     canvas.drawPath(path, Paint()..color = ArtTones.spark);
+  }
+
+  /// A sweat drop of relief, tip up, centred on [c] with height [h].
+  static void drop(Canvas canvas, Offset c, double h, Paint fill) {
+    final w = h * 0.62;
+    final path = Path()
+      ..moveTo(c.dx, c.dy - h / 2)
+      ..quadraticBezierTo(c.dx + w * 0.55, c.dy, c.dx + w / 2, c.dy + h * 0.18)
+      ..arcToPoint(
+        Offset(c.dx - w / 2, c.dy + h * 0.18),
+        radius: Radius.circular(w / 2),
+      )
+      ..quadraticBezierTo(c.dx - w * 0.55, c.dy, c.dx, c.dy - h / 2)
+      ..close();
+    canvas.drawPath(path, fill);
   }
 }

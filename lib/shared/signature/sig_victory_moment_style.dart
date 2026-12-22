@@ -53,10 +53,10 @@ VictoryVariant? victoryVariant(
     accent: p.materials[2],
     emote: MascotEmote.starstruck,
   ),
-  // Relief first: Ohmi is surprised it worked out.
+  // Surprised in play on the last move; relieved on the victory.
   SignatureMoment.clutch => (
     accent: p.materials[1],
-    emote: MascotEmote.surprised,
+    emote: MascotEmote.relieved,
   ),
   // A Living World milestone with no other headline (§10.2).
   null when milestone => (accent: p.accent, emote: MascotEmote.proud),

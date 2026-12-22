@@ -101,6 +101,9 @@ class MascotEyePainter extends CustomPainter {
             _round(canvas, c, eyeW, eyeH, e.lid, fill, glow, core);
           }
         case MascotPose.idle || MascotPose.point || MascotPose.worried
+            when emote == MascotEmote.relieved:
+          _happy(canvas, c, eyeW, eyeH * 0.8, fill, glow);
+        case MascotPose.idle || MascotPose.point || MascotPose.worried
             when emote == MascotEmote.sad:
           _sad(canvas, c, side, eyeW, eyeH, e.lid, fill, glow, core);
         case MascotPose.worried:
@@ -148,6 +151,8 @@ class MascotEyePainter extends CustomPainter {
         );
       case MascotEmote.encouraging when pose != MascotPose.cheer:
         _arc(canvas, mouth, visor.width * 0.1, 0.55, fill);
+      case MascotEmote.relieved when pose != MascotPose.cheer:
+        _arc(canvas, mouth, visor.width * 0.08, 0.35, fill);
       case MascotEmote.sleepy when pose != MascotPose.cheer:
         _arc(canvas, mouth, visor.width * 0.05, 0.2, fill);
         _snooze(canvas, visor, e.hover, fill);
@@ -160,8 +165,19 @@ class MascotEyePainter extends CustomPainter {
       default:
         break;
     }
+    if (emote == MascotEmote.relieved) {
+      // Phew: a drop beside the visor, sliding a little with the hover.
+      MascotEmotes.drop(
+        canvas,
+        visor.topRight +
+            Offset(visor.width * 0.04, visor.height * (0.22 + 0.04 * e.hover)),
+        visor.height * 0.3,
+        fill,
+      );
+    }
     if (pose == MascotPose.cheer) {
-      final big = emote != MascotEmote.happy;
+      // Relief is calm: a normal smile and no twinkles.
+      final big = emote != MascotEmote.happy && emote != MascotEmote.relieved;
       _smile(
         canvas,
         visor.center + Offset(0, visor.height * 0.22) + shift,

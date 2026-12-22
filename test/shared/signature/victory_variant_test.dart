@@ -18,7 +18,7 @@ void main() {
     );
     expect(
       victoryVariant(const MomentPick(SignatureMoment.clutch, []), p)?.emote,
-      MascotEmote.surprised,
+      MascotEmote.relieved,
     );
     expect(
       victoryVariant(

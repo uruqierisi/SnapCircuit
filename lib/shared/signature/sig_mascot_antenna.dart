@@ -25,7 +25,7 @@ abstract final class MascotAntenna {
       MascotEmote.starstruck || MascotEmote.proud => 0.55 + 0.45 * pulse,
       MascotEmote.surprised => 0.9,
       MascotEmote.focused || MascotEmote.happy => 0.3 + 0.25 * pulse,
-      MascotEmote.encouraging => 0.25 + 0.2 * pulse,
+      MascotEmote.encouraging || MascotEmote.relieved => 0.25 + 0.2 * pulse,
       MascotEmote.sad || MascotEmote.sleepy => 0.0,
       _ => 0.12 + 0.08 * pulse,
     };
