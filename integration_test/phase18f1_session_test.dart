@@ -8,6 +8,7 @@ import 'package:snap_circuit/game/progression/campaign_reset.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 
 import 'phase18f1_crate_scene.dart' as crate;
+import 'phase18f1_stability_scene.dart' as stability;
 import 'support/frame_stats.dart';
 import 'support/prod_support.dart';
 import 'support/qa_support.dart' show check, expectNoQaFailures, note;
@@ -21,7 +22,8 @@ import 'support/scene_support.dart';
 /// * `first_b`: a representative private-reset save (Profile B), made by
 ///   the production [CampaignReset] from a level-31 player with coins,
 ///   boosters and event progress, replaying levels 1-6;
-/// * `crate` (§16): see `phase18f1_crate_scene.dart`.
+/// * `crate` (§16): see `phase18f1_crate_scene.dart`;
+/// * `stability` (§18): see `phase18f1_stability_scene.dart`.
 ///
 /// Every popup between a win and the next board is logged
 /// (`SCENE popup <level> <label>`), so popup sequencing is measured, not
@@ -32,6 +34,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   crate.main();
+  stability.main();
 
   void sceneTest(String name, Future<void> Function(WidgetTester) body) =>
       testWidgets('scene $name', (tester) async {
