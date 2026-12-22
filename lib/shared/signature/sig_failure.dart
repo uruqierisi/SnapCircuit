@@ -76,9 +76,18 @@ class SigFailure extends StatelessWidget {
     final inset = MediaQuery.paddingOf(context).bottom;
     return Transform.translate(
       offset: Offset(0, (1 - rise) * (panelHeight + 40 + inset)),
-      child: _panel(p, inset),
+      // The panel has a fixed height the board lift relies on; large
+      // text is capped so the recovery tiles and RETRY always fit (Phase
+      // 18F.1 §17: 1.3 overflowed on high levels).
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: maxTextScale,
+        child: _panel(p, inset),
+      ),
     );
   }
+
+  /// The largest text scale the Out of Moves panel uses.
+  static const double maxTextScale = 1.15;
 
   Widget _panel(SignaturePalette p, double inset) {
     final done = goals.where((g) => g.powered).length;
@@ -120,14 +129,17 @@ class SigFailure extends StatelessWidget {
                       // Every level has devices; only a bare fixture has
                       // none.
                       if (goals.isNotEmpty)
-                        Text(
-                          left == 1 && goals.length > 1
-                              ? '$done of ${goals.length} devices powered'
-                                    ' · one to go'
-                              : '$done of ${goals.length} devices powered',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: SigType.body.copyWith(color: p.textMuted),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            left == 1 && goals.length > 1
+                                ? '$done of ${goals.length} devices powered'
+                                      ' · one to go'
+                                : '$done of ${goals.length} devices powered',
+                            maxLines: 1,
+                            style: SigType.body.copyWith(color: p.textMuted),
+                          ),
                         ),
                     ],
                   ),
@@ -186,22 +198,29 @@ class SigFailure extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            switch (lives) {
-              _ when !retryCostsLife => 'Retry is free in the daily challenge',
-              // A level needs a life to start (GDD §8): the last one buys
-              // the wait for a refill, not a new attempt (emulator QA).
-              1 => 'Retry uses your last life  ·  then wait for a refill',
-              // The hearts show the lives now; this is after the retry.
-              > 1 =>
-                'Retry uses 1 life  ·  ${lives - 1} of $maxLives left '
-                    'afterwards',
-              _ => 'No lives left',
-            },
-            textAlign: TextAlign.center,
-            style: SigType.body.copyWith(
-              color: p.text,
-              fontWeight: FontWeight.w700,
+          // One line, shrunk a little on a narrow phone rather than wrapped
+          // over RETRY (Phase 18F.1 §17).
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              switch (lives) {
+                _ when !retryCostsLife =>
+                  'Retry is free in the daily challenge',
+                // A level needs a life to start (GDD §8): the last one buys
+                // the wait for a refill, not a new attempt (emulator QA).
+                1 => 'Retry uses your last life  ·  then wait for a refill',
+                // The hearts show the lives now; this is after the retry.
+                > 1 =>
+                  'Retry uses 1 life  ·  ${lives - 1} of $maxLives left '
+                      'afterwards',
+                _ => 'No lives left',
+              },
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: SigType.body.copyWith(
+                color: p.text,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(height: 10),
