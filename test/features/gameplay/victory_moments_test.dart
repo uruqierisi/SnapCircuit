@@ -6,6 +6,7 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/game/boosters/booster_type.dart';
 import 'package:snap_circuit/game/economy/economy_config.dart';
 import 'package:snap_circuit/game/economy/lives_state.dart';
+import 'package:snap_circuit/game/feel/signature_moment.dart';
 import 'package:snap_circuit/game/progression/overcharge_state.dart';
 import 'package:snap_circuit/game/progression/player_state.dart';
 import 'package:snap_circuit/game/progression/progress_state.dart';
@@ -228,5 +229,19 @@ void main() {
     await pumpFrames(tester, total: const Duration(seconds: 3));
     expect(find.text('NEW ENERGY · PLASMA GREEN'), findsOneWidget);
     expect(greetings(), 1, reason: 'greeted once per level');
+  });
+
+  test('no moment, no streak and no preview reserve no band', () {
+    bool shows({int streak = 0, int before = 0, bool intro = true}) =>
+        SigVictoryMoment.visible(
+          pick: MomentPick.none,
+          showStreak: intro,
+          streak: streak,
+          before: before,
+        );
+    expect(shows(), isFalse, reason: 'the meter draws nothing at 0');
+    expect(shows(streak: 1), isTrue);
+    expect(shows(before: 3), isTrue, reason: 'a broken streak shows');
+    expect(shows(streak: 2, intro: false), isFalse);
   });
 }

@@ -71,12 +71,26 @@ class SigVictoryMoment extends StatelessWidget {
   /// Whether anything shows: the board lift reserves [band] only then.
   static bool visible({
     required MomentPick pick,
-    required bool meter,
+    required bool showStreak,
+    required int streak,
+    required int before,
     WorldStep? world,
     String? preview,
-  }) => world != null || pick.primary != null || meter || preview != null;
+  }) =>
+      world != null ||
+      pick.primary != null ||
+      meterShows(showStreak: showStreak, streak: streak, before: before) ||
+      preview != null;
 
-  bool get _meter => showStreak && (streak.streak > 0 || before > 0);
+  /// The meter shows once introduced and while a streak runs or just broke.
+  static bool meterShows({
+    required bool showStreak,
+    required int streak,
+    required int before,
+  }) => showStreak && (streak > 0 || before > 0);
+
+  bool get _meter =>
+      meterShows(showStreak: showStreak, streak: streak.streak, before: before);
 
   double _k(double from, double length) =>
       still ? 1 : ((t - from) / length).clamp(0.0, 1.0);

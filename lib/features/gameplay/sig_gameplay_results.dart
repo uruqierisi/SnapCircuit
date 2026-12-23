@@ -241,10 +241,15 @@ mixin SigGameplayResults on SigGameplayFlow {
   /// §9.2: the headline never covers a tile or a device).
   double get momentBand {
     final pick = moments;
-    if (victory == null || pick == null || isChallenge) return 0;
+    final player = ref.read(playerControllerProvider).value?.player;
+    if (victory == null || pick == null || isChallenge || player == null) {
+      return 0;
+    }
     return SigVictoryMoment.visible(
           pick: pick,
-          meter: streakShown,
+          showStreak: streakShown,
+          streak: player.overcharge.streak,
+          before: streakBefore,
           world: worldStep,
           preview: energyPreview,
         )
