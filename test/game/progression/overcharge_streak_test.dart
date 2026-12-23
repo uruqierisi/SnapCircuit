@@ -245,6 +245,16 @@ void main() {
       expect(reloaded.overcharge, p.overcharge);
     });
 
+    test('the granted Hint is an ordinary Hint: it can be used, once', () {
+      var p = fresh();
+      for (var n = 1; n <= 5; n++) {
+        p = winLevel(p, n).$1;
+      }
+      final used = p.inventory.take(BoosterType.hint);
+      expect(used?.count(BoosterType.hint), 0);
+      expect(used?.take(BoosterType.hint), isNull, reason: 'only one granted');
+    });
+
     test('a second five-win streak the same day grants nothing more', () {
       var p = fresh();
       final capped = <BoosterType?>[];
