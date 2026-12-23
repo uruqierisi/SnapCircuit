@@ -161,8 +161,10 @@ class SigVictoryMoment extends StatelessWidget {
           ?headline,
           if (quiet.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
+            // Fades in with the headline, never ahead of the board lift
+            // (review pass 2: it showed over the bottom row for a frame).
             Opacity(
-              opacity: headline == null ? appear : 1,
+              opacity: appear,
               child: _Plate(p: p, children: quiet),
             ),
           ],
