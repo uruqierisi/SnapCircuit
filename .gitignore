@@ -73,3 +73,18 @@ dart_defines*.json
 
 # Phase 18 dev-only art previews
 /test_preview/goldens/
+
+# Apple signing material (never commit; each developer signs locally).
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+
+# Built app packages and archives, wherever they land.
+*.apk
+*.aab
+*.ipa
+*.xcarchive/
+*.dSYM.zip

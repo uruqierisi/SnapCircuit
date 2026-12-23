@@ -2143,3 +2143,26 @@ on the installed app, keeping coins, inventory, purchases and settings.
   `adb install -r` of any earlier APK (all versionCode 1), while the
   maintenance APK and the release (both versionCode 2) install over the
   installed app and over each other.
+
+## D-099: GitHub sync and iOS handoff (2026-12-23)
+
+Owner authorised, for this task only, a push of the complete project to
+`https://github.com/uruqierisi/SnapCircuit.git` so a colleague can build
+iOS on a Mac (`docs/IOS_MAC_HANDOFF.md`).
+
+- **Included after review:** the owner's Android launcher label change
+  in `android/app/build.gradle.kts` (`"SNAP CIRCUIT"` → `"Snap
+  Circuit"`, already in the 0.1.3 release APK), and the two small owner
+  reference folders `design-references/branding/intro-v2/` and
+  `design-references/milestone-celebrations/` (three PNGs, 108 KB;
+  D-015 keeps only video and archives out of Git).
+- **iOS display name left as `SNAP CIRCUIT`** (`ios/Runner/Info.plist`):
+  the owner changed only the Android label; aligning iOS is the owner's
+  branding call.
+- **`.gitignore`** now also blocks Apple signing files (`*.p12`, `*.p8`,
+  `*.cer`, `*.mobileprovision`, …) and built packages (`*.apk`, `*.aab`,
+  `*.ipa`). No runtime file matches these.
+- **No Git LFS:** the largest tracked file is about 2.2 MB.
+- **No Team ID or signing identity is committed;** the production
+  bundle id stays `com.elevateurbox.snapcircuit`. A Personal Team uses a
+  local temporary id that is not committed.

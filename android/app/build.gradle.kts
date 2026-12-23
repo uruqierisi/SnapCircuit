@@ -40,7 +40,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appLabel"] = "SNAP CIRCUIT"
+        manifestPlaceholders["appLabel"] = "Snap Circuit"
         // Device tests: `-P snapTestId=true` installs beside the player's
         // app as com.elevateurbox.snapcircuit.test, so measurements on a
         // personal phone never replace or touch the real app's data (D-057).
