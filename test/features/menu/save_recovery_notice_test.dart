@@ -64,6 +64,16 @@ void main() {
     expect(restored, findsNothing);
   });
 
+  testWidgets('the notice also leaves by itself', (tester) async {
+    final saves = FakeSaveStore()
+      ..primary = 'not json'
+      ..backup = saveAt(3);
+    await boot(tester, saves);
+    expect(restored, findsOneWidget);
+    await pumpFrames(tester, total: const Duration(seconds: 13));
+    expect(restored, findsNothing);
+  });
+
   testWidgets('an unreadable save is kept aside and the new game is '
       'announced', (tester) async {
     final saves = FakeSaveStore()..primary = 'not json';

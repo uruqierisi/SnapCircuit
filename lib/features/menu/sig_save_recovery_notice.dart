@@ -62,6 +62,9 @@ class _SigSaveRecoveryNoticeState extends ConsumerState<SigSaveRecoveryNotice> {
       SnackBar(
         content: Text(message),
         duration: SigMotion.saveNotice,
+        // An action would make it persist; it must also leave by itself
+        // (the app-wide messenger would carry it into a level).
+        persist: false,
         action: SnackBarAction(label: 'OK', onPressed: () {}),
       ),
     );
