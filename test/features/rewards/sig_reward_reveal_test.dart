@@ -112,6 +112,22 @@ void main() {
     expect(find.text('+40'), findsNothing);
   });
 
+  testWidgets('reduced motion: Back collects after the guard even when no '
+      'frame was drawn meanwhile', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester, RewardDelta(coins: 40));
+    await frames(tester, const Duration(milliseconds: 400));
+    expect(find.text('+40'), findsOneWidget);
+    // Nothing animates in reduced motion, so the screen draws no frames
+    // while the player waits; time still passes.
+    await tester.binding.delayed(const Duration(seconds: 1));
+    await tester.binding.handlePopRoute();
+    await frames(tester, const Duration(milliseconds: 300));
+    expect(find.byType(SigRewardReveal), findsNothing);
+  });
+
   for (final width in const [320.0, 412.0]) {
     for (final p in const [SignaturePalette.light, SignaturePalette.darkMode]) {
       testWidgets('six reward types fit at ${width.toInt()} dp '

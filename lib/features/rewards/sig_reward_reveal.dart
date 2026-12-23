@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/shell/sig_navigation.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
@@ -123,11 +122,17 @@ class _SigRewardRevealState extends State<SigRewardReveal>
   bool _collecting = false;
   Timer? _auto;
 
-  /// Frame time the reveal appeared or was last skipped (tap guard).
-  Duration? _tapAt;
+  /// Tap guard: armed [SigMotion.revealTapGuard] after the reveal
+  /// appears or is skipped. A timer, not frame time: in reduced motion
+  /// nothing animates, so no frames would advance a frame clock.
+  bool _armed = false;
+  Timer? _guard;
 
-  static Duration get _frameNow =>
-      SchedulerBinding.instance.currentSystemFrameTimeStamp;
+  void _restartGuard() {
+    _armed = false;
+    _guard?.cancel();
+    _guard = Timer(SigMotion.revealTapGuard, () => _armed = true);
+  }
 
   @override
   void initState() {
@@ -142,7 +147,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _tapAt = _frameNow;
+      _restartGuard();
       if (MediaQuery.disableAnimationsOf(context)) {
         _charge.value = 1;
         _reveal.value = 1;
@@ -178,6 +183,7 @@ class _SigRewardRevealState extends State<SigRewardReveal>
   @override
   void dispose() {
     _auto?.cancel();
+    _guard?.cancel();
     _reveal.dispose();
     _charge.dispose();
     _collect.dispose();
@@ -188,11 +194,8 @@ class _SigRewardRevealState extends State<SigRewardReveal>
   Future<void> _tap({bool guarded = true}) async {
     // Taps too soon after the reveal appears or after a skip belong to
     // the gesture that opened or skipped it (Phase 18F.1 §16).
-    final at = _tapAt;
-    if (guarded && (at == null || _frameNow - at < SigMotion.revealTapGuard)) {
-      return;
-    }
-    _tapAt = _frameNow;
+    if (guarded && !_armed) return;
+    _restartGuard();
     if (_reveal.value < 1) {
       _charge.value = 1;
       _reveal.value = 1; // Skip to the settled reveal.
