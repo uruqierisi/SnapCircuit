@@ -2186,7 +2186,7 @@ Owner-approved. The music used to start with the app, over the splash:
 the app root asked for it in `initState`, on every platform.
 
 - The app root now waits for `homeShownProvider`, which Home sets on its
-  first real frame. It is an event, not a delay, so a slow save load keeps
+  first visible frame. It is an event, not a delay, so a slow save load keeps
   the music waiting too. Resuming the app during the splash stays silent.
 - The first play fades in from silence with the existing `MusicRamp`
   (0.9 s). Final volumes, scenes and files are unchanged.

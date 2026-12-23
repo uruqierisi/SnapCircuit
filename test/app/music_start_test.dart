@@ -87,9 +87,8 @@ void main() {
     await launch(tester, music);
     // Frame by frame: no play may come before Home is in the tree.
     var guard = 0;
-    // The route builds offstage for one frame before it fades in.
-    final home = find.byType(SigHomePage, skipOffstage: false);
-    while (home.evaluate().isEmpty) {
+    // Built but still offstage does not count as appeared.
+    while (find.byType(SigHomePage).evaluate().isEmpty) {
       expect(find.byType(SigStartupIntro), findsOneWidget);
       expect(music.plays, 0);
       await tester.pump(const Duration(milliseconds: 16));

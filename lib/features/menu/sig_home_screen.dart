@@ -122,13 +122,21 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
   Timer? _tick;
   bool _announced = false;
 
-  /// Reports Home's first real frame, which starts the music (D-101).
+  /// Reports Home's first visible frame, which starts the music (D-101).
+  /// A pushed route is laid out offstage for one frame first; that frame
+  /// does not count.
   void _announce() {
     if (_announced) return;
     _announced = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    final offstage = ModalRoute.of(context)?.offstage ?? false;
+    final binding = WidgetsBinding.instance;
+    void shown(Duration _) {
       if (mounted) ref.read(homeShownProvider.notifier).markShown();
-    });
+    }
+
+    binding.addPostFrameCallback(
+      offstage ? (_) => binding.addPostFrameCallback(shown) : shown,
+    );
   }
 
   @override

@@ -11,6 +11,6 @@ final class HomeShownController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// Home's first real frame is on screen.
+  /// Home's first visible frame is on screen.
   void markShown() => state = true;
 }
