@@ -68,8 +68,9 @@ final class LayeredMusic implements MusicPlayer {
               .build(),
         );
         await player.setReleaseMode(ReleaseMode.loop);
-        _gain[layer] = _scene.gainOf(layer);
-        await player.setVolume(volume * _gain[layer]!);
+        // Silent until the first play, whose ramp fades the scene in.
+        _gain[layer] = 0;
+        await player.setVolume(0);
         await player.setSource(AssetSource(layer.platformFile));
       }
       return true;
@@ -89,9 +90,11 @@ final class LayeredMusic implements MusicPlayer {
     if (!await _ready() || !_wanted) return;
     try {
       if (_started) await _resync();
+      // Paused meanwhile (Music off, app hidden): stay silent.
+      if (!_wanted) return;
       await Future.wait([for (final p in _players.values) p.resume()]);
       _started = true;
-      _startRamp();
+      if (_wanted) _startRamp();
     } on Exception catch (e) {
       debugPrint('music could not start: $e');
     }

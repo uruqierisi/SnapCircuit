@@ -13,10 +13,12 @@ import 'package:snap_circuit/features/settings/feedback_provider.dart';
 import 'package:snap_circuit/features/settings/preferences_controller.dart';
 import 'package:snap_circuit/features/settings/theme_mode_controller.dart';
 import 'package:snap_circuit/services/audio/music_player.dart';
+import 'package:snap_circuit/shared/audio/home_shown_provider.dart';
 import 'package:snap_circuit/shared/quality/visual_quality_provider.dart';
 
 /// Root widget. Owns theming, stops sound when the app is hidden and
-/// plays the optional music only while the app is visible and Music is on;
+/// plays the optional music only once Home has appeared (D-101), while the
+/// app is visible and Music is on;
 /// navigation is plain [Navigator] (D-006): splash, then the main menu.
 class SnapCircuitApp extends ConsumerStatefulWidget {
   const SnapCircuitApp({super.key});
@@ -51,7 +53,7 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
       preferencesControllerProvider.select((p) => p.music),
       (_, _) => _syncMusic(),
     );
-    _syncMusic();
+    ref.listenManual(homeShownProvider, (_, _) => _syncMusic());
     // Local measurements (Phase 13); nothing leaves the device.
     ref.read(analyticsObserverProvider);
     _quality.start();
@@ -65,9 +67,10 @@ class _SnapCircuitAppState extends ConsumerState<SnapCircuitApp> {
     if (music != null) unawaited(music.pause());
   }
 
-  /// Music plays while the app is visible and the player wants it.
+  /// Music plays while the app is visible and the player wants it, but
+  /// never before Home: resuming during the splash stays silent.
   void _syncMusic() {
-    if (!_active) return;
+    if (!_active || !ref.read(homeShownProvider)) return;
     final music = ref.read(musicPlayerProvider);
     if (music == null) return;
     final visible = switch (SchedulerBinding.instance.lifecycleState) {

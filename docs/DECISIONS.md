@@ -2179,3 +2179,17 @@ effects are WAV and were not affected.
 - `pubspec.yaml` bundles that folder with `platforms: [ios]`, so the
   Android app keeps its Ogg files and does not grow.
 - No new dependency; volumes, scenes and the music itself are unchanged.
+
+## D-101: Music starts when Home appears (2026-12-23)
+
+Owner-approved. The music used to start with the app, over the splash:
+the app root asked for it in `initState`, on every platform.
+
+- The app root now waits for `homeShownProvider`, which Home sets on its
+  first real frame. It is an event, not a delay, so a slow save load keeps
+  the music waiting too. Resuming the app during the splash stays silent.
+- The first play fades in from silence with the existing `MusicRamp`
+  (0.9 s). Final volumes, scenes and files are unchanged.
+- A pause that arrives while the music is resuming now wins, so turning
+  Music off mid-fade cannot leave it playing.
+- The splash has no sound of its own, so it is now silent.

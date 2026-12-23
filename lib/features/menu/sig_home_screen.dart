@@ -31,6 +31,7 @@ import 'package:snap_circuit/game/progression/player_album.dart';
 import 'package:snap_circuit/services/audio/music_scene.dart';
 import 'package:snap_circuit/services/audio/sig_feedback.dart';
 import 'package:snap_circuit/services/content/campaign_loader.dart';
+import 'package:snap_circuit/shared/audio/home_shown_provider.dart';
 import 'package:snap_circuit/shared/audio/music_scope.dart';
 import 'package:snap_circuit/shared/quality/visual_quality_provider.dart';
 import 'package:snap_circuit/shared/signature/sig_hub_bar.dart';
@@ -119,6 +120,16 @@ class SigHomePage extends ConsumerStatefulWidget {
 
 class _SigHomePageState extends ConsumerState<SigHomePage> {
   Timer? _tick;
+  bool _announced = false;
+
+  /// Reports Home's first real frame, which starts the music (D-101).
+  void _announce() {
+    if (_announced) return;
+    _announced = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(homeShownProvider.notifier).markShown();
+    });
+  }
 
   @override
   void dispose() {
@@ -165,6 +176,7 @@ class _SigHomePageState extends ConsumerState<SigHomePage> {
       regen: config.lifeRegen,
     );
     _keepTicking(next != null);
+    _announce();
     return MusicScope(
       scene: MusicScene.menu,
       child: SigHomeHub(
