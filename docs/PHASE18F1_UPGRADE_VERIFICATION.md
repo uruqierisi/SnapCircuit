@@ -4,6 +4,56 @@ All runs used the emulator only (`emulator-5554`, Pixel 10 API 37, cold-booted
 on 2026-12-23). The owner's phone was not touched, and nothing was installed on
 any physical device.
 
+## Final artefact (5fa1f02) and the repeated checks
+
+Production code changed after the full run below (0cf6eb2), so the
+release was rebuilt and the affected checks were repeated on it (brief
+§20 "redo if production code changes").
+
+| | |
+|---|---|
+| File | `build/evidence/phase18f1/final/snap_circuit_phase18f1_5fa1f02_release.apk` |
+| SHA-256 | `9cfe54802975d2df7e3409c2c5440b4e146324e278e9a75d4ebedf3b2be08c51` |
+| Package / version / label | `com.elevateurbox.snapcircuit`, 0.1.3 (code 4), "Snap Circuit" |
+| Signer | `afe24c4c…c008f`, unchanged |
+| Debuggable / markers | no / none (`apk_check.py --expect-clean`) |
+| QA APK | `snap_circuit_phase18f1_5fa1f02_QA_profile_isolated.apk`, SHA-256 `8c390e69c2331a418cce5a6632ca4d1d0cda4493caa1ac548f81735000a6f013`, `.test` package, QA markers present as intended |
+
+**What changed since 0cf6eb2 (production):**
+- the Home save-recovery notice (G-28, G-30);
+- the reward-reveal guard timer (G-29);
+- the Option B day cap when the clock moves back (G-31);
+- the victory band (G-32).
+
+The save format, codec and migrations are unchanged (still v12).
+
+**Repeated** on a cold-booted emulator with
+`build/phase18f1/tools/upgrade/verify_final.sh`. Evidence:
+`build/evidence/phase18f1/upgrade/redo_9cfe5480/scenario_{A,B,C}/`. Each
+scenario ran the same seed → old release → `install -r` chain as below,
+then:
+- launched the final build;
+- took three Home shots across the 12 s window in which a recovery notice
+  would show;
+- force-stopped and relaunched;
+- scanned logcat.
+
+| Scenario | Old → final Home | Recovery notice | Logcat errors |
+|---|---|---|---|
+| A (b03d404, v11 reset save) | level 3, 12,375 coins, 6 stars, 4 lives with the timer still running, Dark: identical after the upgrade and after the relaunch | none (normal load) | 0 |
+| B (51bf40d, v12 progress) | level 57, 12,345 coins, 111 stars, Journey "2 rewards ready", OVERCHARGE Energized, Dark: identical | none | 0 |
+| C (fresh install) | level 1, 200 coins, 5 lives FULL, Light | none | 0 |
+
+**Not repeated on the release:** playing levels, Journey CLAIM ALL, the
+replay payouts and the booster counts from the full run below. The game
+code they exercise is unchanged, except the victory band (G-32).
+The same commit's QA-scene recordings play levels on the final code
+(`RECORDING_VALIDATION`).
+
+---
+
+*The sections below are the full run on the superseded 0cf6eb2 release.*
+
 ## The tested artefact
 
 | | |
