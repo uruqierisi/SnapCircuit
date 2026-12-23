@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:snap_circuit/app/art/art_assets.dart';
 import 'package:snap_circuit/app/theme/concepts/signature_palette.dart';
@@ -68,7 +69,8 @@ class SigPowerChargeChrome extends StatelessWidget {
                 meter,
               ],
             ),
-            if (simulated)
+            // Compiled out of release builds, which have no simulated ads.
+            if (!kReleaseMode && simulated)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 // One line on the narrowest phones.
