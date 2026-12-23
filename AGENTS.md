@@ -181,7 +181,9 @@ and `dart run tool/validate_campaign.dart --report docs/CAMPAIGN_VALIDATION_REPO
 - Application id (Android `applicationId` + `namespace`, iOS bundle id):
   **`com.elevateurbox.snapcircuit`**. Confirmed by the owner (D-014). Do not change it.
 - Dart package name stays `snap_circuit` (imports: `package:snap_circuit/...`).
-- Display name: `SNAP CIRCUIT`. Developer: `ElevateUrBox`.
+- Name under the app icon (iOS and Android): `Snap Circuit`. In-game branding,
+  the logo and marketing: `SNAP CIRCUIT` in capitals (D-102). Developer:
+  `ElevateUrBox`.
 
 ## 10. Platform notes
 

@@ -2193,3 +2193,16 @@ the app root asked for it in `initState`, on every platform.
 - A pause that arrives while the music is resuming now wins, so turning
   Music off mid-fade cannot leave it playing.
 - The splash has no sound of its own, so it is now silent.
+
+## D-102: "Snap Circuit" under the icon, capitals elsewhere (2026-12-23)
+
+Owner decision. It settles the iOS question left open in D-099.
+
+- **Under the app icon, iOS and Android:** `Snap Circuit`. iOS
+  (`CFBundleDisplayName` in `ios/Runner/Info.plist`) changes to it;
+  Android (`appLabel` in `android/app/build.gradle.kts`) already had it.
+- **In-game branding, the logo and marketing:** `SNAP CIRCUIT` stays in
+  capitals. No in-game text or artwork changes.
+- The Android device-test build keeps its own label, `SNAP CIRCUIT TEST`.
+- The owner also confirmed that the splash stays silent for now, with no
+  intro sound (D-101).
