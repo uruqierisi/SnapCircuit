@@ -18,6 +18,7 @@ any physical device.
 | Debuggable | no |
 | Permissions | `INTERNET` and the framework's own receiver permission, the same as 51bf40d |
 | Compiled-in markers | none (see below) |
+| Difference from 51bf40d | `AndroidManifest.xml` (version), the §13 SFX files, `libapp.so`; all 280 `res/` files (icon included) byte-identical |
 
 The release was checked with `build/phase18f1/tools/apk_check.py`. The tool
 scans `libapp.so` in every ABI, in Latin-1 and UTF-16, for strings and type
