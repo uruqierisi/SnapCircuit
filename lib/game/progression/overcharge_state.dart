@@ -98,7 +98,13 @@ final class OverchargeState {
             !grantable) {
           return StreakStep(grown, advanced: true);
         }
-        final used = grantDay == day ? grantsToday : 0;
+        // A day before the last grant (clock set back) counts as used up.
+        final last = grantDay;
+        final used = last == null || day > last
+            ? 0
+            : day == last
+            ? grantsToday
+            : config.dailyGrantCap;
         if (used >= config.dailyGrantCap) {
           return StreakStep(grown, advanced: true, capped: grant);
         }

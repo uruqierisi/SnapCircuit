@@ -270,6 +270,17 @@ void main() {
       expect((p.overcharge.grantDay, p.overcharge.grantsToday), (day + 1, 1));
     });
 
+    test('a clock set back to an earlier day grants no extra Hint', () {
+      var p = winRun(5);
+      expect(p.inventory.count(BoosterType.hint), 1);
+      for (var n = 6; n <= 10; n++) {
+        p = winLevel(p, n, today: day - 1).$1;
+      }
+      expect(p.overcharge.stage, 5);
+      expect(p.inventory.count(BoosterType.hint), 1);
+      expect(p.overcharge.grantDay, day, reason: 'the later day is kept');
+    });
+
     test('a restart between wins changes nothing: no second Hint today', () {
       var p = winRun(5);
       for (var n = 6; n <= 10; n++) {
