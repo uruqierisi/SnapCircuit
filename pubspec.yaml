@@ -52,6 +52,11 @@ flutter:
     - assets/audio/sfx/
     # Optional original music loop (Phase 18.8, tool/audio/generate_music.py).
     - assets/audio/music/
+    # The same loops as AAC: AVPlayer cannot decode Ogg Vorbis (D-100,
+    # tool/audio/convert_music_ios.sh). Never bundled on other platforms.
+    - path: assets/audio/music_ios/
+      platforms:
+        - ios
     # Phase 18 illustrated art (AI-assisted via Figma, owner approved
     # 2026-12-14, D-074; provenance tool/art/phase18_manifest.json).
     - assets/art/home/

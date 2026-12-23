@@ -2166,3 +2166,16 @@ iOS on a Mac (`docs/IOS_MAC_HANDOFF.md`).
 - **No Team ID or signing identity is committed;** the production
   bundle id stays `com.elevateurbox.snapcircuit`. A Personal Team uses a
   local temporary id that is not committed.
+
+## D-100: AAC music loops on iOS (2026-12-23)
+
+The first iOS run showed that the music never started: AVPlayer cannot
+decode Ogg Vorbis (`DarwinAudioError, Failed to set source`). Sound
+effects are WAV and were not affected.
+
+- iOS plays AAC copies of the four loops from `assets/audio/music_ios/`,
+  made by `tool/audio/convert_music_ios.sh`. They decode to the same
+  number of samples as the originals, so the layers stay in step.
+- `pubspec.yaml` bundles that folder with `platforms: [ios]`, so the
+  Android app keeps its Ogg files and does not grow.
+- No new dependency; volumes, scenes and the music itself are unchanged.

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// The adaptive music layers (Phase 18F §14.2), all 45.7 s loops of the
 /// same piece, started together and only ever moved in volume.
 enum MusicLayer {
@@ -15,7 +17,17 @@ enum MusicLayer {
 
   const MusicLayer(this.file);
 
+  /// The Ogg Vorbis loop, under `assets/audio/`.
   final String file;
+
+  /// The loop this platform can decode. Apple's player has no Ogg Vorbis
+  /// support, so the iOS app bundles AAC copies of the same length (D-100).
+  String get platformFile {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return file;
+    return file
+        .replaceFirst('music/', 'music_ios/')
+        .replaceFirst('.ogg', '.m4a');
+  }
 }
 
 /// Where the player is, as the music hears it.

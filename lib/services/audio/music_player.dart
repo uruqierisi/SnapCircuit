@@ -70,7 +70,7 @@ final class LayeredMusic implements MusicPlayer {
         await player.setReleaseMode(ReleaseMode.loop);
         _gain[layer] = _scene.gainOf(layer);
         await player.setVolume(volume * _gain[layer]!);
-        await player.setSource(AssetSource(layer.file));
+        await player.setSource(AssetSource(layer.platformFile));
       }
       return true;
     } on Exception catch (e) {
