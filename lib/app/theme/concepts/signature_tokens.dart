@@ -67,6 +67,9 @@ abstract final class SigMotion {
   /// How long a booster note stays above the tray.
   static const Duration note = Duration(milliseconds: 2600);
 
+  /// How long the save-recovery notice stays on Home (it also has OK).
+  static const Duration saveNotice = Duration(seconds: 12);
+
   /// Press feedback on touch-down.
   static const Duration press = Duration(milliseconds: 90);
 

@@ -17,6 +17,7 @@ import 'package:snap_circuit/features/gameplay/player_controller.dart';
 import 'package:snap_circuit/features/journey/sig_journey_entry.dart';
 import 'package:snap_circuit/features/menu/sig_home_hub.dart';
 import 'package:snap_circuit/features/menu/sig_hub_icons.dart';
+import 'package:snap_circuit/features/menu/sig_save_recovery_notice.dart';
 import 'package:snap_circuit/features/progression/sig_progress_screens.dart';
 import 'package:snap_circuit/features/purchases/sig_unfinished_purchases.dart';
 import 'package:snap_circuit/features/settings/feedback_provider.dart';
@@ -78,17 +79,19 @@ class SigHomeScreen extends ConsumerWidget {
         backgroundColor: p.backgroundTop,
         body: SigConnectionStartupCheck(
           child: SigUnfinishedPurchases(
-            child: SigCelebrationGate(
-              child: AnimatedSwitcher(
-                duration: SigMotion.tab,
-                child: KeyedSubtree(
-                  key: ValueKey(tab),
-                  child: switch (tab) {
-                    SigHubTab.store => const SigStoreScreen(),
-                    SigHubTab.home => const SigHomePage(),
-                    SigHubTab.levels => const SigMapScreen(),
-                    SigHubTab.devices => const SigCollectionScreen(),
-                  },
+            child: SigSaveRecoveryNotice(
+              child: SigCelebrationGate(
+                child: AnimatedSwitcher(
+                  duration: SigMotion.tab,
+                  child: KeyedSubtree(
+                    key: ValueKey(tab),
+                    child: switch (tab) {
+                      SigHubTab.store => const SigStoreScreen(),
+                      SigHubTab.home => const SigHomePage(),
+                      SigHubTab.levels => const SigMapScreen(),
+                      SigHubTab.devices => const SigCollectionScreen(),
+                    },
+                  ),
                 ),
               ),
             ),
