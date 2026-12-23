@@ -15,24 +15,24 @@ $dir = "C:\Users\codex\Desktop\ElevateUrBox\SnapCircuit\build\evidence\phase18f1
 # Optional: note the installed version first.
 & $adb -s 97dc1f89 shell dumpsys package com.elevateurbox.snapcircuit | Select-String "versionCode|versionName"
 # Upgrade in place. -r keeps the app's data. NEVER uninstall first: that deletes the save.
-& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f1_5fa1f02_release.apk"
+& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f1_32fe484_release.apk"
 & $adb -s 97dc1f89 shell dumpsys package com.elevateurbox.snapcircuit | Select-String "versionCode|versionName"
 # Optional: the QA app ("SNAP CIRCUIT TEST"). It installs beside the real app and never touches its save.
-& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f1_5fa1f02_QA_profile_isolated.apk"
+& $adb -s 97dc1f89 install -r "$dir\snap_circuit_phase18f1_32fe484_QA_profile_isolated.apk"
 ```
 
 **Release APK**
-- SHA-256: `9cfe54802975d2df7e3409c2c5440b4e146324e278e9a75d4ebedf3b2be08c51`
+- SHA-256: `ee0f34a22ca8e9a9dcfce449553e5707d2d1eaecabce972fcc5b9cdf41ca8eba`
 - Version: 0.1.3, versionCode 4.
 - Signed with the same certificate as the b03d404 and 51bf40d releases.
 - It installs over either of them in place. The emulator verified this for
   both (`PHASE18F1_UPGRADE_VERIFICATION.md`).
 
 To check the hash before installing:
-`Get-FileHash "$dir\snap_circuit_phase18f1_5fa1f02_release.apk" -Algorithm SHA256`
+`Get-FileHash "$dir\snap_circuit_phase18f1_32fe484_release.apk" -Algorithm SHA256`
 
 **QA APK**
-- SHA-256: `8c390e69c2331a418cce5a6632ca4d1d0cda4493caa1ac548f81735000a6f013`
+- SHA-256: `b10a3a2ed5fd68286948e14bbf4c87da3a8cc7219409982672be00e5d4c5ec94`
 
 ## 1. Upgrade and save (first, before playing)
 
