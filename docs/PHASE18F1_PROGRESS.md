@@ -32,19 +32,34 @@ the owner's phone.
   level-100 host fallback removed (G-23).
 - Full suite after 490ace2: 1960 tests pass; format and analyze clean.
 
-## In progress
+- §15 first session: Profile A and Profile B 5/5 each (QA §3).
+- §18 stability, 18 minutes: flat RSS and frame times; three per-frame
+  fixes (G-25 to G-27); K1-08 left open.
+- Release isolation leak fixed (0cf6eb2). Save-recovery notice added
+  (G-28, G-30).
+- §22 review passes:
+  - pass 1: four fixes (G-29 to G-32);
+  - pass 2: meter fade fixed (G-33), Ohmi rule kept (G-34), K1-14 and
+    K1-15 recorded;
+  - pass 3: design items listed for the owner (QA §5).
+- §20 final APKs at 32fe484. Upgrade A/B/C repeated at 5fa1f02 and at
+  32fe484.
+- §21 deliverables:
+  - fresh-player take (13 min 40 s, 32fe484);
+  - showcase and listening copy;
+  - 12 focused before/after cuts;
+  - all validated (RECORDING_VALIDATION §4).
+- Final checks: format clean, analyze clean, 1,974 tests pass, campaign
+  reproducible.
 
-- Emulator: `crate light`, `first_b dark` (private-reset Profile B),
-  `first_a light` (fresh Profile A, levels 1–20) via
-  `build/phase18f1/tools/emu_scene_18f1.sh`, APK
-  `build/qa_apk/qa_session18f1.apk` (84342f6). Logs:
-  `build/evidence/phase18f1/session/logs/`.
+## State
 
-## Next
+Phase 18F.1 is complete as far as the emulator allows. The final response
+and FINAL_COMPLIANCE give the separate counts.
 
-1. §15 audit write-up from those logs (popups per level, Option B grant,
-   replay pays nothing, boot timings).
-2. §18 performance + 15–20 min stability session.
-3. §20 final release + QA APKs (SHA-256), upgrade scenarios A/B/C.
-4. §21 recordings (validated workflow), §22 three reviews, §23 docs and
-   ZIPs, §24 counts, §25 response.
+**Waiting on the owner:**
+- the phone checklist (`PHASE18F1_OWNER_TEST_CHECKLIST.md`);
+- the design items from review pass 3;
+- the art follow-ups (handoff ZIP).
+
+Phase 19 has not been started.
