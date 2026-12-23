@@ -191,3 +191,76 @@ The scene runs were recorded with scrcpy on a cold-booted emulator (the
 
 These are working evidence. The §21 deliverable videos are separate,
 recorded and validated on their own.
+
+## 5. Independent review passes (§22)
+
+Each pass was run by a separate reviewer agent. The reviewers worked
+read-only and were given the code or the footage, not our conclusions.
+Findings were checked against the evidence before acting on them.
+
+### Pass 1: technical review of the 18F.1 diff
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| Save-recovery SnackBar stayed until dismissed (an action made it persist) | MEDIUM | Fixed `1a45667` (G-30) |
+| Reward-reveal tap guard used frame timestamps, so with reduced motion Back could not collect | MEDIUM | Fixed `49cfa52` (G-29) |
+| A clock set back to an earlier day reset the Option B daily cap | LOW | Fixed `0151f19` (G-31) |
+| The victory band was reserved even when nothing drew | LOW | Fixed `79cd5eb` (G-32) |
+| `settleAttempt` ignores a `PlayerRejected` outcome | LOW | No reachable path; documented as K1-13 |
+
+**Reported clean:**
+- grants and payments;
+- the private reset;
+- the v11/v12 upgrade;
+- the retry snapshot;
+- async work and disposal;
+- the rules modules.
+
+### Pass 2: visual and audio review of the runtime footage
+
+**Claims confirmed:**
+- retry counter;
+- Overcharge Option B;
+- Energy Crate;
+- Living World progression;
+- Light/Dark legibility;
+- Ohmi whole on victory.
+
+**Audio (ebur128, measured, not listened):**
+- 18F.1 victory: true peak −3.6 dBTP, −22.9 LUFS. 18F: −1.2 dBTP, −21.5 LUFS.
+- No clipping and no dropouts.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| The Overcharge meter row showed over the bottom tile row for 2–3 frames before the board lifted | MEDIUM | Fixed `32fe484` (G-33). APKs rebuilt and upgrade repeated. |
+| Gameplay Ohmi absent on level 19 | MEDIUM | By design: the band under a full-width board is under 52 dp (G-34) |
+| Transient win callouts (CIRCUIT COMPLETE, POWER REACTOR) pass over the board for ~1.5 s; about four labels in 2 s | MEDIUM | K1-14, owner sequencing review |
+| Crate cross-fade ghost frame, faint level-1 pad outlines in Light, New Device cross-fade, "NEXT · CHARGING STATION" wording | LOW | K1-15 |
+
+### Pass 3: player experience, fresh (5fa1f02 continuous take) and reset (Profile B)
+
+**Works well:**
+- about 3 s to the first interaction;
+- no popup wall at launch;
+- one mechanic per level, introduced in order;
+- a fair, clear loss with honest lives text;
+- the device reveal cards.
+
+**Interruptions in 13 minutes:**
+- six full-screen cards, in four clusters (after levels 7, 10, 19 and 20);
+- a victory sheet on every win.
+
+No code was changed from pass 3. Each finding touches core-gameplay,
+economy or onboarding design, which the GDD (§48) reserves for the owner.
+They go to the owner as review items:
+
+| Finding (reviewer severity) | Our check |
+|---|---|
+| (HIGH) Event-complete crate cards ("Every crate reached. Open them in Power Events") interrupt the win and name a screen the new player has not seen | Partly confirmed. The victory screen shows first, and the card follows about 3 s later, before NEXT (fresh take 3:23–3:31). The sequencing is the same as in 18F. |
+| (HIGH) Home shows several progress systems at once: checkpoint bar, Journey, Overcharge dots, stars. The checkpoint dial's nodes 1–10 read like level numbers | Confirmed visually |
+| (HIGH) Journey "1/2 REWARDS READY" piles up with no claim call to action on Home | Confirmed visually; claim lives on the Journey screen |
+| (MEDIUM) Every level from 1 to 22 ends on 3 stars; move budgets are generous | Confirmed in the take. This is a balance question (campaign spec). |
+| (MEDIUM) Unexplained jargon on result banners (OVERCHARGE stages, "streak Hint already collected", new energy) | Confirmed |
+| (MEDIUM) Reset-player replays pay +10 / +20 / "STARS 3 / 3" with no explanation | The payouts are correct (unpaid-star difference, G-09/G-10); the explanation is missing |
+| (MEDIUM) Booster "NEW" strips are small; locked slots show from level 1 | Confirmed |
+| (LOW) First Home is busy with red badges; Living World plots stay empty to level 22; UNDO · FREE offered on the loss sheet | Confirmed (K1-06 covers the world steps) |
